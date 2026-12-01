@@ -87,7 +87,7 @@ export function createTradeRecorder() {
       pnl,
       entryTime: openTrade.entryTime,
       exitTime,
-      exitReason: "STRATEGY_EXIT"
+      exitReason
     };
 
     closedTrades.push(closedTrade);

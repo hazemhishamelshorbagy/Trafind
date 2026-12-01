@@ -4,10 +4,17 @@ import {
   findCandlesByTimeRange,
   findLatestCandles
 } from "@trafind/database";
-
+import { getStrategy } from "../backtesting/strategies/strategy-registry.js";
+import type { Strategy } from "../backtesting/backtest.types.js";
 import { getBinanceFundingRateAt } from "../clients/binance-funding.client.js";
 import type { Candle } from "../backtesting/backtest.types.js";
 import type { BinanceMarketType } from "../types/market.types.js";
+import { repairMissingCandles } from "../services/data-repair.service.js";
+import {
+  checkPaperTradingDataReadiness,
+  getHourlyReadinessWindow,
+  recoverReadinessAfterRepair,
+} from "../services/data-readiness.service.js";
 
 import {
   type PaperAccountState,
@@ -15,7 +22,6 @@ import {
 } from "./paper-trading.engine.js";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
-const STRATEGY_WARMUP_CANDLES = 201;
 
 type PaperAccountRecord =
   Awaited<ReturnType<typeof findActivePaperAccounts>>[number];
@@ -108,7 +114,10 @@ function validateContinuousCandles(
   }
 }
 
-async function processAccount(account: PaperAccountRecord): Promise<void> {
+async function processAccount(
+  account: PaperAccountRecord,
+  strategy: Strategy,
+): Promise<void> {
   // 1. Get the latest available H1 candle.
   const latestRows = await findLatestCandles(
     account.symbol,
@@ -130,7 +139,7 @@ async function processAccount(account: PaperAccountRecord): Promise<void> {
 
   // 3. Load enough historical candles before that point for indicators.
   const warmupStartTime =
-    processingStartTime - STRATEGY_WARMUP_CANDLES * ONE_HOUR_MS;
+    processingStartTime - strategy.minimumCandles * ONE_HOUR_MS;
 
   const rangeStartTime = new Date(warmupStartTime);
 
@@ -144,12 +153,12 @@ async function processAccount(account: PaperAccountRecord): Promise<void> {
     account.interval,
     rangeStartTime,
     rangeEndTime,
-    account.marketType
+    account.marketType,
   );
 
   const candles = rows.map(toCandle);
 
-  if (candles.length < STRATEGY_WARMUP_CANDLES) {
+  if (candles.length < strategy.minimumCandles) {
     return;
   }
 
@@ -228,7 +237,8 @@ async function processAccount(account: PaperAccountRecord): Promise<void> {
       state,
       history,
       candle,
-      fundingRate
+      strategy,
+      fundingRate,
     );
 
     // 10. Save account state and trades atomically.
@@ -257,16 +267,75 @@ export async function processActivePaperAccounts(
   symbol: string,
   marketType: BinanceMarketType
 ): Promise<void> {
-  const accounts = await findActivePaperAccounts(
-    marketType,
-    symbol
+  const accounts = await findActivePaperAccounts(marketType, symbol);
+  if (accounts.length === 0) {
+    return;
+  }
+
+  const accountsWithStrategies: Array<{
+    account: PaperAccountRecord;
+    strategy: Strategy;
+  }> = [];
+  for (const account of accounts) {
+    try {
+      accountsWithStrategies.push({
+        account,
+        strategy: getStrategy(account.strategyName),
+      });
+    } catch (error) {
+      console.error(
+        `[Paper Trading] Failed to process account ${account.id}:`,
+        error,
+      );
+    }
+  }
+
+  if (accountsWithStrategies.length === 0) {
+    return;
+  }
+
+  const requiredCandles = Math.max(
+    ...accountsWithStrategies.map(({ strategy }) => strategy.minimumCandles),
   );
+  const now = new Date();
+  const readinessWindow = getHourlyReadinessWindow(now, requiredCandles);
+  let readiness = await checkPaperTradingDataReadiness(
+    symbol,
+    marketType,
+    requiredCandles,
+    now,
+  );
+
+  readiness = await recoverReadinessAfterRepair(
+    readiness,
+    () =>
+      repairMissingCandles({
+        symbol,
+        interval: "1h",
+        marketType,
+        startTime: readinessWindow.startTime,
+        endTime: readinessWindow.endTime,
+      }),
+    () =>
+      checkPaperTradingDataReadiness(
+        symbol,
+        marketType,
+        requiredCandles,
+      ),
+  );
+
+  if (!readiness.ready) {
+    console.warn(
+      `[Paper Trading] Processing suspended for ${symbol} ${marketType}: data not ready (${readiness.reason}).`,
+    );
+    return;
+  }
 
   // Process accounts independently.
   // An error in one account must not stop the others.
-  for (const account of accounts) {
+  for (const { account, strategy } of accountsWithStrategies) {
     try {
-      await processAccount(account);
+      await processAccount(account, strategy);
     } catch (error) {
       console.error(
         `[Paper Trading] Failed to process account ${account.id}:`,

@@ -10,15 +10,21 @@ const ATR_PERIOD = 14;
 const ATR_STOP_MULTIPLIER = 2;
 const RSI_ENTRY_LEVEL = 40;
 const RSI_EXIT_LEVEL = 70;
+export const EMA_TREND_PULLBACK_WARMUP_CANDLES = Math.max(
+  SLOW_EMA_PERIOD,
+  RSI_PERIOD + 2,
+  ATR_PERIOD + 1,
+);
 
 export const emaTrendPullbackStrategy: Strategy = {
   name: "EMA Trend Pullback",
+  minimumCandles: EMA_TREND_PULLBACK_WARMUP_CANDLES,
 
   analyze(candles: Candle[]): TradingSignal {
-    if (candles.length < SLOW_EMA_PERIOD) {
+    if (candles.length < EMA_TREND_PULLBACK_WARMUP_CANDLES) {
       return {
         action: "HOLD",
-        reason: `Need at least ${SLOW_EMA_PERIOD} candles`
+        reason: `Need at least ${EMA_TREND_PULLBACK_WARMUP_CANDLES} candles`
       };
     }
 

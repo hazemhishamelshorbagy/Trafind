@@ -1,5 +1,4 @@
-import { emaTrendPullbackStrategy } from "../backtesting/strategies/ema-trend-pullback.strategy.js";
-import type { Candle } from "../backtesting/backtest.types.js";
+import type { Candle, Strategy } from "../backtesting/backtest.types.js";
 
 const RISK_PER_TRADE = 0.01;
 const MAX_DAILY_LOSS = 0.03;
@@ -75,7 +74,8 @@ export function processPaperCandle(
   account: PaperAccountState,
   history: Candle[],
   candle: Candle,
-  fundingRate?: number
+  strategy: Strategy,
+  fundingRate?: number,
 ): PaperCandleResult {
   if (
     account.marketType === "USD_M_FUTURES" &&
@@ -271,7 +271,7 @@ export function processPaperCandle(
     );
   }
 
-  const signal = emaTrendPullbackStrategy.analyze(history);
+  const signal = strategy.analyze(history);
   if (signal.action !== "HOLD") {
     next.pendingAction = signal.action;
     next.pendingReason = signal.reason;

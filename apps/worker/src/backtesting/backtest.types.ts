@@ -18,5 +18,6 @@ export interface Candle {
 
 export interface Strategy {
   name: string;
+  minimumCandles: number;
   analyze(candles: Candle[]): TradingSignal;
 }

@@ -23,11 +23,13 @@ const FIVE_MINUTES = 5 * 60 * 1000;
 const LOOKBACK_HOURS = 24;
 
 const INITIAL_HISTORY_DAYS = 30;
+const FULL_HISTORY_AUDIT_INTERVAL = 24 * 60 * 60 * 1000;
 
 const SYMBOL = getTradingSymbol();
 let stopScheduler: (() => Promise<void>) | undefined;
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
+let lastFullHistoryAuditAt = 0;
 console.log("Trafind Worker starting...");
 
 async function verifyInitialHistory(): Promise<void> {
@@ -84,6 +86,7 @@ async function verifyInitialHistory(): Promise<void> {
   }
 
   setInitialHistoryComplete(complete);
+  lastFullHistoryAuditAt = Date.now();
   console.log(
     complete
       ? "Initial data completeness verified."
@@ -146,7 +149,10 @@ async function runScheduledTasks(): Promise<void> {
   }
 
   // Retry unresolved gaps from the initial history range after each recent repair.
-  if (!isInitialHistoryComplete()) {
+  if (
+    !isInitialHistoryComplete() ||
+    Date.now() - lastFullHistoryAuditAt >= FULL_HISTORY_AUDIT_INTERVAL
+  ) {
     await verifyInitialHistory();
   }
 

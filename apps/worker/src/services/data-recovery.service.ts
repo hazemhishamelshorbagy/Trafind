@@ -19,11 +19,35 @@ interface RecoveryParams {
   marketType?: BinanceMarketType;
 }
 
-export async function recoverMissingCandles({
-  symbol,
-  interval,
-  marketType = "SPOT"
-}: RecoveryParams) {
+type LatestCandle = Pick<
+  NonNullable<Awaited<ReturnType<typeof findLatest>>>,
+  "openTime"
+>;
+
+export interface DataRecoveryDependencies {
+  findLatest: (
+    ...args: Parameters<typeof findLatest>
+  ) => Promise<LatestCandle | null>;
+  collectAndSaveHistoricalData: (
+    ...args: Parameters<typeof collectAndSaveHistoricalData>
+  ) => ReturnType<typeof collectAndSaveHistoricalData>;
+  now: () => number;
+}
+
+const defaultDependencies: DataRecoveryDependencies = {
+  findLatest,
+  collectAndSaveHistoricalData,
+  now: () => Date.now()
+};
+
+export async function recoverMissingCandles(
+  {
+    symbol,
+    interval,
+    marketType = "SPOT"
+  }: RecoveryParams,
+  dependencies: DataRecoveryDependencies = defaultDependencies
+) {
   console.log("Starting data recovery...");
 
   const dbInterval = {
@@ -32,7 +56,7 @@ export async function recoverMissingCandles({
     "1h": "H1"
   } as const;
 
-  const latestCandle = await findLatest(
+  const latestCandle = await dependencies.findLatest(
     symbol,
     dbInterval[interval],
     marketType
@@ -47,7 +71,7 @@ export async function recoverMissingCandles({
     latestCandle.openTime.getTime() +
     INTERVAL_DURATION[interval];
 
-  const endTime = Date.now();
+  const endTime = dependencies.now();
 
   if (startTime > endTime) {
     console.log("No missing candles found.");
@@ -62,9 +86,10 @@ export async function recoverMissingCandles({
     to: new Date(endTime).toISOString()
   });
 
-  const result = await collectAndSaveHistoricalData({
+  const result = await dependencies.collectAndSaveHistoricalData({
     symbol,
     interval,
+    marketType,
     startTime,
     endTime
   });

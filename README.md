@@ -745,8 +745,17 @@ The API also includes:
 
 - `notFoundHandler()` — returns HTTP 404 for unmatched routes.
 - `errorHandler()` — logs unexpected errors and returns HTTP 500.
-- Environment validation — validates `PORT` and `NODE_ENV`; the default port
-  is `4000`.
+- Environment validation — validates `PORT`, `NODE_ENV`, `API_AUTH_TOKEN`,
+  `CORS_ORIGIN`, and rate-limit settings; the default port is `4000`.
+- Bearer authentication — when `API_AUTH_TOKEN` is configured, all API routes
+  except `GET /api/health` require `Authorization: Bearer <token>`. Production
+  startup requires this token; it is server-only and must not use a
+  `NEXT_PUBLIC_` variable.
+- CORS — `CORS_ORIGIN` is a comma-separated allowlist and defaults to
+  `http://localhost:3000`; requests from other origins are rejected.
+- Rate limiting — `RATE_LIMIT_MAX` defaults to `100` requests per
+  `RATE_LIMIT_WINDOW_MS` (`60000` ms). The in-memory per-IP limiter is
+  process-local and is suitable only for single-instance deployment.
 
 ## Requirements
 

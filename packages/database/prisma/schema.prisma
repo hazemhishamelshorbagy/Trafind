@@ -97,6 +97,7 @@ model PaperAccount {
   interval              CandleInterval     @default(H1)
   strategyName          String             @default("EMA Trend Pullback") @db.VarChar(100)
   status                PaperAccountStatus @default(ACTIVE)
+  maxDrawdownLocked     Boolean            @default(false)
   marginMode            PaperMarginMode?
   initialCapital        Decimal            @db.Decimal(30, 12)
   cash                  Decimal            @db.Decimal(30, 12)
@@ -121,6 +122,7 @@ model PaperAccount {
   createdAt             DateTime           @default(now()) @db.Timestamptz(3)
   updatedAt             DateTime           @updatedAt @db.Timestamptz(3)
   trades                PaperTrade[]
+  paperEquitySnapshots  PaperEquitySnapshot[]
 
   @@index([status, marketType, symbol])
   @@map("paper_accounts")
@@ -143,4 +145,23 @@ model PaperTrade {
   @@unique([accountId, candleOpenTime, action])
   @@index([accountId, createdAt(sort: Desc)])
   @@map("paper_trades")
+}
+
+model PaperEquitySnapshot {
+  id             String   @id @default(uuid()) @db.Uuid
+  accountId      String   @db.Uuid
+  candleOpenTime DateTime @db.Timestamptz(3)
+  cash           Decimal  @db.Decimal(30, 12)
+  assetQuantity  Decimal  @db.Decimal(30, 12)
+  markPrice      Decimal  @db.Decimal(30, 12)
+  equity         Decimal  @db.Decimal(30, 12)
+  realizedPnl    Decimal  @db.Decimal(30, 12)
+  unrealizedPnl  Decimal  @db.Decimal(30, 12)
+  createdAt      DateTime @default(now()) @db.Timestamptz(3)
+
+  account PaperAccount @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, candleOpenTime])
+  @@index([accountId, candleOpenTime(sort: Desc)])
+  @@map("paper_equity_snapshots")
 }

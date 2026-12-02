@@ -46,6 +46,26 @@ export function findPaperAccount(id: string) {
   });
 }
 
+export function findPaperAccountsToProcess(
+  marketType?: MarketType,
+  symbol?: string
+) {
+  return prisma.paperAccount.findMany({
+    where: {
+      OR: [
+        { status: PaperAccountStatus.ACTIVE },
+        {
+          status: PaperAccountStatus.PAUSED,
+          assetQuantity: { gt: 0 }
+        }
+      ],
+      ...(marketType ? { marketType } : {}),
+      ...(symbol ? { symbol } : {})
+    },
+    orderBy: { createdAt: "asc" }
+  });
+}
+
 export function findActivePaperAccounts(
   marketType?: MarketType,
   symbol?: string
@@ -72,21 +92,62 @@ export async function setPaperAccountStatus(
   return result.count === 1;
 }
 
+export async function rearmPaperAccountRisk(id: string) {
+  return prisma.$transaction(async (transaction) => {
+    const account = await transaction.paperAccount.findFirst({
+      where: {
+        id,
+        maxDrawdownLocked: true,
+        assetQuantity: 0
+      },
+      select: {
+        equity: true,
+        lastProcessedOpenTime: true
+      }
+    });
+
+    if (!account) {
+      return false;
+    }
+
+    const result = await transaction.paperAccount.updateMany({
+      where: {
+        id,
+        maxDrawdownLocked: true,
+        assetQuantity: 0,
+        lastProcessedOpenTime: account.lastProcessedOpenTime
+      },
+      data: {
+        maxDrawdownLocked: false,
+        peakEquity: account.equity,
+        dailyStartingEquity: account.equity,
+        currentDay: new Date().toISOString().slice(0, 10)
+      }
+    });
+
+    return result.count === 1;
+  });
+}
+
 export async function commitPaperCandle(
   input: {
     accountId: string;
+    expectedStatus: PaperAccountStatus;
     expectedLastProcessedOpenTime: Date | null;
+    expectedMaxDrawdownLocked: boolean;
     candleOpenTime: Date;
     accountUpdate: Prisma.PaperAccountUpdateManyMutationInput;
     trades: Prisma.PaperTradeCreateManyInput[];
+    equitySnapshot: Prisma.PaperEquitySnapshotUncheckedCreateInput;
   }
 ) {
   return prisma.$transaction(async (transaction) => {
     const result = await transaction.paperAccount.updateMany({
       where: {
         id: input.accountId,
-        status: PaperAccountStatus.ACTIVE,
-        lastProcessedOpenTime: input.expectedLastProcessedOpenTime
+        status: input.expectedStatus,
+        lastProcessedOpenTime: input.expectedLastProcessedOpenTime,
+        maxDrawdownLocked: input.expectedMaxDrawdownLocked
       },
       data: {
         ...input.accountUpdate,
@@ -103,6 +164,10 @@ export async function commitPaperCandle(
         data: input.trades
       });
     }
+
+    await transaction.paperEquitySnapshot.create({
+      data: input.equitySnapshot
+    });
 
     return true;
   });

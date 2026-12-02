@@ -54,7 +54,8 @@ export const ModelName = {
   Candle: 'Candle',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
-  PaperTrade: 'PaperTrade'
+  PaperTrade: 'PaperTrade',
+  PaperEquitySnapshot: 'PaperEquitySnapshot'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -124,6 +125,7 @@ export const PaperAccountScalarFieldEnum = {
   interval: 'interval',
   strategyName: 'strategyName',
   status: 'status',
+  maxDrawdownLocked: 'maxDrawdownLocked',
   marginMode: 'marginMode',
   initialCapital: 'initialCapital',
   cash: 'cash',
@@ -167,6 +169,22 @@ export const PaperTradeScalarFieldEnum = {
 } as const
 
 export type PaperTradeScalarFieldEnum = (typeof PaperTradeScalarFieldEnum)[keyof typeof PaperTradeScalarFieldEnum]
+
+
+export const PaperEquitySnapshotScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  candleOpenTime: 'candleOpenTime',
+  cash: 'cash',
+  assetQuantity: 'assetQuantity',
+  markPrice: 'markPrice',
+  equity: 'equity',
+  realizedPnl: 'realizedPnl',
+  unrealizedPnl: 'unrealizedPnl',
+  createdAt: 'createdAt'
+} as const
+
+export type PaperEquitySnapshotScalarFieldEnum = (typeof PaperEquitySnapshotScalarFieldEnum)[keyof typeof PaperEquitySnapshotScalarFieldEnum]
 
 
 export const SortOrder = {

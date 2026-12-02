@@ -3,6 +3,7 @@ import {
   createPaperAccount as createPaperAccountRecord,
   findPaperAccount,
   listPaperAccounts,
+  rearmPaperAccountRisk,
   setPaperAccountStatus
 } from "@trafind/database";
 import { PaperAccountStatus } from "@trafind/database";
@@ -24,6 +25,7 @@ function serializeAccount(account: AccountSummary | AccountDetail) {
     interval: "1h",
     strategyName: account.strategyName,
     status: account.status.toLowerCase(),
+    maxDrawdownLocked: account.maxDrawdownLocked,
     marginMode: account.marginMode?.toLowerCase() ?? null,
     leverage: account.leverage,
     initialCapital: Number(account.initialCapital),
@@ -195,6 +197,57 @@ export const updatePaperAccountStatus: RequestHandler = async (
       res.status(404).json({
         success: false,
         error: { message: "Paper account not found" }
+      });
+      return;
+    }
+
+    const account = await findPaperAccount(parsedId.data);
+    if (!account) {
+      res.status(404).json({
+        success: false,
+        error: { message: "Paper account not found" }
+      });
+      return;
+    }
+
+    res.status(200).json({
+      success: true,
+      data: {
+        ...serializeAccount(account),
+        executionMode: "paper",
+        shortSellingEnabled: false
+      }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const rearmPaperAccountRiskLock: RequestHandler = async (
+  req,
+  res,
+  next
+) => {
+  const parsedId = getId(req.params.id);
+  if (!parsedId.success) {
+    res.status(400).json({
+      success: false,
+      error: { message: "Invalid paper account ID" }
+    });
+    return;
+  }
+
+  try {
+    const rearmed = await rearmPaperAccountRisk(parsedId.data);
+    if (!rearmed) {
+      const account = await findPaperAccount(parsedId.data);
+      res.status(account ? 409 : 404).json({
+        success: false,
+        error: {
+          message: account
+            ? "Account is not drawdown-locked or still has an open position"
+            : "Paper account not found"
+        }
       });
       return;
     }

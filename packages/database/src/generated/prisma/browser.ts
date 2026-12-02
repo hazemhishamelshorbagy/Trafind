@@ -37,3 +37,8 @@ export type PaperAccount = Prisma.PaperAccountModel
  * 
  */
 export type PaperTrade = Prisma.PaperTradeModel
+/**
+ * Model PaperEquitySnapshot
+ * 
+ */
+export type PaperEquitySnapshot = Prisma.PaperEquitySnapshotModel

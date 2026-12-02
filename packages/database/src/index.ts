@@ -18,8 +18,10 @@ export {
   createPaperAccount,
   listPaperAccounts,
   findPaperAccount,
+  findPaperAccountsToProcess,
   findActivePaperAccounts,
   setPaperAccountStatus,
+  rearmPaperAccountRisk,
   commitPaperCandle
 } from "./repositories/paper-trading.repository.js";
 export { PaperAccountStatus } from "./generated/prisma/enums.js";

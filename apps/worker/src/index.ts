@@ -11,7 +11,7 @@ import { prisma } from "@trafind/database";
 import { repairMissingCandles } from "./services/data-repair.service.js";
 import { startDataRepairScheduler } from "./schedulers/data-repair.scheduler.js";
 import { connectBinanceWebSocket } from "./clients/binance-websocket.client.js";
-import { processActivePaperAccounts } from "./paper-trading/paper-trading.service.js";
+import { processActivePaperAccountsForAllMarkets } from "./paper-trading/paper-trading.service.js";
 import {
   isInitialHistoryComplete,
   setInitialHistoryComplete,
@@ -156,7 +156,7 @@ async function runScheduledTasks(): Promise<void> {
     await verifyInitialHistory();
   }
 
-  await processActivePaperAccounts(SYMBOL, "SPOT");
+  await processActivePaperAccountsForAllMarkets(SYMBOL);
 }
 
 async function startWorker(): Promise<void> {

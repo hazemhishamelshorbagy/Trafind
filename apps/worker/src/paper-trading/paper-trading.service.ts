@@ -1,6 +1,6 @@
 import {
   commitPaperCandle,
-  findActivePaperAccounts,
+  findPaperAccountsToProcess,
   findCandlesByTimeRange,
   findLatestCandles
 } from "@trafind/database";
@@ -15,6 +15,7 @@ import {
   getHourlyReadinessWindow,
   recoverReadinessAfterRepair,
 } from "../services/data-readiness.service.js";
+import type { CandleReadiness } from "../services/data-readiness.service.js";
 
 import {
   type PaperAccountState,
@@ -22,12 +23,59 @@ import {
 } from "./paper-trading.engine.js";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
+const inFlightPaperTradingRuns = new Set<string>();
 
-type PaperAccountRecord =
-  Awaited<ReturnType<typeof findActivePaperAccounts>>[number];
+type PaperAccountRecord = Awaited<
+  ReturnType<typeof findPaperAccountsToProcess>
+>[number];
 
-type CandleRecord =
-  Awaited<ReturnType<typeof findCandlesByTimeRange>>[number];
+type CandleRecord = Awaited<ReturnType<typeof findCandlesByTimeRange>>[number];
+
+type PaperTradingServiceOverrides = {
+  strategyResolver?: typeof getStrategy;
+  repairMissingCandles?: typeof repairMissingCandles;
+  now?: () => Date;
+};
+
+const riskOnlyStrategy: Strategy = {
+  name: "Risk-only monitoring",
+  minimumCandles: 1,
+  analyze: () => ({ action: "HOLD", reason: "Risk-only monitoring" }),
+};
+
+export function resolvePaperAccountStrategy(
+  account: {
+    id: string;
+    strategyName: string;
+    assetQuantity: number;
+  },
+  allowStrategyActions: boolean,
+  strategyResolver: typeof getStrategy = getStrategy,
+): { strategy: Strategy; allowStrategyActions: boolean } | null {
+  try {
+    return {
+      strategy: strategyResolver(account.strategyName),
+      allowStrategyActions,
+    };
+  } catch (error) {
+    console.error(
+      `[Paper Trading] Failed to resolve strategy for account ${account.id}.`,
+      error,
+    );
+
+    if (account.assetQuantity <= 0) {
+      return null;
+    }
+
+    console.warn(
+      `[Paper Trading] Continuing risk-only monitoring for account ${account.id}.`,
+    );
+    return {
+      strategy: riskOnlyStrategy,
+      allowStrategyActions: false,
+    };
+  }
+}
 
 function toState(account: PaperAccountRecord): PaperAccountState {
   return {
@@ -57,6 +105,7 @@ function toState(account: PaperAccountRecord): PaperAccountState {
         : Number(account.lastMarkPrice),
 
     peakEquity: Number(account.peakEquity),
+    maxDrawdownLocked: account.maxDrawdownLocked,
     dailyStartingEquity: Number(account.dailyStartingEquity),
     currentDay: account.currentDay,
 
@@ -98,7 +147,7 @@ function isAtFundingTime(time: Date): boolean {
   );
 }
 
-function validateContinuousCandles(
+export function validateContinuousCandles(
   candles: Candle[],
   accountId: string
 ): void {
@@ -114,9 +163,154 @@ function validateContinuousCandles(
   }
 }
 
+export function getUnprocessedPaperCandles(
+  candles: Candle[],
+  lastProcessedOpenTime: Date | null,
+  accountId: string,
+): Candle[] {
+  if (lastProcessedOpenTime === null) {
+    return candles.slice(-1);
+  }
+
+  const firstUnprocessedIndex = candles.findIndex(
+    (candle) => candle.openTime.getTime() > lastProcessedOpenTime.getTime(),
+  );
+
+  if (firstUnprocessedIndex < 0) {
+    return [];
+  }
+
+  const unprocessedCandles = candles.slice(firstUnprocessedIndex);
+  let previousOpenTime = lastProcessedOpenTime.getTime();
+
+  for (const candle of unprocessedCandles) {
+    const currentOpenTime = candle.openTime.getTime();
+
+    if (currentOpenTime - previousOpenTime !== ONE_HOUR_MS) {
+      throw new Error(`Paper account ${accountId} has an unrepaired H1 gap`);
+    }
+
+    previousOpenTime = currentOpenTime;
+  }
+
+  return unprocessedCandles;
+}
+
+export async function runPaperTradingIfIdle(
+  symbol: string,
+  marketType: BinanceMarketType,
+  task: () => Promise<void>,
+): Promise<boolean> {
+  const key = `${symbol}:${marketType}`;
+  if (inFlightPaperTradingRuns.has(key)) {
+    return false;
+  }
+
+  inFlightPaperTradingRuns.add(key);
+  try {
+    await task();
+    return true;
+  } finally {
+    inFlightPaperTradingRuns.delete(key);
+  }
+}
+
+export async function processAccountsIndependently<
+  T extends { account: { id: string } },
+>(
+  accounts: readonly T[],
+  processAccountTask: (entry: T) => Promise<void>,
+): Promise<void> {
+  const errors: unknown[] = [];
+
+  for (const entry of accounts) {
+    try {
+      await processAccountTask(entry);
+    } catch (error) {
+      console.error(
+        `[Paper Trading] Failed to process account ${entry.account.id}:`,
+        error,
+      );
+      errors.push(error);
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new AggregateError(
+      errors,
+      `Failed to process ${errors.length} paper account(s).`,
+    );
+  }
+}
+
+export async function processAccountsWithReadiness<
+  T extends {
+    account: { id: string };
+    strategy: { minimumCandles: number };
+  },
+>(
+  accounts: readonly T[],
+  checkReadiness: (requiredCandles: number) => Promise<CandleReadiness>,
+  processAccountTask: (entry: T) => Promise<void>,
+): Promise<void> {
+  const accountsByRequirement = new Map<number, T[]>();
+  for (const entry of accounts) {
+    const requiredCandles = entry.strategy.minimumCandles;
+    const group = accountsByRequirement.get(requiredCandles) ?? [];
+    group.push(entry);
+    accountsByRequirement.set(requiredCandles, group);
+  }
+
+  const readinessByRequirement = new Map<number, boolean>();
+  const errors: unknown[] = [];
+
+  for (const [requiredCandles, group] of accountsByRequirement) {
+    try {
+      const readiness = await checkReadiness(requiredCandles);
+      readinessByRequirement.set(requiredCandles, readiness.ready);
+      if (!readiness.ready) {
+        console.warn(
+          `[Paper Trading] Processing suspended for account(s) ${group
+            .map(({ account }) => account.id)
+            .join(", ")}: data not ready (${readiness.reason}).`,
+        );
+      }
+    } catch (error) {
+      console.error(
+        `[Paper Trading] Failed candle-readiness check for account(s) ${group
+          .map(({ account }) => account.id)
+          .join(", ")}:`,
+        error,
+      );
+      errors.push(error);
+    }
+  }
+
+  const readyAccounts = accounts.filter(
+    ({ strategy }) => readinessByRequirement.get(strategy.minimumCandles),
+  );
+  try {
+    await processAccountsIndependently(readyAccounts, processAccountTask);
+  } catch (error) {
+    if (error instanceof AggregateError) {
+      errors.push(...error.errors);
+    } else {
+      errors.push(error);
+    }
+  }
+
+  if (errors.length > 0) {
+    throw new AggregateError(
+      errors,
+      `Failed to process ${errors.length} paper account task(s).`,
+    );
+  }
+}
+
 async function processAccount(
   account: PaperAccountRecord,
   strategy: Strategy,
+  allowStrategyActions: boolean,
 ): Promise<void> {
   // 1. Get the latest available H1 candle.
   const latestRows = await findLatestCandles(
@@ -167,35 +361,12 @@ async function processAccount(
 
   // 6. Convert the database account into engine state.
   const state = toState(account);
-
-  let firstUnprocessedIndex: number;
-
-  if (state.lastProcessedOpenTime === null) {
-    // New account: start with the latest candle.
-    firstUnprocessedIndex = candles.length - 1;
-  } else {
-    // Existing account: find the next unprocessed candle.
-    firstUnprocessedIndex = candles.findIndex(
-      (candle) =>
-        candle.openTime.getTime() >
-        state.lastProcessedOpenTime!.getTime()
-    );
-
-    if (firstUnprocessedIndex < 0) {
-      return;
-    }
-
-    const firstUnprocessed = candles[firstUnprocessedIndex];
-
-    if (
-      firstUnprocessed.openTime.getTime() -
-        state.lastProcessedOpenTime.getTime() !== ONE_HOUR_MS
-    ) {
-      throw new Error(
-        `Paper account ${account.id} has an unrepaired H1 gap`
-      );
-    }
-  }
+  const unprocessedCandles = getUnprocessedPaperCandles(
+    candles,
+    state.lastProcessedOpenTime,
+    account.id,
+  );
+  const firstUnprocessedIndex = candles.length - unprocessedCandles.length;
 
   // 7. Process all pending candles in chronological order.
   for (
@@ -204,17 +375,6 @@ async function processAccount(
     candleIndex++
   ) {
     const candle = candles[candleIndex];
-
-    // Verify there are no gaps between processed candles.
-    if (
-      state.lastProcessedOpenTime !== null &&
-      candle.openTime.getTime() -
-        state.lastProcessedOpenTime.getTime() !== ONE_HOUR_MS
-    ) {
-      throw new Error(
-        `Paper account ${account.id} has an unrepaired H1 gap`
-      );
-    }
 
     // 8. Fetch funding rate when required.
     let fundingRate: number | undefined;
@@ -239,15 +399,38 @@ async function processAccount(
       candle,
       strategy,
       fundingRate,
+      allowStrategyActions
     );
 
     // 10. Save account state and trades atomically.
+    const finalAccount = result.account;
+
+    const markPrice = finalAccount.lastMarkPrice ?? candle.close;
+    const unrealizedPnl =
+      finalAccount.assetQuantity > 0 &&
+      finalAccount.averageEntryPrice !== null
+        ? (markPrice - finalAccount.averageEntryPrice) *
+          finalAccount.assetQuantity
+        : 0;
+
     const committed = await commitPaperCandle({
       accountId: account.id,
+      expectedStatus: account.status,
       expectedLastProcessedOpenTime: state.lastProcessedOpenTime,
+      expectedMaxDrawdownLocked: state.maxDrawdownLocked,
       candleOpenTime: candle.openTime,
       accountUpdate: result.account,
-      trades: result.trades
+      trades: result.trades,
+      equitySnapshot: {
+        accountId: account.id,
+        candleOpenTime: candle.openTime,
+        cash: finalAccount.cash,
+        assetQuantity: finalAccount.assetQuantity,
+        markPrice,
+        equity: finalAccount.equity,
+        realizedPnl: finalAccount.realizedPnl,
+        unrealizedPnl
+      }
     });
 
     // Another worker may have processed this candle,
@@ -263,84 +446,118 @@ async function processAccount(
   }
 }
 
-export async function processActivePaperAccounts(
+async function processActivePaperAccountsUnlocked(
   symbol: string,
-  marketType: BinanceMarketType
+  marketType: BinanceMarketType,
+  overrides: PaperTradingServiceOverrides,
 ): Promise<void> {
-  const accounts = await findActivePaperAccounts(marketType, symbol);
+  const accounts = await findPaperAccountsToProcess(marketType, symbol);
   if (accounts.length === 0) {
     return;
   }
 
-  const accountsWithStrategies: Array<{
+  const accountsToProcess: Array<{
     account: PaperAccountRecord;
     strategy: Strategy;
+    allowStrategyActions: boolean;
   }> = [];
   for (const account of accounts) {
-    try {
-      accountsWithStrategies.push({
+    const strategyResolution = resolvePaperAccountStrategy(
+      {
+        id: account.id,
+        strategyName: account.strategyName,
+        assetQuantity: Number(account.assetQuantity),
+      },
+      account.status === "ACTIVE",
+      overrides.strategyResolver,
+    );
+    if (strategyResolution) {
+      accountsToProcess.push({
         account,
-        strategy: getStrategy(account.strategyName),
+        ...strategyResolution,
       });
-    } catch (error) {
-      console.error(
-        `[Paper Trading] Failed to process account ${account.id}:`,
-        error,
-      );
     }
   }
 
-  if (accountsWithStrategies.length === 0) {
+  if (accountsToProcess.length === 0) {
     return;
   }
 
-  const requiredCandles = Math.max(
-    ...accountsWithStrategies.map(({ strategy }) => strategy.minimumCandles),
-  );
-  const now = new Date();
-  const readinessWindow = getHourlyReadinessWindow(now, requiredCandles);
-  let readiness = await checkPaperTradingDataReadiness(
-    symbol,
-    marketType,
-    requiredCandles,
-    now,
-  );
-
-  readiness = await recoverReadinessAfterRepair(
-    readiness,
-    () =>
-      repairMissingCandles({
-        symbol,
-        interval: "1h",
-        marketType,
-        startTime: readinessWindow.startTime,
-        endTime: readinessWindow.endTime,
-      }),
-    () =>
-      checkPaperTradingDataReadiness(
+  const now = overrides.now?.() ?? new Date();
+  await processAccountsWithReadiness(
+    accountsToProcess,
+    async (requiredCandles) => {
+      const readinessWindow = getHourlyReadinessWindow(now, requiredCandles);
+      const readiness = await checkPaperTradingDataReadiness(
         symbol,
         marketType,
         requiredCandles,
-      ),
-  );
+        now,
+      );
 
-  if (!readiness.ready) {
-    console.warn(
-      `[Paper Trading] Processing suspended for ${symbol} ${marketType}: data not ready (${readiness.reason}).`,
+      return recoverReadinessAfterRepair(
+        readiness,
+        () =>
+          (overrides.repairMissingCandles ?? repairMissingCandles)({
+            symbol,
+            interval: "1h",
+            marketType,
+            startTime: readinessWindow.startTime,
+            endTime: readinessWindow.endTime,
+          }),
+        () =>
+          checkPaperTradingDataReadiness(
+            symbol,
+            marketType,
+            requiredCandles,
+          ),
+      );
+    },
+    ({ account, strategy, allowStrategyActions }) =>
+      processAccount(account, strategy, allowStrategyActions),
+  );
+}
+
+export async function processActivePaperAccounts(
+  symbol: string,
+  marketType: BinanceMarketType,
+  overrides: PaperTradingServiceOverrides = {},
+): Promise<void> {
+  const started = await runPaperTradingIfIdle(
+    symbol,
+    marketType,
+    () => processActivePaperAccountsUnlocked(symbol, marketType, overrides),
+  );
+  if (!started) {
+    console.info(
+      `[Paper Trading] ${symbol} ${marketType} processing is already active; deferring this trigger.`,
     );
-    return;
+  }
+}
+
+export async function processActivePaperAccountsForAllMarkets(
+  symbol: string,
+  processAccounts: typeof processActivePaperAccounts =
+    processActivePaperAccounts,
+): Promise<void> {
+  const errors: unknown[] = [];
+
+  for (const marketType of ["SPOT", "USD_M_FUTURES"] as const) {
+    try {
+      await processAccounts(symbol, marketType);
+    } catch (error) {
+      errors.push(error);
+    }
   }
 
-  // Process accounts independently.
-  // An error in one account must not stop the others.
-  for (const { account, strategy } of accountsWithStrategies) {
-    try {
-      await processAccount(account, strategy);
-    } catch (error) {
-      console.error(
-        `[Paper Trading] Failed to process account ${account.id}:`,
-        error
-      );
-    }
+  if (errors.length === 1) {
+    throw errors[0];
+  }
+
+  if (errors.length > 1) {
+    throw new AggregateError(
+      errors,
+      `Paper trading catch-up failed for ${symbol} in multiple markets.`,
+    );
   }
 }

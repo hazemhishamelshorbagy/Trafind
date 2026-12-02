@@ -4,6 +4,12 @@ const RISK_PER_TRADE = 0.01;
 const MAX_DAILY_LOSS = 0.03;
 const MAX_DRAWDOWN = 0.1;
 const MINIMUM_MAINTENANCE_MARGIN_RATE = 0.005;
+const DAILY_LOSS_LIMIT_REASON = "DAILY_LOSS_LIMIT";
+const MAX_DRAWDOWN_LIMIT_REASON = "MAX_DRAWDOWN_LIMIT";
+
+type RiskLimitReason =
+  | typeof DAILY_LOSS_LIMIT_REASON
+  | typeof MAX_DRAWDOWN_LIMIT_REASON;
 
 export interface PaperAccountState {
   id: string;
@@ -18,6 +24,7 @@ export interface PaperAccountState {
   equity: number;
   lastMarkPrice: number | null;
   peakEquity: number;
+  maxDrawdownLocked: boolean;
   dailyStartingEquity: number;
   currentDay: string;
   pendingAction: "BUY" | "SELL" | null;
@@ -57,6 +64,100 @@ function markEquity(account: PaperAccountState, price: number) {
     : account.cash + account.isolatedMargin + unrealizedPnl;
 }
 
+function getRiskLimitReason(
+  account: PaperAccountState,
+  price: number
+): RiskLimitReason | null {
+  if (account.maxDrawdownLocked) {
+    return MAX_DRAWDOWN_LIMIT_REASON;
+  }
+
+  const equity = markEquity(account, price);
+  if (
+    (account.peakEquity - equity) / account.peakEquity >=
+    MAX_DRAWDOWN
+  ) {
+    return MAX_DRAWDOWN_LIMIT_REASON;
+  }
+
+  if (
+    (account.dailyStartingEquity - equity) / account.dailyStartingEquity >=
+    MAX_DAILY_LOSS
+  ) {
+    return DAILY_LOSS_LIMIT_REASON;
+  }
+
+  return null;
+}
+
+function getRiskThresholdPrice(
+  account: PaperAccountState,
+  targetEquity: number
+): number | null {
+  if (account.assetQuantity <= 0 || account.averageEntryPrice === null) {
+    return null;
+  }
+
+  const equityWithoutMarkPrice =
+    account.marketType === "SPOT"
+      ? account.cash
+      : account.cash +
+        account.isolatedMargin -
+        account.averageEntryPrice * account.assetQuantity;
+
+  return (
+    (targetEquity - equityWithoutMarkPrice) / account.assetQuantity
+  );
+}
+
+function getIntrabarRiskExit(
+  account: PaperAccountState,
+  candle: Candle
+): { referencePrice: number; reason: RiskLimitReason } | null {
+  if (account.maxDrawdownLocked) {
+    return null;
+  }
+
+  const candidates: Array<{
+    referencePrice: number;
+    reason: RiskLimitReason;
+  }> = [];
+  const thresholds: Array<{
+    equity: number;
+    reason: RiskLimitReason;
+  }> = [
+    {
+      equity: account.peakEquity * (1 - MAX_DRAWDOWN),
+      reason: MAX_DRAWDOWN_LIMIT_REASON
+    },
+    {
+      equity: account.dailyStartingEquity * (1 - MAX_DAILY_LOSS),
+      reason: DAILY_LOSS_LIMIT_REASON
+    }
+  ];
+
+  for (const threshold of thresholds) {
+    const referencePrice = getRiskThresholdPrice(account, threshold.equity);
+    if (
+      referencePrice !== null &&
+      candle.low <= referencePrice
+    ) {
+      candidates.push({
+        referencePrice,
+        reason: threshold.reason
+      });
+    }
+  }
+
+  // OHLC cannot order extrema; assume the high precedes the low and use the first downward crossing.
+  candidates.sort(
+    (left, right) =>
+      right.referencePrice - left.referencePrice ||
+      (left.reason === MAX_DRAWDOWN_LIMIT_REASON ? -1 : 1)
+  );
+  return candidates[0] ?? null;
+}
+
 function liquidationPrice(account: PaperAccountState) {
   if (
     account.marketType !== "USD_M_FUTURES" ||
@@ -76,6 +177,7 @@ export function processPaperCandle(
   candle: Candle,
   strategy: Strategy,
   fundingRate?: number,
+  allowStrategyActions = true
 ): PaperCandleResult {
   if (
     account.marketType === "USD_M_FUTURES" &&
@@ -86,9 +188,11 @@ export function processPaperCandle(
 
   if (
     !Number.isFinite(candle.open) ||
+    !Number.isFinite(candle.high) ||
     !Number.isFinite(candle.low) ||
     !Number.isFinite(candle.close) ||
     candle.open <= 0 ||
+    candle.high <= 0 ||
     candle.low <= 0 ||
     candle.close <= 0
   ) {
@@ -144,6 +248,20 @@ export function processPaperCandle(
     next.assetQuantity = 0;
     next.averageEntryPrice = null;
     next.stopLossPrice = null;
+
+    const equityAfterClose = markEquity(next, executionPrice);
+    if (
+      (next.peakEquity - equityAfterClose) / next.peakEquity >=
+      MAX_DRAWDOWN
+    ) {
+      next.maxDrawdownLocked = true;
+    }
+  }
+
+  if (day !== next.currentDay) {
+    next.currentDay = day;
+    // The prior close is the last equity mark before this UTC day's opening gap.
+    next.dailyStartingEquity = next.equity;
   }
 
   if (
@@ -170,16 +288,24 @@ export function processPaperCandle(
     );
   }
 
-  if (day !== next.currentDay) {
-    next.currentDay = day;
-    next.dailyStartingEquity = markEquity(next, candle.open);
-  }
+  const openingRiskReason =
+    next.assetQuantity > 0
+      ? getRiskLimitReason(next, candle.open)
+      : null;
 
-  if (next.pendingAction === "SELL" && next.assetQuantity > 0) {
+  if (openingRiskReason !== null && next.assetQuantity > 0) {
+    closeLong(candle.open, openingRiskReason);
+  } else if (
+    allowStrategyActions &&
+    next.pendingAction === "SELL" &&
+    next.assetQuantity > 0
+  ) {
     closeLong(candle.open, next.pendingReason ?? "Strategy exit");
   } else if (
     next.pendingAction === "BUY" &&
+    allowStrategyActions &&
     next.assetQuantity === 0 &&
+    !next.maxDrawdownLocked &&
     next.pendingStopLoss !== null &&
     next.pendingStopLoss > 0 &&
     next.pendingStopLoss < candle.open
@@ -243,35 +369,69 @@ export function processPaperCandle(
   next.pendingStopLoss = null;
   next.pendingSignalOpenTime = null;
 
+  const postCostRiskReason =
+    next.assetQuantity > 0
+      ? getRiskLimitReason(next, candle.open)
+      : null;
+  if (postCostRiskReason !== null && next.assetQuantity > 0) {
+    closeLong(candle.open, postCostRiskReason);
+  }
+
+  if (next.assetQuantity > 0) {
+    next.peakEquity = Math.max(
+      next.peakEquity,
+      markEquity(next, candle.high)
+    );
+  }
+
   const estimatedLiquidationPrice = liquidationPrice(next);
+  const intrabarRiskExit = getIntrabarRiskExit(next, candle);
+  let regularExit: { referencePrice: number; reason: string } | null = null;
+
   if (
     estimatedLiquidationPrice !== null &&
     candle.open <= estimatedLiquidationPrice &&
     candle.low <= estimatedLiquidationPrice
   ) {
-    closeLong(
-      estimatedLiquidationPrice,
-      "Estimated 0.5% maintenance-margin liquidation"
-    );
+    regularExit = {
+      referencePrice: estimatedLiquidationPrice,
+      reason: "Estimated 0.5% maintenance-margin liquidation"
+    };
   } else if (
     next.assetQuantity > 0 &&
     next.stopLossPrice !== null &&
     candle.low <= next.stopLossPrice
   ) {
-    const expectedStopPrice =
-      candle.open < next.stopLossPrice ? candle.open : next.stopLossPrice;
-    closeLong(expectedStopPrice, "ATR stop-loss triggered");
+    regularExit = {
+      referencePrice:
+        candle.open < next.stopLossPrice
+          ? candle.open
+          : next.stopLossPrice,
+      reason: "ATR stop-loss triggered"
+    };
   } else if (
     estimatedLiquidationPrice !== null &&
     candle.low <= estimatedLiquidationPrice
   ) {
-    closeLong(
-      estimatedLiquidationPrice,
-      "Estimated 0.5% maintenance-margin liquidation"
-    );
+    regularExit = {
+      referencePrice: estimatedLiquidationPrice,
+      reason: "Estimated 0.5% maintenance-margin liquidation"
+    };
   }
 
-  const signal = strategy.analyze(history);
+  if (
+    intrabarRiskExit !== null &&
+    (regularExit === null ||
+      intrabarRiskExit.referencePrice >= regularExit.referencePrice)
+  ) {
+    closeLong(intrabarRiskExit.referencePrice, intrabarRiskExit.reason);
+  } else if (regularExit !== null) {
+    closeLong(regularExit.referencePrice, regularExit.reason);
+  }
+
+  const signal = allowStrategyActions
+    ? strategy.analyze(history)
+    : { action: "HOLD" as const, reason: "Account paused" };
   if (signal.action !== "HOLD") {
     next.pendingAction = signal.action;
     next.pendingReason = signal.reason;
@@ -282,6 +442,12 @@ export function processPaperCandle(
   next.lastMarkPrice = candle.close;
   next.equity = markEquity(next, candle.close);
   next.peakEquity = Math.max(next.peakEquity, next.equity);
+  if (
+    (next.peakEquity - next.equity) / next.peakEquity >=
+    MAX_DRAWDOWN
+  ) {
+    next.maxDrawdownLocked = true;
+  }
 
   const { id: _id, ...accountSnapshot } = next;
   return {

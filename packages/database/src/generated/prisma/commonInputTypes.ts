@@ -272,6 +272,11 @@ export type EnumPaperAccountStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumPaperAccountStatusFilter<$PrismaModel> | $Enums.PaperAccountStatus
 }
 
+export type BoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type EnumPaperMarginModeNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.PaperMarginMode | Prisma.EnumPaperMarginModeFieldRefInput<$PrismaModel> | null
   in?: $Enums.PaperMarginMode[] | Prisma.ListEnumPaperMarginModeFieldRefInput<$PrismaModel> | null
@@ -336,6 +341,14 @@ export type EnumPaperAccountStatusWithAggregatesFilter<$PrismaModel = never> = {
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPaperAccountStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPaperAccountStatusFilter<$PrismaModel>
+}
+
+export type BoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type EnumPaperMarginModeNullableWithAggregatesFilter<$PrismaModel = never> = {
@@ -661,6 +674,11 @@ export type NestedEnumPaperAccountStatusFilter<$PrismaModel = never> = {
   not?: Prisma.NestedEnumPaperAccountStatusFilter<$PrismaModel> | $Enums.PaperAccountStatus
 }
 
+export type NestedBoolFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolFilter<$PrismaModel> | boolean
+}
+
 export type NestedEnumPaperMarginModeNullableFilter<$PrismaModel = never> = {
   equals?: $Enums.PaperMarginMode | Prisma.EnumPaperMarginModeFieldRefInput<$PrismaModel> | null
   in?: $Enums.PaperMarginMode[] | Prisma.ListEnumPaperMarginModeFieldRefInput<$PrismaModel> | null
@@ -719,6 +737,14 @@ export type NestedEnumPaperAccountStatusWithAggregatesFilter<$PrismaModel = neve
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPaperAccountStatusFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPaperAccountStatusFilter<$PrismaModel>
+}
+
+export type NestedBoolWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: boolean | Prisma.BooleanFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedBoolWithAggregatesFilter<$PrismaModel> | boolean
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedBoolFilter<$PrismaModel>
+  _max?: Prisma.NestedBoolFilter<$PrismaModel>
 }
 
 export type NestedEnumPaperMarginModeNullableWithAggregatesFilter<$PrismaModel = never> = {

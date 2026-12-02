@@ -400,7 +400,8 @@ export const ModelName = {
   Candle: 'Candle',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
-  PaperTrade: 'PaperTrade'
+  PaperTrade: 'PaperTrade',
+  PaperEquitySnapshot: 'PaperEquitySnapshot'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -416,7 +417,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "backtestRun" | "paperAccount" | "paperTrade"
+    modelProps: "candle" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -716,6 +717,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PaperEquitySnapshot: {
+      payload: Prisma.$PaperEquitySnapshotPayload<ExtArgs>
+      fields: Prisma.PaperEquitySnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaperEquitySnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaperEquitySnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.PaperEquitySnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaperEquitySnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.PaperEquitySnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.PaperEquitySnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.PaperEquitySnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaperEquitySnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.PaperEquitySnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>
+        }
+        update: {
+          args: Prisma.PaperEquitySnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaperEquitySnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaperEquitySnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaperEquitySnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaperEquitySnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperEquitySnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.PaperEquitySnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaperEquitySnapshot>
+        }
+        groupBy: {
+          args: Prisma.PaperEquitySnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaperEquitySnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaperEquitySnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaperEquitySnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -806,6 +881,7 @@ export const PaperAccountScalarFieldEnum = {
   interval: 'interval',
   strategyName: 'strategyName',
   status: 'status',
+  maxDrawdownLocked: 'maxDrawdownLocked',
   marginMode: 'marginMode',
   initialCapital: 'initialCapital',
   cash: 'cash',
@@ -849,6 +925,22 @@ export const PaperTradeScalarFieldEnum = {
 } as const
 
 export type PaperTradeScalarFieldEnum = (typeof PaperTradeScalarFieldEnum)[keyof typeof PaperTradeScalarFieldEnum]
+
+
+export const PaperEquitySnapshotScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  candleOpenTime: 'candleOpenTime',
+  cash: 'cash',
+  assetQuantity: 'assetQuantity',
+  markPrice: 'markPrice',
+  equity: 'equity',
+  realizedPnl: 'realizedPnl',
+  unrealizedPnl: 'unrealizedPnl',
+  createdAt: 'createdAt'
+} as const
+
+export type PaperEquitySnapshotScalarFieldEnum = (typeof PaperEquitySnapshotScalarFieldEnum)[keyof typeof PaperEquitySnapshotScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1020,6 +1112,13 @@ export type EnumPaperAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputTyp
  * Reference to a field of type 'PaperAccountStatus[]'
  */
 export type ListEnumPaperAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaperAccountStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Boolean'
+ */
+export type BooleanFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Boolean'>
     
 
 
@@ -1233,6 +1332,7 @@ export type GlobalOmitConfig = {
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit
   paperTrade?: Prisma.PaperTradeOmit
+  paperEquitySnapshot?: Prisma.PaperEquitySnapshotOmit
 }
 
 /* Types for Logging */

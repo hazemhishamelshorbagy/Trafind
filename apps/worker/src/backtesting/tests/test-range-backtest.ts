@@ -7,7 +7,7 @@ import { emaTrendPullbackStrategy } from "../strategies/ema-trend-pullback.strat
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const MAX_RANGE_MS = 180 * 24 * ONE_HOUR_MS;
-const MIN_CANDLES = 201;
+const MIN_CANDLES = emaTrendPullbackStrategy.minimumCandles;
 
 function readDateArgument(name: string): Date {
   const prefix = `--${name}=`;

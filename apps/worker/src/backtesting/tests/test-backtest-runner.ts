@@ -5,6 +5,7 @@ import { loadHistoricalData } from "../historical-data-loader.js";
 
 const testStrategy: Strategy = {
   name: "Price Direction Test",
+  minimumCandles: 2,
 
   analyze(candles) {
     if (candles.length < 2) {

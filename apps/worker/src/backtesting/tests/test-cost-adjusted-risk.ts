@@ -5,6 +5,7 @@ import type { Candle, Strategy } from "../backtest.types.js";
 
 const strategy: Strategy = {
   name: "Cost-adjusted risk test",
+  minimumCandles: 1,
   analyze(candles) {
     if (candles.length === 1) {
       return {

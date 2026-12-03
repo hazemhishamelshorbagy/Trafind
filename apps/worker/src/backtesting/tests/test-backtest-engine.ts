@@ -6,6 +6,7 @@ import type { Strategy } from "../backtest.types.js";
 
 const strategy: Strategy = {
   name: "Simple Moving Direction",
+  minimumCandles: 2,
 
   analyze(candles) {
     if (candles.length < 2) {

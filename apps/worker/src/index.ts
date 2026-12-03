@@ -170,14 +170,10 @@ async function startWorker(): Promise<void> {
 
   stopScheduler = startDataRepairScheduler({
     intervalMs: FIVE_MINUTES,
-    task: runScheduledTasks
+    task: runScheduledTasks,
   });
 
   console.log("Trafind Worker started successfully.");
-
-  // Run the first scheduled task immediately.
-  // The scheduler will handle subsequent executions.
-  await runScheduledTasks();
 }
 
 // Graceful shutdown.

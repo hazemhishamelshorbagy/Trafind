@@ -19,6 +19,6 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "test:security": "tsx --test src/tests/security.test.ts"
+    "test": "vitest run --root ../.. --project api"
   }
 }

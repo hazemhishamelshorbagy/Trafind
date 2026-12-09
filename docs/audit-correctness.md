@@ -2,7 +2,7 @@
 
 This audit examines backtest, execution, risk, sizing, indicator, and paper-trading code for lookahead, fill-price behavior, stop/target semantics, gap handling, fees/slippage/funding, liquidation math, position sizing, walk-forward logic, secrets, and test coverage. No files were modified.
 
-> **Paths moved since this audit.** Indicators, strategies, the backtest engine, the risk manager, the paper-trading engine, and the paper risk metrics now live in `packages/trading-core/src/` (`indicators/`, `strategies/`, `backtesting/`, `paper/paper-trading.engine.ts`, `paper/risk-metrics.ts`), and their offline tests in `packages/trading-core/tests/`. File contents and line numbers are unchanged except `performance-analyzer.ts`, where `profitFactor` is now `null` instead of `Infinity` when there are no losing trades.
+> **Paths moved since this audit.** Indicators, strategies, the backtest engine, the risk manager, the paper-trading engine, and the paper risk metrics now live in `packages/trading-core/src/` (`indicators/`, `strategies/`, `backtesting/`, `paper/paper-trading.engine.ts`, `paper/risk-metrics.ts`), and their offline tests are now Vitest `*.test.ts` files in `packages/trading-core/tests/` (worker offline scripts became `*.test.ts` beside their old locations; print-only scripts were replaced with asserted tests). File contents and line numbers are unchanged except `performance-analyzer.ts`, where `profitFactor` is now `null` instead of `Infinity` when there are no losing trades.
 
 ## 1. Lookahead — NO
 

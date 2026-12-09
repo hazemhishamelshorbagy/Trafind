@@ -3,15 +3,10 @@
  * Why: Repairs gaps caused by worker downtime or a dropped live-WebSocket connection.
  */
 import { findLatest } from "@trafind/database";
+import { intervalDurationMs, toStoredInterval } from "@trafind/trading-core";
 import { collectAndSaveHistoricalData } from "./historical-data.service.js";
 import { BinanceInterval, BinanceMarketType } from "../types/market.types.js";
 
-
-const INTERVAL_DURATION: Record<BinanceInterval, number> = {
-  "1m": 60_000,
-  "5m": 300_000,
-  "1h": 3_600_000
-};
 
 interface RecoveryParams {
   symbol: string;
@@ -50,15 +45,9 @@ export async function recoverMissingCandles(
 ) {
   console.log("Starting data recovery...");
 
-  const dbInterval = {
-    "1m": "M1",
-    "5m": "M5",
-    "1h": "H1"
-  } as const;
-
   const latestCandle = await dependencies.findLatest(
     symbol,
-    dbInterval[interval],
+    toStoredInterval(interval),
     marketType
   );
 
@@ -69,7 +58,7 @@ export async function recoverMissingCandles(
 
   const startTime =
     latestCandle.openTime.getTime() +
-    INTERVAL_DURATION[interval];
+    intervalDurationMs(interval);
 
   const endTime = dependencies.now();
 

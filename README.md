@@ -42,7 +42,7 @@ research outputs, not evidence that the strategy is ready for live trading.
   `(symbol, marketType, interval, openTime)`
 - Historical, range, trailing-gap, and database-quality checks
 - Automatic startup repair and a periodic repair scheduler for Spot 1m and
-  Spot/Futures 1h data
+  Spot/Futures 15m, 1h, 4h, and 1d data
 - Graceful worker shutdown for `SIGINT` and `SIGTERM`
 - API health endpoint and database-backed market-candle queries
 - Candle price, range, wick, and volume features
@@ -57,11 +57,11 @@ research outputs, not evidence that the strategy is ready for live trading.
   five-minute cycle, filling signals at the next candle's open with fees and
   slippage
 - USDⓈ-M Futures paper accounts at 1x isolated margin, with estimated
-  liquidation and 8-hourly funding from Binance funding rates
+  liquidation and each contract's real Binance funding events (8h, 4h, or 1h)
 - A daily-loss limit that resets each UTC day and a persistent max-drawdown
   lock, with an API endpoint to re-arm a locked account
-- Paper trading stays disabled for a symbol while its initial 30-day history is
-  incomplete
+- Paper trading stays disabled for a symbol while its initial 1m (30 days) or 1h
+  (90 days) history is incomplete
 - Structured worker logs (JSON in production) and optional alerts to Telegram,
   Discord, Slack, or a generic webhook for startup failures, failed cycles,
   incomplete history, and paper risk-limit exits, liquidations, and drawdown
@@ -73,13 +73,13 @@ research outputs, not evidence that the strategy is ready for live trading.
 
 ### Current boundaries
 
-- The worker ingests Spot 1m and Spot/USDⓈ-M Futures 1h candles for each symbol
+- The worker ingests Spot 1m and Spot/USDⓈ-M Futures 15m, 1h, 4h, and 1d candles for each symbol
   in `TRADING_SYMBOLS` (default `SOLUSDT`, up to 10); it does not place exchange
   orders. The dashboard pages still show SOLUSDT only.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - Backtests replay the paper-trading engine, so fills, position sizing, stops,
   and daily-loss/drawdown exits match paper trading exactly. Backtests are
-  still Spot-only. The worker stores about two years of Futures funding rates
+  still Spot-only, on any stored timeframe; paper accounts trade 1h only. The worker stores about two years of Futures funding rates
   per symbol, but backtests do not replay them yet.
 - Simulated entries follow Binance's current quantity steps and minimum order
   sizes, which the worker refreshes daily. Entries that are too small are skipped.
@@ -464,7 +464,7 @@ Prisma stores market candles in the `candles` table.
 | `id` | Auto-incrementing database identifier |
 | `symbol` | Market symbol, for example `SOLUSDT` |
 | `marketType` | `SPOT` or `USD_M_FUTURES` |
-| `interval` | Prisma enum: `M1`, `M5`, or `H1` |
+| `interval` | Prisma enum: `M1`, `M5`, `M15`, `H1`, `H4`, or `D1` |
 | `openTime` | UTC candle opening timestamp |
 | `closeTime` | UTC candle closing timestamp |
 | `open`, `high`, `low`, `close` | Decimal OHLC prices |
@@ -486,7 +486,10 @@ Supported interval mappings:
 | --- | --- | --- |
 | `1m` | `M1` | 60 seconds |
 | `5m` | `M5` | 5 minutes |
+| `15m` | `M15` | 15 minutes |
 | `1h` | `H1` | 60 minutes |
+| `4h` | `H4` | 4 hours |
+| `1d` | `D1` | 24 hours |
 
 ## Worker functions
 
@@ -495,15 +498,18 @@ Supported interval mappings:
 [apps/worker/src/index.ts](apps/worker/src/index.ts) provides `startWorker()`
 and process-signal handling:
 
-- Verifies 30 days of `SOLUSDT` `1m` history at startup.
-- Verifies 30 days of `SOLUSDT` `1h` history for both Spot and USDⓈ-M Futures.
+- For each symbol, verifies 30 days of Spot `1m` and 90 days of Spot and
+  USDⓈ-M Futures `1h` history at startup.
 - Starts Spot 1m, Spot 1h, and USDⓈ-M Futures 1h WebSocket feeds.
 - Starts in degraded mode if missing candles remain after the initial repair
   attempt; paper trading stays disabled until the history is complete.
 - Starts a repair cycle every five minutes.
-- Checks and repairs the latest 24 hours of Spot 1m and Spot/Futures 1h data,
-  re-audits the full 30-day history daily (or every cycle while it is
+- Checks and repairs the latest candles of every timeframe (24 hours, or three
+  candles if longer), re-audits the full 1m and 1h history daily (or every cycle while it is
   incomplete), then processes active Spot and Futures paper accounts.
+- On a separate scheduler, so paper trading never waits for it, adds the newest
+  backtest-only candles and downloads and re-checks daily their full history: 90 days of 15m, 800 days of 4h, and 1,500 days of 1d. A failed
+  download is retried on the next cycle.
 - Stops the scheduler and disconnects Prisma when `SIGINT` or `SIGTERM` is
   received.
 
@@ -640,8 +646,8 @@ and return the latest indicator values:
 
 The underlying formulas live in
 `packages/trading-core/src/indicators/` and are separate from Prisma queries. This makes
-the formulas reusable and easier to test. The services map `1m`, `5m`, and
-`1h` to the database's `M1`, `M5`, and `H1` interval names.
+the formulas reusable and easier to test. Timeframe names and lengths are
+defined once in `packages/trading-core/src/config/candle-intervals.ts`.
 
 Manual indicator checks are available in
 `apps/worker/src/services/tests/` for market features, moving averages,
@@ -736,7 +742,7 @@ validates and defaults:
 
 - `symbol`: exactly `SOLUSDT`
 - `marketType`: `spot` or `usdm`; defaults to `spot`
-- `interval`: `1m`, `5m`, or `1h`; defaults to `1h`
+- `interval`: `1m`, `5m`, `15m`, `1h`, `4h`, or `1d`; defaults to `1h`
 - `limit`: integer from 1 to 1000; coerced from the query string; defaults to
   100
 
@@ -754,15 +760,17 @@ are logged and returned as HTTP 500.
 ```json
 {
   "symbol": "SOLUSDT",
+  "interval": "1h",
   "startTime": "2026-06-01T00:00:00Z",
   "endTimeExclusive": "2026-06-11T00:00:00Z",
   "initialCapital": 1000
 }
 ```
 
-The range is hour-aligned UTC, start-inclusive/end-exclusive, and limited to
-201 hours through 180 days. This includes 200 candles for EMA warm-up and a
-following candle on which the first signal can execute. The API rejects
+`interval` accepts the timeframes above and defaults to `1h`. Both times must be
+UTC open times of that timeframe; the end is exclusive. The range must hold 201
+to 20,000 candles. Up to 1,000 stored candles before the range warm up the
+indicators and are not traded. The API rejects
 incomplete candle ranges instead of backtesting across gaps. A successful
 response contains a persisted run ID,
 trade/equity details, performance metrics, and a fee/slippage-adjusted
@@ -772,7 +780,7 @@ buy-and-hold benchmark.
 - `GET /api/backtests/:id` returns a saved run and its full result.
 
 Each run is stored in the `backtest_runs` table. This endpoint runs
-synchronously and is bounded to 180 days; it does not place live orders.
+synchronously and is bounded to 20,000 candles; it does not place live orders.
 
 The API also includes:
 

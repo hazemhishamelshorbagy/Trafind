@@ -3,6 +3,7 @@ import type {
   Strategy,
   TradingSignal
 } from "./backtest.types.js";
+import { selectStrategyHistory } from "../paper/paper-trading.engine.js";
 
 interface BacktestResult {
   strategyName: string;
@@ -25,7 +26,7 @@ export function runBacktest({
   const signals: BacktestResult["signals"] = [];
 
   for (let i = 0; i < candles.length; i++) {
-    const availableCandles = candles.slice(0, i + 1);
+    const availableCandles = selectStrategyHistory(strategy, candles, i);
 
     const signal = strategy.analyze(availableCandles);
 

@@ -30,10 +30,13 @@ type RiskLimitReason =
   | typeof MAX_DRAWDOWN_LIMIT_REASON;
 
 const FUNDING_INTERVAL_MS = 8 * 60 * 60 * 1000;
+/** Binance pays funding on whole hours, so a longer candle could hide events. */
+const MAX_FUTURES_CANDLE_MS = 60 * 60 * 1000;
 
 /**
- * True only at exactly 00:00, 08:00, and 16:00 UTC, so funding is charged once
- * per window on any candle interval. Callers use it to know when to supply a rate.
+ * True at exactly 00:00, 08:00, and 16:00 UTC, when every contract pays funding
+ * and a rate is therefore mandatory. Contracts that pay more often also have a
+ * rate at other times; the engine charges funding whenever it is given one.
  */
 export function isFundingTime(time: Date): boolean {
   return time.getTime() % FUNDING_INTERVAL_MS === 0;
@@ -317,11 +320,35 @@ function validateCandle(candle: Candle): void {
   }
 }
 
+/** How many candles a strategy needs loaded to see its full history. */
+export function getStrategyHistoryLength(
+  strategy: Pick<Strategy, "minimumCandles" | "lookbackCandles">,
+): number {
+  return strategy.lookbackCandles ?? strategy.minimumCandles;
+}
+
+/** The candles a strategy may see when candles[endIndex] has just closed. */
+export function selectStrategyHistory(
+  strategy: Strategy,
+  candles: Candle[],
+  endIndex: number = candles.length - 1,
+): Candle[] {
+  const { lookbackCandles } = strategy;
+  if (lookbackCandles === undefined) {
+    return candles.slice(0, endIndex + 1);
+  }
+  if (!Number.isInteger(lookbackCandles) || lookbackCandles < strategy.minimumCandles) {
+    throw new Error("lookbackCandles must be an integer of at least minimumCandles");
+  }
+  return candles.slice(Math.max(0, endIndex + 1 - lookbackCandles), endIndex + 1);
+}
+
 export function processPaperCandle(
   account: PaperAccountState,
   history: Candle[],
   candle: Candle,
   strategy: Strategy,
+  /** Rate of the funding event at exactly this candle's open, if there was one. */
   fundingRate?: number,
   allowStrategyActions = true,
   risk: PaperRiskConfig = DEFAULT_PAPER_RISK_CONFIG,
@@ -336,6 +363,12 @@ export function processPaperCandle(
   }
 
   validateCandle(candle);
+  if (
+    account.marketType === "USD_M_FUTURES" &&
+    candle.closeTime.getTime() - candle.openTime.getTime() > MAX_FUTURES_CANDLE_MS
+  ) {
+    throw new Error("Futures accounts need candles of one hour or less to charge funding");
+  }
   validatePaperRiskConfig(risk);
   if (rules) {
     validateSymbolRules(rules);
@@ -360,7 +393,7 @@ export function processPaperCandle(
   if (
     next.marketType === "USD_M_FUTURES" &&
     next.assetQuantity > 0 &&
-    isFundingTime(candle.openTime)
+    (fundingRate !== undefined || isFundingTime(candle.openTime))
   ) {
     if (fundingRate === undefined || !Number.isFinite(fundingRate)) {
       throw new Error("A valid Binance funding rate is required");
@@ -537,7 +570,7 @@ export function processPaperCandle(
   }
 
   const signal = allowStrategyActions
-    ? strategy.analyze(history)
+    ? strategy.analyze(selectStrategyHistory(strategy, history))
     : { action: "HOLD" as const, reason: "Account paused" };
   if (signal.action !== "HOLD") {
     if (signal.action === "SELL" && next.assetQuantity === 0) {

@@ -5,7 +5,8 @@
 import {
   getKlines, 
 } from "../clients/binance.client.js";
-import { BinanceKline, HistoricalDataParams, INTERVAL_DURATION } from "../types/market.types.js";
+import { intervalDurationMs } from "@trafind/trading-core";
+import { BinanceKline, HistoricalDataParams } from "../types/market.types.js";
 
 
 
@@ -37,7 +38,7 @@ export async function* collectHistoricalKlines({
     const lastCandle = batch[batch.length - 1];
 
     const nextStartTime =
-      lastCandle[0] + INTERVAL_DURATION[interval];
+      lastCandle[0] + intervalDurationMs(interval);
 
     if (nextStartTime <= currentStartTime) {
       throw new Error("Historical collector failed to advance");

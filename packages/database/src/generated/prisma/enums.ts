@@ -12,7 +12,10 @@
 export const CandleInterval = {
   M1: 'M1',
   M5: 'M5',
-  H1: 'H1'
+  M15: 'M15',
+  H1: 'H1',
+  H4: 'H4',
+  D1: 'D1'
 } as const
 
 export type CandleInterval = (typeof CandleInterval)[keyof typeof CandleInterval]

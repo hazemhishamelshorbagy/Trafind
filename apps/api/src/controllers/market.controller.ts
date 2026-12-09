@@ -4,13 +4,8 @@
  */
 import type { RequestHandler } from "express";
 import { findLatestCandles } from "@trafind/database";
+import { toStoredInterval } from "@trafind/trading-core";
 import { candlesQuerySchema } from "../schemas/validation-schema.js";
-
-const databaseIntervals = {
-  "1m": "M1",
-  "5m": "M5",
-  "1h": "H1"
-} as const;
 
 export const getCandles: RequestHandler = async (req, res, next) => {
   const result = candlesQuerySchema.safeParse(req.query);
@@ -35,7 +30,7 @@ export const getCandles: RequestHandler = async (req, res, next) => {
   try {
     const candles = await findLatestCandles(
       symbol,
-      databaseIntervals[interval],
+      toStoredInterval(interval),
       limit,
       databaseMarketType
     );

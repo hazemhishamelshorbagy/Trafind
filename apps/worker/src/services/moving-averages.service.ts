@@ -3,19 +3,12 @@
  * Why: Exposes SMA and EMA values to worker and API callers.
  */
 import { findLatestCandles } from "@trafind/database";
-import { calculateEMA, calculateSMA } from "@trafind/trading-core";
-
-type MarketInterval = "1m" | "5m" | "1h";
-
-const INTERVAL_MAP = {
-  "1m": "M1",
-  "5m": "M5",
-  "1h": "H1"
-} as const;
+import { calculateEMA, calculateSMA, toStoredInterval } from "@trafind/trading-core";
+import type { CandleIntervalName } from "@trafind/trading-core";
 
 export async function getMovingAverages(
   symbol: string,
-  interval: MarketInterval,
+  interval: CandleIntervalName,
   periods: number[]
 ) {
   if (
@@ -31,7 +24,7 @@ export async function getMovingAverages(
 
   const candles = await findLatestCandles(
     symbol,
-    INTERVAL_MAP[interval],
+    toStoredInterval(interval),
     maxPeriod
   );
 

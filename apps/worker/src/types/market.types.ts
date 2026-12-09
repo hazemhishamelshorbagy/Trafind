@@ -2,7 +2,9 @@
  * What: Defines shared Binance REST, WebSocket, interval, and mapped-candle types.
  * Why: Gives ingestion code a consistent, typed contract for external market data.
  */
-export type BinanceInterval = "1m" | "5m" | "1h";
+import type { CandleIntervalName } from "@trafind/trading-core";
+
+export type BinanceInterval = CandleIntervalName;
 export type BinanceMarketType = "SPOT" | "USD_M_FUTURES";
 
 export type BinanceKline = [
@@ -31,7 +33,7 @@ export interface GetKlinesParams {
 
 export type MappedCandle= {
   symbol: string;
-  interval: "1m" | "5m" | "1h";
+  interval: BinanceInterval;
 
   openTime: Date;
   closeTime: Date;
@@ -55,11 +57,6 @@ export interface HistoricalDataParams {
   endTime: number;
 }
 
-export const INTERVAL_DURATION: Record<BinanceInterval, number> = {
-  "1m": 60_000,
-  "5m": 300_000,
-  "1h": 3_600_000
-};
 export interface BinanceWebSocketMessage {
   e: string;
   s: string;
@@ -67,7 +64,7 @@ export interface BinanceWebSocketMessage {
     t: number;
     T: number;
     s: string;
-    i: "1m" | "5m" | "1h";
+    i: BinanceInterval;
     o: string;
     c: string;
     h: string;

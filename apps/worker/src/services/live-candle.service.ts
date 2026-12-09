@@ -14,14 +14,9 @@ import {
 } from "../validators/candle.validator.js";
 
 import { saveMany } from "@trafind/database";
+import { toStoredInterval } from "@trafind/trading-core";
 import { BinanceMarketType } from "../types/market.types.js";
 import { processActivePaperAccounts } from "../paper-trading/paper-trading.service.js";
-
-const INTERVAL_MAP = {
-  "1m": "M1",
-  "5m": "M5",
-  "1h": "H1"
-} as const;
 
 export async function processLiveCandle(
   message: BinanceWebSocketMessage,
@@ -45,7 +40,7 @@ export async function processLiveCandle(
 
   const databaseCandle = {
     ...candle,
-    interval: INTERVAL_MAP[candle.interval],
+    interval: toStoredInterval(candle.interval),
     marketType
   };
 

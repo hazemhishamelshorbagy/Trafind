@@ -275,6 +275,12 @@ select {
 
 /* News */
 
+.evidence-title {
+  margin: 18px 0 8px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
 .headlines {
   display: grid;
   gap: 14px;

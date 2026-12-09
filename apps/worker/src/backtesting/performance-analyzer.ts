@@ -48,10 +48,12 @@ export function analyzePerformance({
       .reduce((sum, trade) => sum + trade.pnl, 0)
   );
 
+  // With no losing trades the ratio is unbounded; report null so the value
+  // stays JSON-safe when backtest results are stored and served.
   const profitFactor =
     grossLoss === 0
       ? grossProfit > 0
-        ? Infinity
+        ? null
         : 0
       : grossProfit / grossLoss;
 

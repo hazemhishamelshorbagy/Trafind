@@ -1,12 +1,16 @@
 export type ExitReason =
   | "STOP_LOSS"
   | "STRATEGY_EXIT"
+  | "DAILY_LOSS_LIMIT"
+  | "MAX_DRAWDOWN_LIMIT"
+  | "LIQUIDATION"
   | "END_OF_BACKTEST";
 
 export interface ClosedTrade {
   entryPrice: number;
   exitPrice: number;
   quantity: number;
+  /** Net of entry and exit fees; slippage is already in the prices. */
   pnl: number;
   entryTime: Date;
   exitTime: Date;

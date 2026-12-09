@@ -21,9 +21,6 @@ export * from "./backtesting/buy-and-hold-benchmark.js";
 export * from "./backtesting/execution-simulator.js";
 export * from "./backtesting/performance.types.js";
 export * from "./backtesting/performance-analyzer.js";
-export * from "./backtesting/portfolio-simulator.js";
-export * from "./backtesting/trade-recorder.js";
-export * from "./backtesting/risk/risk-manager.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/strategy-registry.js";

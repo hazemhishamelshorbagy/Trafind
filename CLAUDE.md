@@ -10,7 +10,7 @@ Futures trading bot, gated by out-of-sample evidence before real money.
 
 | Path | Role |
 | --- | --- |
-| `packages/trading-core` | **Pure trading logic**: indicators, strategies, backtest engine, execution/portfolio simulators, risk manager, paper-trading engine and risk metrics. No database, network, or env access |
+| `packages/trading-core` | **Pure trading logic**: indicators, strategies, the trading engine (`paper/paper-trading.engine.ts`), the backtest replay of it, and risk metrics. No database, network, or env access |
 | `packages/database` | Prisma 7 schema, migrations, generated client (`src/generated/prisma`, committed), repositories |
 | `apps/worker` | Binance REST/WebSocket clients, gap repair, indicator services, historical loader, paper-trading service (persistence + scheduling) |
 | `apps/api` | Express 5 + Zod API, bearer auth, CORS allowlist, in-memory rate limit |
@@ -34,8 +34,10 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Costs always on.** Every simulated fill applies fee and slippage; Futures
   positions pay funding at 00/08/16 UTC.
 - **Stops that gap fill at the open**, not at the stop price.
-- **One code path.** Backtest, paper, and (future) live trading must share the
-  same strategy, risk, and fill logic. Don't fork a second implementation.
+- **One code path.** `processPaperCandle` is the only implementation of fills,
+  sizing, stops, and risk exits. `runBacktestEngine` replays it over history,
+  and future live trading must call it too. Never add fill or risk logic to
+  the backtest; `backtest-paper-parity.test.ts` guards this.
 - **Data readiness gates trading.** Paper trading stays disabled while the
   initial 30-day history has gaps.
 - Paper Futures accounts are 1x isolated margin; changing leverage requires

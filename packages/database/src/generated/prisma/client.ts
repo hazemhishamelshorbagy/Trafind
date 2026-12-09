@@ -47,6 +47,13 @@ export { Prisma }
  */
 export type Candle = Prisma.CandleModel
 /**
+ * Model FundingRate
+ * One USD-M Futures funding payment. fundingTime is Binance's timestamp rounded
+ * to the minute, because Binance reports it up to a few milliseconds late.
+ * Intervals differ by symbol and change over time, so none is stored.
+ */
+export type FundingRate = Prisma.FundingRateModel
+/**
  * Model BacktestRun
  * 
  */

@@ -5,7 +5,7 @@
  */
 import { Fragment, memo } from "react";
 import Link from "next/link";
-import { LogoMark } from "@/components/brand/logo";
+import { LogoMark, LogoShapes } from "@/components/brand/logo";
 import { useWalkers } from "@/hooks/use-walkers";
 import { TEAM, type Briefing, type TeamMember, type TeamMemberId } from "@/lib/team";
 import { Box, Panel, project, shade, toPath, UNIT } from "./iso";
@@ -53,6 +53,27 @@ function WallSign() {
       <rect width="64" height="64" rx="10" fill="#12303f" />
       <g transform="translate(8 8) scale(0.75)">
         <LogoMark visor={WHITE} eyes="#12303f" candle="#7be3d0" />
+      </g>
+    </g>
+  );
+}
+
+/** The full logo, standing on top of the left wall where nothing covers it. */
+function RoofSign() {
+  const start = 10.6;
+  const length = 6.6;
+  const bottom = WALL + 0.35;
+  const scale = (length * UNIT) / 243;
+  const [x, y] = project([-0.12, start, bottom + (64 * scale) / UNIT]);
+  return (
+    <g>
+      {[0.8, 2.6, 4.4, 6.2].map((along) => {
+        const [px, top] = project([-0.12, start - along, bottom + 0.3]);
+        const [, foot] = project([-0.12, start - along, WALL]);
+        return <path key={along} d={`M${px} ${top}V${foot}`} stroke="#8a979f" strokeWidth="3" />;
+      })}
+      <g transform={`matrix(${scale} ${-scale / 2} 0 ${scale} ${x} ${y})`}>
+        <LogoShapes />
       </g>
     </g>
   );
@@ -196,6 +217,7 @@ function Room() {
       <Window plane="left" from={8.3} to={10.2} />
       <Window plane="right" from={2.9} to={4.7} />
       <WallSign />
+      <RoofSign />
       <WallChart />
       <Whiteboard />
       <Shelves />

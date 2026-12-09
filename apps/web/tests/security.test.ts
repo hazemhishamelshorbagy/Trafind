@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { parseDashboardServerConfig } from "../src/lib/server/dashboard-config-core";
 import { handleDashboardBffRequest } from "../src/lib/server/dashboard-bff-core";
 import {

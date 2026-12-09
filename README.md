@@ -76,10 +76,8 @@ research outputs, not evidence that the strategy is ready for live trading.
 - Live trading is not implemented.
 - Rate limits in the API and dashboard are in-memory, so they hold only for a
   single-instance deployment.
-- There is no configured end-to-end test runner yet. `pnpm --filter
-  @trafind/worker test` chains a set of `tsx` scripts, and the API has a
-  `node --test` security suite; other files under `tests` directories are
-  manual TypeScript test scripts.
+- Offline tests run with Vitest (`pnpm test`) and in CI. Tests that need a real
+  database or Binance remain manual `test-*.ts` scripts.
 
 ## Workspace
 
@@ -870,25 +868,32 @@ pnpm exec turbo build
 pnpm exec turbo dev
 ```
 
-## Manual worker tests
+## Tests
 
-The worker contains manual scripts under `apps/worker/src/clients/tests`,
-`apps/worker/src/services/tests`, and `apps/worker/src/utils/tests`. They cover
-BINANCE REST/collector behavior, database and range quality, repair/recovery,
-WebSocket behavior, retry behavior, and the market features, moving averages,
-historical volatility, ATR, and MACD indicators. They are TypeScript files
-intended for direct execution or future test-runner integration. Only the
-offline subset listed in the worker's `test` script runs through
-`pnpm --filter @trafind/worker test`; the rest should not be treated as an
-automated suite.
+```sh
+pnpm build       # shared packages first
+pnpm typecheck   # sources and tests
+pnpm test        # all offline Vitest suites: trading-core, worker, api, web
+```
 
-The EMA Trend Pullback strategy has an offline unit script and a database-backed
-six-month H1 backtest:
+CI (`.github/workflows/ci.yml`) runs the same steps on every push and pull
+request.
+
+### Manual scripts
+
+Scripts named `test-*.ts` under `apps/worker/src/**/tests` and
+`packages/database/src` need a real PostgreSQL database with synced candles or
+live Binance access, so they are not part of `pnpm test`. They cover Binance
+REST/collector behavior, database and range quality, repair, WebSocket
+behavior, and the database-backed indicator services. Run them with
+`pnpm exec tsx --env-file=packages/database/.env <path>`.
+
+The EMA Trend Pullback strategy has offline Vitest coverage
+(`packages/trading-core/tests/ema-trend-pullback.test.ts` and
+`cost-adjusted-risk.test.ts`) and a database-backed six-month H1 backtest:
 
 ```powershell
-pnpm exec tsx packages/trading-core/tests/test-ema-trend-pullback.unit.ts
-pnpm exec tsx packages/trading-core/tests/test-cost-adjusted-risk.ts
-pnpm exec tsx apps/worker/src/backtesting/tests/test-ema-trend-pullback.strategy.ts
+pnpm exec tsx --env-file=packages/database/.env apps/worker/src/backtesting/tests/test-ema-trend-pullback.strategy.ts
 ```
 
 The integration script requires `DATABASE_URL` in

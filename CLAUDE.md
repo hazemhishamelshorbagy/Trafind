@@ -10,14 +10,16 @@ Futures trading bot, gated by out-of-sample evidence before real money.
 
 | Path | Role |
 | --- | --- |
+| `packages/trading-core` | **Pure trading logic**: indicators, strategies, backtest engine, execution/portfolio simulators, risk manager, paper-trading engine and risk metrics. No database, network, or env access |
 | `packages/database` | Prisma 7 schema, migrations, generated client (`src/generated/prisma`, committed), repositories |
-| `apps/worker` | Binance REST/WebSocket clients, gap repair, indicators (`src/quantative`), backtesting, paper trading, scheduler |
+| `apps/worker` | Binance REST/WebSocket clients, gap repair, indicator services, historical loader, paper-trading service (persistence + scheduling) |
 | `apps/api` | Express 5 + Zod API, bearer auth, CORS allowlist, in-memory rate limit |
 | `apps/web` | Next.js 16 dashboard, password login, server-side proxy (BFF) to the API |
 
-Build order matters: `database` → `worker` → `api`. The API imports backtesting
-code from `@trafind/worker/backtesting/*`, which resolves to the worker's
-`dist/`, so build the worker before running or typechecking the API.
+`trading-core` and `database` are consumed through their compiled `dist/`, so
+run `pnpm build` (Turbo orders it) before running or typechecking the apps.
+Anything that decides a trade belongs in `trading-core`. Keep I/O out of it so
+backtest, paper, and live trading call the same functions.
 
 Use pnpm only (root `pnpm-lock.yaml`). Do not add `package-lock.json` or nested
 lockfiles/workspace files.
@@ -48,10 +50,10 @@ See the `run-tests` and `db-migration` skills in `.claude/skills/` for details.
 ```sh
 pnpm install
 pnpm --filter @trafind/database generate
-pnpm --filter @trafind/database build
-pnpm --filter @trafind/worker build
-pnpm --filter @trafind/worker test          # offline worker suite
-pnpm --filter @trafind/api test:security    # node --test
+pnpm build          # turbo: database, trading-core, worker, api, web
+pnpm typecheck      # sources and tests
+pnpm test           # all Vitest projects (offline)
+pnpm lint
 pnpm --filter @trafind/api dev
 pnpm --filter @trafind/worker dev
 pnpm --filter @trafind/web dev

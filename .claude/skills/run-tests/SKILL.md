@@ -1,47 +1,53 @@
 ---
 name: run-tests
-description: How to run Trafind's tests and checks - which scripts are offline, which need PostgreSQL or Binance network access, required env vars, and build order. Use before running, adding, or reporting on any test in this repo.
+description: How to run Trafind's tests and checks - the Vitest suites, typecheck, CI, and which manual scripts need PostgreSQL or Binance network access. Use before running, adding, or reporting on any test in this repo.
 ---
 
 # Running Trafind tests
 
-There is no single test runner yet. Tests are a mix of `node --test` suites and
-standalone `tsx` scripts that assert and exit non-zero on failure.
+Automated tests run with **Vitest** from the repo root. Tests that need a real
+database or Binance are manual `test-*.ts` scripts run with `tsx`.
 
 ## 1. Prerequisites
 
 1. `pnpm install` at the repo root.
 2. `pnpm --filter @trafind/database generate` (Prisma client).
-3. Build in order when anything imports across packages:
-   `pnpm --filter @trafind/database build`, then
-   `pnpm --filter @trafind/worker build`. The API imports the worker's `dist/`.
+3. Build the shared packages before tests or typechecks that import them:
+   `pnpm build` (Turbo builds `database` and `trading-core` first).
 4. `DATABASE_URL` must be **defined** for any file that imports
    `@trafind/database`: `packages/database/src/client.ts` throws at import
-   otherwise. Offline tests that stub Prisma delegates still need it set; a
-   placeholder such as `postgresql://user:pass@localhost:5432/none` is enough
-   for them. Never print the real value.
+   otherwise. The Vitest config sets a placeholder for the worker and api
+   projects. That placeholder also guarantees offline tests never reach a real
+   database. For manual scripts, pass `--env-file=packages/database/.env`.
+   Never print the real value.
 
-## 2. Offline suites (run these by default)
+## 2. Automated suites (run these by default)
 
-| Command | Covers |
+| Command | Runs |
 | --- | --- |
-| `pnpm --filter @trafind/worker test` | Strategy unit, data readiness, paper engine, paper catch-up and persistence (Prisma stubbed), Binance URL builders, data recovery, WebSocket reconnect (local `ws` server) |
-| `pnpm --filter @trafind/api test:security` | CORS, bearer auth, rate limit, env validation |
-| `pnpm exec tsx --test apps/api/src/tests/paper-trading-metrics.test.ts` | Paper account metric projections |
-| `pnpm exec tsx --test apps/web/tests/security.test.ts` | Dashboard config, sessions, BFF route allowlist |
+| `pnpm test` | Every Vitest project: `trading-core`, `worker`, `api`, `web` |
+| `pnpm --filter @trafind/<pkg> test` | One project (`trading-core`, `worker`, `api`) |
+| `pnpm typecheck` | `tsc` over sources **and** tests (Vitest does not typecheck) |
+| `pnpm lint` | ESLint for `apps/web` |
 
-Other offline `tsx` scripts (no DB, no network):
-`apps/worker/src/backtesting/tests/` `test-backtest-engine`,
-`test-buy-and-hold-benchmark`, `test-cost-adjusted-risk`, `test-execution`,
-`test-performance-analyzer`, `test-performance-json`, `test-portfolio`,
-`test-risk-manager`; `packages/trading-core/tests/test-bollinger.ts`;
-`apps/worker/src/utils/tests/test-retry.ts`. Run each with
-`pnpm exec tsx <path>`.
+- Vitest picks up `*.test.ts` only: `packages/trading-core/tests/`,
+  `apps/worker/src/**`, `apps/api/src/**`, `apps/web/tests/`. Config:
+  `vitest.config.ts`.
+- New pure-logic tests go in `packages/trading-core/tests/` and must assert
+  something. Don't write tests that only `console.log`.
+- Worker tests stub Prisma delegates with `Object.defineProperty` and restore
+  them at the end. Follow that pattern instead of touching a database.
+- `apps/worker/src/clients/tests/binance-recovery.test.ts` runs a local `ws`
+  server, not Binance.
 
-## 3. Tests that need PostgreSQL with real candles
+Remaining offline manual scripts:
+`apps/worker/src/backtesting/tests/test-backtest-engine.ts` and
+`apps/worker/src/utils/tests/test-retry.ts` (`pnpm exec tsx <path>`).
 
-Run only with a real `packages/database/.env` and synced data. Prefer
-`--env-file=packages/database/.env`.
+## 3. Manual scripts that need PostgreSQL with real candles
+
+Run only with a real `packages/database/.env` and synced data, using
+`pnpm exec tsx --env-file=packages/database/.env <path>`.
 
 - `apps/worker/src/backtesting/tests/`: `test-backtest-runner`,
   `test-ema-trend-pullback.strategy` (needs 4,320 contiguous SOLUSDT H1
@@ -55,23 +61,23 @@ Run only with a real `packages/database/.env` and synced data. Prefer
 These read, and some write, the configured database. Never point them at a
 production database without asking.
 
-## 4. Tests that call Binance
+## 4. Manual scripts that call Binance
 
 `apps/worker/src/clients/tests/test-binance.ts`, `test-collector.ts`, and
 `apps/worker/src/services/tests/test-websocket.ts` hit live Binance endpoints.
-They can fail from network, region blocks, or rate limits; report such failures
-as environmental, not as code bugs. Data-service scripts such as
+They can fail from network problems, region blocks, or rate limits. Report such
+failures as environmental, not as code bugs. Data-service scripts such as
 `test-data-repair`, `test-historical-service`, `test-trailing-gaps` and
-`test-data-quality` may also reach Binance or the DB; read the file first.
+`test-data-quality` may also reach Binance or the DB, so read the file first.
 
-## 5. Typecheck and lint
+## 5. CI
 
-- `pnpm --filter @trafind/database build`, `pnpm --filter @trafind/worker build`,
-  `pnpm --filter @trafind/api build` (each runs `tsc`).
-- `pnpm --filter @trafind/web lint` and `pnpm --filter @trafind/web build`.
+`.github/workflows/ci.yml` runs install → generate → build → typecheck → test
+→ lint on every push and pull request. Keep it green, and don't skip a failing
+step.
 
 ## Reporting
 
-Say which group you ran (offline / DB / network), paste the failing assertion,
-and name anything you skipped and why. Do not describe a DB or network test as
-passing if it was skipped.
+Say which group you ran (automated / DB / network), paste the failing
+assertion, and name anything you skipped and why. Do not describe a DB or
+network script as passing if it was skipped.

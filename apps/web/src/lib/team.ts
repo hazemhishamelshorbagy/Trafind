@@ -264,6 +264,22 @@ export const TRUST_TEXT: Record<TrustLevel, { label: string; meaning: string }> 
   },
 };
 
+const hasStrongEvidence = ({ trust }: Headline) =>
+  trust.level === "official" || trust.level === "several";
+
+/** What the analyst shows for a coin. Each part lists the coin's own news before the market's. */
+export function newsForCoin(headlines: readonly Headline[], symbol: string) {
+  const about = [
+    ...headlines.filter(({ symbols }) => symbols.includes(symbol)),
+    ...headlines.filter(({ symbols }) => symbols.length === 0),
+  ];
+  return {
+    strong: about.filter(hasStrongEvidence),
+    unconfirmed: about.filter(({ trust }) => trust.level === "unconfirmed"),
+    leftOut: about.filter(({ trust }) => trust.level === "careful").length,
+  };
+}
+
 /** Each sentence follows the coin's name. None says why, or what comes next. */
 export const EVENT_TEXT: Record<MarketEvent, string> = {
   "big-rise": "rose at least 8% in 24 hours",
@@ -299,13 +315,18 @@ function briefMarket(market: MarketReport, news: OfficeFacts["news"], now: numbe
   if (unusual.length > 0) {
     const [first] = unusual;
     const headlines = news
-      ? recentHeadlines(news, now).filter(({ symbols }) => symbols.includes(first.symbol)).length
-      : 0;
+      ? recentHeadlines(news, now).filter(
+          ({ symbols, trust }) => symbols.includes(first.symbol) && trust.level !== "careful",
+        )
+      : [];
+    const strong = headlines.filter(hasStrongEvidence).length;
     return {
       mood: "warning",
       headline: `${plural(unusual.length, "coin")} unusual`,
       detail: `${first.name} ${EVENT_TEXT[first.events[0]]}${
-        headlines > 0 ? `. Nora has ${plural(headlines, "headline")} about it` : ""
+        headlines.length > 0
+          ? `. Nora has ${plural(headlines.length, "headline")} about it, ${strong || "none"} with strong evidence`
+          : ""
       }.${unusual.length > 1 ? ` Also look at ${unusual.slice(1).map(({ name }) => name).join(", ")}.` : ""}`,
     };
   }

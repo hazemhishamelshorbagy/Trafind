@@ -7,9 +7,9 @@ import { niceTicks } from "../src/components/charts/time-chart";
 import { availablePeriods, BACKTEST_INTERVALS, backtestRange } from "../src/lib/backtest-range";
 import { formatMoneyChange, formatPercent } from "../src/lib/format";
 import { handleDashboardBffRequest } from "../src/lib/server/dashboard-bff-core";
-import { briefTeam, EXPECTED_SERIES, type OfficeFacts } from "../src/lib/team";
+import { briefTeam, EXPECTED_SERIES, newsForCoin, type OfficeFacts } from "../src/lib/team";
 import { thinCurve } from "../src/lib/thin-curve";
-import type { CoinReport, DataStatus, MarketReport, News, PaperAccount } from "../src/lib/types";
+import type { CoinReport, DataStatus, MarketReport, News, PaperAccount, TrustLevel } from "../src/lib/types";
 
 function dataStatus(change: Partial<DataStatus["series"][number]> = {}): DataStatus {
   const series = EXPECTED_SERIES.map((expected) => ({
@@ -128,10 +128,41 @@ describe("briefTeam", () => {
     const unusual = { ...facts, market: market({ events: ["big-fall"] }) };
     expect(briefTeam(unusual).markets).toMatchObject({
       mood: "warning",
-      detail: "SOL fell at least 8% in 24 hours. Nora has 1 headline about it.",
+      detail: "SOL fell at least 8% in 24 hours. Nora has 1 headline about it, none with strong evidence.",
     });
+    const level = (value: TrustLevel) => ({
+      ...unusual,
+      news: {
+        ...news,
+        headlines: news.headlines.map((item) => ({ ...item, trust: { ...item.trust, level: value } })),
+      },
+    });
+    expect(briefTeam(level("several")).markets.detail).toContain("1 headline about it, 1 with strong evidence.");
+    expect(briefTeam(level("careful")).markets.detail).toBe("SOL fell at least 8% in 24 hours.");
     // Without news, the market report still works.
     expect(briefTeam({ ...unusual, news: null }).markets.detail).toBe("SOL fell at least 8% in 24 hours.");
+  });
+
+  test("the analyst separates news by evidence and leaves out doubtful headlines", () => {
+    const item = (title: string, level: TrustLevel, symbols: string[]) => ({
+      ...news.headlines[0],
+      title,
+      symbols,
+      trust: { level, reason: "", supporters: [] },
+    });
+    const result = newsForCoin(
+      [
+        item("Market, official", "official", []),
+        item("SOL rumour", "careful", ["SOLUSDT"]),
+        item("SOL, several", "several", ["SOLUSDT"]),
+        item("BTC, several", "several", ["BTCUSDT"]),
+        item("SOL, unconfirmed", "unconfirmed", ["SOLUSDT"]),
+      ],
+      "SOLUSDT",
+    );
+    expect(result.strong.map(({ title }) => title)).toEqual(["SOL, several", "Market, official"]);
+    expect(result.unconfirmed.map(({ title }) => title)).toEqual(["SOL, unconfirmed"]);
+    expect(result.leftOut).toBe(1);
   });
 
   test("the analyst never presents old or missing prices as current", () => {

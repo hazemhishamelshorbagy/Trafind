@@ -40,6 +40,9 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
   the backtest; `backtest-paper-parity.test.ts` guards this.
 - **Data readiness gates trading.** Paper trading stays disabled while the
   initial 30-day history has gaps.
+- **Never assume an 8h funding schedule in stored data.** Intervals differ by
+  symbol and change over time; read events from `funding_rates`. The engine
+  still charges only at 00/08/16 UTC, so it is wrong for 4h and 1h contracts.
 - Paper Futures accounts are 1x isolated margin; changing leverage requires
   liquidation-math tests.
 - `docs/audit-correctness.md` records the current verified behavior; update it

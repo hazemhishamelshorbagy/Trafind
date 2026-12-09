@@ -10,6 +10,12 @@ export {
   findCandlesByTimeRange
 } from "./repositories/candle.repository.js";
 export {
+  saveFundingRates,
+  findLatestFundingRate,
+  findFundingRatesByTimeRange,
+  type SaveFundingRateInput
+} from "./repositories/funding-rate.repository.js";
+export {
   saveBacktestRun,
   findBacktestRun,
   findLatestBacktestRuns

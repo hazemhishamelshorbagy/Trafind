@@ -836,7 +836,17 @@ summary {
 
 @media (max-width: 640px) {
   .office-bar {
+    flex-wrap: wrap;
     gap: 8px;
+  }
+
+  .office-bar > a {
+    margin-right: auto;
+  }
+
+  .office-mode {
+    order: 1;
+    width: 100%;
   }
 
   .office {

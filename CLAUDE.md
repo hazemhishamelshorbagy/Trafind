@@ -33,6 +33,8 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
   `0..i` and executes at candle `i+1`'s open.
 - **Costs always on.** Every simulated fill applies fee and slippage; Futures
   positions pay every funding event that happened while they were open.
+- **Shorts are Futures only.** `assetQuantity` is negative while short. Only a signal
+  with a `stopLoss` opens a position, and one signal never closes and reverses.
 - **Stops that gap fill at the open**, not at the stop price.
 - **One code path.** `processPaperCandle` is the only implementation of fills,
   sizing, stops, and risk exits. `runBacktestEngine` replays it over history,
@@ -45,7 +47,8 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
   rounding and minimums; never let them block a stop or risk exit.
 - **Never assume an 8h funding schedule.** Intervals differ by symbol and change
   over time; pass the engine the rate of each real event. It refuses Futures
-  candles longer than 1h, which could hide events.
+  candles longer than 1h, which could hide events; longer backtests pass 1h
+  `executionCandles`.
 - **Never trust archive times.** Binance's open interest files were labelled five
   minutes early for months. Load them only through `restoreMeasurementTimes`, and
   accept gaps in open interest.

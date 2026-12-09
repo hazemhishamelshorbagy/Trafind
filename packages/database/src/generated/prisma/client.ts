@@ -54,6 +54,11 @@ export type Candle = Prisma.CandleModel
  */
 export type FundingRate = Prisma.FundingRateModel
 /**
+ * Model SymbolRules
+ * Binance's current market-order rules. Refreshed daily; no history is kept.
+ */
+export type SymbolRules = Prisma.SymbolRulesModel
+/**
  * Model BacktestRun
  * 
  */

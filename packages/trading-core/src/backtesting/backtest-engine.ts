@@ -23,6 +23,7 @@ import {
   DAILY_LOSS_LIMIT_REASON,
   MAX_DRAWDOWN_LIMIT_REASON,
 } from "../paper/risk-metrics.js";
+import type { SymbolRules } from "../paper/symbol-rules.js";
 
 const BACKTEST_ACCOUNT_ID = "backtest";
 export const END_OF_BACKTEST_REASON = "End of backtest";
@@ -31,6 +32,8 @@ interface BacktestEngineInput {
   candles: Candle[];
   strategy: Strategy;
   config: BacktestConfig;
+  /** Exchange order rules for entries; omit to size without rounding. */
+  rules?: SymbolRules | null;
 }
 
 export interface BacktestPortfolio {
@@ -51,6 +54,8 @@ export interface BacktestResult {
   performance: ReturnType<typeof analyzePerformance>;
   /** Raw engine fills, identical in shape to persisted paper trades. */
   fills: PaperTradeDraft[];
+  /** Entries skipped because the exchange's order rules would refuse them. */
+  rejectedEntries: number;
 }
 
 export function backtestRiskConfig(config: BacktestConfig): PaperRiskConfig {
@@ -139,6 +144,7 @@ export function runBacktestEngine({
   candles,
   strategy,
   config,
+  rules = null,
 }: BacktestEngineInput): BacktestResult {
   if (candles.length < 2) {
     throw new Error("At least two candles are required");
@@ -160,6 +166,7 @@ export function runBacktestEngine({
     { time: candles[0].openTime, equity: config.initialCapital },
   ];
   const fills: PaperTradeDraft[] = [];
+  let rejectedEntries = 0;
 
   for (let i = 0; i < candles.length; i++) {
     const candle = candles[i];
@@ -171,10 +178,14 @@ export function runBacktestEngine({
       undefined,
       true,
       risk,
+      rules,
     );
 
     state = { ...result.account, id: BACKTEST_ACCOUNT_ID, lastProcessedOpenTime: candle.openTime };
     fills.push(...result.trades);
+    if (result.rejectedEntry) {
+      rejectedEntries++;
+    }
     equityCurve.push({ time: candle.closeTime, equity: state.equity });
   }
 
@@ -202,5 +213,6 @@ export function runBacktestEngine({
       equityCurve,
     }),
     fills,
+    rejectedEntries,
   };
 }

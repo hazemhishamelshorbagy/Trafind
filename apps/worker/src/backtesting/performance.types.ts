@@ -32,6 +32,7 @@ export interface PerformanceReport {
   winRate: number;
   totalReturn: number;
   maxDrawdown: number;
-  profitFactor: number;
+  /** Gross profit / gross loss; null when there are winning trades but no losses. */
+  profitFactor: number | null;
   netProfit: number;
 }

@@ -16,6 +16,7 @@ import {
   isInitialHistoryComplete,
   setInitialHistoryComplete,
 } from "./services/data-readiness.service.js";
+import { createFundingRateSync } from "./services/funding-rate.service.js";
 import { getTradingSymbols } from "./config/trading-symbol.js";
 import { alerter, log } from "./observability/index.js";
 
@@ -27,6 +28,7 @@ const INITIAL_HISTORY_DAYS = 30;
 const FULL_HISTORY_AUDIT_INTERVAL = 24 * 60 * 60 * 1000;
 
 const SYMBOLS = getTradingSymbols();
+const syncFundingRates = createFundingRateSync();
 let stopScheduler: (() => Promise<void>) | undefined;
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
@@ -173,6 +175,63 @@ async function repairRecentHistory(symbol: string): Promise<void> {
   }
 }
 
+/**
+ * Stores funding history for every symbol. Failures only alert: candles and
+ * paper trading do not depend on this table, and the next cycle retries.
+ */
+async function syncFundingHistory(): Promise<void> {
+  for (const symbol of SYMBOLS) {
+    if (isShuttingDown) {
+      return;
+    }
+
+    try {
+      const result = await syncFundingRates(symbol);
+
+      if (result.saved > 0) {
+        log.info("Funding history saved", {
+          symbol,
+          mode: result.mode,
+          saved: result.saved,
+          stored: result.stored,
+          firstFundingTime: result.firstFundingTime,
+        });
+      }
+
+      if (result.stored === 0 || result.gaps.length > 0) {
+        await alerter.send({
+          key: `funding-incomplete:${symbol}`,
+          severity: "warning",
+          title: `${symbol} funding history is incomplete`,
+          details: {
+            symbol,
+            stored: result.stored,
+            gaps: result.gaps.length,
+            firstGapAfter: result.gaps[0]?.after,
+          },
+        });
+      } else if (
+        result.latestIntervalHours !== null &&
+        result.latestIntervalHours !== 8
+      ) {
+        await alerter.send({
+          key: `funding-interval:${symbol}`,
+          severity: "warning",
+          title: `${symbol} does not pay funding every 8 hours; paper Futures only charges it at 00, 08 and 16 UTC`,
+          details: { symbol, intervalHours: result.latestIntervalHours },
+        });
+      }
+    } catch (error) {
+      await alerter.send({
+        key: `funding-sync-failed:${symbol}`,
+        severity: "warning",
+        title: `${symbol} funding history sync failed`,
+        details: { symbol, error },
+      });
+    }
+  }
+}
+
 async function runScheduledTasks(): Promise<void> {
   for (const symbol of SYMBOLS) {
     await repairRecentHistory(symbol);
@@ -195,6 +254,9 @@ async function runScheduledTasks(): Promise<void> {
       errors.push(error);
     }
   }
+
+  // Last, so a slow history download never delays paper trading.
+  await syncFundingHistory();
 
   if (errors.length === 1) {
     throw errors[0];

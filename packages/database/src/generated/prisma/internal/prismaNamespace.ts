@@ -398,6 +398,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 
 export const ModelName = {
   Candle: 'Candle',
+  FundingRate: 'FundingRate',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
   PaperTrade: 'PaperTrade',
@@ -417,7 +418,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
+    modelProps: "candle" | "fundingRate" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -492,6 +493,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.CandleCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.CandleCountAggregateOutputType> | number
+        }
+      }
+    }
+    FundingRate: {
+      payload: Prisma.$FundingRatePayload<ExtArgs>
+      fields: Prisma.FundingRateFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FundingRateFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FundingRateFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>
+        }
+        findFirst: {
+          args: Prisma.FundingRateFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FundingRateFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>
+        }
+        findMany: {
+          args: Prisma.FundingRateFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>[]
+        }
+        create: {
+          args: Prisma.FundingRateCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>
+        }
+        createMany: {
+          args: Prisma.FundingRateCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FundingRateCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>[]
+        }
+        delete: {
+          args: Prisma.FundingRateDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>
+        }
+        update: {
+          args: Prisma.FundingRateUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>
+        }
+        deleteMany: {
+          args: Prisma.FundingRateDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FundingRateUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FundingRateUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>[]
+        }
+        upsert: {
+          args: Prisma.FundingRateUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FundingRatePayload>
+        }
+        aggregate: {
+          args: Prisma.FundingRateAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFundingRate>
+        }
+        groupBy: {
+          args: Prisma.FundingRateGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundingRateGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FundingRateCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FundingRateCountAggregateOutputType> | number
         }
       }
     }
@@ -852,6 +927,18 @@ export const CandleScalarFieldEnum = {
 export type CandleScalarFieldEnum = (typeof CandleScalarFieldEnum)[keyof typeof CandleScalarFieldEnum]
 
 
+export const FundingRateScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  fundingTime: 'fundingTime',
+  fundingRate: 'fundingRate',
+  markPrice: 'markPrice',
+  createdAt: 'createdAt'
+} as const
+
+export type FundingRateScalarFieldEnum = (typeof FundingRateScalarFieldEnum)[keyof typeof FundingRateScalarFieldEnum]
+
+
 export const BacktestRunScalarFieldEnum = {
   id: 'id',
   symbol: 'symbol',
@@ -966,6 +1053,14 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -973,14 +1068,6 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 
 
 
@@ -1329,6 +1416,7 @@ export interface PrismaClientOptionsWithAdapter extends PrismaClientBaseOptions 
 export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaClientOptionsWithAdapter
 export type GlobalOmitConfig = {
   candle?: Prisma.CandleOmit
+  fundingRate?: Prisma.FundingRateOmit
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit
   paperTrade?: Prisma.PaperTradeOmit

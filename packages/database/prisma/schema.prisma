@@ -68,6 +68,22 @@ model Candle {
   @@map("candles")
 }
 
+/// One USD-M Futures funding payment. fundingTime is Binance's timestamp rounded
+/// to the minute, because Binance reports it up to a few milliseconds late.
+/// Intervals differ by symbol and change over time, so none is stored.
+model FundingRate {
+  id          BigInt   @id @default(autoincrement())
+  symbol      String   @db.VarChar(20)
+  fundingTime DateTime @db.Timestamptz(3)
+  fundingRate Decimal  @db.Decimal(10, 8)
+  /// Null for old events where Binance did not record a mark price.
+  markPrice   Decimal? @db.Decimal(30, 12)
+  createdAt   DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([symbol, fundingTime])
+  @@map("funding_rates")
+}
+
 model BacktestRun {
   id               String         @id @default(uuid()) @db.Uuid
   symbol           String         @db.VarChar(20)

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { test } from "node:test";
+import { test } from "vitest";
 import { parseDashboardServerConfig } from "../src/lib/server/dashboard-config-core";
 import { handleDashboardBffRequest } from "../src/lib/server/dashboard-bff-core";
 import {
@@ -524,4 +524,28 @@ test("browser API client uses the same-origin BFF and normalizes failures", asyn
   } finally {
     globalThis.fetch = originalFetch;
   }
+});
+
+test("BFF forwards any well-formed symbol and leaves the allowlist to the API", async () => {
+  const upstreamUrls: string[] = [];
+  const fetcher: typeof fetch = async (input) => {
+    upstreamUrls.push(String(input));
+    return Response.json({ success: true, data: { candles: [] } });
+  };
+  const request = (symbol: string) =>
+    handleDashboardBffRequest(
+      new Request(`http://localhost:3000/api/dashboard/market/candles?symbol=${encodeURIComponent(symbol)}`),
+      ["market", "candles"],
+      { apiBaseUrl: "http://localhost:4000" },
+      () => true,
+      fetcher,
+    );
+
+  assert.equal((await request("BTCUSDT")).status, 200);
+  for (const malformed of ["", "solusdt", "SOL/USDT", "SOLUSDT&x=1", "A".repeat(21)]) {
+    assert.equal((await request(malformed)).status, 400, malformed);
+  }
+  assert.deepEqual(upstreamUrls, [
+    "http://localhost:4000/api/market/candles?symbol=BTCUSDT",
+  ]);
 });

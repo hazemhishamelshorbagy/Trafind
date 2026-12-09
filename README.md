@@ -1,8 +1,9 @@
 # Trafind
 
-Trafind is a TypeScript trading research backend. It collects and repairs
+Trafind is a TypeScript trading research platform. It collects and repairs
 Binance candles, stores Spot and USDⓈ-M Futures data separately in PostgreSQL,
-and exposes market-data and backtesting APIs.
+runs simulated paper-trading accounts, and exposes market-data, backtesting,
+and paper-trading APIs behind a password-protected Next.js dashboard.
 
 The completed pipeline currently covers:
 
@@ -20,9 +21,11 @@ The completed pipeline currently covers:
 - MACD and its signal and histogram
 - Historical volatility and percentage returns
 - EMA Trend Pullback backtesting, benchmark comparison, and persisted run history
+- Paper trading for Spot and USDⓈ-M Futures with persistent hard risk limits
+- API and dashboard authentication
 
-Paper trading is not implemented yet. Backtest results are research outputs,
-not evidence that the strategy is ready for live trading.
+Live trading is not implemented. Backtest and paper-trading results are
+research outputs, not evidence that the strategy is ready for live trading.
 
 ## Project status
 
@@ -50,25 +53,49 @@ not evidence that the strategy is ready for live trading.
 - Average True Range (ATR)
 - Moving Average Convergence Divergence (MACD)
 - Population-standard-deviation historical volatility
+- Paper-trading accounts that process closed H1 candles on the worker's
+  five-minute cycle, filling signals at the next candle's open with fees and
+  slippage
+- USDⓈ-M Futures paper accounts at 1x isolated margin, with estimated
+  liquidation and 8-hourly funding from Binance funding rates
+- A daily-loss limit that resets each UTC day and a persistent max-drawdown
+  lock, with an API endpoint to re-arm a locked account
+- Paper trading stays disabled for a symbol while its initial 30-day history is
+  incomplete
+- Structured worker logs (JSON in production) and optional alerts to Telegram,
+  Discord, Slack, or a generic webhook for startup failures, failed cycles,
+  incomplete history, and paper risk-limit exits, liquidations, and drawdown
+  locks
+- API bearer-token authentication (required in production), a CORS allowlist,
+  and per-IP rate limiting
+- Next.js dashboard with password login, signed session cookies, login rate
+  limiting, and a server-side proxy that allowlists API routes
 
 ### Current boundaries
 
-- The worker currently ingests SOLUSDT Spot 1m and Spot/USDⓈ-M Futures 1h
-  candles; it does not place exchange orders.
+- The worker ingests Spot 1m and Spot/USDⓈ-M Futures 1h candles for each symbol
+  in `TRADING_SYMBOLS` (default `SOLUSDT`, up to 10); it does not place exchange
+  orders. The dashboard pages still show SOLUSDT only.
 - The market-candle endpoint reads the selected market from PostgreSQL.
-- EMA Trend Pullback backtesting is Spot-only. Futures funding, margin, and
-  liquidation simulation are not part of the backtest engine yet.
-- Paper trading, authentication, and live trading are not implemented.
-- There is no configured end-to-end test runner yet. Source files under `tests`
-  directories are manual TypeScript test scripts.
+- Backtests replay the paper-trading engine, so fills, position sizing, stops,
+  and daily-loss/drawdown exits match paper trading exactly. Backtests are
+  still Spot-only because historical funding rates are not replayed yet.
+- Live trading is not implemented.
+- Rate limits in the API and dashboard are in-memory, so they hold only for a
+  single-instance deployment.
+- Offline tests run with Vitest (`pnpm test`) and in CI. Tests that need a real
+  database or Binance remain manual `test-*.ts` scripts.
 
 ## Workspace
 
 | Path | Purpose |
 | --- | --- |
-| `apps/api` | Express HTTP server, environment parsing, routes, middleware, and Zod validation |
-| `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, and worker startup |
-| `packages/database` | Prisma schema, PostgreSQL client, generated Prisma types, and candle repository |
+| `apps/api` | Express HTTP server, environment parsing, security middleware, routes, and Zod validation |
+| `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, paper-trading persistence, and worker startup |
+| `packages/trading-core` | Shared, dependency-free trading logic: indicators, strategies, and the trading engine; backtests replay the same engine that paper trading runs |
+| `apps/web` | Next.js dashboard with password login and a server-side proxy to the API |
+| `packages/database` | Prisma schema, PostgreSQL client, generated Prisma types, and candle, backtest, and paper-trading repositories |
+| `docs/audit-correctness.md` | Read-only correctness audit of backtest, execution, risk, and paper-trading logic |
 | `docs/cycle.md` | Planned research pipeline from raw candles to trading strategies |
 
 ## Market Data Infrastructure
@@ -141,7 +168,7 @@ traded?
 ### Market features
 
 The market-feature module in
-[apps/worker/src/quantative/market-features.ts](apps/worker/src/quantative/market-features.ts)
+[packages/trading-core/src/indicators/market-features.ts](packages/trading-core/src/indicators/market-features.ts)
 calculates a summary for one candle.
 
 #### Price change
@@ -205,7 +232,7 @@ close, and the low must be below or equal to both.
 ### Percentage returns
 
 The return module in
-[apps/worker/src/quantative/returns.ts](apps/worker/src/quantative/returns.ts)
+[packages/trading-core/src/indicators/returns.ts](packages/trading-core/src/indicators/returns.ts)
 compares every closing price with the close immediately before it.
 
 ```text
@@ -224,7 +251,7 @@ the position gained or lost relative to its previous value.
 ### Simple Moving Average (SMA)
 
 The SMA module in
-[apps/worker/src/quantative/moving-averages.ts](apps/worker/src/quantative/moving-averages.ts)
+[packages/trading-core/src/indicators/moving-averages.ts](packages/trading-core/src/indicators/moving-averages.ts)
 adds the closing prices inside a moving time window and divides by the window
 length.
 
@@ -262,7 +289,7 @@ produces a faster line. A larger period produces a slower, smoother line.
 ### Relative Strength Index (RSI)
 
 RSI in
-[apps/worker/src/quantative/rsi.ts](apps/worker/src/quantative/rsi.ts)
+[packages/trading-core/src/indicators/rsi.ts](packages/trading-core/src/indicators/rsi.ts)
 measures whether recent closing-price changes are mostly gains or mostly losses.
 It converts that balance into a number from 0 to 100.
 
@@ -302,7 +329,7 @@ Special cases are handled safely:
 
 ### Average True Range (ATR)
 
-ATR in [apps/worker/src/quantative/atr.ts](apps/worker/src/quantative/atr.ts)
+ATR in [packages/trading-core/src/indicators/atr.ts](packages/trading-core/src/indicators/atr.ts)
 measures how far price usually moves in one candle. It combines:
 
 1. The current candle's high minus low.
@@ -334,7 +361,7 @@ It is commonly useful for:
 
 ### Moving Average Convergence Divergence (MACD)
 
-MACD in [apps/worker/src/quantative/macd.ts](apps/worker/src/quantative/macd.ts)
+MACD in [packages/trading-core/src/indicators/macd.ts](packages/trading-core/src/indicators/macd.ts)
 compares a fast EMA with a slow EMA. The default values are 12, 26, and 9.
 
 ```text
@@ -366,7 +393,7 @@ likely to give false or late signals during sideways, noisy markets.
 ### Historical volatility
 
 Historical volatility in
-[apps/worker/src/quantative/volatility.ts](apps/worker/src/quantative/volatility.ts)
+[packages/trading-core/src/indicators/volatility.ts](packages/trading-core/src/indicators/volatility.ts)
 describes how spread out the return values were over the selected closing-price
 series.
 
@@ -419,10 +446,10 @@ market data quality, and a clearly defined risk rule.
 |---|---|---|
 | 1 | Market Data Infrastructure | 🟢 Completed |
 | 2 | Quantitative Foundation | 🟢 Completed |
-| 3 | Backtesting Engine | Pending |
-| 4 | Strategy Development | Pending |
-| 5 | Risk Management | Pending |
-| 6 | Paper Trading | Pending |
+| 3 | Backtesting Engine | 🟢 Completed |
+| 4 | Strategy Development | 🟡 In progress |
+| 5 | Risk Management | 🟡 In progress |
+| 6 | Paper Trading | 🟢 Completed |
 | 7 | Live Trading | Pending |
 
 ## Database model
@@ -468,9 +495,12 @@ and process-signal handling:
 - Verifies 30 days of `SOLUSDT` `1m` history at startup.
 - Verifies 30 days of `SOLUSDT` `1h` history for both Spot and USDⓈ-M Futures.
 - Starts Spot 1m, Spot 1h, and USDⓈ-M Futures 1h WebSocket feeds.
-- Throws if missing candles remain after the initial repair attempt.
+- Starts in degraded mode if missing candles remain after the initial repair
+  attempt; paper trading stays disabled until the history is complete.
 - Starts a repair cycle every five minutes.
-- Checks and repairs the latest 24 hours of Spot 1m and Spot/Futures 1h data.
+- Checks and repairs the latest 24 hours of Spot 1m and Spot/Futures 1h data,
+  re-audits the full 30-day history daily (or every cycle while it is
+  incomplete), then processes active Spot and Futures paper accounts.
 - Stops the scheduler and disconnects Prisma when `SIGINT` or `SIGTERM` is
   received.
 
@@ -606,7 +636,7 @@ and return the latest indicator values:
   MACD line, signal line, and histogram.
 
 The underlying formulas live in
-`apps/worker/src/quantative/` and are separate from Prisma queries. This makes
+`packages/trading-core/src/indicators/` and are separate from Prisma queries. This makes
 the formulas reusable and easier to test. The services map `1m`, `5m`, and
 `1h` to the database's `M1`, `M5`, and `H1` interval names.
 
@@ -792,10 +822,11 @@ The API also includes:
    pnpm --filter @trafind/database migrate:dev
    ```
 
-4. Build the worker package. The API imports the compiled backtesting modules:
+4. Build the shared packages. The API and worker import the compiled
+   database and trading-core packages:
 
    ```sh
-   pnpm --filter @trafind/worker build
+   pnpm exec turbo run build --filter=@trafind/api --filter=@trafind/worker
    ```
 
 5. Start the API:
@@ -818,6 +849,7 @@ The API reads `PORT` and defaults to `4000`. The database process reads
 ```sh
 # Build a package
 pnpm --filter @trafind/database build
+pnpm --filter @trafind/trading-core build
 pnpm --filter @trafind/worker build
 pnpm --filter @trafind/api build
 
@@ -843,24 +875,32 @@ pnpm exec turbo build
 pnpm exec turbo dev
 ```
 
-## Manual worker tests
+## Tests
 
-The worker contains manual scripts under `apps/worker/src/clients/tests`,
-`apps/worker/src/services/tests`, and `apps/worker/src/utils/tests`. They cover
-BINANCE REST/collector behavior, database and range quality, repair/recovery,
-WebSocket behavior, retry behavior, and the market features, moving averages,
-historical volatility, ATR, and MACD indicators. They are TypeScript files
-intended for direct execution or future test-runner integration; they are not
-exposed as workspace test scripts and should not be treated as an automated
-suite.
+```sh
+pnpm build       # shared packages first
+pnpm typecheck   # sources and tests
+pnpm test        # all offline Vitest suites: trading-core, worker, api, web
+```
 
-The EMA Trend Pullback strategy has an offline unit script and a database-backed
-six-month H1 backtest:
+CI (`.github/workflows/ci.yml`) runs the same steps on every push and pull
+request.
+
+### Manual scripts
+
+Scripts named `test-*.ts` under `apps/worker/src/**/tests` and
+`packages/database/src` need a real PostgreSQL database with synced candles or
+live Binance access, so they are not part of `pnpm test`. They cover Binance
+REST/collector behavior, database and range quality, repair, WebSocket
+behavior, and the database-backed indicator services. Run them with
+`pnpm exec tsx --env-file=packages/database/.env <path>`.
+
+The EMA Trend Pullback strategy has offline Vitest coverage
+(`packages/trading-core/tests/ema-trend-pullback.test.ts` and
+`cost-adjusted-risk.test.ts`) and a database-backed six-month H1 backtest:
 
 ```powershell
-pnpm exec tsx apps/worker/src/backtesting/tests/test-ema-trend-pullback.unit.ts
-pnpm exec tsx apps/worker/src/backtesting/tests/test-cost-adjusted-risk.ts
-pnpm exec tsx apps/worker/src/backtesting/tests/test-ema-trend-pullback.strategy.ts
+pnpm exec tsx --env-file=packages/database/.env apps/worker/src/backtesting/tests/test-ema-trend-pullback.strategy.ts
 ```
 
 The integration script requires `DATABASE_URL` in

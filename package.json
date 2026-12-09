@@ -14,18 +14,20 @@
   },
   "scripts": {
     "build": "turbo run build",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "typecheck": "tsc -p packages/trading-core/tsconfig.test.json && tsc -p apps/worker/tsconfig.test.json && tsc -p apps/api/tsconfig.test.json && tsc --noEmit -p apps/web/tsconfig.json",
+    "lint": "pnpm --filter @trafind/web lint",
     "generate": "prisma generate",
-    "migrate:dev": "prisma migrate dev",
-    "test": "turbo run test"
+    "migrate:dev": "prisma migrate dev"
   },
   "devDependencies": {
     "@types/node": "^26.6.6",
-    "@vitest/coverage-v8": "^3.2.7",
     "prisma": "7.10.1",
     "tsx": "^4.23.15",
     "turbo": "^2.11.13",
     "typescript": "^5.0.0",
-    "vitest": "^3.2.7"
+    "vitest": "^5.1.2"
   },
   "dependencies": {
     "@prisma/adapter-pg": "7.10.1",

@@ -3,21 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "exports": {
-    "./backtesting/*": {
-      "types": "./dist/backtesting/*.d.ts",
-      "import": "./dist/backtesting/*.js"
-    }
-  },
   "scripts": {
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "test": "vitest run",
-    "test:legacy": "tsx src/backtesting/tests/test-ema-trend-pullback.unit.ts && tsx src/services/tests/test-data-readiness.ts && tsx src/paper-trading/tests/test-paper-trading.engine.ts && tsx src/paper-trading/tests/test-paper-trading.catchup.ts && tsx src/paper-trading/tests/test-paper-trading.persistence.ts && tsx src/clients/tests/test-binance-market-endpoints.ts && tsx src/services/tests/test-data-recovery.unit.ts && tsx src/clients/tests/test-binance-recovery.ts"
+    "test": "vitest run --root ../.. --project worker"
   },
   "dependencies": {
     "@trafind/database": "workspace:*",
+    "@trafind/trading-core": "workspace:*",
     "ws": "^8.23.0"
   },
   "devDependencies": {

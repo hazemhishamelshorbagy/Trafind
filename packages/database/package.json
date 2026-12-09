@@ -9,17 +9,12 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./paper-trading-metrics": {
-      "types": "./dist/paper-trading-metrics.d.ts",
-      "import": "./dist/paper-trading-metrics.js"
     }
   },
   "scripts": {
     "build": "tsc -p ./tsconfig.json",
     "generate": "prisma generate",
-    "migrate:dev": "prisma migrate dev",
-    "test": "vitest run"
+    "migrate:dev": "prisma migrate dev"
   },
   "devDependencies": {
     "prisma": "7.10.1"

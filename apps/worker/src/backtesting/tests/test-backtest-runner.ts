@@ -1,6 +1,6 @@
 import { prisma } from "@trafind/database";
-import { Strategy } from "../backtest.types.js";
-import { runBacktest } from "../backtest-runner.js";
+import { Strategy } from "@trafind/trading-core";
+import { runBacktest } from "@trafind/trading-core";
 import { loadHistoricalData } from "../historical-data-loader.js";
 
 const testStrategy: Strategy = {

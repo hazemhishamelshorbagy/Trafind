@@ -105,7 +105,7 @@ export interface Candle {
 }
 
 export interface CandleQuery {
-  symbol: "SOLUSDT";
+  symbol: string;
   marketType?: "spot" | "usdm";
   interval?: "1m" | "5m" | "1h";
   limit?: number;

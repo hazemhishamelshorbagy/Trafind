@@ -7,12 +7,17 @@ import type {
   BacktestSummary,
   CandleSeriesStatus,
   DataStatus,
+  Headline,
+  MarketEvent,
+  MarketReport,
+  News,
   PaperAccount,
 } from "./types";
 import { formatMoney, formatPercent } from "./format";
 
 export type TeamMemberId =
   | "data"
+  | "news"
   | "markets"
   | "research"
   | "trading"
@@ -37,10 +42,17 @@ export const TEAM: readonly TeamMember[] = [
     color: "#2f7fb8",
   },
   {
+    id: "news",
+    name: "Nora",
+    role: "News reader",
+    duty: "Collects crypto headlines and hands them to Mira.",
+    color: "#c65a94",
+  },
+  {
     id: "markets",
     name: "Mira",
     role: "Market analyst",
-    duty: "Watches prices on every coin and timeframe.",
+    duty: "Describes what each coin is doing, next to Nora's headlines.",
     color: "#d9822b",
   },
   {
@@ -100,8 +112,10 @@ export interface OfficeFacts {
   data: DataStatus | null | undefined;
   accounts: PaperAccount[] | null | undefined;
   backtests: BacktestSummary[] | null | undefined;
-  /** 24-hour change of the first configured coin. */
-  market: { symbol: string; changePercent: number } | null | undefined;
+  market: MarketReport | null | undefined;
+  news: News | null | undefined;
+  /** Current time in milliseconds, to notice reports that are too old. */
+  now: number;
 }
 
 const LOADING: Briefing = {
@@ -191,13 +205,100 @@ function briefData(data: DataStatus): Briefing {
   };
 }
 
-function briefMarket(market: NonNullable<OfficeFacts["market"]>): Briefing {
-  const coin = coinName(market.symbol);
-  const change = formatPercent(market.changePercent);
+const HOUR = 3_600_000;
+/** Crypto headlines normally arrive several times an hour. */
+const NEWS_SILENCE = 3 * HOUR;
+/** A 1h candle is at most an hour old when the next one closes. */
+const OLD_REPORT = 2 * HOUR;
+
+export function recentHeadlines(news: News, now: number): Headline[] {
+  return news.headlines.filter(({ publishedAt }) => now - Date.parse(publishedAt) <= 24 * HOUR);
+}
+
+function briefNews(news: News, now: number): Briefing {
+  if (news.lastArrivedAt === null) {
+    return {
+      mood: "busy",
+      headline: "No news yet",
+      detail: "Nothing has arrived yet. The worker brings me the headlines.",
+    };
+  }
+  if (now - Date.parse(news.lastArrivedAt) > NEWS_SILENCE) {
+    return {
+      mood: "warning",
+      headline: "News stopped",
+      detail: "No headline has arrived for over three hours. The worker may be off.",
+    };
+  }
+  const recent = recentHeadlines(news, now);
+  const official = recent.find(({ source }) => OFFICIAL_SOURCES.includes(source));
   return {
-    mood: Math.abs(market.changePercent) >= 8 ? "warning" : "good",
-    headline: `${coin} ${change}`,
-    detail: `${coin} moved ${change} in the last 24 hours.`,
+    mood: "good",
+    headline: plural(recent.length, "headline"),
+    detail: official
+      ? `${plural(recent.length, "headline")} in the last 24 hours. From the ${official.source}: "${official.title}".`
+      : `${plural(recent.length, "headline")} in the last 24 hours, none from a US authority.`,
+  };
+}
+
+export const OFFICIAL_SOURCES: readonly string[] = ["Federal Reserve", "SEC", "CFTC"];
+
+/** Each sentence follows the coin's name. None says why, or what comes next. */
+export const EVENT_TEXT: Record<MarketEvent, string> = {
+  "big-rise": "rose at least 8% in 24 hours",
+  "big-fall": "fell at least 8% in 24 hours",
+  "new-positions-while-rising": "is rising while many new Futures positions open",
+  "new-positions-while-falling": "is falling while many new Futures positions open",
+  "positions-closing": "has many Futures positions closing",
+  "crowded-buyers": "has Futures buyers paying unusually high funding",
+  "crowded-sellers": "has Futures sellers paying unusually high funding",
+  volatile: "is moving much more than usual",
+};
+
+function briefMarket(market: MarketReport, news: OfficeFacts["news"], now: number): Briefing {
+  const coins = market.coins.flatMap(({ symbol, report }) =>
+    report ? { ...report, name: coinName(symbol), symbol } : [],
+  );
+  if (coins.length === 0) {
+    return {
+      mood: "busy",
+      headline: "Waiting for data",
+      detail: "I need 31 days of candles without a gap before I can describe a coin.",
+    };
+  }
+  if (coins.some(({ asOf }) => now - Date.parse(asOf) > OLD_REPORT)) {
+    return {
+      mood: "warning",
+      headline: "Prices are old",
+      detail: "My newest prices are over two hours old. The worker may be off.",
+    };
+  }
+  const unusual = coins.filter(({ events }) => events.length > 0);
+  const count = (direction: string) => coins.filter((coin) => coin.direction === direction).length;
+  if (unusual.length > 0) {
+    const [first] = unusual;
+    const headlines = news
+      ? recentHeadlines(news, now).filter(({ symbols }) => symbols.includes(first.symbol)).length
+      : 0;
+    return {
+      mood: "warning",
+      headline: `${plural(unusual.length, "coin")} unusual`,
+      detail: `${first.name} ${EVENT_TEXT[first.events[0]]}${
+        headlines > 0 ? `. Nora has ${plural(headlines, "headline")} about it` : ""
+      }.${unusual.length > 1 ? ` Also look at ${unusual.slice(1).map(({ name }) => name).join(", ")}.` : ""}`,
+    };
+  }
+  if (count("unclear") === coins.length) {
+    return {
+      mood: "good",
+      headline: "No clear direction",
+      detail: `Nothing unusual, and none of the ${plural(coins.length, "coin")} has a clear direction.`,
+    };
+  }
+  return {
+    mood: "good",
+    headline: `${count("rising")} rising, ${count("falling")} falling`,
+    detail: `Nothing unusual. Of ${plural(coins.length, "coin")}, ${count("rising")} rising, ${count("falling")} falling, ${count("unclear")} without a clear direction.`,
   };
 }
 
@@ -357,7 +458,8 @@ function when<T>(value: T | null | undefined, brief: (value: T) => Briefing): Br
 export function briefTeam(facts: OfficeFacts): Record<TeamMemberId, Briefing> {
   return {
     data: when(facts.data, briefData),
-    markets: when(facts.market, briefMarket),
+    news: when(facts.news, (news) => briefNews(news, facts.now)),
+    markets: when(facts.market, (market) => briefMarket(market, facts.news, facts.now)),
     research: when(facts.backtests, briefResearch),
     trading: when(facts.accounts, briefTrading),
     risk: when(facts.accounts, briefRisk),

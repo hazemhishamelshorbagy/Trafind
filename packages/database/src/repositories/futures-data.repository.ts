@@ -104,3 +104,22 @@ export async function summarizeFuturesData(symbols: string[]) {
     }))
   ];
 }
+
+export async function findLatestFuturesIndexCandle(
+  symbol: string,
+  kind: FuturesIndexKind,
+  interval: CandleInterval
+) {
+  return prisma.futuresIndexCandle.findFirst({
+    where: { symbol, kind, interval },
+    orderBy: { openTime: "desc" }
+  });
+}
+
+/** Oldest first. */
+export async function findRecentOpenInterest(symbol: string, since: Date) {
+  return prisma.openInterest.findMany({
+    where: { symbol, time: { gte: since } },
+    orderBy: { time: "asc" }
+  });
+}

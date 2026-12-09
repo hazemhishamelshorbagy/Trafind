@@ -6,6 +6,7 @@
 
 import Link from "next/link";
 import { useTeamBriefings } from "@/hooks/use-office";
+import { useWalkingChoice } from "@/hooks/use-walkers";
 import { TEAM } from "@/lib/team";
 import { MoodLabel } from "./mood-label";
 import { OfficeScene } from "./office-scene";
@@ -13,6 +14,7 @@ import { RobotPortrait } from "./robot";
 
 export function OfficeHome() {
   const briefings = useTeamBriefings();
+  const [walking, setWalking] = useWalkingChoice();
   const needYou = TEAM.filter(({ id }) =>
     ["warning", "alert"].includes(briefings[id].mood),
   );
@@ -25,7 +27,10 @@ export function OfficeHome() {
           : `${needYou.map(({ name }) => name).join(", ")} ${needYou.length === 1 ? "wants" : "want"} a word`}
       </h1>
       <div className="office-floor">
-        <OfficeScene briefings={briefings} />
+        <OfficeScene briefings={briefings} walking={walking} />
+        <button type="button" className="button walking-choice" onClick={() => setWalking(!walking)}>
+          {walking ? "Keep everyone seated" : "Let them walk around"}
+        </button>
       </div>
       <ul className="team-list">
         {TEAM.map((member) => {

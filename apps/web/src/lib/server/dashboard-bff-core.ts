@@ -119,15 +119,13 @@ function resolveUpstreamRequest(
         };
   }
 
-  if (
-    method === "GET" &&
-    segments.length === 2 &&
-    segments[0] === "market" &&
-    segments[1] === "data-status"
-  ) {
+  const plainRoute = ["market/data-status", "market/report", "news"].find(
+    (route) => route === segments.join("/"),
+  );
+  if (method === "GET" && plainRoute) {
     return requestUrl.search || requestUrl.hash
       ? { invalid: true }
-      : { pathname: "/api/market/data-status", method: "GET" };
+      : { pathname: `/api/${plainRoute}`, method: "GET" };
   }
 
   if (segments.length === 1 && segments[0] === "backtests") {

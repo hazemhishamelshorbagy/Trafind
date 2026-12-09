@@ -55,6 +55,7 @@ export const ModelName = {
   FundingRate: 'FundingRate',
   FuturesIndexCandle: 'FuturesIndexCandle',
   OpenInterest: 'OpenInterest',
+  NewsItem: 'NewsItem',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -138,6 +139,21 @@ export const OpenInterestScalarFieldEnum = {
 } as const
 
 export type OpenInterestScalarFieldEnum = (typeof OpenInterestScalarFieldEnum)[keyof typeof OpenInterestScalarFieldEnum]
+
+
+export const NewsItemScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  source: 'source',
+  title: 'title',
+  url: 'url',
+  publishedAt: 'publishedAt',
+  availableAt: 'availableAt',
+  symbols: 'symbols',
+  createdAt: 'createdAt'
+} as const
+
+export type NewsItemScalarFieldEnum = (typeof NewsItemScalarFieldEnum)[keyof typeof NewsItemScalarFieldEnum]
 
 
 export const SymbolRulesScalarFieldEnum = {

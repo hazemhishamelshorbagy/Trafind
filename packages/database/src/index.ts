@@ -17,6 +17,14 @@ export {
   type SaveFundingRateInput
 } from "./repositories/funding-rate.repository.js";
 export {
+  saveNewsItems,
+  findNewsPublishedSince,
+  findLatestNewsTime,
+  type SaveNewsItemInput
+} from "./repositories/news.repository.js";
+export {
+  findLatestFuturesIndexCandle,
+  findRecentOpenInterest,
   saveFuturesIndexCandles,
   saveOpenInterest,
   findFuturesIndexCandleTimes,

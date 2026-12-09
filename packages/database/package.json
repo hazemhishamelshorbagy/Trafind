@@ -2,6 +2,8 @@
   "name": "@trafind/database",
   "version": "1.0.0",
   "private": true,
+  "author": "Hazem Hisham",
+  "license": "UNLICENSED",
   "type": "module",
   "main": "./dist/index.js",
   "types": "./dist/index.d.ts",

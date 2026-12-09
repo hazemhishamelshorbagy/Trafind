@@ -2,6 +2,8 @@
   "name": "trafind",
   "version": "1.0.0",
   "private": true,
+  "author": "Hazem Hisham",
+  "license": "UNLICENSED",
   "packageManager": "pnpm@12.21.0",
   "type": "module",
   "main": "./dist/index.js",

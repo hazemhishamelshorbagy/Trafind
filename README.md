@@ -942,3 +942,7 @@ This runner rejects missing or misaligned candles and reports the strategy
 alongside an all-in buy-and-hold benchmark with the same fee/slippage settings.
 The example dates are a smoke-test range from the already reviewed period, not
 an out-of-sample evaluation. Use a separate, untouched date range for OOS.
+
+## Licence
+
+© 2026 Hazem Hisham. All rights reserved. See [LICENSE](LICENSE).

@@ -13,7 +13,8 @@
     "dev": "tsx watch src/index.ts",
     "build": "tsc -p tsconfig.json",
     "start": "node dist/index.js",
-    "test": "tsx src/backtesting/tests/test-ema-trend-pullback.unit.ts && tsx src/services/tests/test-data-readiness.ts && tsx src/paper-trading/tests/test-paper-trading.engine.ts && tsx src/paper-trading/tests/test-paper-trading.catchup.ts && tsx src/paper-trading/tests/test-paper-trading.persistence.ts && tsx src/clients/tests/test-binance-market-endpoints.ts && tsx src/services/tests/test-data-recovery.unit.ts && tsx src/clients/tests/test-binance-recovery.ts"
+    "test": "vitest run",
+    "test:legacy": "tsx src/backtesting/tests/test-ema-trend-pullback.unit.ts && tsx src/services/tests/test-data-readiness.ts && tsx src/paper-trading/tests/test-paper-trading.engine.ts && tsx src/paper-trading/tests/test-paper-trading.catchup.ts && tsx src/paper-trading/tests/test-paper-trading.persistence.ts && tsx src/clients/tests/test-binance-market-endpoints.ts && tsx src/services/tests/test-data-recovery.unit.ts && tsx src/clients/tests/test-binance-recovery.ts"
   },
   "dependencies": {
     "@trafind/database": "workspace:*",

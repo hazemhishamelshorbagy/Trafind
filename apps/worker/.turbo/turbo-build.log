@@ -1,1 +1,4 @@
 $ tsc -p tsconfig.json
+^CTerminate batch job (Y/N)? 
+^CTerminate batch job (Y/N)? 
+

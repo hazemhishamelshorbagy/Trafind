@@ -18,7 +18,8 @@
   "scripts": {
     "build": "tsc -p ./tsconfig.json",
     "generate": "prisma generate",
-    "migrate:dev": "prisma migrate dev"
+    "migrate:dev": "prisma migrate dev",
+    "test": "vitest run"
   },
   "devDependencies": {
     "prisma": "7.10.1"

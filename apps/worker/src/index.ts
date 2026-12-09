@@ -17,6 +17,7 @@ import {
   setInitialHistoryComplete,
 } from "./services/data-readiness.service.js";
 import { getTradingSymbols } from "./config/trading-symbol.js";
+import { alerter, log } from "./observability/index.js";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
@@ -30,7 +31,7 @@ let stopScheduler: (() => Promise<void>) | undefined;
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
 let lastFullHistoryAuditAt = 0;
-console.log(`Trafind Worker starting for ${SYMBOLS.join(", ")}...`);
+log.info("Worker starting", { symbols: SYMBOLS, alertsEnabled: alerter.enabled });
 
 async function verifySymbolHistory(
   symbol: string,
@@ -50,13 +51,14 @@ async function verifySymbolHistory(
 
   if (spotMinuteResult.remaining > 0) {
     complete = false;
-    console.warn(
-      `Initial ${symbol} Spot M1 data check incomplete. ${spotMinuteResult.remaining} candles still missing. Starting in degraded mode.`
-    );
+    log.warn("Initial Spot M1 history incomplete", {
+      symbol,
+      missingCandles: spotMinuteResult.remaining,
+    });
   }
 
   if (spotMinuteResult.repaired > 0) {
-    console.log(`${spotMinuteResult.repaired} ${symbol} Spot M1 candles repaired.`);
+    log.info("Repaired Spot M1 candles", { symbol, repaired: spotMinuteResult.repaired });
   }
 
   // Repair hourly history for both market types.
@@ -71,13 +73,15 @@ async function verifySymbolHistory(
 
     if (hourlyResult.remaining > 0) {
       complete = false;
-      console.warn(
-        `Initial ${symbol} ${marketType} H1 data check incomplete. ${hourlyResult.remaining} candles still missing. Starting in degraded mode.`
-      );
+      log.warn("Initial H1 history incomplete", {
+        symbol,
+        marketType,
+        missingCandles: hourlyResult.remaining,
+      });
     }
 
     if (hourlyResult.repaired > 0) {
-      console.log(`${hourlyResult.repaired} ${symbol} ${marketType} H1 candles repaired.`);
+      log.info("Repaired H1 candles", { symbol, marketType, repaired: hourlyResult.repaired });
     }
   }
 
@@ -85,7 +89,7 @@ async function verifySymbolHistory(
 }
 
 async function verifyInitialHistory(): Promise<void> {
-  console.log("Checking historical data completeness...");
+  log.info("Checking historical data completeness");
 
   const endTime = new Date();
 
@@ -99,11 +103,16 @@ async function verifyInitialHistory(): Promise<void> {
 
     // Readiness is per symbol: gaps in one symbol do not block the others.
     setInitialHistoryComplete(complete, symbol);
-    console.log(
-      complete
-        ? `Initial ${symbol} data completeness verified.`
-        : `Initial ${symbol} data remains incomplete; its paper trading stays disabled until repaired.`,
-    );
+    if (complete) {
+      log.info("Initial history complete", { symbol });
+    } else {
+      await alerter.send({
+        key: `history-incomplete:${symbol}`,
+        severity: "warning",
+        title: `${symbol} history incomplete; paper trading disabled for it until repaired`,
+        details: { symbol },
+      });
+    }
   }
 
   lastFullHistoryAuditAt = Date.now();
@@ -131,7 +140,7 @@ function startLiveFeeds(): void {
   ]);
 
   stopLiveFeeds = () => {
-    console.log("Stopping Binance live feeds...");
+    log.info("Stopping Binance live feeds");
 
     for (const feed of liveFeeds) {
       feed.close();
@@ -211,9 +220,16 @@ async function startWorker(): Promise<void> {
   stopScheduler = startDataRepairScheduler({
     intervalMs: FIVE_MINUTES,
     task: runScheduledTasks,
+    onError: (error) =>
+      alerter.send({
+        key: "scheduler-cycle-failed",
+        severity: "critical",
+        title: "Worker cycle failed (repair or paper trading)",
+        details: { error },
+      }),
   });
 
-  console.log("Trafind Worker started successfully.");
+  log.info("Worker started");
 }
 
 // Graceful shutdown.
@@ -224,7 +240,7 @@ async function shutdown(): Promise<void> {
 
   isShuttingDown = true;
 
-  console.log("Shutting down Trafind Worker...");
+  log.info("Worker shutting down");
 
   try {
     // Stop new scheduled executions and wait for the current task.
@@ -236,11 +252,11 @@ async function shutdown(): Promise<void> {
     // Disconnect Prisma after background work has stopped.
     await prisma.$disconnect();
 
-    console.log("Trafind Worker stopped.");
+    log.info("Worker stopped");
 
     process.exit(0);
   } catch (error) {
-    console.error("Worker shutdown failed:", error);
+    log.error("Worker shutdown failed", { error });
 
     process.exit(1);
   }
@@ -256,7 +272,12 @@ process.on("SIGTERM", () => {
 
 // Start application.
 void startWorker().catch(async (error) => {
-  console.error("Worker startup failed:", error);
+  await alerter.send({
+    key: "worker-startup-failed",
+    severity: "critical",
+    title: "Worker failed to start",
+    details: { error },
+  });
 
   stopLiveFeeds?.();
 

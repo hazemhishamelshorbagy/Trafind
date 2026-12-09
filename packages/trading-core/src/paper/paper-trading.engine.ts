@@ -11,6 +11,7 @@ import {
 
 const RISK_PER_TRADE = 0.01;
 const MINIMUM_MAINTENANCE_MARGIN_RATE = 0.005;
+export const LIQUIDATION_REASON = "Estimated 0.5% maintenance-margin liquidation";
 
 type RiskLimitReason =
   | typeof DAILY_LOSS_LIMIT_REASON
@@ -413,7 +414,7 @@ export function processPaperCandle(
   ) {
     regularExit = {
       referencePrice: estimatedLiquidationPrice,
-      reason: "Estimated 0.5% maintenance-margin liquidation"
+      reason: LIQUIDATION_REASON
     };
   } else if (
     next.assetQuantity > 0 &&
@@ -433,7 +434,7 @@ export function processPaperCandle(
   ) {
     regularExit = {
       referencePrice: estimatedLiquidationPrice,
-      reason: "Estimated 0.5% maintenance-margin liquidation"
+      reason: LIQUIDATION_REASON
     };
   }
 

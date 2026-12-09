@@ -1,7 +1,7 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
 import { getTradingSymbols } from "../../config/trading-symbol.js";
-import { getStrategy } from "@trafind/trading-core";
+import { DEFAULT_TRADING_SYMBOLS, getStrategy } from "@trafind/trading-core";
 import {
   emaTrendPullbackStrategy,
 } from "@trafind/trading-core";
@@ -105,7 +105,7 @@ test("paper trading waits for complete history and recovers after repair", async
     { ready: false, reason: "stale-candles" },
   );
   
-  assert.deepEqual(getTradingSymbols({}), ["SOLUSDT"]);
+  assert.deepEqual(getTradingSymbols({}), [...DEFAULT_TRADING_SYMBOLS]);
   assert.deepEqual(getTradingSymbols({ SYMBOL: "SOLUSDT" }), ["SOLUSDT"]);
   assert.deepEqual(
     getTradingSymbols({ TRADING_SYMBOLS: "SOLUSDT,BTCUSDT" }),

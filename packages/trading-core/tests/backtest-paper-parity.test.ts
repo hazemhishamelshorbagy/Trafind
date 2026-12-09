@@ -241,6 +241,7 @@ describe("shared engine behavior in backtests", () => {
 
     expect(result.trades).toHaveLength(1);
     expect(result.trades[0].exitReason).toBe("MAX_DRAWDOWN_LIMIT");
+    expect(result.riskLockedAt).toEqual(result.trades[0].exitTime);
     expect(result.fills.filter((fill) => fill.action === "BUY")).toHaveLength(1);
   });
 

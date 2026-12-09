@@ -17,6 +17,15 @@ export {
   type SaveFundingRateInput
 } from "./repositories/funding-rate.repository.js";
 export {
+  saveFuturesIndexCandles,
+  saveOpenInterest,
+  findFuturesIndexCandleTimes,
+  findOpenInterestTimes,
+  summarizeFuturesData,
+  type SaveFuturesIndexCandleInput,
+  type SaveOpenInterestInput
+} from "./repositories/futures-data.repository.js";
+export {
   saveSymbolRules,
   findSymbolRules,
   type SaveSymbolRulesInput

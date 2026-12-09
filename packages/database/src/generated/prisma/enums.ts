@@ -59,3 +59,11 @@ export const PaperMarginMode = {
 } as const
 
 export type PaperMarginMode = (typeof PaperMarginMode)[keyof typeof PaperMarginMode]
+
+
+export const FuturesIndexKind = {
+  MARK_PRICE: 'MARK_PRICE',
+  PREMIUM_INDEX: 'PREMIUM_INDEX'
+} as const
+
+export type FuturesIndexKind = (typeof FuturesIndexKind)[keyof typeof FuturesIndexKind]

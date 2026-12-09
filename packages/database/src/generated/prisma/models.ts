@@ -10,6 +10,8 @@
  */
 export type * from './models/Candle.js'
 export type * from './models/FundingRate.js'
+export type * from './models/FuturesIndexCandle.js'
+export type * from './models/OpenInterest.js'
 export type * from './models/SymbolRules.js'
 export type * from './models/BacktestRun.js'
 export type * from './models/PaperAccount.js'

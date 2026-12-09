@@ -3,7 +3,7 @@
 Trafind is a TypeScript trading research platform. It collects and repairs
 Binance candles, stores Spot and USDⓈ-M Futures data separately in PostgreSQL,
 runs simulated paper-trading accounts, and exposes market-data, backtesting,
-and paper-trading APIs behind a password-protected Next.js dashboard.
+and paper-trading APIs behind a password-protected Next.js office of robot employees.
 
 The completed pipeline currently covers:
 
@@ -76,12 +76,13 @@ research outputs, not evidence that the strategy is ready for live trading.
 - The worker ingests Spot 1m and Spot/USDⓈ-M Futures 15m, 1h, 4h, and 1d candles for each symbol
   in `TRADING_SYMBOLS` (default `SOLUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`,
   `XRPUSDT`; up to 10); it does not place exchange
-  orders. The dashboard pages still show SOLUSDT only.
+  orders. The web office shows every configured symbol.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - Backtests replay the paper-trading engine, so fills, position sizing, stops,
   and daily-loss/drawdown exits match paper trading exactly. Backtests are
   still Spot-only, on any stored timeframe; paper accounts trade 1h only. The worker stores about two years of Futures funding rates
-  per symbol, but backtests do not replay them yet.
+  per symbol, plus hourly mark price, premium index, and open interest, but
+  backtests do not use them yet.
 - Simulated entries follow Binance's current quantity steps and minimum order
   sizes, which the worker refreshes daily. Entries that are too small are skipped.
 - Live trading is not implemented.
@@ -97,7 +98,7 @@ research outputs, not evidence that the strategy is ready for live trading.
 | `apps/api` | Express HTTP server, environment parsing, security middleware, routes, and Zod validation |
 | `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, paper-trading persistence, and worker startup |
 | `packages/trading-core` | Shared, dependency-free trading logic: indicators, strategies, and the trading engine; backtests replay the same engine that paper trading runs |
-| `apps/web` | Next.js dashboard with password login and a server-side proxy to the API |
+| `apps/web` | Next.js office (one employee per job) with password login and a server-side proxy to the API |
 | `packages/database` | Prisma schema, PostgreSQL client, generated Prisma types, and candle, backtest, and paper-trading repositories |
 | `docs/audit-correctness.md` | Read-only correctness audit of backtest, execution, risk, and paper-trading logic |
 | `docs/cycle.md` | Planned research pipeline from raw candles to trading strategies |

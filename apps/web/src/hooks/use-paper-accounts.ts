@@ -8,5 +8,7 @@ export function usePaperAccounts() {
   return useQuery({
     queryKey: paperAccountsQueryKey,
     queryFn: getPaperAccounts,
+    // The worker can trade or lock an account while the page stays open.
+    refetchInterval: 60_000,
   });
 }

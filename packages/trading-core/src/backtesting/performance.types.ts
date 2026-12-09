@@ -7,14 +7,25 @@ export type ExitReason =
   | "END_OF_BACKTEST";
 
 export interface ClosedTrade {
+  side: "LONG" | "SHORT";
   entryPrice: number;
   exitPrice: number;
   quantity: number;
-  /** Net of entry and exit fees; slippage is already in the prices. */
+  /** Net of both fees and of funding; slippage is already in the prices. */
   pnl: number;
+  /** Funding received (positive) or paid (negative) while the trade was open. */
+  funding: number;
   entryTime: Date;
   exitTime: Date;
   exitReason: ExitReason;
+}
+
+export interface SideReport {
+  trades: number;
+  winningTrades: number;
+  /** Net profit of these trades in the quote currency. */
+  pnl: number;
+  funding: number;
 }
 
 export interface EquityPoint {

@@ -1,5 +1,12 @@
 export type TradingAction = "BUY" | "SELL" | "HOLD";
 
+export type PositionSide = "LONG" | "SHORT" | "FLAT";
+
+/**
+ * BUY closes a short, or opens a long when there is no position. SELL closes a
+ * long, or opens a short on Futures. Only a signal with a stopLoss can open a
+ * position, and one signal never does both.
+ */
 export interface TradingSignal {
   action: TradingAction;
   reason: string;
@@ -26,5 +33,6 @@ export interface Strategy {
    * strategy receives all the history the caller has.
    */
   lookbackCandles?: number;
-  analyze(candles: Candle[]): TradingSignal;
+  /** `position` is what the account holds once the last candle has closed. */
+  analyze(candles: Candle[], position?: PositionSide): TradingSignal;
 }

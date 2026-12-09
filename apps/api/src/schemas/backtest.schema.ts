@@ -1,11 +1,26 @@
 import { z } from "zod";
-import { CANDLE_INTERVAL_NAMES, intervalDurationMs } from "@trafind/trading-core";
+import {
+  CANDLE_INTERVAL_NAMES,
+  intervalDurationMs,
+  type CandleIntervalName
+} from "@trafind/trading-core";
 import { tradingSymbolSchema } from "./trading-symbol.schema.js";
 import { env } from "../config/env.js";
 
 export const MIN_BACKTEST_CANDLES = 201;
 /** The backtest runs inside the request, so its length is bounded. */
 export const MAX_BACKTEST_CANDLES = 20_000;
+
+/** Futures pay funding on whole hours, so longer candles are replayed hour by hour. */
+export function executionInterval(
+  marketType: "spot" | "usdm",
+  interval: CandleIntervalName
+): CandleIntervalName {
+  return marketType === "usdm" && intervalDurationMs(interval) > intervalDurationMs("1h")
+    ? "1h"
+    : interval;
+}
+
 const MINUTE_ALIGNED_UTC_ISO =
   /^\d{4}-\d{2}-\d{2}T(?:[01]\d|2[0-3]):[0-5]\d:00(?:\.000)?Z$/;
 
@@ -27,6 +42,7 @@ const utcMinute = z.string().refine(
 
 export const backtestRequestSchema = z.object({
   symbol: tradingSymbolSchema.default(env.tradingSymbols[0]),
+  marketType: z.enum(["spot", "usdm"]).default("spot"),
   interval: z.enum(CANDLE_INTERVAL_NAMES).default("1h"),
   startTime: utcMinute,
   strategyName: z.string()
@@ -68,11 +84,16 @@ export const backtestRequestSchema = z.object({
     return;
   }
 
-  if (candles < MIN_BACKTEST_CANDLES || candles > MAX_BACKTEST_CANDLES) {
+  const replayed = executionInterval(request.marketType, request.interval);
+  const replayedCandles = candles * (candleMs / intervalDurationMs(replayed));
+
+  if (candles < MIN_BACKTEST_CANDLES || replayedCandles > MAX_BACKTEST_CANDLES) {
     context.addIssue({
       code: "custom",
       path: ["endTimeExclusive"],
-      message: `Range must hold between ${MIN_BACKTEST_CANDLES} and ${MAX_BACKTEST_CANDLES} candles`
+      message: replayed === request.interval
+        ? `Range must hold between ${MIN_BACKTEST_CANDLES} and ${MAX_BACKTEST_CANDLES} candles`
+        : `Range must hold at least ${MIN_BACKTEST_CANDLES} candles and at most ${MAX_BACKTEST_CANDLES} hours`
     });
   }
 });

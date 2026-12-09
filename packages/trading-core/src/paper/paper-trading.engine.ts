@@ -4,7 +4,7 @@
  * stops, risk-limit exits, funding, and liquidation. Paper trading calls it
  * per candle and the backtest replays it over history, so both always agree.
  */
-import type { Candle, Strategy } from "../backtesting/backtest.types.js";
+import type { Candle, PositionSide, Strategy } from "../backtesting/backtest.types.js";
 import {
   calculatePaperRiskMetrics,
   calculatePaperUnrealizedPnl,
@@ -14,6 +14,7 @@ import {
   MAX_DRAWDOWN_LIMIT_REASON,
 } from "./risk-metrics.js";
 import {
+  ceilToStep,
   fitEntryQuantity,
   floorToStep,
   validateSymbolRules,
@@ -70,6 +71,7 @@ export interface PaperAccountState {
   marketType: "SPOT" | "USD_M_FUTURES";
   initialCapital: number;
   cash: number;
+  /** Negative while a Futures account is short. */
   assetQuantity: number;
   averageEntryPrice: number | null;
   stopLossPrice: number | null;
@@ -116,6 +118,9 @@ export interface PaperCandleResult {
   rejectedEntry: EntryRejection | null;
 }
 
+export function getPositionSide(assetQuantity: number): PositionSide {
+  return assetQuantity > 0 ? "LONG" : assetQuantity < 0 ? "SHORT" : "FLAT";
+}
 
 function markEquity(account: PaperAccountState, price: number) {
   const unrealizedPnl = calculatePaperUnrealizedPnl(
@@ -159,7 +164,7 @@ function getRiskThresholdPrice(
   account: PaperAccountState,
   targetEquity: number
 ): number | null {
-  if (account.assetQuantity <= 0 || account.averageEntryPrice === null) {
+  if (account.assetQuantity === 0 || account.averageEntryPrice === null) {
     return null;
   }
 
@@ -175,61 +180,84 @@ function getRiskThresholdPrice(
   );
 }
 
-function getIntrabarRiskExit(
+interface IntrabarExit {
+  referencePrice: number;
+  reason: string;
+}
+
+/** The first limit, stop, or liquidation the price meets while moving against the position. */
+function findIntrabarExit(
   account: PaperAccountState,
   candle: Candle,
   risk: PaperRiskConfig,
-): { referencePrice: number; reason: RiskLimitReason } | null {
-  if (account.maxDrawdownLocked) {
+): IntrabarExit | null {
+  if (account.assetQuantity === 0) {
     return null;
   }
 
-  const candidates: Array<{
-    referencePrice: number;
-    reason: RiskLimitReason;
-  }> = [];
-  const thresholds: Array<{
-    equity: number;
-    reason: RiskLimitReason;
-  }> = [
-    {
-      equity: account.peakEquity * (1 - risk.maxDrawdown),
-      reason: MAX_DRAWDOWN_LIMIT_REASON
-    },
-    {
-      equity: account.dailyStartingEquity * (1 - risk.maxDailyLoss),
-      reason: DAILY_LOSS_LIMIT_REASON
-    }
-  ];
+  const isLong = account.assetQuantity > 0;
+  const isReached = (price: number) =>
+    isLong ? candle.low <= price : candle.high >= price;
+  // In order of priority, for exits at the same price.
+  const exits: Array<{ referencePrice: number | null; reason: string }> = [];
 
-  for (const threshold of thresholds) {
-    const referencePrice = getRiskThresholdPrice(account, threshold.equity);
-    if (
-      referencePrice !== null &&
-      candle.low <= referencePrice
-    ) {
-      candidates.push({
-        referencePrice,
-        reason: threshold.reason
-      });
+  if (!account.maxDrawdownLocked) {
+    exits.push(
+      {
+        referencePrice: getRiskThresholdPrice(
+          account,
+          account.peakEquity * (1 - risk.maxDrawdown),
+        ),
+        reason: MAX_DRAWDOWN_LIMIT_REASON,
+      },
+      {
+        referencePrice: getRiskThresholdPrice(
+          account,
+          account.dailyStartingEquity * (1 - risk.maxDailyLoss),
+        ),
+        reason: DAILY_LOSS_LIMIT_REASON,
+      },
+    );
+  }
+  exits.push(
+    { referencePrice: liquidationPrice(account), reason: LIQUIDATION_REASON },
+    { referencePrice: account.stopLossPrice, reason: STOP_LOSS_REASON },
+  );
+
+  const reached: IntrabarExit[] = [];
+  for (const { referencePrice, reason } of exits) {
+    if (referencePrice === null || !isReached(referencePrice)) {
+      continue;
     }
+    const stopGapped =
+      reason === STOP_LOSS_REASON &&
+      (isLong ? candle.open < referencePrice : candle.open > referencePrice);
+    reached.push({ referencePrice: stopGapped ? candle.open : referencePrice, reason });
   }
 
-  // OHLC cannot order extrema; assume the high precedes the low and use the first downward crossing.
-  candidates.sort(
-    (left, right) =>
-      right.referencePrice - left.referencePrice ||
-      (left.reason === MAX_DRAWDOWN_LIMIT_REASON ? -1 : 1)
+  // OHLC cannot order extrema; assume the favorable one came first, so the price
+  // then meets the exits from the nearest to the farthest. The sort is stable.
+  reached.sort((left, right) =>
+    isLong
+      ? right.referencePrice - left.referencePrice
+      : left.referencePrice - right.referencePrice,
   );
-  return candidates[0] ?? null;
+  return reached[0] ?? null;
 }
 
 function liquidationPrice(account: PaperAccountState) {
   if (
     account.marketType !== "USD_M_FUTURES" ||
-    account.averageEntryPrice === null
+    account.averageEntryPrice === null ||
+    account.assetQuantity === 0
   ) {
     return null;
+  }
+
+  if (account.assetQuantity < 0) {
+    // Where the margin, after funding, has shrunk to the maintenance margin.
+    return (account.averageEntryPrice + account.isolatedMargin / -account.assetQuantity) /
+      (1 + MINIMUM_MAINTENANCE_MARGIN_RATE);
   }
 
   return account.averageEntryPrice *
@@ -262,8 +290,8 @@ function recordTrade(
   });
 }
 
-/** Sells the whole long position at expectedPrice less slippage and fee. */
-function closeLong(
+/** Closes the whole position at expectedPrice, made worse by slippage and the fee. */
+function closePosition(
   next: PaperAccountState,
   trades: PaperTradeDraft[],
   candle: Candle,
@@ -271,14 +299,16 @@ function closeLong(
   reason: string,
   risk: PaperRiskConfig,
 ) {
-  if (next.assetQuantity <= 0 || next.averageEntryPrice === null) {
+  if (next.assetQuantity === 0 || next.averageEntryPrice === null) {
     return;
   }
 
-  const executionPrice = expectedPrice * (1 - next.slippageRate);
-  const quantity = next.assetQuantity;
+  const isLong = next.assetQuantity > 0;
+  const executionPrice =
+    expectedPrice * (isLong ? 1 - next.slippageRate : 1 + next.slippageRate);
+  const quantity = Math.abs(next.assetQuantity);
   const fee = executionPrice * quantity * next.feeRate;
-  const grossPnl = (executionPrice - next.averageEntryPrice) * quantity;
+  const grossPnl = (executionPrice - next.averageEntryPrice) * next.assetQuantity;
 
   if (next.marketType === "SPOT") {
     next.cash += executionPrice * quantity - fee;
@@ -289,7 +319,7 @@ function closeLong(
 
   const realizedPnl = grossPnl - fee;
   next.realizedPnl += realizedPnl;
-  recordTrade(trades, next.id, candle, "SELL", executionPrice, quantity, fee, 0, realizedPnl, reason);
+  recordTrade(trades, next.id, candle, isLong ? "SELL" : "BUY", executionPrice, quantity, fee, 0, realizedPnl, reason);
   next.assetQuantity = 0;
   next.averageEntryPrice = null;
   next.stopLossPrice = null;
@@ -377,9 +407,11 @@ export function processPaperCandle(
   const next = { ...account };
   let rejectedEntry: EntryRejection | null = null;
   // Round the stop first, so the position is sized for the stop really used.
+  // Rounding goes away from the entry: down for a long, up for a short.
+  const roundStop = next.pendingAction === "SELL" ? ceilToStep : floorToStep;
   const entryStopLoss =
     next.pendingStopLoss !== null && rules
-      ? floorToStep(next.pendingStopLoss, rules.tickSize)
+      ? roundStop(next.pendingStopLoss, rules.tickSize)
       : next.pendingStopLoss;
   const trades: PaperTradeDraft[] = [];
   const day = candle.openTime.toISOString().slice(0, 10);
@@ -392,13 +424,14 @@ export function processPaperCandle(
 
   if (
     next.marketType === "USD_M_FUTURES" &&
-    next.assetQuantity > 0 &&
+    next.assetQuantity !== 0 &&
     (fundingRate !== undefined || isFundingTime(candle.openTime))
   ) {
     if (fundingRate === undefined || !Number.isFinite(fundingRate)) {
       throw new Error("A valid Binance funding rate is required");
     }
 
+    // With a positive rate, longs pay and shorts receive.
     const fundingAmount =
       -next.assetQuantity * candle.open * fundingRate;
     next.isolatedMargin += fundingAmount;
@@ -409,7 +442,7 @@ export function processPaperCandle(
       candle,
       "FUNDING",
       candle.open,
-      next.assetQuantity,
+      Math.abs(next.assetQuantity),
       0,
       fundingAmount,
       fundingAmount,
@@ -417,34 +450,46 @@ export function processPaperCandle(
     );
   }
 
+  const openingLiquidationPrice = liquidationPrice(next);
   const openingRiskReason =
-    next.assetQuantity > 0
+    next.assetQuantity !== 0
       ? getRiskLimitReason(next, candle.open, risk)
       : null;
 
-  if (openingRiskReason !== null && next.assetQuantity > 0) {
-    closeLong(next, trades, candle, candle.open, openingRiskReason, risk);
+  if (
+    next.assetQuantity < 0 &&
+    openingLiquidationPrice !== null &&
+    candle.open >= openingLiquidationPrice
+  ) {
+    // A price can more than double, but isolated margin caps a short's loss.
+    closePosition(next, trades, candle, openingLiquidationPrice, LIQUIDATION_REASON, risk);
+  } else if (openingRiskReason !== null) {
+    closePosition(next, trades, candle, candle.open, openingRiskReason, risk);
   } else if (
     allowStrategyActions &&
-    next.pendingAction === "SELL" &&
-    next.assetQuantity > 0
+    ((next.pendingAction === "SELL" && next.assetQuantity > 0) ||
+      (next.pendingAction === "BUY" && next.assetQuantity < 0))
   ) {
-    closeLong(next, trades, candle, candle.open, next.pendingReason ?? "Strategy exit", risk);
+    closePosition(next, trades, candle, candle.open, next.pendingReason ?? "Strategy exit", risk);
   } else if (
-    next.pendingAction === "BUY" &&
+    next.pendingAction !== null &&
+    (next.pendingAction === "BUY" || next.marketType === "USD_M_FUTURES") &&
     allowStrategyActions &&
     next.assetQuantity === 0 &&
     !next.maxDrawdownLocked &&
     entryStopLoss !== null &&
     entryStopLoss > 0 &&
-    entryStopLoss < candle.open
+    (next.pendingAction === "BUY"
+      ? entryStopLoss < candle.open
+      : entryStopLoss > candle.open)
   ) {
-    const executionPrice = candle.open * (1 + next.slippageRate);
+    const side = next.pendingAction === "BUY" ? 1 : -1;
+    const executionPrice = candle.open * (1 + side * next.slippageRate);
     const stopExecutionPrice =
-      entryStopLoss * (1 - next.slippageRate);
+      entryStopLoss * (1 - side * next.slippageRate);
     const riskPerUnit =
-      executionPrice * (1 + next.feeRate) -
-      stopExecutionPrice * (1 - next.feeRate);
+      side * (executionPrice - stopExecutionPrice) +
+      (executionPrice + stopExecutionPrice) * next.feeRate;
     const equityAtEntry = markEquity(next, candle.open);
     const entryRiskMetrics = calculatePaperRiskMetrics({
       equity: equityAtEntry,
@@ -484,7 +529,7 @@ export function processPaperCandle(
           next.isolatedMargin += margin;
         }
 
-        next.assetQuantity = quantity;
+        next.assetQuantity = side * quantity;
         next.averageEntryPrice = executionPrice;
         next.stopLossPrice = entryStopLoss;
         next.realizedPnl -= fee;
@@ -492,7 +537,7 @@ export function processPaperCandle(
           trades,
           next.id,
           candle,
-          "BUY",
+          next.pendingAction,
           executionPrice,
           quantity,
           fee,
@@ -510,72 +555,38 @@ export function processPaperCandle(
   next.pendingSignalOpenTime = null;
 
   const postCostRiskReason =
-    next.assetQuantity > 0
+    next.assetQuantity !== 0
       ? getRiskLimitReason(next, candle.open, risk)
       : null;
-  if (postCostRiskReason !== null && next.assetQuantity > 0) {
-    closeLong(next, trades, candle, candle.open, postCostRiskReason, risk);
+  if (postCostRiskReason !== null) {
+    closePosition(next, trades, candle, candle.open, postCostRiskReason, risk);
   }
 
-  if (next.assetQuantity > 0) {
+  if (next.assetQuantity !== 0) {
     next.peakEquity = Math.max(
       next.peakEquity,
-      markEquity(next, candle.high)
+      markEquity(next, next.assetQuantity > 0 ? candle.high : candle.low)
     );
   }
 
-  const estimatedLiquidationPrice = liquidationPrice(next);
-  const intrabarRiskExit = getIntrabarRiskExit(next, candle, risk);
-  let regularExit: { referencePrice: number; reason: string } | null = null;
-
-  if (
-    estimatedLiquidationPrice !== null &&
-    candle.open <= estimatedLiquidationPrice &&
-    candle.low <= estimatedLiquidationPrice
-  ) {
-    regularExit = {
-      referencePrice: estimatedLiquidationPrice,
-      reason: LIQUIDATION_REASON
-    };
-  } else if (
-    next.assetQuantity > 0 &&
-    next.stopLossPrice !== null &&
-    candle.low <= next.stopLossPrice
-  ) {
-    regularExit = {
-      referencePrice:
-        candle.open < next.stopLossPrice
-          ? candle.open
-          : next.stopLossPrice,
-      reason: STOP_LOSS_REASON
-    };
-  } else if (
-    estimatedLiquidationPrice !== null &&
-    candle.low <= estimatedLiquidationPrice
-  ) {
-    regularExit = {
-      referencePrice: estimatedLiquidationPrice,
-      reason: LIQUIDATION_REASON
-    };
-  }
-
-  if (
-    intrabarRiskExit !== null &&
-    (regularExit === null ||
-      intrabarRiskExit.referencePrice >= regularExit.referencePrice)
-  ) {
-    closeLong(next, trades, candle, intrabarRiskExit.referencePrice, intrabarRiskExit.reason, risk);
-  } else if (regularExit !== null) {
-    closeLong(next, trades, candle, regularExit.referencePrice, regularExit.reason, risk);
+  const intrabarExit = findIntrabarExit(next, candle, risk);
+  if (intrabarExit !== null) {
+    closePosition(next, trades, candle, intrabarExit.referencePrice, intrabarExit.reason, risk);
   }
 
   const signal = allowStrategyActions
-    ? strategy.analyze(selectStrategyHistory(strategy, history))
+    ? strategy.analyze(
+        selectStrategyHistory(strategy, history),
+        getPositionSide(next.assetQuantity),
+      )
     : { action: "HOLD" as const, reason: "Account paused" };
   if (signal.action !== "HOLD") {
-    if (signal.action === "SELL" && next.assetQuantity === 0) {
-      // No open position to exit; do not set pending state for an unactionable SELL.
-    } else {
+    const canOpenShort =
+      next.marketType === "USD_M_FUTURES" &&
+      next.assetQuantity === 0 &&
+      signal.stopLoss !== undefined;
+    // A SELL that neither closes a long nor opens a short is not actionable.
+    if (signal.action === "BUY" || next.assetQuantity > 0 || canOpenShort) {
       next.pendingAction = signal.action;
       next.pendingReason = signal.reason;
       next.pendingStopLoss = signal.stopLoss ?? null;
@@ -674,7 +685,7 @@ export function closePaperPosition(
   const next = { ...account };
   const trades: PaperTradeDraft[] = [];
 
-  closeLong(next, trades, candle, price, reason, risk);
+  closePosition(next, trades, candle, price, reason, risk);
 
   next.pendingAction = null;
   next.pendingReason = null;

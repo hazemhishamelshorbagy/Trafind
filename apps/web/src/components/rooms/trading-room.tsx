@@ -1,0 +1,154 @@
+"use client";
+
+import { useState } from "react";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
+import { useDataStatus } from "@/hooks/use-office";
+import { paperAccountsQueryKey, usePaperAccounts } from "@/hooks/use-paper-accounts";
+import { createPaperAccount, DashboardApiError, updatePaperAccountStatus } from "@/lib/client";
+import { formatMoney, formatMoneyChange, formatPercent, formatPrice, formatQuantity } from "@/lib/format";
+import { coinName } from "@/lib/team";
+import type { PaperAccount } from "@/lib/types";
+import { Choice, Figures, Loaded, Panel } from "./parts";
+import { RecentTrades } from "./recent-trades";
+
+function NewAccountForm({ symbols }: { symbols: string[] }) {
+  const queryClient = useQueryClient();
+  const [name, setName] = useState("");
+  const [symbol, setSymbol] = useState(symbols[0]);
+  const [marketType, setMarketType] = useState<"spot" | "usdm">("spot");
+  const [capital, setCapital] = useState("1000");
+  const create = useMutation({
+    mutationFn: () =>
+      createPaperAccount({ name: name.trim(), symbol, marketType, initialCapital: Number(capital) }),
+    onSuccess: () => {
+      setName("");
+      return queryClient.invalidateQueries({ queryKey: paperAccountsQueryKey });
+    },
+  });
+
+  return (
+    <form
+      className="controls"
+      onSubmit={(event) => {
+        event.preventDefault();
+        create.mutate();
+      }}
+    >
+      <label className="field">
+        <span>Account name</span>
+        <input
+          required
+          maxLength={60}
+          pattern=".*\S.*"
+          value={name}
+          onChange={(event) => setName(event.target.value)}
+        />
+      </label>
+      <Choice
+        label="Coin"
+        value={symbol}
+        onChange={setSymbol}
+        options={symbols.map((value) => ({ value, label: coinName(value) }))}
+      />
+      <Choice
+        label="Market"
+        value={marketType}
+        onChange={setMarketType}
+        options={[
+          { value: "spot", label: "Spot" },
+          { value: "usdm", label: "Futures, no leverage" },
+        ]}
+      />
+      <label className="field">
+        <span>Practice money (USDT)</span>
+        <input
+          type="number"
+          min="10"
+          max="1000000"
+          step="any"
+          required
+          value={capital}
+          onChange={(event) => setCapital(event.target.value)}
+        />
+      </label>
+      <button type="submit" className="button button-main" disabled={create.isPending}>
+        {create.isPending ? "Opening…" : "Open account"}
+      </button>
+      {create.isError && (
+        <p role="alert">
+          {create.error instanceof DashboardApiError && create.error.status === 409
+            ? "An account with this name already exists. Choose another name."
+            : create.error.message}
+        </p>
+      )}
+    </form>
+  );
+}
+
+function Account({ account }: { account: PaperAccount }) {
+  const queryClient = useQueryClient();
+  const { position } = account;
+  const coin = coinName(account.symbol);
+  const active = account.status === "active";
+  const change = useMutation({
+    mutationFn: () => updatePaperAccountStatus(account.id, active ? "paused" : "active"),
+    onSuccess: () => queryClient.invalidateQueries({ queryKey: paperAccountsQueryKey }),
+  });
+
+  return (
+    <Panel
+      title={account.name}
+      note={`${coin} ${account.marketType === "spot" ? "Spot" : "Futures"}, ${account.strategyName}, ${account.interval} candles`}
+    >
+      <Figures
+        items={[
+          {
+            label: "Worth now",
+            value: formatMoney(account.equity),
+            note: `${formatPercent((account.equity / account.initialCapital - 1) * 100, 2)} since it opened`,
+          },
+          position.hasOpenPosition
+            ? {
+                label: "Holding",
+                value: `${formatQuantity(position.quantity)} ${coin}`,
+                note: [
+                  position.entryPrice !== null && `Bought at ${formatPrice(position.entryPrice)}`,
+                  position.unrealizedPnl !== null && `${formatMoneyChange(position.unrealizedPnl)} so far`,
+                ]
+                  .filter(Boolean)
+                  .join(", "),
+              }
+            : { label: "Holding", value: "Nothing" },
+          ...(account.stopLossPrice === null
+            ? []
+            : [{ label: "Sells if the price falls to", value: formatPrice(account.stopLossPrice) }]),
+        ]}
+      />
+      <p className="panel-actions">
+        <span className={`mood mood-${active ? "good" : "away"}`}>{active ? "Trading" : "Paused"}</span>
+        <button type="button" className="button" disabled={change.isPending} onClick={() => change.mutate()}>
+          {active ? "Pause" : "Resume"}
+        </button>
+        {account.risk.maxDrawdownLocked && <span>Rhea locked it after a large loss.</span>}
+        {change.isError && <span role="alert">{change.error.message}</span>}
+      </p>
+    </Panel>
+  );
+}
+
+export function TradingRoom() {
+  const status = useDataStatus();
+  const accounts = usePaperAccounts();
+
+  return (
+    <>
+      <Loaded query={accounts}>
+        {(data) => data.map((account) => <Account key={account.id} account={account} />)}
+      </Loaded>
+      <Panel title="Open a practice account" note="It trades by itself with simulated money.">
+        <Loaded query={status}>{({ symbols }) => <NewAccountForm symbols={symbols} />}</Loaded>
+      </Panel>
+      <RecentTrades />
+    </>
+  );
+}

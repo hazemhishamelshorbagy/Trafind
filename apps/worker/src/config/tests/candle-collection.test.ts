@@ -38,3 +38,14 @@ describe("candle collection", () => {
     );
   });
 });
+
+test("every trading timeframe has two years of backtest history plus warm-up", () => {
+  const warmup = getStrategyHistoryLength(emaTrendPullbackStrategy);
+  for (const interval of ["15m", "1h"] as const) {
+    const collection = CANDLE_COLLECTIONS.find(
+      (entry) => entry.interval === interval && !entry.requiredForPaper,
+    );
+    const days = collection!.historyDays - (warmup * intervalDurationMs(interval)) / 86_400_000;
+    expect(days).toBeGreaterThan(2 * 365);
+  }
+});

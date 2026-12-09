@@ -1,6 +1,6 @@
 # Trafind
 
-Crypto trading research platform (Binance; symbols set by `TRADING_SYMBOLS`, default `SOLUSDT`). It
+Crypto trading research platform (Binance; symbols set by `TRADING_SYMBOLS`, default SOL, BTC, ETH, BNB, XRP against USDT). It
 collects and repairs candles, computes indicators, backtests strategies, and
 runs simulated paper-trading accounts for Spot and USDⓈ-M Futures. There is no
 live order execution. The goal is to grow it into a multi-symbol, Spot +
@@ -14,7 +14,7 @@ Futures trading bot, gated by out-of-sample evidence before real money.
 | `packages/database` | Prisma 7 schema, migrations, generated client (`src/generated/prisma`, committed), repositories |
 | `apps/worker` | Binance REST/WebSocket clients, gap repair, indicator services, historical loader, paper-trading service (persistence + scheduling) |
 | `apps/api` | Express 5 + Zod API, bearer auth, CORS allowlist, in-memory rate limit |
-| `apps/web` | Next.js 16 dashboard, password login, server-side proxy (BFF) to the API |
+| `apps/web` | Next.js 16 office: robot employees (`src/lib/team.ts`), each with a room, password login, server-side proxy (BFF) to the API. Reports may only state stored facts |
 
 `trading-core` and `database` are consumed through their compiled `dist/`, so
 run `pnpm build` (Turbo orders it) before running or typechecking the apps.
@@ -80,7 +80,7 @@ pnpm --filter @trafind/web dev
 - `apps/api/.env`: `PORT`, `API_AUTH_TOKEN` (required in production),
   `CORS_ORIGIN`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`.
 - `apps/worker/.env` and `apps/api/.env`: `TRADING_SYMBOLS`, a comma-separated
-  list (default `SOLUSDT`, max 10, legacy `SYMBOL` still read). Keep both apps
+  list (default in `DEFAULT_TRADING_SYMBOLS`, max 10, legacy `SYMBOL` still read). Keep both apps
   on the same list. Parsing lives in `trading-core` (`config/trading-symbols.ts`).
   Initial-history readiness is tracked per symbol.
 - `apps/worker/.env` observability: `LOG_FORMAT` (`json`|`pretty`), `LOG_LEVEL`,

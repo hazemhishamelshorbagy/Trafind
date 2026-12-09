@@ -148,6 +148,11 @@ async function repairRecentBacktestHistory(symbol: string): Promise<void> {
   const now = new Date();
 
   for (const { interval, marketTypes } of BACKTEST_COLLECTIONS) {
+    // The paper cycle already keeps these candles current.
+    if (PAPER_COLLECTIONS.some((collection) => collection.interval === interval)) {
+      continue;
+    }
+
     for (const marketType of marketTypes) {
       if (isShuttingDown) {
         return;

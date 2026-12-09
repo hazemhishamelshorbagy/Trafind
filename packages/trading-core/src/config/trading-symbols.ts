@@ -4,7 +4,14 @@
  * hard-coding a single market. Reading the environment stays in the apps.
  */
 
-export const DEFAULT_TRADING_SYMBOLS: readonly string[] = ["SOLUSDT"];
+/** SOLUSDT stays first: the API uses the first symbol when a request names none. */
+export const DEFAULT_TRADING_SYMBOLS: readonly string[] = [
+  "SOLUSDT",
+  "BTCUSDT",
+  "ETHUSDT",
+  "BNBUSDT",
+  "XRPUSDT",
+];
 
 /**
  * Each symbol opens three Binance WebSocket connections and its own repair

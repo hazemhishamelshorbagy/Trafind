@@ -116,3 +116,27 @@ export async function findCandlesByTimeRange(
     }
   });
 }
+
+/** Count and time span of every stored candle series for the given symbols. */
+export async function summarizeCandleSeries(symbols: string[]) {
+  const groups = await prisma.candle.groupBy({
+    by: ["symbol", "marketType", "interval"],
+    where: { symbol: { in: symbols } },
+    _count: { _all: true },
+    _min: { openTime: true },
+    _max: { openTime: true }
+  });
+
+  return groups.flatMap(({ symbol, marketType, interval, _count, _min, _max }) =>
+    _min.openTime && _max.openTime
+      ? [{
+          symbol,
+          marketType,
+          interval,
+          candles: _count._all,
+          firstOpenTime: _min.openTime,
+          lastOpenTime: _max.openTime
+        }]
+      : []
+  );
+}

@@ -5,7 +5,7 @@
  */
 import { readTradingSymbols } from "@trafind/trading-core";
 
-/** TRADING_SYMBOLS (comma-separated), legacy SYMBOL, or the default SOLUSDT. */
+/** TRADING_SYMBOLS (comma-separated), legacy SYMBOL, or the shared default list. */
 export function getTradingSymbols(
   env: Readonly<Record<string, string | undefined>> = process.env,
 ): string[] {

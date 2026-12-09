@@ -1,13 +1,13 @@
-const SUPPORTED_SYMBOL = "SOLUSDT";
+/**
+ * What: Reads the worker's trading symbols from the environment.
+ * Why: Keeps env access in the app while validation lives in trading-core,
+ * shared with the API.
+ */
+import { readTradingSymbols } from "@trafind/trading-core";
 
-export function getTradingSymbol(value = process.env.SYMBOL): string {
-  const symbol = value === undefined ? SUPPORTED_SYMBOL : value;
-
-  if (symbol.trim().length === 0 || symbol !== SUPPORTED_SYMBOL) {
-    throw new Error(
-      `Unsupported trading symbol "${symbol}". Only ${SUPPORTED_SYMBOL} is supported.`,
-    );
-  }
-
-  return symbol;
+/** TRADING_SYMBOLS (comma-separated), legacy SYMBOL, or the default SOLUSDT. */
+export function getTradingSymbols(
+  env: Readonly<Record<string, string | undefined>> = process.env,
+): string[] {
+  return readTradingSymbols(env);
 }

@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { tradingSymbolSchema } from "./trading-symbol.schema.js";
+import { env } from "../config/env.js";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const MAX_RANGE_MS = 180 * 24 * ONE_HOUR_MS;
@@ -24,7 +26,7 @@ const utcHour = z.string().refine(
 );
 
 export const backtestRequestSchema = z.object({
-  symbol: z.literal("SOLUSDT").default("SOLUSDT"),
+  symbol: tradingSymbolSchema.default(env.tradingSymbols[0]),
   startTime: utcHour,
    strategyName: z.string()
     .trim()

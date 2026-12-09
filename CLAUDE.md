@@ -1,6 +1,6 @@
 # Trafind
 
-Crypto trading research platform (Binance, currently `SOLUSDT` only). It
+Crypto trading research platform (Binance; symbols set by `TRADING_SYMBOLS`, default `SOLUSDT`). It
 collects and repairs candles, computes indicators, backtests strategies, and
 runs simulated paper-trading accounts for Spot and USDⓈ-M Futures. There is no
 live order execution. The goal is to grow it into a multi-symbol, Spot +
@@ -66,7 +66,10 @@ pnpm --filter @trafind/web dev
   unset, so anything importing `@trafind/database` needs it defined.
 - `apps/api/.env`: `PORT`, `API_AUTH_TOKEN` (required in production),
   `CORS_ORIGIN`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`.
-- `apps/worker/.env`: optional `SYMBOL` (only `SOLUSDT` is accepted today).
+- `apps/worker/.env` and `apps/api/.env`: `TRADING_SYMBOLS`, a comma-separated
+  list (default `SOLUSDT`, max 10, legacy `SYMBOL` still read). Keep both apps
+  on the same list. Parsing lives in `trading-core` (`config/trading-symbols.ts`).
+  Initial-history readiness is tracked per symbol.
 - `apps/web/.env.local`: `TRAFIND_API_BASE_URL`, `API_AUTH_TOKEN`,
   `DASHBOARD_PASSWORD`, `DASHBOARD_SESSION_SECRET` (32+ bytes),
   `DASHBOARD_ORIGIN` (required in production), `DASHBOARD_TRUST_PROXY`.

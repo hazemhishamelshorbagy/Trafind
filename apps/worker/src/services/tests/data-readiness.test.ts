@@ -1,6 +1,6 @@
 import { test } from "vitest";
 import assert from "node:assert/strict";
-import { getTradingSymbol } from "../../config/trading-symbol.js";
+import { getTradingSymbols } from "../../config/trading-symbol.js";
 import { getStrategy } from "@trafind/trading-core";
 import {
   emaTrendPullbackStrategy,
@@ -105,21 +105,24 @@ test("paper trading waits for complete history and recovers after repair", async
     { ready: false, reason: "stale-candles" },
   );
   
-  const originalSymbol = process.env.SYMBOL;
-  try {
-    delete process.env.SYMBOL;
-    assert.equal(getTradingSymbol(), "SOLUSDT");
-  } finally {
-    if (originalSymbol === undefined) {
-      delete process.env.SYMBOL;
-    } else {
-      process.env.SYMBOL = originalSymbol;
-    }
-  }
-  assert.equal(getTradingSymbol("SOLUSDT"), "SOLUSDT");
-  assert.throws(() => getTradingSymbol(""), /Unsupported trading symbol/);
-  assert.throws(() => getTradingSymbol(" \t "), /Unsupported trading symbol/);
-  assert.throws(() => getTradingSymbol("BTCUSDT"), /Unsupported trading symbol/);
+  assert.deepEqual(getTradingSymbols({}), ["SOLUSDT"]);
+  assert.deepEqual(getTradingSymbols({ SYMBOL: "SOLUSDT" }), ["SOLUSDT"]);
+  assert.deepEqual(
+    getTradingSymbols({ TRADING_SYMBOLS: "SOLUSDT,BTCUSDT" }),
+    ["SOLUSDT", "BTCUSDT"],
+  );
+  assert.throws(() => getTradingSymbols({ TRADING_SYMBOLS: "" }), /no empty entries/);
+  assert.throws(() => getTradingSymbols({ SYMBOL: " 	 " }), /no empty entries/);
+  assert.throws(() => getTradingSymbols({ TRADING_SYMBOLS: "SOL/USDT" }), /Invalid trading symbol/);
+
+  // Readiness is tracked per symbol; a symbol-less call resets every symbol.
+  setInitialHistoryComplete(true);
+  setInitialHistoryComplete(false, "BTCUSDT");
+  assert.equal(isInitialHistoryComplete("SOLUSDT"), true);
+  assert.equal(isInitialHistoryComplete("BTCUSDT"), false);
+  assert.equal(isInitialHistoryComplete(), false);
+  setInitialHistoryComplete(true, "BTCUSDT");
+  assert.equal(isInitialHistoryComplete(), true);
   
   setInitialHistoryComplete(false);
   assert.equal(isInitialHistoryComplete(), false);

@@ -3,9 +3,10 @@
  * Why: Applies allowed symbols, intervals, limits, defaults, and type coercion centrally.
  */
 import { z } from "zod";
+import { tradingSymbolSchema } from "./trading-symbol.schema.js";
 
 export const candlesQuerySchema = z.object({
-  symbol: z.enum(["SOLUSDT"]),
+  symbol: tradingSymbolSchema,
   marketType: z.enum(["spot", "usdm"]).default("spot"),
 
   interval: z

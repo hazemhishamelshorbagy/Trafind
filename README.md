@@ -68,8 +68,9 @@ research outputs, not evidence that the strategy is ready for live trading.
 
 ### Current boundaries
 
-- The worker currently ingests SOLUSDT Spot 1m and Spot/USDⓈ-M Futures 1h
-  candles; it does not place exchange orders.
+- The worker ingests Spot 1m and Spot/USDⓈ-M Futures 1h candles for each symbol
+  in `TRADING_SYMBOLS` (default `SOLUSDT`, up to 10); it does not place exchange
+  orders. The dashboard pages still show SOLUSDT only.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - EMA Trend Pullback backtesting is Spot-only. Futures funding, margin, and
   liquidation simulation are not part of the backtest engine yet.

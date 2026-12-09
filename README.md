@@ -1,8 +1,9 @@
 # Trafind
 
-Trafind is a TypeScript trading research backend. It collects and repairs
+Trafind is a TypeScript trading research platform. It collects and repairs
 Binance candles, stores Spot and USDⓈ-M Futures data separately in PostgreSQL,
-and exposes market-data and backtesting APIs.
+runs simulated paper-trading accounts, and exposes market-data, backtesting,
+and paper-trading APIs behind a password-protected Next.js dashboard.
 
 The completed pipeline currently covers:
 
@@ -20,9 +21,11 @@ The completed pipeline currently covers:
 - MACD and its signal and histogram
 - Historical volatility and percentage returns
 - EMA Trend Pullback backtesting, benchmark comparison, and persisted run history
+- Paper trading for Spot and USDⓈ-M Futures with persistent hard risk limits
+- API and dashboard authentication
 
-Paper trading is not implemented yet. Backtest results are research outputs,
-not evidence that the strategy is ready for live trading.
+Live trading is not implemented. Backtest and paper-trading results are
+research outputs, not evidence that the strategy is ready for live trading.
 
 ## Project status
 
@@ -50,6 +53,18 @@ not evidence that the strategy is ready for live trading.
 - Average True Range (ATR)
 - Moving Average Convergence Divergence (MACD)
 - Population-standard-deviation historical volatility
+- Paper-trading accounts that process closed H1 candles on the worker's
+  five-minute cycle, filling signals at the next candle's open with fees and
+  slippage
+- USDⓈ-M Futures paper accounts at 1x isolated margin, with estimated
+  liquidation and 8-hourly funding from Binance funding rates
+- A daily-loss limit that resets each UTC day and a persistent max-drawdown
+  lock, with an API endpoint to re-arm a locked account
+- Paper trading stays disabled while the initial 30-day history is incomplete
+- API bearer-token authentication (required in production), a CORS allowlist,
+  and per-IP rate limiting
+- Next.js dashboard with password login, signed session cookies, login rate
+  limiting, and a server-side proxy that allowlists API routes
 
 ### Current boundaries
 
@@ -58,17 +73,23 @@ not evidence that the strategy is ready for live trading.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - EMA Trend Pullback backtesting is Spot-only. Futures funding, margin, and
   liquidation simulation are not part of the backtest engine yet.
-- Paper trading, authentication, and live trading are not implemented.
-- There is no configured end-to-end test runner yet. Source files under `tests`
-  directories are manual TypeScript test scripts.
+- Live trading is not implemented.
+- Rate limits in the API and dashboard are in-memory, so they hold only for a
+  single-instance deployment.
+- There is no configured end-to-end test runner yet. `pnpm --filter
+  @trafind/worker test` chains a set of `tsx` scripts, and the API has a
+  `node --test` security suite; other files under `tests` directories are
+  manual TypeScript test scripts.
 
 ## Workspace
 
 | Path | Purpose |
 | --- | --- |
-| `apps/api` | Express HTTP server, environment parsing, routes, middleware, and Zod validation |
-| `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, and worker startup |
-| `packages/database` | Prisma schema, PostgreSQL client, generated Prisma types, and candle repository |
+| `apps/api` | Express HTTP server, environment parsing, security middleware, routes, and Zod validation |
+| `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, indicators, backtesting, paper trading, and worker startup |
+| `apps/web` | Next.js dashboard with password login and a server-side proxy to the API |
+| `packages/database` | Prisma schema, PostgreSQL client, generated Prisma types, and candle, backtest, and paper-trading repositories |
+| `docs/audit-correctness.md` | Read-only correctness audit of backtest, execution, risk, and paper-trading logic |
 | `docs/cycle.md` | Planned research pipeline from raw candles to trading strategies |
 
 ## Market Data Infrastructure
@@ -419,10 +440,10 @@ market data quality, and a clearly defined risk rule.
 |---|---|---|
 | 1 | Market Data Infrastructure | 🟢 Completed |
 | 2 | Quantitative Foundation | 🟢 Completed |
-| 3 | Backtesting Engine | Pending |
-| 4 | Strategy Development | Pending |
-| 5 | Risk Management | Pending |
-| 6 | Paper Trading | Pending |
+| 3 | Backtesting Engine | 🟢 Completed |
+| 4 | Strategy Development | 🟡 In progress |
+| 5 | Risk Management | 🟡 In progress |
+| 6 | Paper Trading | 🟢 Completed |
 | 7 | Live Trading | Pending |
 
 ## Database model
@@ -468,9 +489,12 @@ and process-signal handling:
 - Verifies 30 days of `SOLUSDT` `1m` history at startup.
 - Verifies 30 days of `SOLUSDT` `1h` history for both Spot and USDⓈ-M Futures.
 - Starts Spot 1m, Spot 1h, and USDⓈ-M Futures 1h WebSocket feeds.
-- Throws if missing candles remain after the initial repair attempt.
+- Starts in degraded mode if missing candles remain after the initial repair
+  attempt; paper trading stays disabled until the history is complete.
 - Starts a repair cycle every five minutes.
-- Checks and repairs the latest 24 hours of Spot 1m and Spot/Futures 1h data.
+- Checks and repairs the latest 24 hours of Spot 1m and Spot/Futures 1h data,
+  re-audits the full 30-day history daily (or every cycle while it is
+  incomplete), then processes active Spot and Futures paper accounts.
 - Stops the scheduler and disconnects Prisma when `SIGINT` or `SIGTERM` is
   received.
 
@@ -850,9 +874,10 @@ The worker contains manual scripts under `apps/worker/src/clients/tests`,
 BINANCE REST/collector behavior, database and range quality, repair/recovery,
 WebSocket behavior, retry behavior, and the market features, moving averages,
 historical volatility, ATR, and MACD indicators. They are TypeScript files
-intended for direct execution or future test-runner integration; they are not
-exposed as workspace test scripts and should not be treated as an automated
-suite.
+intended for direct execution or future test-runner integration. Only the
+offline subset listed in the worker's `test` script runs through
+`pnpm --filter @trafind/worker test`; the rest should not be treated as an
+automated suite.
 
 The EMA Trend Pullback strategy has an offline unit script and a database-backed
 six-month H1 backtest:

@@ -67,7 +67,7 @@ const news: News = {
     { title: "Solana news", source: "example.com", symbols: ["SOLUSDT"], publishedAt: "2026-01-05T10:00:00.000Z" },
     { title: "Rates held", source: "Federal Reserve", symbols: [], publishedAt: "2026-01-05T09:00:00.000Z" },
     { title: "Old", source: "example.com", symbols: ["SOLUSDT"], publishedAt: "2026-01-03T09:00:00.000Z" },
-  ].map((headline) => ({ ...headline, url: "https://example.com", copies: 1 })),
+  ].map((headline) => ({ ...headline, url: "https://example.com", copies: 1, trust: { level: "unconfirmed", reason: "", supporters: [] } })),
 };
 
 const facts: OfficeFacts = {

@@ -159,6 +159,15 @@ export interface MarketReport {
   coins: { symbol: string; report: CoinReport | null }[];
 }
 
+export type TrustLevel = "official" | "several" | "unconfirmed" | "careful";
+
+export interface Trust {
+  level: TrustLevel;
+  reason: string;
+  /** Other publishers with the same story in their own words. */
+  supporters: { source: string; title: string; url: string }[];
+}
+
 export interface Headline {
   title: string;
   url: string;
@@ -168,6 +177,7 @@ export interface Headline {
   symbols: string[];
   /** How many sites carried the same title. */
   copies: number;
+  trust: Trust;
 }
 
 export interface News {

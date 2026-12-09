@@ -11,6 +11,7 @@ import type {
   MarketEvent,
   MarketReport,
   News,
+  TrustLevel,
   PaperAccount,
 } from "./types";
 import { formatMoney, formatPercent } from "./format";
@@ -45,7 +46,7 @@ export const TEAM: readonly TeamMember[] = [
     id: "news",
     name: "Nora",
     role: "News reader",
-    duty: "Collects crypto headlines and hands them to Mira.",
+    duty: "Collects crypto headlines, checks who else reports them, and hands them to Mira.",
     color: "#c65a94",
   },
   {
@@ -242,6 +243,26 @@ function briefNews(news: News, now: number): Briefing {
 }
 
 export const OFFICIAL_SOURCES: readonly string[] = ["Federal Reserve", "SEC", "CFTC"];
+
+/** None says "true" or "fake": titles can't prove that. */
+export const TRUST_TEXT: Record<TrustLevel, { label: string; meaning: string }> = {
+  official: {
+    label: "Official",
+    meaning: "The Federal Reserve, the SEC or the CFTC published it.",
+  },
+  several: {
+    label: "Several publishers",
+    meaning: "At least three publishers report it in their own words. They can still share one wrong source.",
+  },
+  unconfirmed: {
+    label: "Not confirmed",
+    meaning: "I matched fewer than three. It may still be true: the story can be new, or worded differently elsewhere.",
+  },
+  careful: {
+    label: "Be careful",
+    meaning: "A rumour, a forecast, an advert, a press release, or a story another headline disputes.",
+  },
+};
 
 /** Each sentence follows the coin's name. None says why, or what comes next. */
 export const EVENT_TEXT: Record<MarketEvent, string> = {

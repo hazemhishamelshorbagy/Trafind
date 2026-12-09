@@ -110,3 +110,83 @@ export interface CandleQuery {
   interval?: "1m" | "5m" | "15m" | "1h" | "4h" | "1d";
   limit?: number;
 }
+
+export type CandleInterval = NonNullable<CandleQuery["interval"]>;
+
+export interface CandleSeriesStatus {
+  symbol: string;
+  marketType: "spot" | "usdm";
+  interval: CandleInterval;
+  candles: number;
+  firstOpenTime: string;
+  lastOpenTime: string;
+  missingCandles: number;
+  upToDate: boolean;
+}
+
+export interface DataStatus {
+  checkedAt: string;
+  symbols: string[];
+  series: CandleSeriesStatus[];
+}
+
+export interface BacktestPerformance {
+  totalTrades: number;
+  winningTrades: number;
+  losingTrades: number;
+  winRate: number;
+  totalReturn: number;
+  maxDrawdown: number;
+  profitFactor: number | null;
+  netProfit: number;
+}
+
+export interface BacktestSummary {
+  id: string;
+  symbol: string;
+  interval: CandleInterval;
+  strategyName: string;
+  startTime: string;
+  endTimeExclusive: string;
+  initialCapital: number;
+  finalEquity: number;
+  totalCandles: number;
+  tradeCount: number;
+  performance: BacktestPerformance;
+  createdAt: string;
+}
+
+export interface BacktestTrade {
+  entryTime: string;
+  exitTime: string;
+  entryPrice: number;
+  exitPrice: number;
+  quantity: number;
+  /** Net of fees. */
+  pnl: number;
+  exitReason: string;
+}
+
+export interface BacktestRun extends BacktestSummary {
+  result: {
+    trades: BacktestTrade[];
+    equityCurve: { time: string; equity: number }[];
+    buyAndHold: { totalReturn: number; finalEquity: number };
+    rejectedEntries: number;
+  };
+}
+
+export interface BacktestRequest {
+  symbol: string;
+  interval: CandleInterval;
+  startTime: string;
+  endTimeExclusive: string;
+  initialCapital: number;
+}
+
+export interface NewPaperAccount {
+  name: string;
+  symbol: string;
+  marketType: "spot" | "usdm";
+  initialCapital: number;
+}

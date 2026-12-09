@@ -1,0 +1,375 @@
+/**
+ * What: The office staff, and what each one reports from live data.
+ * Why: Every mood and sentence must come from stored facts, so the rules live
+ * in pure functions that can be tested.
+ */
+import type {
+  BacktestSummary,
+  CandleSeriesStatus,
+  DataStatus,
+  PaperAccount,
+} from "./types";
+import { formatMoney, formatPercent } from "./format";
+
+export type TeamMemberId =
+  | "data"
+  | "markets"
+  | "research"
+  | "trading"
+  | "risk"
+  | "finance"
+  | "systems";
+
+export interface TeamMember {
+  id: TeamMemberId;
+  name: string;
+  role: string;
+  duty: string;
+  color: string;
+}
+
+export const TEAM: readonly TeamMember[] = [
+  {
+    id: "data",
+    name: "Dex",
+    role: "Data keeper",
+    duty: "Collects every candle and looks for holes in the history.",
+    color: "#2f7fb8",
+  },
+  {
+    id: "markets",
+    name: "Mira",
+    role: "Market analyst",
+    duty: "Watches prices on every coin and timeframe.",
+    color: "#d9822b",
+  },
+  {
+    id: "research",
+    name: "Quinn",
+    role: "Strategy tester",
+    duty: "Replays strategies on past prices, with fees included.",
+    color: "#7a5bc7",
+  },
+  {
+    id: "trading",
+    name: "Theo",
+    role: "Paper trader",
+    duty: "Trades simulated accounts. No real money is used.",
+    color: "#1f8f74",
+  },
+  {
+    id: "risk",
+    name: "Rhea",
+    role: "Risk officer",
+    duty: "Stops accounts that lose too much.",
+    color: "#c2453f",
+  },
+  {
+    id: "finance",
+    name: "Penny",
+    role: "Accountant",
+    duty: "Counts equity, profit, loss and fees.",
+    color: "#b08a1e",
+  },
+  {
+    id: "systems",
+    name: "Otto",
+    role: "Systems engineer",
+    duty: "Keeps the services behind the office running.",
+    color: "#51636f",
+  },
+];
+
+export function getTeamMember(id: string): TeamMember | undefined {
+  return TEAM.find((member) => member.id === id);
+}
+
+export type Mood = "good" | "busy" | "warning" | "alert" | "away";
+
+export interface Briefing {
+  mood: Mood;
+  /** A few words for the sign above the desk. */
+  headline: string;
+  /** One sentence in the employee's own voice. */
+  detail: string;
+}
+
+/** undefined: still loading. null: the request failed. */
+export interface OfficeFacts {
+  apiOnline: boolean | undefined;
+  data: DataStatus | null | undefined;
+  accounts: PaperAccount[] | null | undefined;
+  backtests: BacktestSummary[] | null | undefined;
+  /** 24-hour change of the first configured coin. */
+  market: { symbol: string; changePercent: number } | null | undefined;
+}
+
+const LOADING: Briefing = {
+  mood: "busy",
+  headline: "Checking…",
+  detail: "Give me a second, I'm looking it up.",
+};
+const FAILED: Briefing = {
+  mood: "away",
+  headline: "No answer",
+  detail: "I can't reach my records right now. Ask Otto about the systems.",
+};
+
+export const EXPECTED_SERIES: readonly {
+  marketType: CandleSeriesStatus["marketType"];
+  interval: CandleSeriesStatus["interval"];
+}[] = [
+  { marketType: "spot", interval: "1m" },
+  ...(["spot", "usdm"] as const).flatMap((marketType) =>
+    (["15m", "1h", "4h", "1d"] as const).map((interval) => ({ marketType, interval })),
+  ),
+];
+
+/** The share of a risk limit that makes the risk officer speak up. */
+export const NEAR_LIMIT = 0.7;
+
+export function coinName(symbol: string): string {
+  return symbol.replace(/USDT$/, "");
+}
+
+function plural(count: number, word: string): string {
+  return `${count} ${word}${count === 1 ? "" : "s"}`;
+}
+
+function briefData(data: DataStatus): Briefing {
+  const wanted = data.symbols.length * EXPECTED_SERIES.length;
+  const found = data.symbols.flatMap((symbol) =>
+    EXPECTED_SERIES.flatMap(
+      ({ marketType, interval }) =>
+        data.series.find(
+          (series) =>
+            series.symbol === symbol &&
+            series.marketType === marketType &&
+            series.interval === interval,
+        ) ?? [],
+    ),
+  );
+  const absent = wanted - found.length;
+  const missing = found.reduce((sum, series) => sum + series.missingCandles, 0);
+  const behind = found.filter((series) => !series.upToDate).length;
+
+  if (found.length === 0) {
+    return {
+      mood: "warning",
+      headline: "No candles yet",
+      detail: "The shelves are empty. Start the worker and I'll begin collecting.",
+    };
+  }
+  if (behind > 0 && !isWorkerRunning(data)) {
+    return {
+      mood: "warning",
+      headline: "Data is behind",
+      detail: "No new candles are arriving. The worker may be off.",
+    };
+  }
+  if (behind > 0) {
+    return {
+      mood: "busy",
+      headline: "Catching up",
+      detail: `${plural(behind, "chart")} ${behind === 1 ? "isn't" : "aren't"} up to date yet. I'm downloading the rest.`,
+    };
+  }
+  if (absent > 0 || missing > 0) {
+    return {
+      mood: "busy",
+      headline: "Filling gaps",
+      detail:
+        missing > 0
+          ? `${missing.toLocaleString("en-US")} candles are missing across the charts. I keep retrying them.`
+          : `${plural(absent, "chart")} still to download.`,
+    };
+  }
+  return {
+    mood: "good",
+    headline: "Data complete",
+    detail: `All ${wanted} charts for ${plural(data.symbols.length, "coin")} are complete and up to date.`,
+  };
+}
+
+function briefMarket(market: NonNullable<OfficeFacts["market"]>): Briefing {
+  const coin = coinName(market.symbol);
+  const change = formatPercent(market.changePercent);
+  return {
+    mood: Math.abs(market.changePercent) >= 8 ? "warning" : "good",
+    headline: `${coin} ${change}`,
+    detail: `${coin} moved ${change} in the last 24 hours.`,
+  };
+}
+
+function briefResearch(backtests: BacktestSummary[]): Briefing {
+  const [latest] = backtests;
+  if (!latest) {
+    return {
+      mood: "good",
+      headline: "Ready to test",
+      detail: "No strategy has been tested yet. Pick a coin and I'll replay it.",
+    };
+  }
+  const result = formatPercent(latest.performance.totalReturn);
+  return {
+    mood: "good",
+    headline: `Last test ${result}`,
+    detail: `My last test was ${coinName(latest.symbol)} on ${latest.interval} candles: ${result} after fees. One test proves nothing on its own.`,
+  };
+}
+
+function briefTrading(accounts: PaperAccount[]): Briefing {
+  if (accounts.length === 0) {
+    return {
+      mood: "good",
+      headline: "No accounts",
+      detail: "Open a practice account and I'll start trading it.",
+    };
+  }
+  const open = accounts.filter((account) => account.position.hasOpenPosition).length;
+  const active = accounts.filter((account) => account.status === "active").length;
+  if (open > 0) {
+    return {
+      mood: "busy",
+      headline: plural(open, "open trade"),
+      detail: `I'm holding ${plural(open, "position")} across ${plural(accounts.length, "account")}.`,
+    };
+  }
+  return active > 0
+    ? {
+        mood: "good",
+        headline: "Waiting for a signal",
+        detail: `${plural(active, "account")} active, nothing open. I only buy when the strategy says so.`,
+      }
+    : {
+        mood: "away",
+        headline: "All paused",
+        detail: "Every account is paused, so I'm not trading.",
+      };
+}
+
+/** How much of its tightest limit an account has used, from 0 to 1 and beyond. */
+export function riskUsage(account: PaperAccount): number {
+  const { risk } = account;
+  return Math.max(
+    (risk.dailyLossPercent ?? 0) / risk.dailyLossLimitPercent,
+    (risk.currentDrawdownPercent ?? 0) / risk.maxDrawdownLimitPercent,
+  );
+}
+
+function briefRisk(accounts: PaperAccount[]): Briefing {
+  const locked = accounts.filter((account) => account.risk.maxDrawdownLocked).length;
+  if (locked > 0) {
+    return {
+      mood: "alert",
+      headline: `${plural(locked, "account")} locked`,
+      detail: `I stopped ${plural(locked, "account")} for losing too much. Review before you unlock.`,
+    };
+  }
+  const near = accounts.filter((account) => riskUsage(account) >= NEAR_LIMIT);
+  if (near.length > 0) {
+    return {
+      mood: "warning",
+      headline: "Close to a limit",
+      detail: `${near[0].name} has used ${Math.round(riskUsage(near[0]) * 100)}% of a loss limit.`,
+    };
+  }
+  return {
+    mood: "good",
+    headline: accounts.length > 0 ? "Within limits" : "Nothing at risk",
+    detail:
+      accounts.length > 0
+        ? "Every account is inside its loss limits."
+        : "There are no accounts to watch yet.",
+  };
+}
+
+export function sumAccounts(accounts: PaperAccount[]) {
+  const initial = accounts.reduce((sum, account) => sum + account.initialCapital, 0);
+  const equity = accounts.reduce((sum, account) => sum + account.equity, 0);
+  return {
+    initial,
+    equity,
+    profit: equity - initial,
+    profitPercent: initial > 0 ? ((equity - initial) / initial) * 100 : 0,
+  };
+}
+
+function briefFinance(accounts: PaperAccount[]): Briefing {
+  if (accounts.length === 0) {
+    return {
+      mood: "good",
+      headline: "Empty books",
+      detail: "There are no accounts to count yet.",
+    };
+  }
+  const total = sumAccounts(accounts);
+  return {
+    mood: "good",
+    headline: `${formatPercent(total.profitPercent)} overall`,
+    detail: `The practice accounts hold ${formatMoney(total.equity)}, ${formatPercent(total.profitPercent)} since they opened.`,
+  };
+}
+
+/** The worker stores a Spot 1m candle every minute, so a late one means it stopped. */
+export function isWorkerRunning(data: DataStatus): boolean {
+  return data.series.some((series) => series.interval === "1m" && series.upToDate);
+}
+
+function briefSystems(facts: OfficeFacts): Briefing {
+  if (facts.apiOnline === undefined) {
+    return LOADING;
+  }
+  if (!facts.apiOnline) {
+    return {
+      mood: "alert",
+      headline: "API is down",
+      detail: "The API isn't answering, so nobody can read their records. Start it again.",
+    };
+  }
+  if (facts.data && !isWorkerRunning(facts.data)) {
+    return {
+      mood: "warning",
+      headline: "Worker stopped",
+      detail: "The API works, but no new candles are arriving. Check the worker.",
+    };
+  }
+  return facts.data
+    ? {
+        mood: "good",
+        headline: "All running",
+        detail: "The API answers and the worker is bringing in new candles.",
+      }
+    : {
+        mood: "busy",
+        headline: "API is up",
+        detail: "The API answers. I'm still checking on the worker.",
+      };
+}
+
+function when<T>(value: T | null | undefined, brief: (value: T) => Briefing): Briefing {
+  if (value === undefined) {
+    return LOADING;
+  }
+  return value === null ? FAILED : brief(value);
+}
+
+export function briefTeam(facts: OfficeFacts): Record<TeamMemberId, Briefing> {
+  return {
+    data: when(facts.data, briefData),
+    markets: when(facts.market, briefMarket),
+    research: when(facts.backtests, briefResearch),
+    trading: when(facts.accounts, briefTrading),
+    risk: when(facts.accounts, briefRisk),
+    finance: when(facts.accounts, briefFinance),
+    systems: briefSystems(facts),
+  };
+}
+
+export const MOOD_LABELS: Record<Mood, string> = {
+  good: "All good",
+  busy: "Working",
+  warning: "Needs a look",
+  alert: "Needs you",
+  away: "Away",
+};

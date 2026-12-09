@@ -1,11 +1,14 @@
 import { describe, expect, test } from "vitest";
+import { DEFAULT_TRADING_SYMBOLS } from "@trafind/trading-core";
 import { envSchema } from "../config/env.js";
 import { createTradingSymbolSchema } from "../schemas/trading-symbol.schema.js";
 import { candlesQuerySchema } from "../schemas/validation-schema.js";
 
 describe("API trading symbols", () => {
-  test("env defaults to SOLUSDT and accepts a configured list", () => {
-    expect(envSchema.parse({ NODE_ENV: "test" }).tradingSymbols).toEqual(["SOLUSDT"]);
+  test("env defaults to the shared list and accepts a configured list", () => {
+    expect(envSchema.parse({ NODE_ENV: "test" }).tradingSymbols).toEqual([
+      ...DEFAULT_TRADING_SYMBOLS,
+    ]);
     expect(
       envSchema.parse({ NODE_ENV: "test", TRADING_SYMBOLS: "solusdt,BTCUSDT" }).tradingSymbols,
     ).toEqual(["SOLUSDT", "BTCUSDT"]);
@@ -26,7 +29,7 @@ describe("API trading symbols", () => {
     expect(schema.safeParse("ETHUSDT").success).toBe(false);
   });
 
-  test("candle queries use the process's configured symbols (default SOLUSDT)", () => {
+  test("candle queries use the process's configured symbols", () => {
     expect(candlesQuerySchema.parse({ symbol: "SOLUSDT" }).symbol).toBe("SOLUSDT");
     expect(candlesQuerySchema.safeParse({ symbol: "DOGEUSDT" }).success).toBe(false);
   });

@@ -8,6 +8,8 @@ import type { Prisma } from "../generated/prisma/client.js";
 
 export interface CreatePaperAccountInput {
   name: string;
+  /** Defaults to the schema's SOLUSDT. */
+  symbol?: string;
   marketType: MarketType;
   initialCapital: number;
   strategyName?: string;

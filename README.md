@@ -33,7 +33,7 @@ research outputs, not evidence that the strategy is ready for live trading.
 
 - Binance REST klines collection in batches of up to 1,000 candles
 - REST request retries, retry filtering, and 10-second request timeouts
-- Binance Spot and USDⓈ-M Futures WebSocket collection for closed `SOLUSDT`
+- Binance Spot and USDⓈ-M Futures WebSocket collection for closed
   candles
 - Conversion of Binance arrays and WebSocket messages into normalized candle
   objects
@@ -74,7 +74,8 @@ research outputs, not evidence that the strategy is ready for live trading.
 ### Current boundaries
 
 - The worker ingests Spot 1m and Spot/USDⓈ-M Futures 15m, 1h, 4h, and 1d candles for each symbol
-  in `TRADING_SYMBOLS` (default `SOLUSDT`, up to 10); it does not place exchange
+  in `TRADING_SYMBOLS` (default `SOLUSDT`, `BTCUSDT`, `ETHUSDT`, `BNBUSDT`,
+  `XRPUSDT`; up to 10); it does not place exchange
   orders. The dashboard pages still show SOLUSDT only.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - Backtests replay the paper-trading engine, so fills, position sizing, stops,
@@ -508,8 +509,9 @@ and process-signal handling:
   candles if longer), re-audits the full 1m and 1h history daily (or every cycle while it is
   incomplete), then processes active Spot and Futures paper accounts.
 - On a separate scheduler, so paper trading never waits for it, adds the newest
-  backtest-only candles and downloads and re-checks daily their full history: 90 days of 15m, 800 days of 4h, and 1,500 days of 1d. A failed
-  download is retried on the next cycle.
+  15m, 4h, and 1d candles and downloads and re-checks daily the full backtest
+  history: 800 days of 15m, 1h, and 4h, and 1,500 days of 1d. A failed download
+  is retried on the next cycle.
 - Stops the scheduler and disconnects Prisma when `SIGINT` or `SIGTERM` is
   received.
 
@@ -597,7 +599,7 @@ rejects candles with:
 [apps/worker/src/clients/binance-websocket.client.ts](apps/worker/src/clients/binance-websocket.client.ts):
 
 - Connects to the selected Spot or USDⓈ-M Futures kline stream; the worker
-  starts `SOLUSDT` Spot 1m, Spot 1h, and USDⓈ-M Futures 1h streams.
+  starts, per symbol, Spot 1m, Spot 1h, and USDⓈ-M Futures 1h streams.
 - Runs data recovery after each connection opens.
 - Buffers closed messages while recovery is running.
 - Processes the buffered messages only after recovery completes.
@@ -740,7 +742,7 @@ GET /api/market/candles?symbol=SOLUSDT&marketType=usdm&interval=1h&limit=100
 [apps/api/src/schemas/validation-schema.ts](apps/api/src/schemas/validation-schema.ts)
 validates and defaults:
 
-- `symbol`: exactly `SOLUSDT`
+- `symbol`: one of the configured `TRADING_SYMBOLS`
 - `marketType`: `spot` or `usdm`; defaults to `spot`
 - `interval`: `1m`, `5m`, `15m`, `1h`, `4h`, or `1d`; defaults to `1h`
 - `limit`: integer from 1 to 1000; coerced from the query string; defaults to

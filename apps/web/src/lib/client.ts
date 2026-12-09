@@ -1,8 +1,13 @@
 import type {
   ApiResponse,
+  BacktestRequest,
+  BacktestRun,
+  BacktestSummary,
   Candle,
   CandleQuery,
+  DataStatus,
   HealthResponse,
+  NewPaperAccount,
   PaperAccount,
   PaperAccountDetail,
   RecentPaperTrade,
@@ -193,4 +198,37 @@ export async function getMarketCandles(
   );
 
   return response.data.candles;
+}
+
+export async function getDataStatus(): Promise<DataStatus> {
+  const response = await request<ApiResponse<DataStatus>>("/market/data-status");
+  return response.data;
+}
+
+export async function createPaperAccount(account: NewPaperAccount): Promise<PaperAccount> {
+  const response = await request<ApiResponse<PaperAccount>>("/paper-trading/accounts", {
+    method: "POST",
+    body: JSON.stringify(account),
+  });
+  return response.data;
+}
+
+export async function getBacktests(limit = 20): Promise<BacktestSummary[]> {
+  const response = await request<ApiResponse<BacktestSummary[]>>(`/backtests?limit=${limit}`);
+  return response.data;
+}
+
+export async function getBacktest(id: string): Promise<BacktestRun> {
+  const response = await request<ApiResponse<BacktestRun>>(
+    `/backtests/${encodeURIComponent(id)}`,
+  );
+  return response.data;
+}
+
+export async function runBacktest(input: BacktestRequest): Promise<BacktestRun> {
+  const response = await request<ApiResponse<BacktestRun>>("/backtests", {
+    method: "POST",
+    body: JSON.stringify(input),
+  });
+  return response.data;
 }

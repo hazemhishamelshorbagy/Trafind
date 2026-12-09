@@ -1,13 +1,20 @@
 import { describe, expect, test } from "vitest";
 import {
+  DEFAULT_TRADING_SYMBOLS,
   MAX_TRADING_SYMBOLS,
   parseTradingSymbols,
   readTradingSymbols,
 } from "../src/config/trading-symbols.js";
 
 describe("parseTradingSymbols", () => {
-  test("defaults to SOLUSDT when unset", () => {
-    expect(parseTradingSymbols(undefined)).toEqual(["SOLUSDT"]);
+  test("defaults to the five collected markets, SOLUSDT first", () => {
+    expect(parseTradingSymbols(undefined)).toEqual([
+      "SOLUSDT",
+      "BTCUSDT",
+      "ETHUSDT",
+      "BNBUSDT",
+      "XRPUSDT",
+    ]);
   });
 
   test("trims, upper-cases, and de-duplicates in order", () => {
@@ -40,6 +47,6 @@ describe("readTradingSymbols", () => {
   test("prefers TRADING_SYMBOLS, then legacy SYMBOL, then the default", () => {
     expect(readTradingSymbols({ TRADING_SYMBOLS: "BTCUSDT", SYMBOL: "SOLUSDT" })).toEqual(["BTCUSDT"]);
     expect(readTradingSymbols({ SYMBOL: "ethusdt" })).toEqual(["ETHUSDT"]);
-    expect(readTradingSymbols({})).toEqual(["SOLUSDT"]);
+    expect(readTradingSymbols({})).toEqual([...DEFAULT_TRADING_SYMBOLS]);
   });
 });

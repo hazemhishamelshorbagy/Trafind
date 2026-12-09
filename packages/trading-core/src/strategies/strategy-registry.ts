@@ -1,4 +1,4 @@
-import type { Strategy } from "../backtest.types.js";
+import type { Strategy } from "../backtesting/backtest.types.js";
 import { emaTrendPullbackStrategy } from "./ema-trend-pullback.strategy.js";
 
 const strategies: Record<string, Strategy> = {

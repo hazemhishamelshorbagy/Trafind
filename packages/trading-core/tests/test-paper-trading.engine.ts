@@ -1,12 +1,12 @@
 
 import assert from "node:assert/strict";
 
-import type { Candle } from "../../backtesting/backtest.types.js";
+import type { Candle } from "../src/backtesting/backtest.types.js";
 import {
   PaperAccountState,
   processPaperCandle
-} from "../paper-trading.engine.js";
-import { emaTrendPullbackStrategy } from "../../backtesting/strategies/ema-trend-pullback.strategy.js";
+} from "../src/paper/paper-trading.engine.js";
+import { emaTrendPullbackStrategy } from "../src/strategies/ema-trend-pullback.strategy.js";
 
 function createAccount(
   overrides: Partial<PaperAccountState> = {}

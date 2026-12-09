@@ -1,0 +1,32 @@
+/**
+ * What: Public API of the shared trading core.
+ * Why: Backtesting, paper trading, and future live trading must run the same
+ * strategy, risk, and fill logic, so it lives here with no database or
+ * network dependencies.
+ */
+export * from "./indicators/atr.js";
+export * from "./indicators/bollinger-bands.js";
+export * from "./indicators/macd.js";
+export * from "./indicators/market-features.js";
+export * from "./indicators/moving-averages.js";
+export * from "./indicators/returns.js";
+export * from "./indicators/rsi.js";
+export * from "./indicators/volatility.js";
+
+export * from "./backtesting/backtest.types.js";
+export * from "./backtesting/backtest.config.js";
+export * from "./backtesting/backtest-engine.js";
+export * from "./backtesting/backtest-runner.js";
+export * from "./backtesting/buy-and-hold-benchmark.js";
+export * from "./backtesting/execution-simulator.js";
+export * from "./backtesting/performance.types.js";
+export * from "./backtesting/performance-analyzer.js";
+export * from "./backtesting/portfolio-simulator.js";
+export * from "./backtesting/trade-recorder.js";
+export * from "./backtesting/risk/risk-manager.js";
+
+export * from "./strategies/ema-trend-pullback.strategy.js";
+export * from "./strategies/strategy-registry.js";
+
+export * from "./paper/risk-metrics.js";
+export * from "./paper/paper-trading.engine.js";

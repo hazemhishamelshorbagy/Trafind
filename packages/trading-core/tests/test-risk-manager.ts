@@ -1,4 +1,4 @@
-import { createRiskManager } from "../risk/risk-manager.js";
+import { createRiskManager } from "../src/backtesting/risk/risk-manager.js";
 
 const riskManager = createRiskManager({
   riskPerTrade: 0.01,

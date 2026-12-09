@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { projectPaperAccountMetrics } from "@trafind/database/paper-trading-metrics";
+import { projectPaperAccountMetrics } from "@trafind/trading-core";
 
 function accountMetrics(
   overrides: Partial<Parameters<typeof projectPaperAccountMetrics>[0]> = {},

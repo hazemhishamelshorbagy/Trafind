@@ -1,4 +1,4 @@
-import { simulateExecution } from "../execution-simulator.js";
+import { simulateExecution } from "../src/backtesting/execution-simulator.js";
 
 const result = simulateExecution(
   "SELL",

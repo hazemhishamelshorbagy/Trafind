@@ -1,8 +1,8 @@
 import { loadHistoricalData } from "../historical-data-loader.js";
-import { runBacktestEngine } from "../backtest-engine.js";
-import { defaultBacktestConfig } from "../backtest.config.js";
+import { runBacktestEngine } from "@trafind/trading-core";
+import { defaultBacktestConfig } from "@trafind/trading-core";
 
-import type { Strategy } from "../backtest.types.js";
+import type { Strategy } from "@trafind/trading-core";
 
 const strategy: Strategy = {
   name: "Simple Moving Direction",

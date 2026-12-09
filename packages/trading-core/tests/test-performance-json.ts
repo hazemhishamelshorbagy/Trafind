@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { analyzePerformance } from "../performance-analyzer.js";
+import { analyzePerformance } from "../src/backtesting/performance-analyzer.js";
 
 const report = analyzePerformance({
   initialCapital: 1000,

@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { calculateCandleATR } from "../../quantative/atr.js";
-import { emaTrendPullbackStrategy } from "../strategies/ema-trend-pullback.strategy.js";
-import type { Candle } from "../backtest.types.js";
+import { calculateCandleATR } from "../src/indicators/atr.js";
+import { emaTrendPullbackStrategy } from "../src/strategies/ema-trend-pullback.strategy.js";
+import type { Candle } from "../src/backtesting/backtest.types.js";
 
 function createCandles(closes: number[]): Candle[] {
   return closes.map((close, index) => ({

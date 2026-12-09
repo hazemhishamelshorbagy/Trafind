@@ -34,7 +34,7 @@ Other offline `tsx` scripts (no DB, no network):
 `apps/worker/src/backtesting/tests/` `test-backtest-engine`,
 `test-buy-and-hold-benchmark`, `test-cost-adjusted-risk`, `test-execution`,
 `test-performance-analyzer`, `test-performance-json`, `test-portfolio`,
-`test-risk-manager`; `apps/worker/src/services/tests/test-bollinger.ts`;
+`test-risk-manager`; `packages/trading-core/tests/test-bollinger.ts`;
 `apps/worker/src/utils/tests/test-retry.ts`. Run each with
 `pnpm exec tsx <path>`.
 

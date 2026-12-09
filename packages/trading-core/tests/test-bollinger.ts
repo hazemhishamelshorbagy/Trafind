@@ -1,4 +1,4 @@
-import { calculateBollingerBands } from "../../quantative/bollinger-bands.js";
+import { calculateBollingerBands } from "../src/indicators/bollinger-bands.js";
 
 const closes = [
   100, 102, 101, 103, 105,

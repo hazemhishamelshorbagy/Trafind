@@ -1,8 +1,8 @@
 import { prisma } from "@trafind/database";
 import { loadHistoricalData } from "../historical-data-loader.js";
-import { runBacktestEngine } from "../backtest-engine.js";
-import { emaTrendPullbackStrategy } from "../strategies/ema-trend-pullback.strategy.js";
-import { defaultBacktestConfig } from "../backtest.config.js";
+import { runBacktestEngine } from "@trafind/trading-core";
+import { emaTrendPullbackStrategy } from "@trafind/trading-core";
+import { defaultBacktestConfig } from "@trafind/trading-core";
 
 const EXPECTED_CANDLE_COUNT = 180 * 24;
 const ONE_HOUR_MS = 60 * 60 * 1000;

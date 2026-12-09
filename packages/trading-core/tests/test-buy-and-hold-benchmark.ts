@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
-import { calculateBuyAndHoldBenchmark } from "../buy-and-hold-benchmark.js";
-import type { Candle } from "../backtest.types.js";
+import { calculateBuyAndHoldBenchmark } from "../src/backtesting/buy-and-hold-benchmark.js";
+import type { Candle } from "../src/backtesting/backtest.types.js";
 
 const candles: Candle[] = [
   {

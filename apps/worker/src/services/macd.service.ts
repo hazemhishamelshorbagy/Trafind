@@ -7,7 +7,7 @@
  * - It returns the latest MACD, signal, and histogram values for the symbol and interval.
  */
 import { findLatestCandles } from "@trafind/database";
-import { calculateMACD } from "../quantative/macd.js";
+import { calculateMACD } from "@trafind/trading-core";
 
 type MarketInterval = "1m" | "5m" | "1h";
 

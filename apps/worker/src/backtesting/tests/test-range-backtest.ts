@@ -1,9 +1,9 @@
 import { prisma } from "@trafind/database";
-import { calculateBuyAndHoldBenchmark } from "../buy-and-hold-benchmark.js";
-import { defaultBacktestConfig } from "../backtest.config.js";
-import { runBacktestEngine } from "../backtest-engine.js";
+import { calculateBuyAndHoldBenchmark } from "@trafind/trading-core";
+import { defaultBacktestConfig } from "@trafind/trading-core";
+import { runBacktestEngine } from "@trafind/trading-core";
 import { loadHistoricalDataRange } from "../historical-data-loader.js";
-import { emaTrendPullbackStrategy } from "../strategies/ema-trend-pullback.strategy.js";
+import { emaTrendPullbackStrategy } from "@trafind/trading-core";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const MAX_RANGE_MS = 180 * 24 * ONE_HOUR_MS;

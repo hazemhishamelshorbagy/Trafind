@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { defaultBacktestConfig } from "../backtest.config.js";
-import { runBacktestEngine } from "../backtest-engine.js";
-import type { Candle, Strategy } from "../backtest.types.js";
+import { defaultBacktestConfig } from "../src/backtesting/backtest.config.js";
+import { runBacktestEngine } from "../src/backtesting/backtest-engine.js";
+import type { Candle, Strategy } from "../src/backtesting/backtest.types.js";
 
 const strategy: Strategy = {
   name: "Cost-adjusted risk test",

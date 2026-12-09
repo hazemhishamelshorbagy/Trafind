@@ -22,6 +22,8 @@ type RouteResolution = UpstreamRequest | { invalid: true } | null;
 const ACCOUNT_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 const MAX_UPSTREAM_RESPONSE_BYTES = 2 * 1024 * 1024;
+// Format check only; the API enforces the configured symbol allowlist.
+const SYMBOL_PATTERN = /^[A-Z0-9]{2,20}$/;
 
 function jsonResponse(
   status: number,
@@ -185,7 +187,8 @@ function resolveUpstreamRequest(
     const interval = query.get("interval");
     const limit = query.get("limit");
     if (
-      symbol !== "SOLUSDT" ||
+      symbol === null ||
+      !SYMBOL_PATTERN.test(symbol) ||
       (marketType !== null && !["spot", "usdm"].includes(marketType)) ||
       (interval !== null && !["1m", "5m", "1h"].includes(interval)) ||
       (limit !== null &&

@@ -1,5 +1,5 @@
 import { findLatestCandles } from "@trafind/database";
-import { calculateBollingerBands } from "../quantative/bollinger-bands.js";
+import { calculateBollingerBands } from "@trafind/trading-core";
 
 type CandleInterval = "M1" | "M5" | "H1";
 

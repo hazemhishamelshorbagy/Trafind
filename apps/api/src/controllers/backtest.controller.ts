@@ -8,11 +8,11 @@ import {
   saveBacktestRun
 } from "@trafind/database";
 
-import { calculateBuyAndHoldBenchmark } from "@trafind/worker/backtesting/buy-and-hold-benchmark";
-import { defaultBacktestConfig } from "@trafind/worker/backtesting/backtest.config";
-import { runBacktestEngine } from "@trafind/worker/backtesting/backtest-engine";
-import type { Candle } from "@trafind/worker/backtesting/backtest.types";
-import { getStrategy } from "@trafind/worker/backtesting/strategies/strategy-registry";
+import { calculateBuyAndHoldBenchmark } from "@trafind/trading-core";
+import { defaultBacktestConfig } from "@trafind/trading-core";
+import { runBacktestEngine } from "@trafind/trading-core";
+import type { Candle } from "@trafind/trading-core";
+import { getStrategy } from "@trafind/trading-core";
 import {
   backtestHistoryQuerySchema,
   backtestRequestSchema

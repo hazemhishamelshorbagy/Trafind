@@ -3,7 +3,7 @@
  * Why: Exposes SMA and EMA values to worker and API callers.
  */
 import { findLatestCandles } from "@trafind/database";
-import { calculateEMA, calculateSMA } from "../quantative/moving-averages.js";
+import { calculateEMA, calculateSMA } from "@trafind/trading-core";
 
 type MarketInterval = "1m" | "5m" | "1h";
 

@@ -53,6 +53,8 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Candle: 'Candle',
   FundingRate: 'FundingRate',
+  FuturesIndexCandle: 'FuturesIndexCandle',
+  OpenInterest: 'OpenInterest',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -108,6 +110,34 @@ export const FundingRateScalarFieldEnum = {
 } as const
 
 export type FundingRateScalarFieldEnum = (typeof FundingRateScalarFieldEnum)[keyof typeof FundingRateScalarFieldEnum]
+
+
+export const FuturesIndexCandleScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  kind: 'kind',
+  interval: 'interval',
+  openTime: 'openTime',
+  open: 'open',
+  high: 'high',
+  low: 'low',
+  close: 'close',
+  createdAt: 'createdAt'
+} as const
+
+export type FuturesIndexCandleScalarFieldEnum = (typeof FuturesIndexCandleScalarFieldEnum)[keyof typeof FuturesIndexCandleScalarFieldEnum]
+
+
+export const OpenInterestScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  time: 'time',
+  openInterest: 'openInterest',
+  openInterestValue: 'openInterestValue',
+  createdAt: 'createdAt'
+} as const
+
+export type OpenInterestScalarFieldEnum = (typeof OpenInterestScalarFieldEnum)[keyof typeof OpenInterestScalarFieldEnum]
 
 
 export const SymbolRulesScalarFieldEnum = {

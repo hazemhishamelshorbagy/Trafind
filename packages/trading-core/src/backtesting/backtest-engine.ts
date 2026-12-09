@@ -62,6 +62,8 @@ export interface BacktestResult {
   fills: PaperTradeDraft[];
   /** Entries skipped because the exchange's order rules would refuse them. */
   rejectedEntries: number;
+  /** When the drawdown limit ended trading for the rest of the test, or null. */
+  riskLockedAt: Date | null;
 }
 
 export function backtestRiskConfig(config: BacktestConfig): PaperRiskConfig {
@@ -177,6 +179,7 @@ export function runBacktestEngine({
   ];
   const fills: PaperTradeDraft[] = [];
   let rejectedEntries = 0;
+  let riskLockedAt: Date | null = null;
 
   for (let i = warmupCandles; i < candles.length; i++) {
     const candle = candles[i];
@@ -195,6 +198,9 @@ export function runBacktestEngine({
     fills.push(...result.trades);
     if (result.rejectedEntry) {
       rejectedEntries++;
+    }
+    if (state.maxDrawdownLocked) {
+      riskLockedAt ??= candle.openTime;
     }
     equityCurve.push({ time: candle.closeTime, equity: state.equity });
   }
@@ -224,5 +230,6 @@ export function runBacktestEngine({
     }),
     fills,
     rejectedEntries,
+    riskLockedAt,
   };
 }

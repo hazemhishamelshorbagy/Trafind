@@ -93,8 +93,10 @@ function TestForm({ symbols, onFinished }: { symbols: string[]; onFinished: (id:
 function TestResult({ run }: { run: BacktestRun }) {
   const { performance, result } = run;
   const lead = performance.totalReturn - result.buyAndHold.totalReturn;
-  // After this exit the risk lock stays on, so the rest of the test is cash.
-  const locked = result.trades.find(({ exitReason }) => exitReason === "MAX_DRAWDOWN_LIMIT");
+  // From here the risk lock stays on, so the rest of the test is cash.
+  const lockedAt =
+    result.riskLockedAt ??
+    result.trades.find(({ exitReason }) => exitReason === "MAX_DRAWDOWN_LIMIT")?.exitTime;
 
   return (
     <Panel
@@ -117,10 +119,10 @@ function TestResult({ run }: { run: BacktestRun }) {
           },
         ]}
       />
-      {locked && (
+      {lockedAt && (
         <p>
           <span className="mood mood-warning">Stopped early</span> It hit the loss limit on{" "}
-          {formatDate(locked.exitTime)} and held only cash after that. The comparison with holding covers the
+          {formatDate(lockedAt)} and held only cash after that. The comparison with holding covers the
           whole period, so don&apos;t read it as the strategy winning.
         </p>
       )}

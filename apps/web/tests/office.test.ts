@@ -22,7 +22,7 @@ function dataStatus(change: Partial<DataStatus["series"][number]> = {}): DataSta
     upToDate: true,
   }));
   Object.assign(series[0], change);
-  return { checkedAt: "2026-01-05T00:00:00.000Z", symbols: ["SOLUSDT"], series };
+  return { checkedAt: "2026-01-05T00:00:00.000Z", symbols: ["SOLUSDT"], series, futuresSeries: [] };
 }
 
 function account(risk: Partial<PaperAccount["risk"]> = {}): PaperAccount {

@@ -123,6 +123,33 @@ model OpenInterest {
   @@map("open_interest")
 }
 
+enum NewsProvider {
+  FEDERAL_RESERVE
+  SEC
+  CFTC
+  GDELT
+}
+
+/// One headline and its link. Article text is never stored.
+model NewsItem {
+  id          BigInt       @id @default(autoincrement())
+  provider    NewsProvider
+  /// The website that published it.
+  source      String       @db.VarChar(120)
+  title       String       @db.VarChar(500)
+  url         String       @unique @db.VarChar(1000)
+  publishedAt DateTime     @db.Timestamptz(3)
+  /// When it could first be read here. Research must use this, not publishedAt.
+  availableAt DateTime     @db.Timestamptz(3)
+  /// Coins named in the title. Empty means the whole market.
+  symbols     String[]     @db.VarChar(20)
+  createdAt   DateTime     @default(now()) @db.Timestamptz(3)
+
+  @@index([publishedAt(sort: Desc)])
+  @@index([provider, availableAt(sort: Desc)])
+  @@map("news_items")
+}
+
 /// Binance's current market-order rules. Refreshed daily; no history is kept.
 model SymbolRules {
   id          Int        @id @default(autoincrement())

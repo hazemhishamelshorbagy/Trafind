@@ -401,6 +401,7 @@ export const ModelName = {
   FundingRate: 'FundingRate',
   FuturesIndexCandle: 'FuturesIndexCandle',
   OpenInterest: 'OpenInterest',
+  NewsItem: 'NewsItem',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -421,7 +422,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -718,6 +719,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.OpenInterestCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.OpenInterestCountAggregateOutputType> | number
+        }
+      }
+    }
+    NewsItem: {
+      payload: Prisma.$NewsItemPayload<ExtArgs>
+      fields: Prisma.NewsItemFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.NewsItemFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.NewsItemFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>
+        }
+        findFirst: {
+          args: Prisma.NewsItemFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.NewsItemFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>
+        }
+        findMany: {
+          args: Prisma.NewsItemFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>[]
+        }
+        create: {
+          args: Prisma.NewsItemCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>
+        }
+        createMany: {
+          args: Prisma.NewsItemCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.NewsItemCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>[]
+        }
+        delete: {
+          args: Prisma.NewsItemDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>
+        }
+        update: {
+          args: Prisma.NewsItemUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>
+        }
+        deleteMany: {
+          args: Prisma.NewsItemDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.NewsItemUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.NewsItemUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>[]
+        }
+        upsert: {
+          args: Prisma.NewsItemUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$NewsItemPayload>
+        }
+        aggregate: {
+          args: Prisma.NewsItemAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateNewsItem>
+        }
+        groupBy: {
+          args: Prisma.NewsItemGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NewsItemGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.NewsItemCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.NewsItemCountAggregateOutputType> | number
         }
       }
     }
@@ -1192,6 +1267,21 @@ export const OpenInterestScalarFieldEnum = {
 export type OpenInterestScalarFieldEnum = (typeof OpenInterestScalarFieldEnum)[keyof typeof OpenInterestScalarFieldEnum]
 
 
+export const NewsItemScalarFieldEnum = {
+  id: 'id',
+  provider: 'provider',
+  source: 'source',
+  title: 'title',
+  url: 'url',
+  publishedAt: 'publishedAt',
+  availableAt: 'availableAt',
+  symbols: 'symbols',
+  createdAt: 'createdAt'
+} as const
+
+export type NewsItemScalarFieldEnum = (typeof NewsItemScalarFieldEnum)[keyof typeof NewsItemScalarFieldEnum]
+
+
 export const SymbolRulesScalarFieldEnum = {
   id: 'id',
   symbol: 'symbol',
@@ -1459,6 +1549,20 @@ export type ListEnumFuturesIndexKindFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'NewsProvider'
+ */
+export type EnumNewsProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NewsProvider'>
+    
+
+
+/**
+ * Reference to a field of type 'NewsProvider[]'
+ */
+export type ListEnumNewsProviderFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'NewsProvider[]'>
+    
+
+
+/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -1703,6 +1807,7 @@ export type GlobalOmitConfig = {
   fundingRate?: Prisma.FundingRateOmit
   futuresIndexCandle?: Prisma.FuturesIndexCandleOmit
   openInterest?: Prisma.OpenInterestOmit
+  newsItem?: Prisma.NewsItemOmit
   symbolRules?: Prisma.SymbolRulesOmit
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit

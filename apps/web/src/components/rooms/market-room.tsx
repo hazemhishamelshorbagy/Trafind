@@ -2,15 +2,125 @@
 
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import { useDataStatus } from "@/hooks/use-office";
+import { useMarketReport, useNews } from "@/hooks/use-office";
 import { getMarketCandles } from "@/lib/client";
-import { formatDateTime, formatPrice } from "@/lib/format";
-import { coinName, EXPECTED_SERIES } from "@/lib/team";
-import type { CandleInterval } from "@/lib/types";
+import { formatDateTime, formatPercent, formatPrice } from "@/lib/format";
+import { coinName, EVENT_TEXT, EXPECTED_SERIES } from "@/lib/team";
+import type { CandleInterval, CoinReport, MarketReport } from "@/lib/types";
 import { CandleChart } from "../charts/candle-chart";
+import { HeadlineList } from "./headline-list";
 import { Choice, Loaded, Panel, Table } from "./parts";
 
 const CANDLES = 120;
+const HEADLINES = 8;
+
+const DIRECTIONS: Record<CoinReport["direction"], string> = {
+  rising: "↗ Rising",
+  falling: "↘ Falling",
+  unclear: "→ No clear direction",
+};
+const MOVEMENTS: Record<CoinReport["movement"], string> = {
+  calm: "Calm",
+  normal: "Normal",
+  volatile: "Volatile",
+};
+
+function percent(value: number | null, digits: number): string {
+  return value === null ? "No data" : formatPercent(value, digits);
+}
+
+function Overview({ coins }: MarketReport) {
+  const unusual = coins.flatMap(({ symbol, report }) =>
+    (report?.events ?? []).map((event) => ({ symbol, event })),
+  );
+  const newest = coins.flatMap(({ report }) => (report ? Date.parse(report.asOf) : []));
+  return (
+    <>
+      <Panel title="Unusual right now">
+        {unusual.length === 0 ? (
+          <p className="muted">Nothing unusual on the coins I can describe.</p>
+        ) : (
+          <ul>
+            {unusual.map(({ symbol, event }) => (
+              <li key={symbol + event}>
+                <strong>{coinName(symbol)}</strong> {EVENT_TEXT[event]}.
+              </li>
+            ))}
+          </ul>
+        )}
+      </Panel>
+      <Panel
+        title="Every coin"
+        note={`This describes the market. It doesn't predict it, and no trade uses it.${
+          newest.length > 0 ? ` Prices as of ${formatDateTime(Math.min(...newest))}.` : ""
+        }`}
+      >
+        <Table
+          columns={["Coin", "Price", "24 hours", "Direction", "Movement", "Open interest, 24 hours", "Funding", "Futures vs Spot"]}
+        >
+          {coins.map(({ symbol, report }) => (
+            <tr key={symbol}>
+              <th scope="row">{coinName(symbol)}</th>
+              {report ? (
+                <>
+                  <td>{formatPrice(report.price)}</td>
+                  <td>{formatPercent(report.changePercent)}</td>
+                  <td>{DIRECTIONS[report.direction]}</td>
+                  <td>{MOVEMENTS[report.movement]}</td>
+                  <td>{percent(report.openInterestChangePercent, 1)}</td>
+                  <td>{percent(report.fundingPercent, 4)}</td>
+                  <td>{percent(report.premiumPercent, 3)}</td>
+                </>
+              ) : (
+                <td colSpan={7} className="muted">
+                  Needs 31 days of candles without a gap
+                </td>
+              )}
+            </tr>
+          ))}
+        </Table>
+        <details>
+          <summary>What these mean</summary>
+          <dl className="terms">
+            <dt>Direction</dt>
+            <dd>Rising when the price is above its 50-hour average, and that is above the 200-hour one. Falling is the opposite.</dd>
+            <dt>Movement</dt>
+            <dd>How much the price moved each hour in the last day, compared with the 30 days before.</dd>
+            <dt>Open interest</dt>
+            <dd>The number of open Futures contracts. It grows when new positions open.</dd>
+            <dt>Funding</dt>
+            <dd>The latest regular payment between Futures traders. Above zero, buyers pay sellers.</dd>
+            <dt>Futures vs Spot</dt>
+            <dd>The premium index. Above zero, Futures cost more than Spot.</dd>
+          </dl>
+        </details>
+      </Panel>
+    </>
+  );
+}
+
+function CoinNews({ symbol }: { symbol: string }) {
+  const news = useNews();
+  return (
+    <Panel
+      title={`Nora's headlines for ${coinName(symbol)}`}
+      note="News about this coin, then news about the whole market. A headline near a price move didn't necessarily cause it."
+    >
+      <Loaded query={news}>
+        {({ headlines }) => {
+          const own = headlines.filter(({ symbols }) => symbols.includes(symbol));
+          const market = headlines.filter(({ symbols }) => symbols.length === 0);
+          const chosen = [...own.slice(0, HEADLINES), ...market.slice(0, HEADLINES / 2)];
+          return chosen.length === 0 ? (
+            <p className="muted">Nora has no headlines yet.</p>
+          ) : (
+            <HeadlineList headlines={chosen} />
+          );
+        }}
+      </Loaded>
+    </Panel>
+  );
+}
 
 function MarketChart({ symbols }: { symbols: string[] }) {
   const [symbol, setSymbol] = useState(symbols[0]);
@@ -83,10 +193,20 @@ function MarketChart({ symbols }: { symbols: string[] }) {
           }
         </Loaded>
       </Panel>
+      <CoinNews symbol={symbol} />
     </>
   );
 }
 
 export function MarketRoom() {
-  return <Loaded query={useDataStatus()}>{({ symbols }) => <MarketChart symbols={symbols} />}</Loaded>;
+  return (
+    <Loaded query={useMarketReport()}>
+      {(report) => (
+        <>
+          <Overview {...report} />
+          <MarketChart symbols={report.coins.map(({ symbol }) => symbol)} />
+        </>
+      )}
+    </Loaded>
+  );
 }

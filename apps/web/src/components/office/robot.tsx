@@ -51,6 +51,14 @@ function Accessory({ id, color }: { id: TeamMemberId; color: string }) {
   switch (id) {
     case "data": // pencil behind the ear
       return <path d="M16 -70l14 13" stroke="#e8b04a" strokeWidth="3.4" strokeLinecap="round" />;
+    case "news": // press card in a hat band
+      return (
+        <g>
+          <path d="M-17 -65q0 -12 17 -12t17 12z" fill={dark} />
+          <path d="M-25 -65h50l-4 4h-42z" fill={dark} />
+          <path d="M4 -76l9 2l-2 9l-9 -2z" fill="#fffdf4" />
+        </g>
+      );
     case "markets": // tie
       return <path d="M-3.5 -31h7l-1.5 4l3 11l-5 5l-5 -5l3 -11z" fill="#fff3df" />;
     case "research": // round glasses
@@ -97,7 +105,7 @@ function Accessory({ id, color }: { id: TeamMemberId; color: string }) {
 
 /** Drawn around (0, 0), the point where the body meets the seat. */
 export function Robot({ id, color, mood }: { id: TeamMemberId; color: string; mood: Mood }) {
-  const hasHat = id === "risk" || id === "systems";
+  const hasHat = id === "risk" || id === "systems" || id === "news";
   return (
     <g className={`robot robot-${mood}`}>
       {/* body */}
@@ -129,6 +137,42 @@ export function Robot({ id, color, mood }: { id: TeamMemberId; color: string; mo
           z
         </text>
       )}
+    </g>
+  );
+}
+
+/** A robot on its feet. Drawn around the point where it touches the floor. */
+export function WalkingRobot({
+  id,
+  color,
+  mood,
+  walked,
+  visiting,
+}: {
+  id: TeamMemberId;
+  color: string;
+  mood: Mood;
+  walked: number;
+  visiting: boolean;
+}) {
+  const step = visiting ? 0 : Math.sin(walked * 9);
+  const leg = { stroke: shade(color, -0.4), strokeWidth: 7, strokeLinecap: "round" } as const;
+  return (
+    <g>
+      <ellipse cx="0" cy="1" rx="19" ry="8" fill="#5a3416" opacity="0.22" />
+      <path d={`M-7 -20L${(-7 + step * 5).toFixed(1)} ${(-3 - Math.max(0, step) * 4).toFixed(1)}`} {...leg} />
+      <path d={`M7 -20L${(7 - step * 5).toFixed(1)} ${(-3 - Math.max(0, -step) * 4).toFixed(1)}`} {...leg} />
+      <g transform={`translate(0 ${(-18 - Math.abs(step) * 1.5).toFixed(1)})`}>
+        <Robot id={id} color={color} mood={mood} />
+        {visiting && (
+          <g className="walker-talk" transform="translate(30 -82)">
+            <path d="M-13 -10h26a6 6 0 0 1 6 6v6a6 6 0 0 1 -6 6h-18l-9 7v-7a5 5 0 0 1 -5 -6v-6a6 6 0 0 1 6 -6z" />
+            <circle cx="-7" cy="-1" r="2.2" />
+            <circle cx="0" cy="-1" r="2.2" />
+            <circle cx="7" cy="-1" r="2.2" />
+          </g>
+        )}
+      </g>
     </g>
   );
 }

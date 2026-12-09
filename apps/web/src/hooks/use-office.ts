@@ -3,7 +3,7 @@
  * Why: The scene and the rooms share one set of cached requests.
  */
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { getBacktests, getDataStatus, getHealth, getMarketCandles } from "@/lib/client";
+import { getBacktests, getDataStatus, getHealth, getMarketReport, getNews } from "@/lib/client";
 import { briefTeam } from "@/lib/team";
 import { usePaperAccounts } from "./use-paper-accounts";
 
@@ -20,6 +20,18 @@ export function useDataStatus() {
     queryFn: getDataStatus,
     refetchInterval: ONE_MINUTE,
   });
+}
+
+export function useMarketReport() {
+  return useQuery({
+    queryKey: ["market-report"],
+    queryFn: getMarketReport,
+    refetchInterval: ONE_MINUTE,
+  });
+}
+
+export function useNews() {
+  return useQuery({ queryKey: ["news"], queryFn: getNews, refetchInterval: ONE_MINUTE });
 }
 
 export function useBacktests() {
@@ -42,26 +54,16 @@ export function useTeamBriefings() {
   const data = useDataStatus();
   const accounts = usePaperAccounts();
   const backtests = useBacktests();
-  const symbol = data.data?.symbols[0];
-  const market = useQuery({
-    queryKey: ["day-change", symbol],
-    enabled: symbol !== undefined,
-    refetchInterval: ONE_MINUTE,
-    queryFn: async () => {
-      const candles = await getMarketCandles({ symbol: symbol!, interval: "1h", limit: 24 });
-      if (candles.length < 24) {
-        throw new Error("Less than a day of candles");
-      }
-      const first = candles[0].open;
-      return { symbol: symbol!, changePercent: (candles[23].close / first - 1) * 100 };
-    },
-  });
+  const market = useMarketReport();
+  const news = useNews();
 
   return briefTeam({
     apiOnline,
     data: settled(data),
     accounts: settled(accounts),
     backtests: settled(backtests),
-    market: data.isError && !data.data ? null : settled(market),
+    market: settled(market),
+    news: settled(news),
+    now: Math.max(market.dataUpdatedAt, news.dataUpdatedAt),
   });
 }

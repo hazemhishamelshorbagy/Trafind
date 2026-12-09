@@ -131,6 +131,50 @@ export interface DataStatus {
   futuresSeries: FuturesSeriesStatus[];
 }
 
+export type MarketEvent =
+  | "big-rise"
+  | "big-fall"
+  | "new-positions-while-rising"
+  | "new-positions-while-falling"
+  | "positions-closing"
+  | "crowded-buyers"
+  | "crowded-sellers"
+  | "volatile";
+
+export interface CoinReport {
+  asOf: string;
+  price: number;
+  changePercent: number;
+  direction: "rising" | "falling" | "unclear";
+  movement: "calm" | "normal" | "volatile";
+  openInterestChangePercent: number | null;
+  fundingPercent: number | null;
+  premiumPercent: number | null;
+  events: MarketEvent[];
+}
+
+export interface MarketReport {
+  checkedAt: string;
+  /** report is null when the candles are incomplete. */
+  coins: { symbol: string; report: CoinReport | null }[];
+}
+
+export interface Headline {
+  title: string;
+  url: string;
+  source: string;
+  publishedAt: string;
+  /** Empty: the whole market. */
+  symbols: string[];
+  /** How many sites carried the same title. */
+  copies: number;
+}
+
+export interface News {
+  lastArrivedAt: string | null;
+  headlines: Headline[];
+}
+
 /** Hourly Futures data other than candles. */
 export interface FuturesSeriesStatus extends Omit<CandleSeriesStatus, "marketType" | "interval"> {
   kind: "mark-price" | "premium-index" | "open-interest";

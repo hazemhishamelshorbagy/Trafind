@@ -19,6 +19,7 @@ import {
 import { createBacktestHistorySync } from "./services/backtest-history.service.js";
 import { createFundingRateSync } from "./services/funding-rate.service.js";
 import { createFuturesDataSync } from "./services/futures-data.service.js";
+import { createNewsSync } from "./services/news.service.js";
 import { createSymbolRulesSync } from "./services/symbol-rules.service.js";
 import {
   CANDLE_COLLECTIONS,
@@ -47,6 +48,7 @@ const syncBacktestHistory = createBacktestHistorySync({
 });
 const syncFundingRates = createFundingRateSync();
 const syncFuturesData = createFuturesDataSync({ shouldStop: () => isShuttingDown });
+const syncNews = createNewsSync(SYMBOLS, { shouldStop: () => isShuttingDown });
 const syncSymbolRules = createSymbolRulesSync();
 const schedulerStops: (() => Promise<void>)[] = [];
 let stopLiveFeeds: (() => void) | undefined;
@@ -365,6 +367,23 @@ async function runFuturesDataTasks(): Promise<void> {
   }
 }
 
+/** Headlines are for people to read; trading never waits for them. */
+async function runNewsTasks(): Promise<void> {
+  for (const { source, saved, error } of await syncNews()) {
+    if (saved > 0) {
+      log.info("News saved", { source, saved });
+    }
+    if (error) {
+      await alerter.send({
+        key: `news-failed:${source}`,
+        severity: "warning",
+        title: `News from ${source} could not be read; trading is not affected`,
+        details: { source, error },
+      });
+    }
+  }
+}
+
 async function stopSchedulers(): Promise<void> {
   await Promise.all(schedulerStops.map((stop) => stop()));
 }
@@ -412,6 +431,19 @@ async function startWorker(): Promise<void> {
         key: "futures-data-cycle-failed",
         severity: "warning",
         title: "Futures data cycle failed; trading is not affected",
+        details: { error },
+      }),
+  }));
+
+  schedulerStops.push(startDataRepairScheduler({
+    intervalMs: FIVE_MINUTES,
+    task: runNewsTasks,
+    logger: log.child({ component: "news-scheduler" }),
+    onError: (error) =>
+      alerter.send({
+        key: "news-cycle-failed",
+        severity: "warning",
+        title: "News cycle failed; trading is not affected",
         details: { error },
       }),
   }));

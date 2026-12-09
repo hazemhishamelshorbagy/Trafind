@@ -6,6 +6,7 @@ import { expect, test } from "vitest";
 import { toNewsFeed } from "../services/news-feed.js";
 
 const headline = (title: string, hour: number) => ({
+  provider: "GDELT",
   title,
   url: `https://example.com/${hour}`,
   source: "example.com",

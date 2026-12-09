@@ -10,7 +10,7 @@ import { alerter, log } from "../observability/index.js";
 import { buildPaperRiskAlerts } from "./paper-trading-alerts.js";
 import { getStrategy } from "@trafind/trading-core";
 import type { Strategy } from "@trafind/trading-core";
-import { getBinanceFundingRateAt } from "../clients/binance-funding.client.js";
+import { getBinanceFundingRates } from "../clients/binance-funding.client.js";
 import type { Candle } from "@trafind/trading-core";
 import type { BinanceMarketType } from "../types/market.types.js";
 import { repairMissingCandles } from "../services/data-repair.service.js";
@@ -23,9 +23,10 @@ import type { CandleReadiness } from "../services/data-readiness.service.js";
 
 import {
   DEFAULT_PAPER_RISK_CONFIG,
-  isFundingTime,
+  getStrategyHistoryLength,
   type PaperAccountState,
   processPaperCandle,
+  selectStrategyHistory,
 } from "@trafind/trading-core";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -227,7 +228,7 @@ export async function processAccountsIndependently<
 export async function processAccountsWithReadiness<
   T extends {
     account: { id: string };
-    strategy: { minimumCandles: number };
+    strategy: Pick<Strategy, "minimumCandles" | "lookbackCandles">;
   },
 >(
   accounts: readonly T[],
@@ -236,7 +237,7 @@ export async function processAccountsWithReadiness<
 ): Promise<void> {
   const accountsByRequirement = new Map<number, T[]>();
   for (const entry of accounts) {
-    const requiredCandles = entry.strategy.minimumCandles;
+    const requiredCandles = getStrategyHistoryLength(entry.strategy);
     const group = accountsByRequirement.get(requiredCandles) ?? [];
     group.push(entry);
     accountsByRequirement.set(requiredCandles, group);
@@ -265,7 +266,7 @@ export async function processAccountsWithReadiness<
   }
 
   const readyAccounts = accounts.filter(
-    ({ strategy }) => readinessByRequirement.get(strategy.minimumCandles),
+    ({ strategy }) => readinessByRequirement.get(getStrategyHistoryLength(strategy)),
   );
   try {
     await processAccountsIndependently(readyAccounts, processAccountTask);
@@ -311,7 +312,7 @@ async function processAccount(
 
   // 3. Load enough historical candles before that point for indicators.
   const warmupStartTime =
-    processingStartTime - strategy.minimumCandles * ONE_HOUR_MS;
+    processingStartTime - getStrategyHistoryLength(strategy) * ONE_HOUR_MS;
 
   const rangeStartTime = new Date(warmupStartTime);
 
@@ -352,6 +353,16 @@ async function processAccount(
     });
   }
 
+  if (firstUnprocessedIndex + 1 < getStrategyHistoryLength(strategy)) {
+    log.warn("Paper strategy has less history than its backtest would use", {
+      accountId: account.id,
+      available: firstUnprocessedIndex + 1,
+      expected: getStrategyHistoryLength(strategy),
+    });
+  }
+
+  let fundingRates: Map<number, number> | undefined;
+
   // 7. Process all pending candles in chronological order.
   for (
     let candleIndex = firstUnprocessedIndex;
@@ -360,22 +371,24 @@ async function processAccount(
   ) {
     const candle = candles[candleIndex];
 
-    // 8. Fetch funding rate when required.
+    // 8. Look up the funding event at this open, if one happened.
+    // Loaded once per run, and only when a Futures position is held.
     let fundingRate: number | undefined;
 
     if (
       state.marketType === "USD_M_FUTURES" &&
-      state.assetQuantity > 0 &&
-      isFundingTime(candle.openTime)
+      state.assetQuantity > 0
     ) {
-      fundingRate = await getBinanceFundingRateAt(
+      fundingRates ??= await getBinanceFundingRates(
         account.symbol,
-        candle.openTime.getTime(),
+        candle.openTime,
+        latest.openTime,
       );
+      fundingRate = fundingRates.get(candle.openTime.getTime());
     }
 
-    // 9. Process the candle using all historical data available so far.
-    const history = candles.slice(0, candleIndex + 1);
+    // 9. Process the candle with the same history window a backtest uses.
+    const history = selectStrategyHistory(strategy, candles, candleIndex);
 
     const result = processPaperCandle(
       state,

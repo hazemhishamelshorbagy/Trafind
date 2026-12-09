@@ -4,14 +4,13 @@
  */
 import WebSocket from "ws";
 import { processLiveCandle } from "../services/live-candle.service.js";
-import { DEFAULT_TRADING_SYMBOLS } from "@trafind/trading-core";
+import { DEFAULT_TRADING_SYMBOLS, intervalDurationMs } from "@trafind/trading-core";
 import { recoverMissingCandles } from "../services/data-recovery.service.js";
 import { repairMissingCandles } from "../services/data-repair.service.js";
 import {
   BinanceInterval,
   BinanceMarketType,
-  BinanceWebSocketMessage,
-  INTERVAL_DURATION
+  BinanceWebSocketMessage
 } from "../types/market.types.js";
 
 const INITIAL_RECONNECT_DELAY = 1_000;
@@ -63,7 +62,7 @@ export function getReconnectRepairStartTime(
     throw new Error("Invalid disconnection time");
   }
 
-  const intervalDuration = INTERVAL_DURATION[interval];
+  const intervalDuration = intervalDurationMs(interval);
   const previousCandleOpen =
     Math.floor(disconnectedAt / intervalDuration) * intervalDuration
       - intervalDuration;

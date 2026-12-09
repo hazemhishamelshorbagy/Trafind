@@ -3,6 +3,7 @@
  * Why: Applies allowed symbols, intervals, limits, defaults, and type coercion centrally.
  */
 import { z } from "zod";
+import { CANDLE_INTERVAL_NAMES } from "@trafind/trading-core";
 import { tradingSymbolSchema } from "./trading-symbol.schema.js";
 
 export const candlesQuerySchema = z.object({
@@ -10,7 +11,7 @@ export const candlesQuerySchema = z.object({
   marketType: z.enum(["spot", "usdm"]).default("spot"),
 
   interval: z
-    .enum(["1m", "5m", "1h"])
+    .enum(CANDLE_INTERVAL_NAMES)
     .default("1h"),
 
   limit: z.coerce

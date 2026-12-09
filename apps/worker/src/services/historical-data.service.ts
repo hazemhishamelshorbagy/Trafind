@@ -13,6 +13,7 @@ import {
 } from "../validators/candle.validator.js";
 
 import { saveMany, findLatest } from "@trafind/database";
+import { intervalDurationMs, toStoredInterval } from "@trafind/trading-core";
 
 interface HistoricalDataParams {
   symbol: string;
@@ -22,17 +23,6 @@ interface HistoricalDataParams {
   endTime: number;
   resumeFromLatest?: boolean;
 }
-
-const INTERVAL_MAP = {
-  "1m": "M1",
-  "5m": "M5",
-  "1h": "H1",
-} as const;
-const INTERVAL_DURATION: Record<BinanceInterval, number> = {
-  "1m": 60_000,
-  "5m": 300_000,
-  "1h": 3_600_000,
-};
 
 export async function collectAndSaveHistoricalData({
   symbol,
@@ -46,13 +36,13 @@ export async function collectAndSaveHistoricalData({
   let totalValid = 0;
   let totalSaved = 0;
   let totalSkipped = 0;
-  const dbInterval = INTERVAL_MAP[interval];
+  const dbInterval = toStoredInterval(interval);
 const latestCandle = resumeFromLatest
   ? await findLatest(symbol, dbInterval, marketType)
   : null;
 
 const nextStartTime = latestCandle
-  ? latestCandle.openTime.getTime() + INTERVAL_DURATION[interval]
+  ? latestCandle.openTime.getTime() + intervalDurationMs(interval)
   : startTime;
 
 const effectiveStartTime = resumeFromLatest
@@ -80,7 +70,7 @@ const effectiveStartTime = resumeFromLatest
 
     const databaseCandles = validCandles.map((candle) => ({
       ...candle,
-      interval: INTERVAL_MAP[candle.interval],
+      interval: toStoredInterval(candle.interval),
       marketType,
     }));
 

@@ -1,7 +1,7 @@
 import { afterEach, describe, expect, test, vi } from "vitest";
 import {
   fetchBinanceFundingHistory,
-  getBinanceFundingRateAt,
+  getBinanceFundingRates,
   normalizeFundingTime
 } from "../binance-funding.client.js";
 
@@ -56,17 +56,22 @@ afterEach(() => {
   vi.unstubAllGlobals();
 });
 
-describe("getBinanceFundingRateAt", () => {
+describe("getBinanceFundingRates", () => {
   test.each([0, 2, 26])("finds an event stamped %i ms late", async (late) => {
     serve([row(START + late, { fundingRate: "-0.00004784" })]);
-    expect(await getBinanceFundingRateAt("SOLUSDT", START)).toBe(-0.00004784);
+    const rates = await getBinanceFundingRates("SOLUSDT", new Date(START), new Date(START));
+    expect([...rates]).toEqual([[START, -0.00004784]]);
   });
 
-  test("throws instead of using a different event's rate", async () => {
-    serve([row(START - 8 * HOUR), row(START + 8 * HOUR)]);
-    await expect(getBinanceFundingRateAt("SOLUSDT", START)).rejects.toThrow(
-      /not found/
+  test("returns the events that happened when the schedule changes", async () => {
+    const hours = [0, 8, 12, 13, 14];
+    serve([row(START - HOUR), ...hours.map((h) => row(START + h * HOUR + 3)), row(START + 15 * HOUR)]);
+    const rates = await getBinanceFundingRates(
+      "SOLUSDT",
+      new Date(START),
+      new Date(START + 14 * HOUR)
     );
+    expect([...rates.keys()]).toEqual(hours.map((h) => START + h * HOUR));
   });
 });
 

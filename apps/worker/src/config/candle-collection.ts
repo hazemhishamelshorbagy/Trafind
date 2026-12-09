@@ -1,0 +1,46 @@
+/**
+ * What: Lists which candles the worker keeps, for which markets, and how far back.
+ * Why: Startup download, repair, and live feeds must all cover the same set.
+ */
+import { intervalDurationMs } from "@trafind/trading-core";
+import type { BinanceInterval, BinanceMarketType } from "../types/market.types.js";
+
+const ONE_DAY_MS = 24 * 60 * 60 * 1000;
+const MIN_REPAIR_CANDLES = 3;
+
+export interface CandleCollection {
+  interval: BinanceInterval;
+  marketTypes: readonly BinanceMarketType[];
+  historyDays: number;
+  /** Paper trading waits until this history has no gaps, and a live feed follows it. */
+  requiredForPaper: boolean;
+}
+
+const BOTH_MARKETS = ["SPOT", "USD_M_FUTURES"] as const;
+
+/**
+ * Hourly history must cover a strategy's lookback (1,000 candles, 42 days) plus
+ * the time a paper account may need to catch up after the worker was off.
+ * The timeframes used only for backtests arrive through the repair cycle.
+ */
+export const CANDLE_COLLECTIONS: readonly CandleCollection[] = [
+  { interval: "1m", marketTypes: ["SPOT"], historyDays: 30, requiredForPaper: true },
+  { interval: "1h", marketTypes: BOTH_MARKETS, historyDays: 90, requiredForPaper: true },
+  { interval: "15m", marketTypes: BOTH_MARKETS, historyDays: 90, requiredForPaper: false },
+  { interval: "4h", marketTypes: BOTH_MARKETS, historyDays: 800, requiredForPaper: false },
+  { interval: "1d", marketTypes: BOTH_MARKETS, historyDays: 1500, requiredForPaper: false },
+];
+
+export function getHistoryStartTime(collection: CandleCollection, now: Date): Date {
+  return new Date(now.getTime() - collection.historyDays * ONE_DAY_MS);
+}
+
+/**
+ * Start of the range checked every cycle. One day is too short for daily
+ * candles: no complete candle would both open and close inside it.
+ */
+export function getRecentRepairStartTime(interval: BinanceInterval, now: Date): Date {
+  return new Date(
+    now.getTime() - Math.max(ONE_DAY_MS, MIN_REPAIR_CANDLES * intervalDurationMs(interval)),
+  );
+}

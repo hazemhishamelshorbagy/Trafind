@@ -13,13 +13,36 @@ import { calculateBuyAndHoldBenchmark } from "@trafind/trading-core";
 import { defaultBacktestConfig } from "@trafind/trading-core";
 import { runBacktestEngine } from "@trafind/trading-core";
 import type { Candle } from "@trafind/trading-core";
-import { getStrategy } from "@trafind/trading-core";
+import {
+  fromStoredInterval,
+  getStrategy,
+  getStrategyHistoryLength,
+  intervalDurationMs,
+  toStoredInterval
+} from "@trafind/trading-core";
 import {
   backtestHistoryQuerySchema,
   backtestRequestSchema
 } from "../schemas/backtest.schema.js";
 
-const ONE_HOUR_MS = 60 * 60 * 1000;
+/**
+ * Counts the unbroken run of candles that ends right before startTime.
+ * Warm-up older than a gap would give indicators false neighbours.
+ */
+export function countWarmupCandles(
+  openTimes: readonly Date[],
+  startTime: Date,
+  candleMs: number
+): number {
+  let count = 0;
+  for (let index = openTimes.length - 1; index >= 0; index--) {
+    if (openTimes[index].getTime() !== startTime.getTime() - (count + 1) * candleMs) {
+      break;
+    }
+    count++;
+  }
+  return count;
+}
 
 export const createBacktest: RequestHandler = async (req, res, next) => {
   const parsed = backtestRequestSchema.safeParse(req.body);
@@ -38,8 +61,10 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
   const startTime = new Date(parsed.data.startTime);
   const endTimeExclusive = new Date(parsed.data.endTimeExclusive);
 
+  const { interval } = parsed.data;
+  const candleMs = intervalDurationMs(interval);
   const expectedCandleCount =
-    (endTimeExclusive.getTime() - startTime.getTime()) / ONE_HOUR_MS;
+    (endTimeExclusive.getTime() - startTime.getTime()) / candleMs;
 
   // Resolve the requested strategy.
   // Unknown strategies are invalid client input, not server errors.
@@ -58,12 +83,15 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
   }
 
   try {
-    const storedCandles = await findCandlesByTimeRange(
+    // Also load the history before the range, as a paper account would have.
+    const loadedCandles = await findCandlesByTimeRange(
       parsed.data.symbol,
-      "H1",
-      startTime,
+      toStoredInterval(interval),
+      new Date(startTime.getTime() - getStrategyHistoryLength(strategy) * candleMs),
       endTimeExclusive
     );
+    const storedCandles = loadedCandles.filter(({ openTime }) => openTime >= startTime);
+    const earlierCandles = loadedCandles.filter(({ openTime }) => openTime < startTime);
 
     if (storedCandles.length !== expectedCandleCount) {
       res.status(422).json({
@@ -77,7 +105,12 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       return;
     }
 
-    const candles: Candle[] = storedCandles.map((candle) => ({
+    const warmupCandles = countWarmupCandles(
+      earlierCandles.map(({ openTime }) => openTime),
+      startTime,
+      candleMs
+    );
+    const toCandle = (candle: (typeof loadedCandles)[number]): Candle => ({
       openTime: candle.openTime,
       closeTime: candle.closeTime,
       open: Number(candle.open),
@@ -85,12 +118,14 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       low: Number(candle.low),
       close: Number(candle.close),
       volume: Number(candle.volume)
-    }));
+    });
+    const candles = storedCandles.map(toCandle);
+    const warmup = earlierCandles.slice(earlierCandles.length - warmupCandles).map(toCandle);
 
     // Verify that the historical candles are continuous and correctly aligned.
     for (let index = 0; index < candles.length; index++) {
       const expectedOpenTime =
-        startTime.getTime() + index * ONE_HOUR_MS;
+        startTime.getTime() + index * candleMs;
 
       if (candles[index].openTime.getTime() !== expectedOpenTime) {
         res.status(422).json({
@@ -115,7 +150,8 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
 
     // Run the backtest using the selected strategy.
     const backtest = runBacktestEngine({
-      candles,
+      candles: [...warmup, ...candles],
+      warmupCandles,
       strategy,
       config,
       rules: symbolRules
@@ -183,12 +219,13 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       maxDrawdown: config.maxDrawdown,
       strategy: strategy.name,
       executionMarket: "spot",
+      warmupCandles,
       symbolRules
     };
 
     const savedRun = await saveBacktestRun({
       symbol: parsed.data.symbol,
-      interval: "H1",
+      interval: toStoredInterval(interval),
       strategyName: strategy.name,
       startTime,
       endTimeExclusive,
@@ -206,7 +243,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       data: {
         id: savedRun.id,
         symbol: savedRun.symbol,
-        interval: "1h",
+        interval,
         strategyName: savedRun.strategyName,
         startTime: savedRun.startTime.toISOString(),
         endTimeExclusive: savedRun.endTimeExclusive.toISOString(),
@@ -245,7 +282,7 @@ export const getBacktestHistory: RequestHandler = async (req, res, next) => {
       success: true,
       data: runs.map((run) => ({
         ...run,
-        interval: "1h",
+        interval: fromStoredInterval(run.interval),
         startTime: run.startTime.toISOString(),
         endTimeExclusive: run.endTimeExclusive.toISOString(),
         initialCapital: Number(run.initialCapital),
@@ -293,7 +330,7 @@ export const getBacktest: RequestHandler = async (req, res, next) => {
       success: true,
       data: {
         ...run,
-        interval: "1h",
+        interval: fromStoredInterval(run.interval),
         startTime: run.startTime.toISOString(),
         endTimeExclusive: run.endTimeExclusive.toISOString(),
         initialCapital: Number(run.initialCapital),

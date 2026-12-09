@@ -5,9 +5,10 @@
  */
 import { Fragment, memo } from "react";
 import Link from "next/link";
+import { LogoMark } from "@/components/brand/logo";
 import { useWalkers } from "@/hooks/use-walkers";
 import { TEAM, type Briefing, type TeamMember, type TeamMemberId } from "@/lib/team";
-import { Box, Panel, project, shade, toPath } from "./iso";
+import { Box, Panel, project, shade, toPath, UNIT } from "./iso";
 import { Robot, WalkingRobot } from "./robot";
 import { DESKS, type Spot, type WalkerPosition } from "./walking";
 
@@ -37,6 +38,21 @@ function Plant({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
         <path d="M0 -15q-26 -8 -24 -28q18 4 24 28z" />
         <path d="M0 -15q26 -10 25 -27q-19 3 -25 27z" fill="#358045" />
         <path d="M0 -15q-13 -22 0 -42q13 20 0 42z" fill="#58a862" />
+      </g>
+    </g>
+  );
+}
+
+/** The logo, leaning with the left wall. */
+function WallSign() {
+  const size = 1.4;
+  const [x, y] = project([0, 12.2, 2.65]);
+  const scale = (size * UNIT) / 64;
+  return (
+    <g transform={`matrix(${scale} ${-scale / 2} 0 ${scale} ${x} ${y})`}>
+      <rect width="64" height="64" rx="10" fill="#12303f" />
+      <g transform="translate(8 8) scale(0.75)">
+        <LogoMark visor={WHITE} eyes="#12303f" candle="#7be3d0" />
       </g>
     </g>
   );
@@ -179,8 +195,7 @@ function Room() {
       <Window plane="left" from={3.2} to={5.1} />
       <Window plane="left" from={8.3} to={10.2} />
       <Window plane="right" from={2.9} to={4.7} />
-      <Panel plane="left" from={[10.9, 1.3]} to={[12.1, 2.5]} fill="#f3c14b" stroke="#8a5a2b" strokeWidth="3" />
-      <Panel plane="left" from={[11.15, 1.5]} to={[11.85, 2.05]} fill="#d05a45" />
+      <WallSign />
       <WallChart />
       <Whiteboard />
       <Shelves />
@@ -199,7 +214,7 @@ function Room() {
 function MeetingTable() {
   return (
     <g>
-      <Panel plane="floor" from={[4.9, 4.9]} to={[8.3, 8.3]} fill="#3f6d94" opacity="0.5" />
+      <Panel plane="floor" from={[4.9, 4.9]} to={[8.3, 8.3]} fill="#0f5c6e" opacity="0.5" />
       <Panel plane="floor" from={[5.1, 5.1]} to={[8.1, 8.1]} fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="1.5" />
       <Stool x={5.5} y={6.6} />
       <Stool x={6.6} y={5.5} />

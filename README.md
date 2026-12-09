@@ -77,8 +77,9 @@ research outputs, not evidence that the strategy is ready for live trading.
   in `TRADING_SYMBOLS` (default `SOLUSDT`, up to 10); it does not place exchange
   orders. The dashboard pages still show SOLUSDT only.
 - The market-candle endpoint reads the selected market from PostgreSQL.
-- EMA Trend Pullback backtesting is Spot-only. Futures funding, margin, and
-  liquidation simulation are not part of the backtest engine yet.
+- Backtests replay the paper-trading engine, so fills, position sizing, stops,
+  and daily-loss/drawdown exits match paper trading exactly. Backtests are
+  still Spot-only because historical funding rates are not replayed yet.
 - Live trading is not implemented.
 - Rate limits in the API and dashboard are in-memory, so they hold only for a
   single-instance deployment.
@@ -91,7 +92,7 @@ research outputs, not evidence that the strategy is ready for live trading.
 | --- | --- |
 | `apps/api` | Express HTTP server, environment parsing, security middleware, routes, and Zod validation |
 | `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, paper-trading persistence, and worker startup |
-| `packages/trading-core` | Shared, dependency-free trading logic: indicators, strategies, backtest engine, risk manager, and paper-trading engine |
+| `packages/trading-core` | Shared, dependency-free trading logic: indicators, strategies, and the trading engine; backtests replay the same engine that paper trading runs |
 | `apps/web` | Next.js dashboard with password login and a server-side proxy to the API |
 | `packages/database` | Prisma schema, PostgreSQL client, generated Prisma types, and candle, backtest, and paper-trading repositories |
 | `docs/audit-correctness.md` | Read-only correctness audit of backtest, execution, risk, and paper-trading logic |

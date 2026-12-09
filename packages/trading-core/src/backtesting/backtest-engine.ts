@@ -1,17 +1,31 @@
-import type { Candle, Strategy, TradingSignal } from "./backtest.types.js";
+/**
+ * What: Runs a strategy over historical candles.
+ * Why: The backtest replays the paper-trading engine candle by candle instead
+ * of reimplementing fills, sizing, and risk exits, so a backtest and a paper
+ * account fed the same candles produce the same trades.
+ */
+import type { Candle, Strategy } from "./backtest.types.js";
 import type { BacktestConfig } from "./backtest.config.js";
-import type { ExitReason } from "./performance.types.js";
-import {
-  createPortfolio,
-  calculatePortfolioValue,
-  buyAsset,
-  sellAsset,
-} from "./portfolio-simulator.js";
-
-import { simulateExecution } from "./execution-simulator.js";
-import { createRiskManager } from "./risk/risk-manager.js";
-import { createTradeRecorder } from "./trade-recorder.js";
+import type { ClosedTrade, EquityPoint, ExitReason } from "./performance.types.js";
 import { analyzePerformance } from "./performance-analyzer.js";
+import {
+  closePaperPosition,
+  createPaperAccountState,
+  LIQUIDATION_REASON,
+  processPaperCandle,
+  STOP_LOSS_REASON,
+  validatePaperRiskConfig,
+  type PaperAccountState,
+  type PaperRiskConfig,
+  type PaperTradeDraft,
+} from "../paper/paper-trading.engine.js";
+import {
+  DAILY_LOSS_LIMIT_REASON,
+  MAX_DRAWDOWN_LIMIT_REASON,
+} from "../paper/risk-metrics.js";
+
+const BACKTEST_ACCOUNT_ID = "backtest";
+export const END_OF_BACKTEST_REASON = "End of backtest";
 
 interface BacktestEngineInput {
   candles: Candle[];
@@ -19,240 +33,174 @@ interface BacktestEngineInput {
   config: BacktestConfig;
 }
 
+export interface BacktestPortfolio {
+  cash: number;
+  assetQuantity: number;
+  equity: number;
+  unrealizedPnL: number;
+  averageEntryPrice: number;
+  realizedPnL: number;
+}
+
+export interface BacktestResult {
+  strategyName: string;
+  totalCandles: number;
+  finalPortfolio: BacktestPortfolio;
+  trades: ClosedTrade[];
+  equityCurve: EquityPoint[];
+  performance: ReturnType<typeof analyzePerformance>;
+  /** Raw engine fills, identical in shape to persisted paper trades. */
+  fills: PaperTradeDraft[];
+}
+
+export function backtestRiskConfig(config: BacktestConfig): PaperRiskConfig {
+  if (config.maxOpenPositions !== 1) {
+    throw new Error("The trading engine supports exactly one open position");
+  }
+  const risk = {
+    riskPerTrade: config.riskPerTrade,
+    maxDailyLoss: config.maxDailyLoss,
+    maxDrawdown: config.maxDrawdown,
+  };
+  validatePaperRiskConfig(risk);
+  return risk;
+}
+
+function toExitReason(reason: string): ExitReason {
+  switch (reason) {
+    case STOP_LOSS_REASON:
+      return "STOP_LOSS";
+    case DAILY_LOSS_LIMIT_REASON:
+      return "DAILY_LOSS_LIMIT";
+    case MAX_DRAWDOWN_LIMIT_REASON:
+      return "MAX_DRAWDOWN_LIMIT";
+    case LIQUIDATION_REASON:
+      return "LIQUIDATION";
+    case END_OF_BACKTEST_REASON:
+      return "END_OF_BACKTEST";
+    default:
+      return "STRATEGY_EXIT";
+  }
+}
+
+/**
+ * Pairs each BUY fill with the SELL that closes it. Exit time is the open
+ * time of the candle where the exit happened, or the last candle's close time
+ * for the end-of-backtest close.
+ */
+function toClosedTrades(fills: PaperTradeDraft[], lastCandle: Candle): ClosedTrade[] {
+  const closed: ClosedTrade[] = [];
+  let entry: PaperTradeDraft | null = null;
+
+  for (const fill of fills) {
+    if (fill.action === "BUY") {
+      if (entry) {
+        throw new Error("Engine opened a second position while one was open");
+      }
+      entry = fill;
+    } else if (fill.action === "SELL") {
+      if (!entry) {
+        throw new Error("Engine closed a position that was never opened");
+      }
+      const exitReason = toExitReason(fill.reason);
+      closed.push({
+        entryPrice: entry.executionPrice,
+        exitPrice: fill.executionPrice,
+        quantity: fill.quantity,
+        // BUY realizedPnl is -entryFee; SELL realizedPnl is gross PnL - exitFee.
+        pnl: entry.realizedPnl + fill.realizedPnl,
+        entryTime: entry.candleOpenTime,
+        exitTime: exitReason === "END_OF_BACKTEST" ? lastCandle.closeTime : fill.candleOpenTime,
+        exitReason,
+      });
+      entry = null;
+    }
+  }
+
+  return closed;
+}
+
+function toPortfolio(state: PaperAccountState, markPrice: number): BacktestPortfolio {
+  const unrealizedPnL =
+    state.assetQuantity > 0 && state.averageEntryPrice !== null
+      ? (markPrice - state.averageEntryPrice) * state.assetQuantity
+      : 0;
+  return {
+    cash: state.cash,
+    assetQuantity: state.assetQuantity,
+    equity: state.equity,
+    unrealizedPnL,
+    averageEntryPrice: state.averageEntryPrice ?? 0,
+    realizedPnL: state.realizedPnl,
+  };
+}
+
 export function runBacktestEngine({
   candles,
   strategy,
   config,
-}: BacktestEngineInput) {
+}: BacktestEngineInput): BacktestResult {
   if (candles.length < 2) {
     throw new Error("At least two candles are required");
   }
 
-  let portfolio = createPortfolio(config.initialCapital);
+  const risk = backtestRiskConfig(config);
 
-  const riskManager = createRiskManager({
-    riskPerTrade: config.riskPerTrade,
-    maxOpenPositions: config.maxOpenPositions,
-    maxDailyLoss: config.maxDailyLoss,
-    maxDrawdown: config.maxDrawdown,
+  // Backtests are Spot-only until funding history is available to replay.
+  let state = createPaperAccountState({
+    id: BACKTEST_ACCOUNT_ID,
+    marketType: "SPOT",
+    initialCapital: config.initialCapital,
+    feeRate: config.feeRate,
+    slippageRate: config.slippageRate,
+    startTime: candles[0].openTime,
   });
 
-  const recorder = createTradeRecorder();
-
-  const equityCurve = [
-    {
-      time: candles[0].openTime,
-      equity: config.initialCapital,
-    },
+  const equityCurve: EquityPoint[] = [
+    { time: candles[0].openTime, equity: config.initialCapital },
   ];
-
-  let peakEquity = config.initialCapital;
-  let dailyStartingEquity = config.initialCapital;
-  let currentDay = candles[0].openTime.toISOString().slice(0, 10);
-
-  let activeStopLoss: number | null = null;
-  let pendingSignal: TradingSignal | null = null;
-
-  function updateDay(time: Date) {
-    const day = time.toISOString().slice(0, 10);
-
-    if (day !== currentDay) {
-      currentDay = day;
-      dailyStartingEquity = portfolio.equity;
-    }
-  }
-
-  function closePosition(
-    expectedPrice: number,
-    time: Date,
-    exitReason: ExitReason,
-  ) {
-    if (!recorder.hasOpenTrade()) return;
-
-    const quantity = portfolio.assetQuantity;
-
-    const execution = simulateExecution(
-      "SELL",
-      expectedPrice,
-      config.slippageRate,
-      quantity,
-      config.feeRate,
-    );
-
-    portfolio = sellAsset(
-      portfolio,
-      execution,
-      execution.executionPrice,
-    );
-
-    recorder.close(
-      execution.executionPrice,
-      execution.fee,
-      time,
-      exitReason,
-    );
-
-    activeStopLoss = null;
-  }
+  const fills: PaperTradeDraft[] = [];
 
   for (let i = 0; i < candles.length; i++) {
     const candle = candles[i];
-
-    updateDay(candle.openTime);
-
-    // 1. Execute the previous candle's signal at this candle's open.
-    if (i > 0 && pendingSignal) {
-      if (pendingSignal.action === "BUY" && !recorder.hasOpenTrade()) {
-        const expectedEntryPrice = candle.open;
-        const stopLoss = pendingSignal.stopLoss;
-
-        if (
-          stopLoss !== undefined &&
-          stopLoss > 0 &&
-          stopLoss < expectedEntryPrice
-        ) {
-          const expectedEntryExecutionPrice =
-            expectedEntryPrice * (1 + config.slippageRate);
-
-          const expectedStopExecutionPrice =
-            stopLoss * (1 - config.slippageRate);
-
-          const riskPerUnit =
-            expectedEntryExecutionPrice * (1 + config.feeRate) -
-            expectedStopExecutionPrice * (1 - config.feeRate);
-
-          const riskDecision = riskManager.evaluateRisk(
-            {
-              equity: calculatePortfolioValue(
-                portfolio,
-                expectedEntryPrice,
-              ).equity,
-              dailyStartingEquity,
-              peakEquity,
-              openPositions: recorder.hasOpenTrade() ? 1 : 0,
-            },
-            expectedEntryPrice,
-            stopLoss,
-            riskPerUnit,
-          );
-
-          if (riskDecision.approved) {
-            const affordableQuantity =
-              (
-                portfolio.cash /
-                (
-                  expectedEntryPrice *
-                  (1 + config.slippageRate) *
-                  (1 + config.feeRate)
-                )
-              ) * (1 - 1e-10);
-
-            const quantity = Math.min(
-              riskDecision.quantity,
-              affordableQuantity,
-            );
-
-            if (quantity > 0) {
-              const execution = simulateExecution(
-                "BUY",
-                expectedEntryPrice,
-                config.slippageRate,
-                quantity,
-                config.feeRate,
-              );
-
-              portfolio = buyAsset(
-                portfolio,
-                execution,
-                execution.executionPrice,
-              );
-
-              recorder.open({
-                entryPrice: execution.executionPrice,
-                quantity,
-                entryFee: execution.fee,
-                entryTime: candle.openTime,
-              });
-
-              activeStopLoss = stopLoss;
-            }
-          }
-        }
-      }
-
-      // Strategy requested an exit.
-      if (pendingSignal.action === "SELL" && recorder.hasOpenTrade()) {
-        closePosition(
-          candle.open,
-          candle.openTime,
-          "STRATEGY_EXIT",
-        );
-      }
-    }
-
-    pendingSignal = null;
-
-    // 2. Check whether the current candle hit the stop loss.
-    if (
-      recorder.hasOpenTrade() &&
-      activeStopLoss !== null &&
-      candle.low <= activeStopLoss
-    ) {
-      // If price gaps below the stop, use the candle open.
-      const stopExecutionPrice =
-        candle.open < activeStopLoss
-          ? candle.open
-          : activeStopLoss;
-
-      closePosition(
-        stopExecutionPrice,
-        candle.closeTime,
-        "STOP_LOSS",
-      );
-    }
-
-    // 3. Mark the portfolio to market at candle close.
-    portfolio = calculatePortfolioValue(portfolio, candle.close);
-
-    peakEquity = Math.max(peakEquity, portfolio.equity);
-
-    equityCurve.push({
-      time: candle.closeTime,
-      equity: portfolio.equity,
-    });
-
-    // 4. Generate a signal using candles available so far.
-    if (i < candles.length - 1) {
-      pendingSignal = strategy.analyze(candles.slice(0, i + 1));
-    }
-  }
-
-  // 5. Close any remaining position at the final candle's close.
-  if (recorder.hasOpenTrade()) {
-    closePosition(
-      candles[candles.length - 1].close,
-      candles[candles.length - 1].closeTime,
-      "END_OF_BACKTEST",
+    const result = processPaperCandle(
+      state,
+      candles.slice(0, i + 1),
+      candle,
+      strategy,
+      undefined,
+      true,
+      risk,
     );
 
-    equityCurve[equityCurve.length - 1].equity = portfolio.equity;
+    state = { ...result.account, id: BACKTEST_ACCOUNT_ID, lastProcessedOpenTime: candle.openTime };
+    fills.push(...result.trades);
+    equityCurve.push({ time: candle.closeTime, equity: state.equity });
   }
 
-  const trades = recorder.getClosedTrades();
+  // Close any remaining position at the final candle's close.
+  const lastCandle = candles[candles.length - 1];
+  if (state.assetQuantity > 0) {
+    const result = closePaperPosition(state, lastCandle, lastCandle.close, END_OF_BACKTEST_REASON, risk);
+    state = { ...result.account, id: BACKTEST_ACCOUNT_ID };
+    fills.push(...result.trades);
+    equityCurve[equityCurve.length - 1].equity = state.equity;
+  }
 
-  const performance = analyzePerformance({
-    initialCapital: config.initialCapital,
-    finalEquity: portfolio.equity,
-    trades,
-    equityCurve,
-  });
+  const trades = toClosedTrades(fills, lastCandle);
 
   return {
     strategyName: strategy.name,
     totalCandles: candles.length,
-    finalPortfolio: portfolio,
+    finalPortfolio: toPortfolio(state, lastCandle.close),
     trades,
     equityCurve,
-    performance,
+    performance: analyzePerformance({
+      initialCapital: config.initialCapital,
+      finalEquity: state.equity,
+      trades,
+      equityCurve,
+    }),
+    fills,
   };
 }

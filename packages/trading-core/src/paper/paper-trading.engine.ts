@@ -1,5 +1,10 @@
-
-import type { Candle ,Strategy} from "../backtesting/backtest.types.js";
+/**
+ * What: Processes one closed candle for a simulated trading account.
+ * Why: This is the single implementation of entries, sizing, fees, slippage,
+ * stops, risk-limit exits, funding, and liquidation. Paper trading calls it
+ * per candle and the backtest replays it over history, so both always agree.
+ */
+import type { Candle, Strategy } from "../backtesting/backtest.types.js";
 import {
   calculatePaperRiskMetrics,
   calculatePaperUnrealizedPnl,
@@ -9,13 +14,36 @@ import {
   MAX_DRAWDOWN_LIMIT_REASON,
 } from "./risk-metrics.js";
 
-const RISK_PER_TRADE = 0.01;
 const MINIMUM_MAINTENANCE_MARGIN_RATE = 0.005;
 export const LIQUIDATION_REASON = "Estimated 0.5% maintenance-margin liquidation";
+export const STOP_LOSS_REASON = "ATR stop-loss triggered";
 
 type RiskLimitReason =
   | typeof DAILY_LOSS_LIMIT_REASON
   | typeof MAX_DRAWDOWN_LIMIT_REASON;
+
+export interface PaperRiskConfig {
+  /** Fraction of equity lost if the stop is hit, after fees and slippage. */
+  riskPerTrade: number;
+  /** Daily loss fraction that closes the position and blocks entries for the UTC day. */
+  maxDailyLoss: number;
+  /** Drawdown from peak that closes the position and locks the account. */
+  maxDrawdown: number;
+}
+
+export const DEFAULT_PAPER_RISK_CONFIG: Readonly<PaperRiskConfig> = {
+  riskPerTrade: 0.01,
+  maxDailyLoss: MAX_DAILY_LOSS,
+  maxDrawdown: MAX_DRAWDOWN,
+};
+
+export function validatePaperRiskConfig(config: PaperRiskConfig): void {
+  for (const [name, value] of Object.entries(config)) {
+    if (!Number.isFinite(value) || value <= 0 || value > 1) {
+      throw new Error(`Invalid risk configuration: ${name} must be in (0, 1]`);
+    }
+  }
+}
 
 export interface PaperAccountState {
   id: string;
@@ -82,7 +110,8 @@ function markEquity(account: PaperAccountState, price: number) {
 
 function getRiskLimitReason(
   account: PaperAccountState,
-  price: number
+  price: number,
+  risk: PaperRiskConfig,
 ): RiskLimitReason | null {
   if (account.maxDrawdownLocked) {
     return MAX_DRAWDOWN_LIMIT_REASON;
@@ -94,11 +123,11 @@ function getRiskLimitReason(
     dailyStartingEquity: account.dailyStartingEquity,
     maxDrawdownLocked: account.maxDrawdownLocked,
   });
-  if (riskMetrics.currentDrawdownRatio >= MAX_DRAWDOWN) {
+  if (riskMetrics.currentDrawdownRatio >= risk.maxDrawdown) {
     return MAX_DRAWDOWN_LIMIT_REASON;
   }
 
-  if (riskMetrics.dailyLossRatio >= MAX_DAILY_LOSS) {
+  if (riskMetrics.dailyLossRatio >= risk.maxDailyLoss) {
     return DAILY_LOSS_LIMIT_REASON;
   }
 
@@ -127,7 +156,8 @@ function getRiskThresholdPrice(
 
 function getIntrabarRiskExit(
   account: PaperAccountState,
-  candle: Candle
+  candle: Candle,
+  risk: PaperRiskConfig,
 ): { referencePrice: number; reason: RiskLimitReason } | null {
   if (account.maxDrawdownLocked) {
     return null;
@@ -142,11 +172,11 @@ function getIntrabarRiskExit(
     reason: RiskLimitReason;
   }> = [
     {
-      equity: account.peakEquity * (1 - MAX_DRAWDOWN),
+      equity: account.peakEquity * (1 - risk.maxDrawdown),
       reason: MAX_DRAWDOWN_LIMIT_REASON
     },
     {
-      equity: account.dailyStartingEquity * (1 - MAX_DAILY_LOSS),
+      equity: account.dailyStartingEquity * (1 - risk.maxDailyLoss),
       reason: DAILY_LOSS_LIMIT_REASON
     }
   ];
@@ -186,22 +216,75 @@ function liquidationPrice(account: PaperAccountState) {
     (1 - MINIMUM_MAINTENANCE_MARGIN_RATE);
 }
 
-export function processPaperCandle(
-  account: PaperAccountState,
-  history: Candle[],
+function recordTrade(
+  trades: PaperTradeDraft[],
+  accountId: string,
   candle: Candle,
-   strategy:Strategy,
-  fundingRate?: number,
-  allowStrategyActions = true,
- 
-): PaperCandleResult {
-  if (
-    account.marketType === "USD_M_FUTURES" &&
-    account.leverage !== 1
-  ) {
-    throw new Error("Paper USD-M Futures accounts must use 1x leverage");
+  action: PaperTradeDraft["action"],
+  executionPrice: number,
+  quantity: number,
+  fee: number,
+  fundingAmount: number,
+  realizedPnl: number,
+  reason: string
+) {
+  trades.push({
+    accountId,
+    candleOpenTime: candle.openTime,
+    action,
+    executionPrice,
+    quantity,
+    fee,
+    fundingAmount,
+    realizedPnl,
+    reason
+  });
+}
+
+/** Sells the whole long position at expectedPrice less slippage and fee. */
+function closeLong(
+  next: PaperAccountState,
+  trades: PaperTradeDraft[],
+  candle: Candle,
+  expectedPrice: number,
+  reason: string,
+  risk: PaperRiskConfig,
+) {
+  if (next.assetQuantity <= 0 || next.averageEntryPrice === null) {
+    return;
   }
 
+  const executionPrice = expectedPrice * (1 - next.slippageRate);
+  const quantity = next.assetQuantity;
+  const fee = executionPrice * quantity * next.feeRate;
+  const grossPnl = (executionPrice - next.averageEntryPrice) * quantity;
+
+  if (next.marketType === "SPOT") {
+    next.cash += executionPrice * quantity - fee;
+  } else {
+    next.cash += next.isolatedMargin + grossPnl - fee;
+    next.isolatedMargin = 0;
+  }
+
+  const realizedPnl = grossPnl - fee;
+  next.realizedPnl += realizedPnl;
+  recordTrade(trades, next.id, candle, "SELL", executionPrice, quantity, fee, 0, realizedPnl, reason);
+  next.assetQuantity = 0;
+  next.averageEntryPrice = null;
+  next.stopLossPrice = null;
+
+  const closeRiskMetrics = calculatePaperRiskMetrics({
+    equity: markEquity(next, executionPrice),
+    peakEquity: next.peakEquity,
+    dailyStartingEquity: next.dailyStartingEquity,
+    maxDrawdownLocked: next.maxDrawdownLocked,
+  });
+  if (closeRiskMetrics.currentDrawdownRatio >= risk.maxDrawdown) {
+    next.maxDrawdownLocked = true;
+  }
+}
+
+function validateCandle(candle: Candle): void {
   if (
     !Number.isFinite(candle.open) ||
     !Number.isFinite(candle.high) ||
@@ -214,67 +297,30 @@ export function processPaperCandle(
   ) {
     throw new Error("Invalid candle prices for paper execution");
   }
+}
+
+export function processPaperCandle(
+  account: PaperAccountState,
+  history: Candle[],
+  candle: Candle,
+  strategy: Strategy,
+  fundingRate?: number,
+  allowStrategyActions = true,
+  risk: PaperRiskConfig = DEFAULT_PAPER_RISK_CONFIG,
+): PaperCandleResult {
+  if (
+    account.marketType === "USD_M_FUTURES" &&
+    account.leverage !== 1
+  ) {
+    throw new Error("Paper USD-M Futures accounts must use 1x leverage");
+  }
+
+  validateCandle(candle);
+  validatePaperRiskConfig(risk);
 
   const next = { ...account };
   const trades: PaperTradeDraft[] = [];
   const day = candle.openTime.toISOString().slice(0, 10);
-
-  function recordTrade(
-    action: PaperTradeDraft["action"],
-    executionPrice: number,
-    quantity: number,
-    fee: number,
-    fundingAmount: number,
-    realizedPnl: number,
-    reason: string
-  ) {
-    trades.push({
-      accountId: account.id,
-      candleOpenTime: candle.openTime,
-      action,
-      executionPrice,
-      quantity,
-      fee,
-      fundingAmount,
-      realizedPnl,
-      reason
-    });
-  }
-
-  function closeLong(expectedPrice: number, reason: string) {
-    if (next.assetQuantity <= 0 || next.averageEntryPrice === null) {
-      return;
-    }
-
-    const executionPrice = expectedPrice * (1 - next.slippageRate);
-    const quantity = next.assetQuantity;
-    const fee = executionPrice * quantity * next.feeRate;
-    const grossPnl = (executionPrice - next.averageEntryPrice) * quantity;
-
-    if (next.marketType === "SPOT") {
-      next.cash += executionPrice * quantity - fee;
-    } else {
-      next.cash += next.isolatedMargin + grossPnl - fee;
-      next.isolatedMargin = 0;
-    }
-
-    const realizedPnl = grossPnl - fee;
-    next.realizedPnl += realizedPnl;
-    recordTrade("SELL", executionPrice, quantity, fee, 0, realizedPnl, reason);
-    next.assetQuantity = 0;
-    next.averageEntryPrice = null;
-    next.stopLossPrice = null;
-
-    const closeRiskMetrics = calculatePaperRiskMetrics({
-      equity: markEquity(next, executionPrice),
-      peakEquity: next.peakEquity,
-      dailyStartingEquity: next.dailyStartingEquity,
-      maxDrawdownLocked: next.maxDrawdownLocked,
-    });
-    if (closeRiskMetrics.currentDrawdownRatio >= MAX_DRAWDOWN) {
-      next.maxDrawdownLocked = true;
-    }
-  }
 
   if (day !== next.currentDay) {
     next.currentDay = day;
@@ -296,6 +342,9 @@ export function processPaperCandle(
     next.isolatedMargin += fundingAmount;
     next.realizedPnl += fundingAmount;
     recordTrade(
+      trades,
+      next.id,
+      candle,
       "FUNDING",
       candle.open,
       next.assetQuantity,
@@ -308,17 +357,17 @@ export function processPaperCandle(
 
   const openingRiskReason =
     next.assetQuantity > 0
-      ? getRiskLimitReason(next, candle.open)
+      ? getRiskLimitReason(next, candle.open, risk)
       : null;
 
   if (openingRiskReason !== null && next.assetQuantity > 0) {
-    closeLong(candle.open, openingRiskReason);
+    closeLong(next, trades, candle, candle.open, openingRiskReason, risk);
   } else if (
     allowStrategyActions &&
     next.pendingAction === "SELL" &&
     next.assetQuantity > 0
   ) {
-    closeLong(candle.open, next.pendingReason ?? "Strategy exit");
+    closeLong(next, trades, candle, candle.open, next.pendingReason ?? "Strategy exit", risk);
   } else if (
     next.pendingAction === "BUY" &&
     allowStrategyActions &&
@@ -345,10 +394,10 @@ export function processPaperCandle(
     if (
       riskPerUnit > 0 &&
       equityAtEntry > 0 &&
-      entryRiskMetrics.currentDrawdownRatio < MAX_DRAWDOWN &&
-      entryRiskMetrics.dailyLossRatio < MAX_DAILY_LOSS
+      entryRiskMetrics.currentDrawdownRatio < risk.maxDrawdown &&
+      entryRiskMetrics.dailyLossRatio < risk.maxDailyLoss
     ) {
-      const riskQuantity = equityAtEntry * RISK_PER_TRADE / riskPerUnit;
+      const riskQuantity = equityAtEntry * risk.riskPerTrade / riskPerUnit;
       const capitalPerUnit = executionPrice *
         (next.marketType === "SPOT" ? 1 + next.feeRate : 1 / next.leverage + next.feeRate);
       const capitalQuantity = next.cash / capitalPerUnit;
@@ -371,6 +420,9 @@ export function processPaperCandle(
         next.stopLossPrice = next.pendingStopLoss;
         next.realizedPnl -= fee;
         recordTrade(
+          trades,
+          next.id,
+          candle,
           "BUY",
           executionPrice,
           quantity,
@@ -390,10 +442,10 @@ export function processPaperCandle(
 
   const postCostRiskReason =
     next.assetQuantity > 0
-      ? getRiskLimitReason(next, candle.open)
+      ? getRiskLimitReason(next, candle.open, risk)
       : null;
   if (postCostRiskReason !== null && next.assetQuantity > 0) {
-    closeLong(candle.open, postCostRiskReason);
+    closeLong(next, trades, candle, candle.open, postCostRiskReason, risk);
   }
 
   if (next.assetQuantity > 0) {
@@ -404,7 +456,7 @@ export function processPaperCandle(
   }
 
   const estimatedLiquidationPrice = liquidationPrice(next);
-  const intrabarRiskExit = getIntrabarRiskExit(next, candle);
+  const intrabarRiskExit = getIntrabarRiskExit(next, candle, risk);
   let regularExit: { referencePrice: number; reason: string } | null = null;
 
   if (
@@ -426,7 +478,7 @@ export function processPaperCandle(
         candle.open < next.stopLossPrice
           ? candle.open
           : next.stopLossPrice,
-      reason: "ATR stop-loss triggered"
+      reason: STOP_LOSS_REASON
     };
   } else if (
     estimatedLiquidationPrice !== null &&
@@ -443,9 +495,9 @@ export function processPaperCandle(
     (regularExit === null ||
       intrabarRiskExit.referencePrice >= regularExit.referencePrice)
   ) {
-    closeLong(intrabarRiskExit.referencePrice, intrabarRiskExit.reason);
+    closeLong(next, trades, candle, intrabarRiskExit.referencePrice, intrabarRiskExit.reason, risk);
   } else if (regularExit !== null) {
-    closeLong(regularExit.referencePrice, regularExit.reason);
+    closeLong(next, trades, candle, regularExit.referencePrice, regularExit.reason, risk);
   }
 
   const signal = allowStrategyActions
@@ -471,7 +523,7 @@ export function processPaperCandle(
     dailyStartingEquity: next.dailyStartingEquity,
     maxDrawdownLocked: next.maxDrawdownLocked,
   });
-  if (closingRiskMetrics.currentDrawdownRatio >= MAX_DRAWDOWN) {
+  if (closingRiskMetrics.currentDrawdownRatio >= risk.maxDrawdown) {
     next.maxDrawdownLocked = true;
   }
 
@@ -486,4 +538,86 @@ export function processPaperCandle(
   },
  
 };
+}
+
+export interface NewPaperAccountInput {
+  id: string;
+  marketType: PaperAccountState["marketType"];
+  initialCapital: number;
+  feeRate: number;
+  slippageRate: number;
+  leverage?: number;
+  /** Open time of the first candle; sets the starting UTC day. */
+  startTime: Date;
+}
+
+/** A flat, unlocked account, matching how a new paper account starts. */
+export function createPaperAccountState(input: NewPaperAccountInput): PaperAccountState {
+  if (!Number.isFinite(input.initialCapital) || input.initialCapital <= 0) {
+    throw new Error("Invalid initial capital");
+  }
+  if (!Number.isFinite(input.feeRate) || input.feeRate < 0 || input.feeRate >= 1) {
+    throw new Error("Invalid fee rate");
+  }
+  if (!Number.isFinite(input.slippageRate) || input.slippageRate < 0 || input.slippageRate >= 1) {
+    throw new Error("Invalid slippage rate");
+  }
+
+  return {
+    id: input.id,
+    marketType: input.marketType,
+    initialCapital: input.initialCapital,
+    cash: input.initialCapital,
+    assetQuantity: 0,
+    averageEntryPrice: null,
+    stopLossPrice: null,
+    isolatedMargin: 0,
+    realizedPnl: 0,
+    equity: input.initialCapital,
+    lastMarkPrice: null,
+    peakEquity: input.initialCapital,
+    maxDrawdownLocked: false,
+    dailyStartingEquity: input.initialCapital,
+    currentDay: input.startTime.toISOString().slice(0, 10),
+    pendingAction: null,
+    pendingReason: null,
+    pendingStopLoss: null,
+    pendingSignalOpenTime: null,
+    lastProcessedOpenTime: null,
+    leverage: input.leverage ?? 1,
+    feeRate: input.feeRate,
+    slippageRate: input.slippageRate,
+  };
+}
+
+/**
+ * Closes any open position at `price` (with the usual slippage and fee) as
+ * part of `candle`, without consulting the strategy. Used to end a backtest.
+ */
+export function closePaperPosition(
+  account: PaperAccountState,
+  candle: Candle,
+  price: number,
+  reason: string,
+  risk: PaperRiskConfig = DEFAULT_PAPER_RISK_CONFIG,
+): PaperCandleResult {
+  validateCandle(candle);
+  const next = { ...account };
+  const trades: PaperTradeDraft[] = [];
+
+  closeLong(next, trades, candle, price, reason, risk);
+
+  next.pendingAction = null;
+  next.pendingReason = null;
+  next.pendingStopLoss = null;
+  next.pendingSignalOpenTime = null;
+  next.lastMarkPrice = price;
+  next.equity = markEquity(next, price);
+
+  const { id: _id, ...accountSnapshot } = next;
+  return {
+    account: accountSnapshot,
+    trades,
+    decision: { action: "HOLD", reason, stopLoss: null },
+  };
 }

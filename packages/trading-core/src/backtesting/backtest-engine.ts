@@ -13,6 +13,7 @@ import {
   createPaperAccountState,
   LIQUIDATION_REASON,
   processPaperCandle,
+  selectStrategyHistory,
   STOP_LOSS_REASON,
   validatePaperRiskConfig,
   type PaperAccountState,
@@ -32,6 +33,11 @@ interface BacktestEngineInput {
   candles: Candle[];
   strategy: Strategy;
   config: BacktestConfig;
+  /**
+   * Leading candles used only as indicator history. Trading, the equity curve,
+   * and totalCandles start after them.
+   */
+  warmupCandles?: number;
   /** Exchange order rules for entries; omit to size without rounding. */
   rules?: SymbolRules | null;
 }
@@ -144,9 +150,13 @@ export function runBacktestEngine({
   candles,
   strategy,
   config,
+  warmupCandles = 0,
   rules = null,
 }: BacktestEngineInput): BacktestResult {
-  if (candles.length < 2) {
+  if (!Number.isInteger(warmupCandles) || warmupCandles < 0) {
+    throw new Error("warmupCandles must be a non-negative integer");
+  }
+  if (candles.length - warmupCandles < 2) {
     throw new Error("At least two candles are required");
   }
 
@@ -159,20 +169,20 @@ export function runBacktestEngine({
     initialCapital: config.initialCapital,
     feeRate: config.feeRate,
     slippageRate: config.slippageRate,
-    startTime: candles[0].openTime,
+    startTime: candles[warmupCandles].openTime,
   });
 
   const equityCurve: EquityPoint[] = [
-    { time: candles[0].openTime, equity: config.initialCapital },
+    { time: candles[warmupCandles].openTime, equity: config.initialCapital },
   ];
   const fills: PaperTradeDraft[] = [];
   let rejectedEntries = 0;
 
-  for (let i = 0; i < candles.length; i++) {
+  for (let i = warmupCandles; i < candles.length; i++) {
     const candle = candles[i];
     const result = processPaperCandle(
       state,
-      candles.slice(0, i + 1),
+      selectStrategyHistory(strategy, candles, i),
       candle,
       strategy,
       undefined,
@@ -202,7 +212,7 @@ export function runBacktestEngine({
 
   return {
     strategyName: strategy.name,
-    totalCandles: candles.length,
+    totalCandles: candles.length - warmupCandles,
     finalPortfolio: toPortfolio(state, lastCandle.close),
     trades,
     equityCurve,

@@ -32,19 +32,25 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **No lookahead.** A signal computed on candle `i` may use only candles
   `0..i` and executes at candle `i+1`'s open.
 - **Costs always on.** Every simulated fill applies fee and slippage; Futures
-  positions pay funding at 00/08/16 UTC.
+  positions pay every funding event that happened while they were open.
 - **Stops that gap fill at the open**, not at the stop price.
 - **One code path.** `processPaperCandle` is the only implementation of fills,
   sizing, stops, and risk exits. `runBacktestEngine` replays it over history,
   and future live trading must call it too. Never add fill or risk logic to
   the backtest; `backtest-paper-parity.test.ts` guards this.
 - **Data readiness gates trading.** Paper trading stays disabled while the
-  initial 30-day history has gaps.
+  initial 1m or 1h history has gaps. `apps/worker/src/config/candle-collection.ts`
+  lists every collected timeframe; those only used by backtests never gate it.
 - **Order rules restrict entries only.** Pass `SymbolRules` to the engine for
   rounding and minimums; never let them block a stop or risk exit.
-- **Never assume an 8h funding schedule in stored data.** Intervals differ by
-  symbol and change over time; read events from `funding_rates`. The engine
-  still charges only at 00/08/16 UTC, so it is wrong for 4h and 1h contracts.
+- **Never assume an 8h funding schedule.** Intervals differ by symbol and change
+  over time; pass the engine the rate of each real event. It refuses Futures
+  candles longer than 1h, which could hide events.
+- **Same history window everywhere.** Smoothed indicators depend on where their
+  history starts. Give a strategy `lookbackCandles` and select its candles with
+  `selectStrategyHistory`, never with a custom slice.
+- Timeframe names and lengths live only in `trading-core`
+  (`config/candle-intervals.ts`).
 - Paper Futures accounts are 1x isolated margin; changing leverage requires
   liquidation-math tests.
 - `docs/audit-correctness.md` records the current verified behavior; update it

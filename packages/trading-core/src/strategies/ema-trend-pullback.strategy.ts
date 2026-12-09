@@ -16,9 +16,16 @@ export const EMA_TREND_PULLBACK_WARMUP_CANDLES = Math.max(
   ATR_PERIOD + 1,
 );
 
+/**
+ * Long enough for EMA 200 to forget its starting value: after 800 more candles
+ * the seed carries about 0.03% of the weight.
+ */
+export const EMA_TREND_PULLBACK_LOOKBACK_CANDLES = 1000;
+
 export const emaTrendPullbackStrategy: Strategy = {
   name: "EMA Trend Pullback",
   minimumCandles: EMA_TREND_PULLBACK_WARMUP_CANDLES,
+  lookbackCandles: EMA_TREND_PULLBACK_LOOKBACK_CANDLES,
 
   analyze(candles: Candle[]): TradingSignal {
     if (candles.length < EMA_TREND_PULLBACK_WARMUP_CANDLES) {

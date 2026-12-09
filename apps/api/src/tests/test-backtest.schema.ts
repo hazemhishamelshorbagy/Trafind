@@ -24,7 +24,7 @@ assert.equal(
 assert.equal(
   backtestRequestSchema.safeParse({
     ...validRange,
-    endTimeExclusive: "2026-07-01T00:00:00Z"
+    endTimeExclusive: "2029-01-01T00:00:00Z"
   }).success,
   false
 );

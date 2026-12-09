@@ -3,11 +3,11 @@ import {
   findLatestCandles
 } from "@trafind/database";
 
-type CandleInterval = "M1" | "M5" | "H1";
+import type { StoredCandleInterval } from "@trafind/trading-core";
 
 interface LoadHistoricalDataInput {
   symbol: string;
-  interval: CandleInterval;
+  interval: StoredCandleInterval;
   limit: number;
 }
 
@@ -55,7 +55,7 @@ export async function loadHistoricalDataRange({
   endTimeExclusive
 }: {
   symbol: string;
-  interval: CandleInterval;
+  interval: StoredCandleInterval;
   startTime: Date;
   endTimeExclusive: Date;
 }) {

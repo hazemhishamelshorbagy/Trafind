@@ -7,19 +7,12 @@
  * - It returns the latest MACD, signal, and histogram values for the symbol and interval.
  */
 import { findLatestCandles } from "@trafind/database";
-import { calculateMACD } from "@trafind/trading-core";
-
-type MarketInterval = "1m" | "5m" | "1h";
-
-const INTERVAL_MAP = {
-  "1m": "M1",
-  "5m": "M5",
-  "1h": "H1"
-} as const;
+import { calculateMACD, toStoredInterval } from "@trafind/trading-core";
+import type { CandleIntervalName } from "@trafind/trading-core";
 
 export async function getMACD(
   symbol: string,
-  interval: MarketInterval,
+  interval: CandleIntervalName,
   fastPeriod = 12,
   slowPeriod = 26,
   signalPeriod = 9
@@ -29,7 +22,7 @@ export async function getMACD(
 
   const candles = await findLatestCandles(
     symbol,
-    INTERVAL_MAP[interval],
+    toStoredInterval(interval),
     minimumCandles
   );
 

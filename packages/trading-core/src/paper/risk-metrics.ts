@@ -58,6 +58,7 @@ export function calculatePaperRiskMetrics(
   };
 }
 
+/** `assetQuantity` is negative for a short, which gains when the price falls. */
 export function calculatePaperUnrealizedPnl(
   assetQuantity: number,
   averageEntryPrice: number | null,
@@ -83,7 +84,7 @@ export interface PaperAccountMetricsInput extends PaperRiskCalculationState {
 export function projectPaperAccountMetrics(
   account: PaperAccountMetricsInput,
 ) {
-  const hasOpenPosition = account.assetQuantity > 0;
+  const hasOpenPosition = account.assetQuantity !== 0;
   const unrealizedPnl = calculatePaperUnrealizedPnl(
     account.assetQuantity,
     account.averageEntryPrice,
@@ -100,8 +101,10 @@ export function projectPaperAccountMetrics(
       : 0,
     position: {
       hasOpenPosition,
-      direction: hasOpenPosition ? "long" as const : null,
-      quantity: account.assetQuantity,
+      direction: hasOpenPosition
+        ? account.assetQuantity > 0 ? "long" as const : "short" as const
+        : null,
+      quantity: Math.abs(account.assetQuantity),
       entryPrice: hasOpenPosition ? account.averageEntryPrice : null,
       markPrice: hasOpenPosition ? account.lastMarkPrice : null,
       unrealizedPnl: hasOpenPosition

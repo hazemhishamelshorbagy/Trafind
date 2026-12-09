@@ -47,6 +47,14 @@ export function floorToStep(value: number, step: number): number {
   return multiple(nearest) <= value ? multiple(nearest) : multiple(nearest - 1);
 }
 
+/** Smallest multiple of `step` that is not below `value`. */
+export function ceilToStep(value: number, step: number): number {
+  const floored = floorToStep(value, step);
+  return floored === value
+    ? floored
+    : Number((floored + step).toFixed(countDecimals(step)));
+}
+
 export type EntryRejection = "BELOW_MIN_QUANTITY" | "BELOW_MIN_NOTIONAL";
 
 /**

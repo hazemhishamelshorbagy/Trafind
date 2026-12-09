@@ -67,7 +67,7 @@ export function resolvePaperAccountStrategy(
   } catch (error) {
     log.error("Paper strategy could not be resolved", { accountId: account.id, error });
 
-    if (account.assetQuantity <= 0) {
+    if (account.assetQuantity === 0) {
       return null;
     }
 
@@ -377,7 +377,7 @@ async function processAccount(
 
     if (
       state.marketType === "USD_M_FUTURES" &&
-      state.assetQuantity > 0
+      state.assetQuantity !== 0
     ) {
       fundingRates ??= await getBinanceFundingRates(
         account.symbol,

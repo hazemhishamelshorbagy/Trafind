@@ -6,8 +6,8 @@
  */
 import type { Candle, Strategy } from "./backtest.types.js";
 import type { BacktestConfig } from "./backtest.config.js";
-import type { ClosedTrade, EquityPoint, ExitReason } from "./performance.types.js";
-import { analyzePerformance } from "./performance-analyzer.js";
+import type { ClosedTrade, EquityPoint, ExitReason, SideReport } from "./performance.types.js";
+import { analyzePerformance, summarizeSide } from "./performance-analyzer.js";
 import {
   closePaperPosition,
   createPaperAccountState,
@@ -29,6 +29,17 @@ import type { SymbolRules } from "../paper/symbol-rules.js";
 const BACKTEST_ACCOUNT_ID = "backtest";
 export const END_OF_BACKTEST_REASON = "End of backtest";
 
+export interface FuturesReplay {
+  /** Rate of every funding event in the tested range, by event time in milliseconds. */
+  fundingRates: ReadonlyMap<number, number>;
+  /**
+   * Candles of one hour or less that cover the tested range without gaps.
+   * Needed when the strategy's own candles are longer, because funding is paid
+   * inside those. The strategy still decides only when its own candle closes.
+   */
+  executionCandles?: Candle[];
+}
+
 interface BacktestEngineInput {
   candles: Candle[];
   strategy: Strategy;
@@ -40,6 +51,44 @@ interface BacktestEngineInput {
   warmupCandles?: number;
   /** Exchange order rules for entries; omit to size without rounding. */
   rules?: SymbolRules | null;
+  /** Replays a 1x isolated USD-M Futures account; omit for Spot. */
+  futures?: FuturesReplay;
+}
+
+/** Manages the open position between two closes of the strategy's own candles. */
+const betweenSignals: Strategy = {
+  name: "Between signals",
+  minimumCandles: 0,
+  analyze: () => ({ action: "HOLD", reason: "Waiting for the candle to close" }),
+};
+
+function validateExecutionCandles(execution: Candle[], tested: Candle[]): void {
+  const isContinuous = execution.every(
+    (candle, index) =>
+      index === 0 ||
+      candle.openTime.getTime() === execution[index - 1].closeTime.getTime() + 1,
+  );
+  const closes = new Set(execution.map(({ closeTime }) => closeTime.getTime()));
+  if (
+    !isContinuous ||
+    execution[0]?.openTime.getTime() !== tested[0].openTime.getTime() ||
+    execution[execution.length - 1].closeTime.getTime() !==
+      tested[tested.length - 1].closeTime.getTime() ||
+    !tested.every(({ closeTime }) => closes.has(closeTime.getTime()))
+  ) {
+    throw new Error("Execution candles must cover the tested range without gaps");
+  }
+}
+
+function validateFundingTimes(execution: Candle[], fundingRates: ReadonlyMap<number, number>): void {
+  const opens = new Set(execution.map(({ openTime }) => openTime.getTime()));
+  const start = execution[0].openTime.getTime();
+  const end = execution[execution.length - 1].closeTime.getTime();
+  for (const time of fundingRates.keys()) {
+    if (time >= start && time <= end && !opens.has(time)) {
+      throw new Error(`Funding at ${new Date(time).toISOString()} falls inside a candle`);
+    }
+  }
 }
 
 export interface BacktestPortfolio {
@@ -58,6 +107,7 @@ export interface BacktestResult {
   trades: ClosedTrade[];
   equityCurve: EquityPoint[];
   performance: ReturnType<typeof analyzePerformance>;
+  sides: { long: SideReport; short: SideReport };
   /** Raw engine fills, identical in shape to persisted paper trades. */
   fills: PaperTradeDraft[];
   /** Entries skipped because the exchange's order rules would refuse them. */
@@ -97,37 +147,42 @@ function toExitReason(reason: string): ExitReason {
 }
 
 /**
- * Pairs each BUY fill with the SELL that closes it. Exit time is the open
- * time of the candle where the exit happened, or the last candle's close time
- * for the end-of-backtest close.
+ * Pairs each entry fill with the opposite fill that closes it. Exit time is the
+ * open time of the candle where the exit happened, or the last candle's close
+ * time for the end-of-backtest close.
  */
 function toClosedTrades(fills: PaperTradeDraft[], lastCandle: Candle): ClosedTrade[] {
   const closed: ClosedTrade[] = [];
   let entry: PaperTradeDraft | null = null;
+  let funding = 0;
 
   for (const fill of fills) {
-    if (fill.action === "BUY") {
-      if (entry) {
-        throw new Error("Engine opened a second position while one was open");
-      }
-      entry = fill;
-    } else if (fill.action === "SELL") {
-      if (!entry) {
-        throw new Error("Engine closed a position that was never opened");
-      }
-      const exitReason = toExitReason(fill.reason);
-      closed.push({
-        entryPrice: entry.executionPrice,
-        exitPrice: fill.executionPrice,
-        quantity: fill.quantity,
-        // BUY realizedPnl is -entryFee; SELL realizedPnl is gross PnL - exitFee.
-        pnl: entry.realizedPnl + fill.realizedPnl,
-        entryTime: entry.candleOpenTime,
-        exitTime: exitReason === "END_OF_BACKTEST" ? lastCandle.closeTime : fill.candleOpenTime,
-        exitReason,
-      });
-      entry = null;
+    if (fill.action === "FUNDING") {
+      funding += fill.fundingAmount;
+      continue;
     }
+    if (!entry) {
+      entry = fill;
+      funding = 0;
+      continue;
+    }
+    if (fill.action === entry.action) {
+      throw new Error("Engine opened a second position while one was open");
+    }
+    const exitReason = toExitReason(fill.reason);
+    closed.push({
+      side: entry.action === "BUY" ? "LONG" : "SHORT",
+      entryPrice: entry.executionPrice,
+      exitPrice: fill.executionPrice,
+      quantity: fill.quantity,
+      // The entry's realizedPnl is -entryFee; the exit's is gross PnL - exitFee.
+      pnl: entry.realizedPnl + funding + fill.realizedPnl,
+      funding,
+      entryTime: entry.candleOpenTime,
+      exitTime: exitReason === "END_OF_BACKTEST" ? lastCandle.closeTime : fill.candleOpenTime,
+      exitReason,
+    });
+    entry = null;
   }
 
   return closed;
@@ -135,7 +190,7 @@ function toClosedTrades(fills: PaperTradeDraft[], lastCandle: Candle): ClosedTra
 
 function toPortfolio(state: PaperAccountState, markPrice: number): BacktestPortfolio {
   const unrealizedPnL =
-    state.assetQuantity > 0 && state.averageEntryPrice !== null
+    state.assetQuantity !== 0 && state.averageEntryPrice !== null
       ? (markPrice - state.averageEntryPrice) * state.assetQuantity
       : 0;
   return {
@@ -154,6 +209,7 @@ export function runBacktestEngine({
   config,
   warmupCandles = 0,
   rules = null,
+  futures,
 }: BacktestEngineInput): BacktestResult {
   if (!Number.isInteger(warmupCandles) || warmupCandles < 0) {
     throw new Error("warmupCandles must be a non-negative integer");
@@ -164,10 +220,16 @@ export function runBacktestEngine({
 
   const risk = backtestRiskConfig(config);
 
-  // Backtests are Spot-only until funding history is available to replay.
+  const tested = candles.slice(warmupCandles);
+  const execution = futures?.executionCandles ?? tested;
+  if (futures) {
+    validateExecutionCandles(execution, tested);
+    validateFundingTimes(execution, futures.fundingRates);
+  }
+
   let state = createPaperAccountState({
     id: BACKTEST_ACCOUNT_ID,
-    marketType: "SPOT",
+    marketType: futures ? "USD_M_FUTURES" : "SPOT",
     initialCapital: config.initialCapital,
     feeRate: config.feeRate,
     slippageRate: config.slippageRate,
@@ -181,18 +243,24 @@ export function runBacktestEngine({
   let rejectedEntries = 0;
   let riskLockedAt: Date | null = null;
 
-  for (let i = warmupCandles; i < candles.length; i++) {
-    const candle = candles[i];
+  let signalIndex = warmupCandles;
+
+  for (const candle of execution) {
+    const closesSignalCandle =
+      candle.closeTime.getTime() === candles[signalIndex]?.closeTime.getTime();
     const result = processPaperCandle(
       state,
-      selectStrategyHistory(strategy, candles, i),
+      closesSignalCandle ? selectStrategyHistory(strategy, candles, signalIndex) : [],
       candle,
-      strategy,
-      undefined,
+      closesSignalCandle ? strategy : betweenSignals,
+      futures?.fundingRates.get(candle.openTime.getTime()),
       true,
       risk,
       rules,
     );
+    if (closesSignalCandle) {
+      signalIndex++;
+    }
 
     state = { ...result.account, id: BACKTEST_ACCOUNT_ID, lastProcessedOpenTime: candle.openTime };
     fills.push(...result.trades);
@@ -206,8 +274,8 @@ export function runBacktestEngine({
   }
 
   // Close any remaining position at the final candle's close.
-  const lastCandle = candles[candles.length - 1];
-  if (state.assetQuantity > 0) {
+  const lastCandle = execution[execution.length - 1];
+  if (state.assetQuantity !== 0) {
     const result = closePaperPosition(state, lastCandle, lastCandle.close, END_OF_BACKTEST_REASON, risk);
     state = { ...result.account, id: BACKTEST_ACCOUNT_ID };
     fills.push(...result.trades);
@@ -218,7 +286,7 @@ export function runBacktestEngine({
 
   return {
     strategyName: strategy.name,
-    totalCandles: candles.length - warmupCandles,
+    totalCandles: tested.length,
     finalPortfolio: toPortfolio(state, lastCandle.close),
     trades,
     equityCurve,
@@ -228,6 +296,7 @@ export function runBacktestEngine({
       trades,
       equityCurve,
     }),
+    sides: { long: summarizeSide(trades, "LONG"), short: summarizeSide(trades, "SHORT") },
     fills,
     rejectedEntries,
     riskLockedAt,

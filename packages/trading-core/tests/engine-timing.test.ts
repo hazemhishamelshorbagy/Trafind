@@ -10,6 +10,7 @@ import { runBacktestEngine } from "../src/backtesting/backtest-engine.js";
 import type { Candle, Strategy } from "../src/backtesting/backtest.types.js";
 import {
   createPaperAccountState,
+  isFundingTime,
   processPaperCandle,
   type PaperAccountState,
 } from "../src/paper/paper-trading.engine.js";
@@ -85,7 +86,8 @@ describe("backtest fill timing", () => {
 });
 
 describe("Futures funding", () => {
-  test("1h candles pay funding exactly at 00, 08 and 16 UTC", () => {
+  // 1m and 5m are stored intervals; 15m is the case that exposed repeated charges.
+  test.each([1, 5, 15, 60])("%im candles pay funding once each at 00, 08 and 16 UTC", (minutes) => {
     let account: PaperAccountState = {
       ...createPaperAccountState({
         id: "funding",
@@ -101,19 +103,27 @@ describe("Futures funding", () => {
       isolatedMargin: 100,
       lastMarkPrice: 100,
     };
-    const candles = Array.from({ length: 24 }, (_, h) =>
-      candle(`2026-01-01T${String(h).padStart(2, "0")}:00:00Z`, 100, 101, 99, 100),
-    );
-    const fundingHours: number[] = [];
+    const step = minutes * 60 * 1000;
+    const start = Date.UTC(2026, 0, 1);
+    const fundingTimes: string[] = [];
 
-    candles.forEach((current, i) => {
-      const result = processPaperCandle(account, candles.slice(0, i + 1), current, hold, 0.0001, false);
-      if (result.trades.some((trade) => trade.action === "FUNDING")) {
-        fundingHours.push(current.openTime.getUTCHours());
+    for (let time = start; time < start + 24 * HOUR; time += step) {
+      const current: Candle = {
+        ...candle(new Date(time).toISOString(), 100, 101, 99, 100),
+        closeTime: new Date(time + step - 1),
+      };
+      // Like the worker, supply a rate only at funding time; the engine must not need one otherwise.
+      const rate = isFundingTime(current.openTime) ? 0.0001 : undefined;
+      const result = processPaperCandle(account, [current], current, hold, rate, false);
+      for (const trade of result.trades) {
+        if (trade.action === "FUNDING") {
+          fundingTimes.push(trade.candleOpenTime.toISOString().slice(11, 16));
+        }
       }
       account = { ...result.account, id: account.id };
-    });
+    }
 
-    expect(fundingHours).toEqual([0, 8, 16]);
+    expect(fundingTimes).toEqual(["00:00", "08:00", "16:00"]);
+    expect(account.realizedPnl).toBeCloseTo(-0.03, 10);
   });
 });

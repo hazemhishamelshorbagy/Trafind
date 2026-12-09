@@ -190,7 +190,7 @@ function resolveUpstreamRequest(
       symbol === null ||
       !SYMBOL_PATTERN.test(symbol) ||
       (marketType !== null && !["spot", "usdm"].includes(marketType)) ||
-      (interval !== null && !["1m", "5m", "1h"].includes(interval)) ||
+      (interval !== null && !["1m", "5m", "15m", "1h", "4h", "1d"].includes(interval)) ||
       (limit !== null &&
         (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 1000))
     ) {

@@ -16,19 +16,26 @@ import {
   isInitialHistoryComplete,
   setInitialHistoryComplete,
 } from "./services/data-readiness.service.js";
+import { createBacktestHistorySync } from "./services/backtest-history.service.js";
 import { createFundingRateSync } from "./services/funding-rate.service.js";
 import { createSymbolRulesSync } from "./services/symbol-rules.service.js";
+import {
+  CANDLE_COLLECTIONS,
+  getHistoryStartTime,
+  getRecentRepairStartTime,
+} from "./config/candle-collection.js";
 import { getTradingSymbols } from "./config/trading-symbol.js";
 import { alerter, log } from "./observability/index.js";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
-const LOOKBACK_HOURS = 24;
-
-const INITIAL_HISTORY_DAYS = 30;
 const FULL_HISTORY_AUDIT_INTERVAL = 24 * 60 * 60 * 1000;
 
 const SYMBOLS = getTradingSymbols();
+const PAPER_COLLECTIONS = CANDLE_COLLECTIONS.filter(
+  ({ requiredForPaper }) => requiredForPaper,
+);
+const syncBacktestHistory = createBacktestHistorySync();
 const syncFundingRates = createFundingRateSync();
 const syncSymbolRules = createSymbolRulesSync();
 let stopScheduler: (() => Promise<void>) | undefined;
@@ -37,55 +44,35 @@ let isShuttingDown = false;
 let lastFullHistoryAuditAt = 0;
 log.info("Worker starting", { symbols: SYMBOLS, alertsEnabled: alerter.enabled });
 
-async function verifySymbolHistory(
-  symbol: string,
-  startTime: Date,
-  endTime: Date,
-): Promise<boolean> {
+/** Returns whether the history that paper trading depends on has no gaps. */
+async function verifySymbolHistory(symbol: string, now: Date): Promise<boolean> {
   let complete = true;
 
-  // Repair Spot 1-minute history.
-  const spotMinuteResult = await repairMissingCandles({
-    symbol,
-    interval: "1m",
-    marketType: "SPOT",
-    startTime,
-    endTime
-  });
+  for (const collection of PAPER_COLLECTIONS) {
+    const { interval, marketTypes } = collection;
 
-  if (spotMinuteResult.remaining > 0) {
-    complete = false;
-    log.warn("Initial Spot M1 history incomplete", {
-      symbol,
-      missingCandles: spotMinuteResult.remaining,
-    });
-  }
-
-  if (spotMinuteResult.repaired > 0) {
-    log.info("Repaired Spot M1 candles", { symbol, repaired: spotMinuteResult.repaired });
-  }
-
-  // Repair hourly history for both market types.
-  for (const marketType of ["SPOT", "USD_M_FUTURES"] as const) {
-    const hourlyResult = await repairMissingCandles({
-      symbol,
-      interval: "1h",
-      marketType,
-      startTime,
-      endTime
-    });
-
-    if (hourlyResult.remaining > 0) {
-      complete = false;
-      log.warn("Initial H1 history incomplete", {
+    for (const marketType of marketTypes) {
+      const { repaired, remaining } = await repairMissingCandles({
         symbol,
+        interval,
         marketType,
-        missingCandles: hourlyResult.remaining,
+        startTime: getHistoryStartTime(collection, now),
+        endTime: now,
       });
-    }
 
-    if (hourlyResult.repaired > 0) {
-      log.info("Repaired H1 candles", { symbol, marketType, repaired: hourlyResult.repaired });
+      if (remaining > 0) {
+        complete = false;
+        log.warn("Initial history incomplete", {
+          symbol,
+          interval,
+          marketType,
+          missingCandles: remaining,
+        });
+      }
+
+      if (repaired > 0) {
+        log.info("Repaired candles", { symbol, interval, marketType, repaired });
+      }
     }
   }
 
@@ -95,15 +82,10 @@ async function verifySymbolHistory(
 async function verifyInitialHistory(): Promise<void> {
   log.info("Checking historical data completeness");
 
-  const endTime = new Date();
-
-  const startTime = new Date(
-    endTime.getTime()
-      - INITIAL_HISTORY_DAYS * 24 * 60 * 60 * 1000
-  );
+  const now = new Date();
 
   for (const symbol of SYMBOLS) {
-    const complete = await verifySymbolHistory(symbol, startTime, endTime);
+    const complete = await verifySymbolHistory(symbol, now);
 
     // Readiness is per symbol: gaps in one symbol do not block the others.
     setInitialHistoryComplete(complete, symbol);
@@ -123,25 +105,13 @@ async function verifyInitialHistory(): Promise<void> {
 }
 
 function startLiveFeeds(): void {
-  const liveFeeds = SYMBOLS.flatMap((symbol) => [
-    connectBinanceWebSocket({
-      symbol,
-      interval: "1m",
-      marketType: "SPOT"
-    }),
-
-    connectBinanceWebSocket({
-      symbol,
-      interval: "1h",
-      marketType: "SPOT"
-    }),
-
-    connectBinanceWebSocket({
-      symbol,
-      interval: "1h",
-      marketType: "USD_M_FUTURES"
-    })
-  ]);
+  const liveFeeds = SYMBOLS.flatMap((symbol) =>
+    PAPER_COLLECTIONS.flatMap(({ interval, marketTypes }) =>
+      marketTypes.map((marketType) =>
+        connectBinanceWebSocket({ symbol, interval, marketType }),
+      ),
+    ),
+  );
 
   stopLiveFeeds = () => {
     log.info("Stopping Binance live feeds");
@@ -153,27 +123,31 @@ function startLiveFeeds(): void {
 }
 
 async function repairRecentHistory(symbol: string): Promise<void> {
-  const repairEndTime = new Date();
-  const repairStartTime = new Date(
-    repairEndTime.getTime() - LOOKBACK_HOURS * 60 * 60 * 1000,
-  );
+  const now = new Date();
 
-  await repairMissingCandles({
-    symbol,
-    interval: "1m",
-    marketType: "SPOT",
-    startTime: repairStartTime,
-    endTime: repairEndTime,
-  });
-
-  for (const marketType of ["SPOT", "USD_M_FUTURES"] as const) {
-    await repairMissingCandles({
-      symbol,
-      interval: "1h",
-      marketType,
-      startTime: repairStartTime,
-      endTime: repairEndTime,
-    });
+  for (const { interval, marketTypes, requiredForPaper } of CANDLE_COLLECTIONS) {
+    for (const marketType of marketTypes) {
+      try {
+        await repairMissingCandles({
+          symbol,
+          interval,
+          marketType,
+          startTime: getRecentRepairStartTime(interval, now),
+          endTime: now,
+        });
+      } catch (error) {
+        // Backtest-only candles must never stop paper trading.
+        if (requiredForPaper) {
+          throw error;
+        }
+        log.warn("Backtest candle repair failed; retrying next cycle", {
+          symbol,
+          interval,
+          marketType,
+          error,
+        });
+      }
+    }
   }
 }
 
@@ -207,6 +181,32 @@ async function refreshSymbolRules(): Promise<void> {
   }
 }
 
+/** Keeps the timeframes used only by backtests. Failures alert and are retried. */
+async function refreshBacktestHistory(): Promise<void> {
+  for (const symbol of SYMBOLS) {
+    for await (const result of syncBacktestHistory(symbol)) {
+      const { interval, marketType, repaired, missingCandles, error } = result;
+
+      if (repaired > 0) {
+        log.info("Repaired candles", { symbol, interval, marketType, repaired });
+      }
+
+      if (missingCandles !== 0) {
+        await alerter.send({
+          key: `backtest-history-incomplete:${symbol}:${marketType}:${interval}`,
+          severity: "warning",
+          title: `${symbol} ${interval} history is incomplete; only backtests are affected`,
+          details: { symbol, interval, marketType, missingCandles, error },
+        });
+      }
+
+      if (isShuttingDown) {
+        return;
+      }
+    }
+  }
+}
+
 /**
  * Stores funding history for every symbol. Failures only alert: candles and
  * paper trading do not depend on this table, and the next cycle retries.
@@ -227,6 +227,7 @@ async function syncFundingHistory(): Promise<void> {
           saved: result.saved,
           stored: result.stored,
           firstFundingTime: result.firstFundingTime,
+          latestIntervalHours: result.latestIntervalHours,
         });
       }
 
@@ -241,16 +242,6 @@ async function syncFundingHistory(): Promise<void> {
             gaps: result.gaps.length,
             firstGapAfter: result.gaps[0]?.after,
           },
-        });
-      } else if (
-        result.latestIntervalHours !== null &&
-        result.latestIntervalHours !== 8
-      ) {
-        await alerter.send({
-          key: `funding-interval:${symbol}`,
-          severity: "warning",
-          title: `${symbol} does not pay funding every 8 hours; paper Futures only charges it at 00, 08 and 16 UTC`,
-          details: { symbol, intervalHours: result.latestIntervalHours },
         });
       }
     } catch (error) {
@@ -289,8 +280,9 @@ async function runScheduledTasks(): Promise<void> {
     }
   }
 
-  // Last, so a slow history download never delays paper trading.
+  // Last, so slow history downloads never delay paper trading.
   await syncFundingHistory();
+  await refreshBacktestHistory();
 
   if (errors.length === 1) {
     throw errors[0];

@@ -1,7 +1,7 @@
 /**
  * What: Reads USD-M Futures funding rates from Binance's public API.
- * Why: Paper trading needs the rate at one funding time; history sync needs
- * every event in a range, across pages.
+ * Why: Paper trading and history sync both need every event in a range,
+ * across pages, at the times Binance really charged it.
  */
 import { retry } from "../utils/retry.js";
 
@@ -111,28 +111,6 @@ async function requestFundingRates(
   return data.map((item) => parseFundingEvent(item, symbol));
 }
 
-export async function getBinanceFundingRateAt(
-  symbol: string,
-  fundingTime: number
-) {
-  // An exact-millisecond query misses events that Binance stamps slightly late.
-  const events = await requestFundingRates(
-    symbol,
-    fundingTime,
-    fundingTime + ONE_MINUTE_MS - 1,
-    10
-  );
-  const match = events.find(
-    ({ event }) => event.fundingTime.getTime() === fundingTime
-  );
-
-  if (!match) {
-    throw new Error(`Binance funding rate not found at ${fundingTime}`);
-  }
-
-  return Number(match.event.fundingRate);
-}
-
 /** Yields every funding event from startTime to endTime (inclusive), oldest first. */
 export async function* fetchBinanceFundingHistory(
   symbol: string,
@@ -166,4 +144,27 @@ export async function* fetchBinanceFundingHistory(
     }
     cursor = nextCursor;
   }
+}
+
+/**
+ * Rates keyed by funding time, from startTime to endTime (inclusive). Reading
+ * the events that happened needs no schedule, so 1h and 4h contracts and
+ * schedule changes are covered.
+ */
+export async function getBinanceFundingRates(
+  symbol: string,
+  startTime: Date,
+  endTime: Date
+): Promise<Map<number, number>> {
+  const rates = new Map<number, number>();
+  // Extend the end so an event stamped slightly late is still included.
+  const end = new Date(endTime.getTime() + ONE_MINUTE_MS / 2 - 1);
+
+  for await (const page of fetchBinanceFundingHistory(symbol, startTime, end)) {
+    for (const event of page) {
+      rates.set(event.fundingTime.getTime(), Number(event.fundingRate));
+    }
+  }
+
+  return rates;
 }

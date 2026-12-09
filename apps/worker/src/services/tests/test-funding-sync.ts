@@ -5,7 +5,7 @@
  */
 import assert from "node:assert/strict";
 import { findFundingRatesByTimeRange, prisma } from "@trafind/database";
-import { getBinanceFundingRateAt } from "../../clients/binance-funding.client.js";
+import { getBinanceFundingRates } from "../../clients/binance-funding.client.js";
 import { createFundingRateSync } from "../funding-rate.service.js";
 
 async function main() {
@@ -29,7 +29,9 @@ async function main() {
 
   const latest = rows[rows.length - 1];
   assert.equal(
-    await getBinanceFundingRateAt("SOLUSDT", latest.fundingTime.getTime()),
+    (await getBinanceFundingRates("SOLUSDT", latest.fundingTime, latest.fundingTime)).get(
+      latest.fundingTime.getTime()
+    ),
     latest.fundingRate.toNumber()
   );
   console.log("Funding sync checks passed.");

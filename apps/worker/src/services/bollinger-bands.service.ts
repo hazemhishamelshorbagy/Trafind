@@ -1,11 +1,11 @@
 import { findLatestCandles } from "@trafind/database";
 import { calculateBollingerBands } from "@trafind/trading-core";
 
-type CandleInterval = "M1" | "M5" | "H1";
+import type { StoredCandleInterval } from "@trafind/trading-core";
 
 interface BollingerBandsInput {
   symbol: string;
-  interval: CandleInterval;
+  interval: StoredCandleInterval;
   period?: number;
   multiplier?: number;
 }

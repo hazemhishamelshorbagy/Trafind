@@ -3,6 +3,7 @@
  * Why: Provides the quality measurements needed to decide whether data repair is necessary.
  */
 import { findCandleOpenTimes } from "@trafind/database";
+import { intervalDurationMs, toStoredInterval } from "@trafind/trading-core";
 import {
   BinanceInterval,
   BinanceMarketType
@@ -62,18 +63,6 @@ export function checkCandleData(
   return detectMissingCandles(openTimes, intervalDuration);
 }
 
-const INTERVAL_MAP = {
-  "1m": "M1",
-  "5m": "M5",
-  "1h": "H1",
-} as const;
-
-const INTERVAL_DURATION: Record<BinanceInterval, number> = {
-  "1m": 60_000,
-  "5m": 300_000,
-  "1h": 3_600_000,
-};
-
 interface CheckDatabaseParams {
   symbol: string;
   interval: BinanceInterval;
@@ -95,7 +84,7 @@ export async function checkDatabaseCandleQuality({
 
   const candles = await findCandleOpenTimes(
     symbol,
-    INTERVAL_MAP[interval],
+    toStoredInterval(interval),
     startTime,
     endTime,
     marketType,
@@ -107,7 +96,7 @@ export async function checkDatabaseCandleQuality({
     openTimes,
     startTime,
     endTime,
-    INTERVAL_DURATION[interval],
+    intervalDurationMs(interval),
   );
 
   return {

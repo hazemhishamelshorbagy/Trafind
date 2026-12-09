@@ -29,4 +29,5 @@ export * from "./paper/risk-metrics.js";
 export * from "./paper/symbol-rules.js";
 export * from "./paper/paper-trading.engine.js";
 
+export * from "./config/candle-intervals.js";
 export * from "./config/trading-symbols.js";

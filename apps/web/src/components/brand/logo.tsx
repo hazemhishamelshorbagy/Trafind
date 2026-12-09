@@ -21,12 +21,26 @@ export function LogoMark({ visor, eyes, candle }: { visor: string; eyes: string;
   );
 }
 
+// With fallbacks: a stroke without a colour is invisible, so an old style file hid the letters.
+const INK = "var(--logo, #12303f)";
+const EYES = "var(--logo-eyes, #7be3d0)";
+const CANDLE_COLOR = "var(--logo-candle, #0f5c6e)";
+
+/** The whole logo, 243 wide and 64 high, for use inside another drawing. */
+export function LogoShapes() {
+  return (
+    <g>
+      <LogoMark visor={INK} eyes={EYES} candle={CANDLE_COLOR} />
+      <path d={LETTERS} fill="none" stroke={INK} strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round" />
+      <circle cx="162" cy="14.5" r="5.3" fill={CANDLE_COLOR} />
+    </g>
+  );
+}
+
 export function Logo({ height }: { height: number }) {
   return (
     <svg className="logo" viewBox="0 0 243 64" width={(height * 243) / 64} height={height} role="img" aria-label="Trafind">
-      <LogoMark visor="var(--logo)" eyes="var(--logo-eyes)" candle="var(--logo-candle)" />
-      <path d={LETTERS} fill="none" stroke="var(--logo)" strokeWidth="8.5" strokeLinecap="round" strokeLinejoin="round" />
-      <circle cx="162" cy="14.5" r="5.3" fill="var(--logo-candle)" />
+      <LogoShapes />
     </svg>
   );
 }

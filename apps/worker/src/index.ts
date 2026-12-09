@@ -2,8 +2,8 @@
  * What: Starts the worker, repairs initial history, schedules checks,
  * and handles graceful shutdown.
  *
- * Why: Coordinates market data collection, data repair, and Spot
- * paper trading while keeping Futures paper trading disabled.
+ * Why: Coordinates market data collection, data repair, and Spot and
+ * USDⓈ-M Futures paper trading, which stays gated until history is complete.
  */
 
 import { prisma } from "@trafind/database";

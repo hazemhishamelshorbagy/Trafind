@@ -16,7 +16,7 @@ import {
   isInitialHistoryComplete,
   setInitialHistoryComplete,
 } from "./services/data-readiness.service.js";
-import { getTradingSymbol } from "./config/trading-symbol.js";
+import { getTradingSymbols } from "./config/trading-symbol.js";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
 
@@ -25,27 +25,23 @@ const LOOKBACK_HOURS = 24;
 const INITIAL_HISTORY_DAYS = 30;
 const FULL_HISTORY_AUDIT_INTERVAL = 24 * 60 * 60 * 1000;
 
-const SYMBOL = getTradingSymbol();
+const SYMBOLS = getTradingSymbols();
 let stopScheduler: (() => Promise<void>) | undefined;
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
 let lastFullHistoryAuditAt = 0;
-console.log("Trafind Worker starting...");
+console.log(`Trafind Worker starting for ${SYMBOLS.join(", ")}...`);
 
-async function verifyInitialHistory(): Promise<void> {
-  console.log("Checking historical data completeness...");
+async function verifySymbolHistory(
+  symbol: string,
+  startTime: Date,
+  endTime: Date,
+): Promise<boolean> {
   let complete = true;
-
-  const endTime = new Date();
-
-  const startTime = new Date(
-    endTime.getTime()
-      - INITIAL_HISTORY_DAYS * 24 * 60 * 60 * 1000
-  );
 
   // Repair Spot 1-minute history.
   const spotMinuteResult = await repairMissingCandles({
-    symbol: SYMBOL,
+    symbol,
     interval: "1m",
     marketType: "SPOT",
     startTime,
@@ -55,18 +51,18 @@ async function verifyInitialHistory(): Promise<void> {
   if (spotMinuteResult.remaining > 0) {
     complete = false;
     console.warn(
-      `Initial Spot M1 data check incomplete. ${spotMinuteResult.remaining} candles still missing. Starting in degraded mode.`
+      `Initial ${symbol} Spot M1 data check incomplete. ${spotMinuteResult.remaining} candles still missing. Starting in degraded mode.`
     );
   }
 
   if (spotMinuteResult.repaired > 0) {
-    console.log(`${spotMinuteResult.repaired} Spot M1 candles repaired.`);
+    console.log(`${spotMinuteResult.repaired} ${symbol} Spot M1 candles repaired.`);
   }
 
   // Repair hourly history for both market types.
   for (const marketType of ["SPOT", "USD_M_FUTURES"] as const) {
     const hourlyResult = await repairMissingCandles({
-      symbol: SYMBOL,
+      symbol,
       interval: "1h",
       marketType,
       startTime,
@@ -76,44 +72,63 @@ async function verifyInitialHistory(): Promise<void> {
     if (hourlyResult.remaining > 0) {
       complete = false;
       console.warn(
-        `Initial ${marketType} H1 data check incomplete. ${hourlyResult.remaining} candles still missing. Starting in degraded mode.`
+        `Initial ${symbol} ${marketType} H1 data check incomplete. ${hourlyResult.remaining} candles still missing. Starting in degraded mode.`
       );
     }
 
     if (hourlyResult.repaired > 0) {
-      console.log(`${hourlyResult.repaired} ${marketType} H1 candles repaired.`);
+      console.log(`${hourlyResult.repaired} ${symbol} ${marketType} H1 candles repaired.`);
     }
   }
 
-  setInitialHistoryComplete(complete);
-  lastFullHistoryAuditAt = Date.now();
-  console.log(
-    complete
-      ? "Initial data completeness verified."
-      : "Initial data remains incomplete; paper trading will stay disabled until repaired.",
+  return complete;
+}
+
+async function verifyInitialHistory(): Promise<void> {
+  console.log("Checking historical data completeness...");
+
+  const endTime = new Date();
+
+  const startTime = new Date(
+    endTime.getTime()
+      - INITIAL_HISTORY_DAYS * 24 * 60 * 60 * 1000
   );
+
+  for (const symbol of SYMBOLS) {
+    const complete = await verifySymbolHistory(symbol, startTime, endTime);
+
+    // Readiness is per symbol: gaps in one symbol do not block the others.
+    setInitialHistoryComplete(complete, symbol);
+    console.log(
+      complete
+        ? `Initial ${symbol} data completeness verified.`
+        : `Initial ${symbol} data remains incomplete; its paper trading stays disabled until repaired.`,
+    );
+  }
+
+  lastFullHistoryAuditAt = Date.now();
 }
 
 function startLiveFeeds(): void {
-  const liveFeeds = [
+  const liveFeeds = SYMBOLS.flatMap((symbol) => [
     connectBinanceWebSocket({
-      symbol: SYMBOL,
+      symbol,
       interval: "1m",
       marketType: "SPOT"
     }),
 
     connectBinanceWebSocket({
-      symbol: SYMBOL,
+      symbol,
       interval: "1h",
       marketType: "SPOT"
     }),
 
     connectBinanceWebSocket({
-      symbol: SYMBOL,
+      symbol,
       interval: "1h",
       marketType: "USD_M_FUTURES"
     })
-  ];
+  ]);
 
   stopLiveFeeds = () => {
     console.log("Stopping Binance live feeds...");
@@ -124,14 +139,14 @@ function startLiveFeeds(): void {
   };
 }
 
-async function runScheduledTasks(): Promise<void> {
+async function repairRecentHistory(symbol: string): Promise<void> {
   const repairEndTime = new Date();
   const repairStartTime = new Date(
     repairEndTime.getTime() - LOOKBACK_HOURS * 60 * 60 * 1000,
   );
 
   await repairMissingCandles({
-    symbol: SYMBOL,
+    symbol,
     interval: "1m",
     marketType: "SPOT",
     startTime: repairStartTime,
@@ -140,12 +155,18 @@ async function runScheduledTasks(): Promise<void> {
 
   for (const marketType of ["SPOT", "USD_M_FUTURES"] as const) {
     await repairMissingCandles({
-      symbol: SYMBOL,
+      symbol,
       interval: "1h",
       marketType,
       startTime: repairStartTime,
       endTime: repairEndTime,
     });
+  }
+}
+
+async function runScheduledTasks(): Promise<void> {
+  for (const symbol of SYMBOLS) {
+    await repairRecentHistory(symbol);
   }
 
   // Retry unresolved gaps from the initial history range after each recent repair.
@@ -156,7 +177,26 @@ async function runScheduledTasks(): Promise<void> {
     await verifyInitialHistory();
   }
 
-  await processActivePaperAccountsForAllMarkets(SYMBOL);
+  // Process every symbol even if one fails, then report all failures.
+  const errors: unknown[] = [];
+  for (const symbol of SYMBOLS) {
+    try {
+      await processActivePaperAccountsForAllMarkets(symbol);
+    } catch (error) {
+      errors.push(error);
+    }
+  }
+
+  if (errors.length === 1) {
+    throw errors[0];
+  }
+
+  if (errors.length > 1) {
+    throw new AggregateError(
+      errors,
+      `Paper trading failed for ${errors.length} symbols.`,
+    );
+  }
 }
 
 async function startWorker(): Promise<void> {

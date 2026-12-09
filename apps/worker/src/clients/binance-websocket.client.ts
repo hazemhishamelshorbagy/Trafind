@@ -4,6 +4,7 @@
  */
 import WebSocket from "ws";
 import { processLiveCandle } from "../services/live-candle.service.js";
+import { DEFAULT_TRADING_SYMBOLS } from "@trafind/trading-core";
 import { recoverMissingCandles } from "../services/data-recovery.service.js";
 import { repairMissingCandles } from "../services/data-repair.service.js";
 import {
@@ -71,7 +72,7 @@ export function getReconnectRepairStartTime(
 }
 
 export function buildBinanceWebSocketUrl({
-  symbol = "SOLUSDT",
+  symbol = DEFAULT_TRADING_SYMBOLS[0],
   interval = "1m",
   marketType = "SPOT"
 }: BinanceWebSocketOptions = {}) {
@@ -86,7 +87,7 @@ export function connectBinanceWebSocket(
   options: BinanceWebSocketOptions = {},
   dependencies: BinanceWebSocketDependencies = {}
 ) {
-  const { symbol = "SOLUSDT", interval = "1m", marketType = "SPOT" } = options;
+  const { symbol = DEFAULT_TRADING_SYMBOLS[0], interval = "1m", marketType = "SPOT" } = options;
   const binanceWsUrl = buildBinanceWebSocketUrl(options);
   const createSocket =
     dependencies.createSocket ?? ((url: string) => new WebSocket(url));

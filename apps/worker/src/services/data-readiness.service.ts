@@ -3,14 +3,42 @@ import type { BinanceMarketType } from "../types/market.types.js";
 
 const HOUR_MS = 60 * 60 * 1000;
 
-let initialHistoryComplete = false;
+// Initial-history completeness is tracked per symbol so one symbol with gaps
+// does not block paper trading on the others. Calls without a symbol set the
+// default for every symbol and clear per-symbol overrides.
+let defaultInitialHistoryComplete = false;
+const initialHistoryCompleteBySymbol = new Map<string, boolean>();
 
-export function setInitialHistoryComplete(complete: boolean): void {
-  initialHistoryComplete = complete;
+export function setInitialHistoryComplete(
+  complete: boolean,
+  symbol?: string,
+): void {
+  if (symbol === undefined) {
+    defaultInitialHistoryComplete = complete;
+    initialHistoryCompleteBySymbol.clear();
+    return;
+  }
+
+  initialHistoryCompleteBySymbol.set(symbol, complete);
 }
 
-export function isInitialHistoryComplete(): boolean {
-  return initialHistoryComplete;
+/**
+ * With a symbol: whether that symbol's initial history is complete.
+ * Without one: whether every tracked symbol is complete.
+ */
+export function isInitialHistoryComplete(symbol?: string): boolean {
+  if (symbol !== undefined) {
+    return (
+      initialHistoryCompleteBySymbol.get(symbol) ??
+      defaultInitialHistoryComplete
+    );
+  }
+
+  if (initialHistoryCompleteBySymbol.size === 0) {
+    return defaultInitialHistoryComplete;
+  }
+
+  return [...initialHistoryCompleteBySymbol.values()].every(Boolean);
 }
 
 export type CandleReadiness =
@@ -99,7 +127,7 @@ export async function checkPaperTradingDataReadiness(
   requiredCandles: number,
   now: Date = new Date(),
 ): Promise<CandleReadiness> {
-  if (!isInitialHistoryComplete()) {
+  if (!isInitialHistoryComplete(symbol)) {
     return { ready: false, reason: "initial-history-incomplete" };
   }
 

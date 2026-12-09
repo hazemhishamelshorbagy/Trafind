@@ -18,6 +18,7 @@ import {
 } from "./services/data-readiness.service.js";
 import { createBacktestHistorySync } from "./services/backtest-history.service.js";
 import { createFundingRateSync } from "./services/funding-rate.service.js";
+import { createFuturesDataSync } from "./services/futures-data.service.js";
 import { createSymbolRulesSync } from "./services/symbol-rules.service.js";
 import {
   CANDLE_COLLECTIONS,
@@ -28,6 +29,9 @@ import { getTradingSymbols } from "./config/trading-symbol.js";
 import { alerter, log } from "./observability/index.js";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
+
+/** Binance's archive lacks a few hours in two years. */
+const MAX_MISSING_FUTURES_HOURS = 24;
 
 const FULL_HISTORY_AUDIT_INTERVAL = 24 * 60 * 60 * 1000;
 
@@ -42,6 +46,7 @@ const syncBacktestHistory = createBacktestHistorySync({
   collections: BACKTEST_COLLECTIONS,
 });
 const syncFundingRates = createFundingRateSync();
+const syncFuturesData = createFuturesDataSync({ shouldStop: () => isShuttingDown });
 const syncSymbolRules = createSymbolRulesSync();
 const schedulerStops: (() => Promise<void>)[] = [];
 let stopLiveFeeds: (() => void) | undefined;
@@ -331,6 +336,35 @@ async function runBacktestDataTasks(): Promise<void> {
   }
 }
 
+/**
+ * Keeps mark price, premium index, and open interest for research. A few hours
+ * are missing at Binance itself, so only larger holes raise an alert.
+ */
+async function runFuturesDataTasks(): Promise<void> {
+  for (const symbol of SYMBOLS) {
+    for await (const result of syncFuturesData(symbol)) {
+      const { series, saved, missingHours, rejectedDays, error } = result;
+
+      if (saved > 0) {
+        log.info("Futures data saved", { symbol, series, saved, missingHours });
+      }
+
+      if (
+        missingHours === null ||
+        missingHours > MAX_MISSING_FUTURES_HOURS ||
+        rejectedDays.length > 0
+      ) {
+        await alerter.send({
+          key: `futures-data-incomplete:${symbol}:${series}`,
+          severity: "warning",
+          title: `${symbol} Futures research data is incomplete; trading is not affected`,
+          details: { symbol, series, missingHours, rejectedDays, error },
+        });
+      }
+    }
+  }
+}
+
 async function stopSchedulers(): Promise<void> {
   await Promise.all(schedulerStops.map((stop) => stop()));
 }
@@ -365,6 +399,19 @@ async function startWorker(): Promise<void> {
         key: "backtest-data-cycle-failed",
         severity: "warning",
         title: "Backtest data cycle failed; paper trading is not affected",
+        details: { error },
+      }),
+  }));
+
+  schedulerStops.push(startDataRepairScheduler({
+    intervalMs: FIVE_MINUTES,
+    task: runFuturesDataTasks,
+    logger: log.child({ component: "futures-data-scheduler" }),
+    onError: (error) =>
+      alerter.send({
+        key: "futures-data-cycle-failed",
+        severity: "warning",
+        title: "Futures data cycle failed; trading is not affected",
         details: { error },
       }),
   }));

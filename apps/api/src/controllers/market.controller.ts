@@ -3,21 +3,25 @@
  * Why: Separates request validation and response formatting from route registration.
  */
 import type { RequestHandler } from "express";
-import { findLatestCandles, summarizeCandleSeries } from "@trafind/database";
+import { findLatestCandles, summarizeCandleSeries, summarizeFuturesData } from "@trafind/database";
 import { toStoredInterval } from "@trafind/trading-core";
 import { candlesQuerySchema } from "../schemas/validation-schema.js";
 import { env } from "../config/env.js";
-import { cacheFor, describeCandleSeries } from "../services/data-status.js";
+import { cacheFor, describeCandleSeries, describeFuturesSeries } from "../services/data-status.js";
 
 /** Counting every stored candle is slow, so callers share a one-minute result. */
 const loadDataStatus = cacheFor(60_000, async () => {
-  const summaries = await summarizeCandleSeries(env.tradingSymbols);
+  const [summaries, futures] = await Promise.all([
+    summarizeCandleSeries(env.tradingSymbols),
+    summarizeFuturesData(env.tradingSymbols)
+  ]);
   const now = new Date();
 
   return {
     checkedAt: now.toISOString(),
     symbols: env.tradingSymbols,
-    series: summaries.map((summary) => describeCandleSeries(summary, now))
+    series: summaries.map((summary) => describeCandleSeries(summary, now)),
+    futuresSeries: futures.map((summary) => describeFuturesSeries(summary, now))
   };
 });
 

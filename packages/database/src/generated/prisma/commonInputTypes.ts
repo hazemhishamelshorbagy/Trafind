@@ -219,6 +219,23 @@ export type DecimalNullableWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedDecimalNullableFilter<$PrismaModel>
 }
 
+export type EnumFuturesIndexKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.FuturesIndexKind | Prisma.EnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel> | $Enums.FuturesIndexKind
+}
+
+export type EnumFuturesIndexKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FuturesIndexKind | Prisma.EnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFuturesIndexKindWithAggregatesFilter<$PrismaModel> | $Enums.FuturesIndexKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel>
+}
+
 export type UuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -654,6 +671,23 @@ export type NestedIntNullableFilter<$PrismaModel = never> = {
   gt?: number | Prisma.IntFieldRefInput<$PrismaModel>
   gte?: number | Prisma.IntFieldRefInput<$PrismaModel>
   not?: Prisma.NestedIntNullableFilter<$PrismaModel> | number | null
+}
+
+export type NestedEnumFuturesIndexKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.FuturesIndexKind | Prisma.EnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel> | $Enums.FuturesIndexKind
+}
+
+export type NestedEnumFuturesIndexKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.FuturesIndexKind | Prisma.EnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  in?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.FuturesIndexKind[] | Prisma.ListEnumFuturesIndexKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumFuturesIndexKindWithAggregatesFilter<$PrismaModel> | $Enums.FuturesIndexKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {

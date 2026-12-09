@@ -21,6 +21,7 @@ import {
 import type { CandleReadiness } from "../services/data-readiness.service.js";
 
 import {
+  isFundingTime,
   type PaperAccountState,
   processPaperCandle,
 } from "@trafind/trading-core";
@@ -128,15 +129,6 @@ function toCandle(candle: CandleRecord): Candle {
     close: Number(candle.close),
     volume: Number(candle.volume),
   };
-}
-
-function isAtFundingTime(time: Date): boolean {
-  return (
-    time.getUTCMinutes() === 0 &&
-    time.getUTCSeconds() === 0 &&
-    time.getUTCMilliseconds() === 0 &&
-    time.getUTCHours() % 8 === 0
-  );
 }
 
 export function validateContinuousCandles(
@@ -364,7 +356,7 @@ async function processAccount(
     if (
       state.marketType === "USD_M_FUTURES" &&
       state.assetQuantity > 0 &&
-      isAtFundingTime(candle.openTime)
+      isFundingTime(candle.openTime)
     ) {
       fundingRate = await getBinanceFundingRateAt(
         account.symbol,

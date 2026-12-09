@@ -22,6 +22,16 @@ type RiskLimitReason =
   | typeof DAILY_LOSS_LIMIT_REASON
   | typeof MAX_DRAWDOWN_LIMIT_REASON;
 
+const FUNDING_INTERVAL_MS = 8 * 60 * 60 * 1000;
+
+/**
+ * True only at exactly 00:00, 08:00, and 16:00 UTC, so funding is charged once
+ * per window on any candle interval. Callers use it to know when to supply a rate.
+ */
+export function isFundingTime(time: Date): boolean {
+  return time.getTime() % FUNDING_INTERVAL_MS === 0;
+}
+
 export interface PaperRiskConfig {
   /** Fraction of equity lost if the stop is hit, after fees and slippage. */
   riskPerTrade: number;
@@ -331,7 +341,7 @@ export function processPaperCandle(
   if (
     next.marketType === "USD_M_FUTURES" &&
     next.assetQuantity > 0 &&
-    candle.openTime.getUTCHours() % 8 === 0
+    isFundingTime(candle.openTime)
   ) {
     if (fundingRate === undefined || !Number.isFinite(fundingRate)) {
       throw new Error("A valid Binance funding rate is required");

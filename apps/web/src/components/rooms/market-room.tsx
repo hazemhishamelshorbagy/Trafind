@@ -1,12 +1,13 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useMarketReport, useNews } from "@/hooks/use-office";
 import { getMarketCandles } from "@/lib/client";
 import { formatDateTime, formatPercent, formatPrice } from "@/lib/format";
-import { coinName, EVENT_TEXT, EXPECTED_SERIES } from "@/lib/team";
-import type { CandleInterval, CoinReport, MarketReport } from "@/lib/types";
+import { coinName, EVENT_TEXT, EXPECTED_SERIES, newsForCoin, TRUST_TEXT } from "@/lib/team";
+import type { CandleInterval, CoinReport, Headline, MarketReport } from "@/lib/types";
 import { CandleChart } from "../charts/candle-chart";
 import { HeadlineList } from "./headline-list";
 import { Choice, Loaded, Panel, Table } from "./parts";
@@ -99,6 +100,28 @@ function Overview({ coins }: MarketReport) {
   );
 }
 
+function EvidenceGroup({
+  title,
+  headlines,
+  symbol,
+  empty,
+}: {
+  title: string;
+  headlines: readonly Headline[];
+  symbol: string;
+  empty: string;
+}) {
+  const own = headlines.filter(({ symbols }) => symbols.includes(symbol));
+  const market = headlines.filter(({ symbols }) => symbols.length === 0);
+  const shown = [...own.slice(0, HEADLINES), ...market.slice(0, HEADLINES / 2)];
+  return (
+    <>
+      <h3 className="evidence-title">{title}</h3>
+      {shown.length === 0 ? <p className="muted">{empty}</p> : <HeadlineList headlines={shown} />}
+    </>
+  );
+}
+
 function CoinNews({ symbol }: { symbol: string }) {
   const news = useNews();
   return (
@@ -108,13 +131,28 @@ function CoinNews({ symbol }: { symbol: string }) {
     >
       <Loaded query={news}>
         {({ headlines }) => {
-          const own = headlines.filter(({ symbols }) => symbols.includes(symbol));
-          const market = headlines.filter(({ symbols }) => symbols.length === 0);
-          const chosen = [...own.slice(0, HEADLINES), ...market.slice(0, HEADLINES / 2)];
-          return chosen.length === 0 ? (
-            <p className="muted">Nora has no headlines yet.</p>
-          ) : (
-            <HeadlineList headlines={chosen} />
+          const { strong, unconfirmed, leftOut } = newsForCoin(headlines, symbol);
+          return (
+            <>
+              <EvidenceGroup
+                title="Strong evidence"
+                headlines={strong}
+                symbol={symbol}
+                empty="Nothing official, and nothing that several publishers report."
+              />
+              <EvidenceGroup
+                title="Not confirmed"
+                headlines={unconfirmed}
+                symbol={symbol}
+                empty="No other headlines."
+              />
+              {leftOut > 0 && (
+                <p className="muted">
+                  I left out {leftOut} marked &quot;{TRUST_TEXT.careful.label}&quot;.{" "}
+                  <Link href="/team/news">See them in Nora&apos;s room</Link>
+                </p>
+              )}
+            </>
           );
         }}
       </Loaded>

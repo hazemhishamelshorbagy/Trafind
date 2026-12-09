@@ -70,6 +70,11 @@ pnpm --filter @trafind/web dev
   list (default `SOLUSDT`, max 10, legacy `SYMBOL` still read). Keep both apps
   on the same list. Parsing lives in `trading-core` (`config/trading-symbols.ts`).
   Initial-history readiness is tracked per symbol.
+- `apps/worker/.env` observability: `LOG_FORMAT` (`json`|`pretty`), `LOG_LEVEL`,
+  and optional alerts via `ALERT_TELEGRAM_BOT_TOKEN` + `ALERT_TELEGRAM_CHAT_ID`
+  or `ALERT_WEBHOOK_URL` + `ALERT_WEBHOOK_KIND` (`discord`|`slack`|`generic`).
+  Use `log` and `alerter` from `apps/worker/src/observability` instead of
+  `console` in new worker code; alerts never throw and are de-duplicated.
 - `apps/web/.env.local`: `TRAFIND_API_BASE_URL`, `API_AUTH_TOKEN`,
   `DASHBOARD_PASSWORD`, `DASHBOARD_SESSION_SECRET` (32+ bytes),
   `DASHBOARD_ORIGIN` (required in production), `DASHBOARD_TRUST_PROXY`.

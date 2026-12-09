@@ -5,6 +5,8 @@ import {
   findLatestCandles,
 } from "@trafind/database";
 import { calculatePaperUnrealizedPnl } from "@trafind/trading-core";
+import { alerter, log } from "../observability/index.js";
+import { buildPaperRiskAlerts } from "./paper-trading-alerts.js";
 import { getStrategy } from "@trafind/trading-core";
 import type { Strategy } from "@trafind/trading-core";
 import { getBinanceFundingRateAt } from "../clients/binance-funding.client.js";
@@ -59,18 +61,13 @@ export function resolvePaperAccountStrategy(
       allowStrategyActions,
     };
   } catch (error) {
-    console.error(
-      `[Paper Trading] Failed to resolve strategy for account ${account.id}.`,
-      error,
-    );
+    log.error("Paper strategy could not be resolved", { accountId: account.id, error });
 
     if (account.assetQuantity <= 0) {
       return null;
     }
 
-    console.warn(
-      `[Paper Trading] Continuing risk-only monitoring for account ${account.id}.`,
-    );
+    log.warn("Continuing risk-only monitoring", { accountId: account.id });
     return {
       strategy: riskOnlyStrategy,
       allowStrategyActions: false,
@@ -220,10 +217,7 @@ export async function processAccountsIndependently<
     try {
       await processAccountTask(entry);
     } catch (error) {
-      console.error(
-        `[Paper Trading] Failed to process account ${entry.account.id}:`,
-        error,
-      );
+      log.error("Paper account processing failed", { accountId: entry.account.id, error });
       errors.push(error);
     }
   }
@@ -262,19 +256,16 @@ export async function processAccountsWithReadiness<
       const readiness = await checkReadiness(requiredCandles);
       readinessByRequirement.set(requiredCandles, readiness.ready);
       if (!readiness.ready) {
-        console.warn(
-          `[Paper Trading] Processing suspended for account(s) ${group
-            .map(({ account }) => account.id)
-            .join(", ")}: data not ready (${readiness.reason}).`,
-        );
+        log.warn("Paper processing suspended: data not ready", {
+          accountIds: group.map(({ account }) => account.id),
+          reason: readiness.reason,
+        });
       }
     } catch (error) {
-      console.error(
-        `[Paper Trading] Failed candle-readiness check for account(s) ${group
-          .map(({ account }) => account.id)
-          .join(", ")}:`,
+      log.error("Paper candle-readiness check failed", {
+        accountIds: group.map(({ account }) => account.id),
         error,
-      );
+      });
       errors.push(error);
     }
   }
@@ -430,10 +421,27 @@ const committed = await commitPaperCandle({
     }
 
     // 11. Update in-memory state after successful database commit.
+    const wasMaxDrawdownLocked = state.maxDrawdownLocked;
     Object.assign(state, result.account, {
       lastProcessedOpenTime: candle.openTime,
     });
-    console.info("[Paper Trading] Strategy Decision:", {
+
+    // 12. Alert on risk-limit exits, liquidations, and new drawdown locks.
+    for (const riskAlert of buildPaperRiskAlerts({
+      accountId: account.id,
+      accountName: account.name,
+      symbol: account.symbol,
+      marketType: account.marketType,
+      candleOpenTime: candle.openTime,
+      wasMaxDrawdownLocked,
+      isMaxDrawdownLocked: result.account.maxDrawdownLocked,
+      equity: result.account.equity,
+      trades: result.trades,
+    })) {
+      await alerter.send(riskAlert);
+    }
+
+    log.info("Paper strategy decision", {
       accountId: account.id,
       accountName: account.name,
       symbol: account.symbol,
@@ -534,9 +542,7 @@ export async function processActivePaperAccounts(
     () => processActivePaperAccountsUnlocked(symbol, marketType, overrides),
   );
   if (!started) {
-    console.info(
-      `[Paper Trading] ${symbol} ${marketType} processing is already active; deferring this trigger.`,
-    );
+    log.info("Paper processing already active; deferring trigger", { symbol, marketType });
   }
 }
 

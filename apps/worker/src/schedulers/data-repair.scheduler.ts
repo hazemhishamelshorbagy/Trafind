@@ -2,15 +2,21 @@
  * What: Runs recurring worker tasks with overlap protection.
  * Why: Prevents concurrent executions and supports graceful shutdown.
  */
+import { log as defaultLog, type Logger } from "../observability/index.js";
 
 interface SchedulerOptions {
   intervalMs: number;
   task: () => Promise<void>;
+  /** Called when a cycle throws; the scheduler keeps running either way. */
+  onError?: (error: unknown) => void | Promise<void>;
+  logger?: Logger;
 }
 
 export function startDataRepairScheduler({
   intervalMs,
-  task
+  task,
+  onError,
+  logger = defaultLog.child({ component: "scheduler" }),
 }: SchedulerOptions): () => Promise<void> {
   if (!Number.isFinite(intervalMs) || intervalMs <= 0) {
     throw new Error("Scheduler interval must be a positive number");
@@ -28,7 +34,7 @@ export function startDataRepairScheduler({
     }
 
     if (isRunning) {
-      console.log("[Worker Scheduler] Previous cycle is still running. Skipping...");
+      logger.warn("Previous cycle is still running; skipping this tick");
       return;
     }
 
@@ -36,13 +42,19 @@ export function startDataRepairScheduler({
 
     const taskPromise = (async () => {
       try {
-        console.log("[Worker Scheduler] Starting a new cycle.");
+        const startedAt = Date.now();
+        logger.info("Cycle started");
 
         await task();
 
-        console.log("[Worker Scheduler] Cycle completed successfully.");
+        logger.info("Cycle completed", { durationMs: Date.now() - startedAt });
       } catch (error) {
-        console.error("[Worker Scheduler] Cycle failed:", error);
+        logger.error("Cycle failed", { error });
+        try {
+          await onError?.(error);
+        } catch (handlerError) {
+          logger.error("Cycle error handler failed", { error: handlerError });
+        }
       } finally {
         isRunning = false;
         currentTask = undefined;
@@ -71,16 +83,16 @@ export function startDataRepairScheduler({
 
     clearInterval(timer);
 
-    console.log("[Worker Scheduler] Stopping...");
+    logger.info("Stopping");
 
     stopPromise = (async () => {
       if (currentTask) {
-        console.log("[Worker Scheduler] Waiting for current cycle...");
+        logger.info("Waiting for current cycle");
 
         await currentTask;
       }
 
-      console.log("[Worker Scheduler] Stopped.");
+      logger.info("Stopped");
     })();
 
     return stopPromise;

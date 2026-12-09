@@ -60,7 +60,12 @@ research outputs, not evidence that the strategy is ready for live trading.
   liquidation and 8-hourly funding from Binance funding rates
 - A daily-loss limit that resets each UTC day and a persistent max-drawdown
   lock, with an API endpoint to re-arm a locked account
-- Paper trading stays disabled while the initial 30-day history is incomplete
+- Paper trading stays disabled for a symbol while its initial 30-day history is
+  incomplete
+- Structured worker logs (JSON in production) and optional alerts to Telegram,
+  Discord, Slack, or a generic webhook for startup failures, failed cycles,
+  incomplete history, and paper risk-limit exits, liquidations, and drawdown
+  locks
 - API bearer-token authentication (required in production), a CORS allowlist,
   and per-IP rate limiting
 - Next.js dashboard with password login, signed session cookies, login rate

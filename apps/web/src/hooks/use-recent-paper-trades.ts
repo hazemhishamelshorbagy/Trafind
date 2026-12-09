@@ -8,5 +8,6 @@ export function useRecentPaperTrades() {
   return useQuery({
     queryKey: recentPaperTradesQueryKey,
     queryFn: () => getRecentPaperTrades(10),
+    refetchInterval: 60_000,
   });
 }

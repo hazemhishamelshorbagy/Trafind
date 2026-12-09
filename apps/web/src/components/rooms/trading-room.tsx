@@ -38,7 +38,7 @@ function NewAccountForm({ symbols }: { symbols: string[] }) {
         <span>Account name</span>
         <input
           required
-          maxLength={100}
+          maxLength={60}
           pattern=".*\S.*"
           value={name}
           onChange={(event) => setName(event.target.value)}

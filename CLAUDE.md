@@ -46,6 +46,9 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Never assume an 8h funding schedule.** Intervals differ by symbol and change
   over time; pass the engine the rate of each real event. It refuses Futures
   candles longer than 1h, which could hide events.
+- **Never trust archive times.** Binance's open interest files were labelled five
+  minutes early for months. Load them only through `restoreMeasurementTimes`, and
+  accept gaps in open interest.
 - **Same history window everywhere.** Smoothed indicators depend on where their
   history starts. Give a strategy `lookbackCandles` and select its candles with
   `selectStrategyHistory`, never with a custom slice.

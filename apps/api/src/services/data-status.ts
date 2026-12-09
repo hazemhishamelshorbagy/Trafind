@@ -56,6 +56,37 @@ export function describeCandleSeries(
   };
 }
 
+const FUTURES_KINDS = {
+  MARK_PRICE: "mark-price",
+  PREMIUM_INDEX: "premium-index",
+  OPEN_INTEREST: "open-interest"
+} as const;
+
+/** The other Futures series are hourly too, so the same rules apply. */
+export function describeFuturesSeries(
+  { symbol, kind, rows, first, last }: {
+    symbol: string;
+    kind: keyof typeof FUTURES_KINDS;
+    rows: number;
+    first: Date;
+    last: Date;
+  },
+  now: Date
+) {
+  const { marketType: _marketType, interval: _interval, ...status } = describeCandleSeries(
+    {
+      symbol,
+      marketType: "USD_M_FUTURES",
+      interval: "H1",
+      candles: rows,
+      firstOpenTime: first,
+      lastOpenTime: last
+    },
+    now
+  );
+  return { ...status, kind: FUTURES_KINDS[kind] };
+}
+
 /** Shares one result between callers for a while, and between concurrent calls. */
 export function cacheFor<T>(
   ttlMs: number,

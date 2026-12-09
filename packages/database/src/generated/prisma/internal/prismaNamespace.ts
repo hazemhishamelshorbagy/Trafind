@@ -399,6 +399,8 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Candle: 'Candle',
   FundingRate: 'FundingRate',
+  FuturesIndexCandle: 'FuturesIndexCandle',
+  OpenInterest: 'OpenInterest',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -419,7 +421,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -568,6 +570,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FundingRateCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FundingRateCountAggregateOutputType> | number
+        }
+      }
+    }
+    FuturesIndexCandle: {
+      payload: Prisma.$FuturesIndexCandlePayload<ExtArgs>
+      fields: Prisma.FuturesIndexCandleFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FuturesIndexCandleFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FuturesIndexCandleFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>
+        }
+        findFirst: {
+          args: Prisma.FuturesIndexCandleFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FuturesIndexCandleFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>
+        }
+        findMany: {
+          args: Prisma.FuturesIndexCandleFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>[]
+        }
+        create: {
+          args: Prisma.FuturesIndexCandleCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>
+        }
+        createMany: {
+          args: Prisma.FuturesIndexCandleCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FuturesIndexCandleCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>[]
+        }
+        delete: {
+          args: Prisma.FuturesIndexCandleDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>
+        }
+        update: {
+          args: Prisma.FuturesIndexCandleUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>
+        }
+        deleteMany: {
+          args: Prisma.FuturesIndexCandleDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FuturesIndexCandleUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FuturesIndexCandleUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>[]
+        }
+        upsert: {
+          args: Prisma.FuturesIndexCandleUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesIndexCandlePayload>
+        }
+        aggregate: {
+          args: Prisma.FuturesIndexCandleAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFuturesIndexCandle>
+        }
+        groupBy: {
+          args: Prisma.FuturesIndexCandleGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FuturesIndexCandleGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FuturesIndexCandleCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FuturesIndexCandleCountAggregateOutputType> | number
+        }
+      }
+    }
+    OpenInterest: {
+      payload: Prisma.$OpenInterestPayload<ExtArgs>
+      fields: Prisma.OpenInterestFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.OpenInterestFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.OpenInterestFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>
+        }
+        findFirst: {
+          args: Prisma.OpenInterestFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.OpenInterestFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>
+        }
+        findMany: {
+          args: Prisma.OpenInterestFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>[]
+        }
+        create: {
+          args: Prisma.OpenInterestCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>
+        }
+        createMany: {
+          args: Prisma.OpenInterestCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.OpenInterestCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>[]
+        }
+        delete: {
+          args: Prisma.OpenInterestDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>
+        }
+        update: {
+          args: Prisma.OpenInterestUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>
+        }
+        deleteMany: {
+          args: Prisma.OpenInterestDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.OpenInterestUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.OpenInterestUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>[]
+        }
+        upsert: {
+          args: Prisma.OpenInterestUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$OpenInterestPayload>
+        }
+        aggregate: {
+          args: Prisma.OpenInterestAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateOpenInterest>
+        }
+        groupBy: {
+          args: Prisma.OpenInterestGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenInterestGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.OpenInterestCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.OpenInterestCountAggregateOutputType> | number
         }
       }
     }
@@ -1014,6 +1164,34 @@ export const FundingRateScalarFieldEnum = {
 export type FundingRateScalarFieldEnum = (typeof FundingRateScalarFieldEnum)[keyof typeof FundingRateScalarFieldEnum]
 
 
+export const FuturesIndexCandleScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  kind: 'kind',
+  interval: 'interval',
+  openTime: 'openTime',
+  open: 'open',
+  high: 'high',
+  low: 'low',
+  close: 'close',
+  createdAt: 'createdAt'
+} as const
+
+export type FuturesIndexCandleScalarFieldEnum = (typeof FuturesIndexCandleScalarFieldEnum)[keyof typeof FuturesIndexCandleScalarFieldEnum]
+
+
+export const OpenInterestScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  time: 'time',
+  openInterest: 'openInterest',
+  openInterestValue: 'openInterestValue',
+  createdAt: 'createdAt'
+} as const
+
+export type OpenInterestScalarFieldEnum = (typeof OpenInterestScalarFieldEnum)[keyof typeof OpenInterestScalarFieldEnum]
+
+
 export const SymbolRulesScalarFieldEnum = {
   id: 'id',
   symbol: 'symbol',
@@ -1267,6 +1445,20 @@ export type ListIntFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel,
 
 
 /**
+ * Reference to a field of type 'FuturesIndexKind'
+ */
+export type EnumFuturesIndexKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FuturesIndexKind'>
+    
+
+
+/**
+ * Reference to a field of type 'FuturesIndexKind[]'
+ */
+export type ListEnumFuturesIndexKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'FuturesIndexKind[]'>
+    
+
+
+/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -1509,6 +1701,8 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   candle?: Prisma.CandleOmit
   fundingRate?: Prisma.FundingRateOmit
+  futuresIndexCandle?: Prisma.FuturesIndexCandleOmit
+  openInterest?: Prisma.OpenInterestOmit
   symbolRules?: Prisma.SymbolRulesOmit
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit

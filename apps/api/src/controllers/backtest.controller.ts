@@ -179,6 +179,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       strategyName: backtest.strategyName,
       totalCandles: backtest.totalCandles,
       rejectedEntries: backtest.rejectedEntries,
+      riskLockedAt: backtest.riskLockedAt?.toISOString() ?? null,
 
       finalPortfolio: {
         cash: backtest.finalPortfolio.cash,

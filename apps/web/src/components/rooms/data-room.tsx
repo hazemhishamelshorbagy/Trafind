@@ -6,7 +6,17 @@ import { coinName, EXPECTED_SERIES } from "@/lib/team";
 import type { CandleSeriesStatus } from "@/lib/types";
 import { Loaded, Panel, Table } from "./parts";
 
-function SeriesCell({ series }: { series: CandleSeriesStatus | undefined }) {
+const FUTURES_COLUMNS = [
+  { kind: "mark-price", label: "Mark price" },
+  { kind: "premium-index", label: "Premium index" },
+  { kind: "open-interest", label: "Open interest" },
+] as const;
+
+function SeriesCell({
+  series,
+}: {
+  series: Omit<CandleSeriesStatus, "marketType" | "interval"> | undefined;
+}) {
   if (!series) {
     return <span className="mood mood-away">None yet</span>;
   }
@@ -56,6 +66,27 @@ export function DataRoom() {
               </Panel>
             );
           })}
+          <Panel
+            title="Other Futures data, hourly"
+            note="For research only. Binance itself lost a few hours of open interest."
+          >
+            <Table columns={["Coin", ...FUTURES_COLUMNS.map(({ label }) => label)]}>
+              {data.symbols.map((symbol) => (
+                <tr key={symbol}>
+                  <th scope="row">{coinName(symbol)}</th>
+                  {FUTURES_COLUMNS.map(({ kind }) => (
+                    <td key={kind}>
+                      <SeriesCell
+                        series={data.futuresSeries.find(
+                          (series) => series.symbol === symbol && series.kind === kind,
+                        )}
+                      />
+                    </td>
+                  ))}
+                </tr>
+              ))}
+            </Table>
+          </Panel>
           <p>Checked {formatDateTime(data.checkedAt)}.</p>
         </>
       )}

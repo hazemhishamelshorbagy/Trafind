@@ -30,6 +30,17 @@ export type Candle = Prisma.CandleModel
  */
 export type FundingRate = Prisma.FundingRateModel
 /**
+ * Model FuturesIndexCandle
+ * Mark price or premium index candles of a USD-M contract. They have no volume.
+ */
+export type FuturesIndexCandle = Prisma.FuturesIndexCandleModel
+/**
+ * Model OpenInterest
+ * Open USD-M contracts at one moment. time is when Binance measured it, which
+ * is not always the time its archive prints next to the value.
+ */
+export type OpenInterest = Prisma.OpenInterestModel
+/**
  * Model SymbolRules
  * Binance's current market-order rules. Refreshed daily; no history is kept.
  */

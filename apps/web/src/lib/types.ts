@@ -128,6 +128,12 @@ export interface DataStatus {
   checkedAt: string;
   symbols: string[];
   series: CandleSeriesStatus[];
+  futuresSeries: FuturesSeriesStatus[];
+}
+
+/** Hourly Futures data other than candles. */
+export interface FuturesSeriesStatus extends Omit<CandleSeriesStatus, "marketType" | "interval"> {
+  kind: "mark-price" | "premium-index" | "open-interest";
 }
 
 export interface BacktestPerformance {
@@ -173,6 +179,8 @@ export interface BacktestRun extends BacktestSummary {
     equityCurve: { time: string; equity: number }[];
     buyAndHold: { totalReturn: number; finalEquity: number };
     rejectedEntries: number;
+    /** Missing in tests saved before it was recorded. */
+    riskLockedAt?: string | null;
   };
 }
 

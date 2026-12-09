@@ -87,6 +87,42 @@ model FundingRate {
   @@map("funding_rates")
 }
 
+enum FuturesIndexKind {
+  MARK_PRICE
+  PREMIUM_INDEX
+}
+
+/// Mark price or premium index candles of a USD-M contract. They have no volume.
+model FuturesIndexCandle {
+  id        BigInt           @id @default(autoincrement())
+  symbol    String           @db.VarChar(20)
+  kind      FuturesIndexKind
+  interval  CandleInterval
+  openTime  DateTime         @db.Timestamptz(3)
+  open      Decimal          @db.Decimal(30, 12)
+  high      Decimal          @db.Decimal(30, 12)
+  low       Decimal          @db.Decimal(30, 12)
+  close     Decimal          @db.Decimal(30, 12)
+  createdAt DateTime         @default(now()) @db.Timestamptz(3)
+
+  @@unique([symbol, kind, interval, openTime])
+  @@map("futures_index_candles")
+}
+
+/// Open USD-M contracts at one moment. time is when Binance measured it, which
+/// is not always the time its archive prints next to the value.
+model OpenInterest {
+  id                BigInt   @id @default(autoincrement())
+  symbol            String   @db.VarChar(20)
+  time              DateTime @db.Timestamptz(3)
+  openInterest      Decimal  @db.Decimal(30, 12)
+  openInterestValue Decimal  @db.Decimal(30, 12)
+  createdAt         DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([symbol, time])
+  @@map("open_interest")
+}
+
 /// Binance's current market-order rules. Refreshed daily; no history is kept.
 model SymbolRules {
   id          Int        @id @default(autoincrement())

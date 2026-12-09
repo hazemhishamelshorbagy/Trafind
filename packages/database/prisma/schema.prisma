@@ -84,6 +84,24 @@ model FundingRate {
   @@map("funding_rates")
 }
 
+/// Binance's current market-order rules. Refreshed daily; no history is kept.
+model SymbolRules {
+  id          Int        @id @default(autoincrement())
+  symbol      String     @db.VarChar(20)
+  marketType  MarketType
+  status      String     @db.VarChar(40)
+  tickSize    Decimal    @db.Decimal(30, 12)
+  stepSize    Decimal    @db.Decimal(30, 12)
+  minQuantity Decimal    @db.Decimal(30, 12)
+  maxQuantity Decimal    @db.Decimal(30, 12)
+  minNotional Decimal    @db.Decimal(30, 12)
+  createdAt   DateTime   @default(now()) @db.Timestamptz(3)
+  updatedAt   DateTime   @updatedAt @db.Timestamptz(3)
+
+  @@unique([symbol, marketType])
+  @@map("symbol_rules")
+}
+
 model BacktestRun {
   id               String         @id @default(uuid()) @db.Uuid
   symbol           String         @db.VarChar(20)

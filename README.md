@@ -81,6 +81,8 @@ research outputs, not evidence that the strategy is ready for live trading.
   and daily-loss/drawdown exits match paper trading exactly. Backtests are
   still Spot-only. The worker stores about two years of Futures funding rates
   per symbol, but backtests do not replay them yet.
+- Simulated entries follow Binance's current quantity steps and minimum order
+  sizes, which the worker refreshes daily. Entries that are too small are skipped.
 - Live trading is not implemented.
 - Rate limits in the API and dashboard are in-memory, so they hold only for a
   single-instance deployment.

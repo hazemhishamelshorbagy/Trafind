@@ -5,6 +5,7 @@ import {
   findBacktestRun,
   findCandlesByTimeRange,
   findLatestBacktestRuns,
+  findSymbolRules,
   saveBacktestRun
 } from "@trafind/database";
 
@@ -109,11 +110,15 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       initialCapital: parsed.data.initialCapital
     };
 
+    // Today's rules are applied to the whole range; Binance publishes no history.
+    const symbolRules = await findSymbolRules(parsed.data.symbol, "SPOT");
+
     // Run the backtest using the selected strategy.
     const backtest = runBacktestEngine({
       candles,
       strategy,
-      config
+      config,
+      rules: symbolRules
     });
 
     const buyAndHold = calculateBuyAndHoldBenchmark({
@@ -137,6 +142,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
     const result = {
       strategyName: backtest.strategyName,
       totalCandles: backtest.totalCandles,
+      rejectedEntries: backtest.rejectedEntries,
 
       finalPortfolio: {
         cash: backtest.finalPortfolio.cash,
@@ -176,7 +182,8 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       maxDailyLoss: config.maxDailyLoss,
       maxDrawdown: config.maxDrawdown,
       strategy: strategy.name,
-      executionMarket: "spot"
+      executionMarket: "spot",
+      symbolRules
     };
 
     const savedRun = await saveBacktestRun({

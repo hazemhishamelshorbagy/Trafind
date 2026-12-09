@@ -16,6 +16,11 @@ export {
   type SaveFundingRateInput
 } from "./repositories/funding-rate.repository.js";
 export {
+  saveSymbolRules,
+  findSymbolRules,
+  type SaveSymbolRulesInput
+} from "./repositories/symbol-rules.repository.js";
+export {
   saveBacktestRun,
   findBacktestRun,
   findLatestBacktestRuns

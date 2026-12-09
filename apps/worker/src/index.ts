@@ -17,6 +17,7 @@ import {
   setInitialHistoryComplete,
 } from "./services/data-readiness.service.js";
 import { createFundingRateSync } from "./services/funding-rate.service.js";
+import { createSymbolRulesSync } from "./services/symbol-rules.service.js";
 import { getTradingSymbols } from "./config/trading-symbol.js";
 import { alerter, log } from "./observability/index.js";
 
@@ -29,6 +30,7 @@ const FULL_HISTORY_AUDIT_INTERVAL = 24 * 60 * 60 * 1000;
 
 const SYMBOLS = getTradingSymbols();
 const syncFundingRates = createFundingRateSync();
+const syncSymbolRules = createSymbolRulesSync();
 let stopScheduler: (() => Promise<void>) | undefined;
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
@@ -176,6 +178,36 @@ async function repairRecentHistory(symbol: string): Promise<void> {
 }
 
 /**
+ * Refreshes order rules before paper trading uses them. On failure the stored
+ * rules stay in use; a symbol that never had any trades without rounding.
+ */
+async function refreshSymbolRules(): Promise<void> {
+  for (const symbol of SYMBOLS) {
+    for (const marketType of ["SPOT", "USD_M_FUTURES"] as const) {
+      try {
+        const result = await syncSymbolRules(symbol, marketType);
+
+        if (result && result.status !== "TRADING") {
+          await alerter.send({
+            key: `symbol-status:${symbol}:${marketType}`,
+            severity: "warning",
+            title: `${symbol} is not open for trading on Binance`,
+            details: { symbol, marketType, status: result.status },
+          });
+        }
+      } catch (error) {
+        await alerter.send({
+          key: `symbol-rules-failed:${symbol}:${marketType}`,
+          severity: "warning",
+          title: `${symbol} order rules could not be refreshed`,
+          details: { symbol, marketType, error },
+        });
+      }
+    }
+  }
+}
+
+/**
  * Stores funding history for every symbol. Failures only alert: candles and
  * paper trading do not depend on this table, and the next cycle retries.
  */
@@ -244,6 +276,8 @@ async function runScheduledTasks(): Promise<void> {
   ) {
     await verifyInitialHistory();
   }
+
+  await refreshSymbolRules();
 
   // Process every symbol even if one fails, then report all failures.
   const errors: unknown[] = [];

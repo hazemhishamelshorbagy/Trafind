@@ -26,6 +26,7 @@ export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/strategy-registry.js";
 
 export * from "./paper/risk-metrics.js";
+export * from "./paper/symbol-rules.js";
 export * from "./paper/paper-trading.engine.js";
 
 export * from "./config/trading-symbols.js";

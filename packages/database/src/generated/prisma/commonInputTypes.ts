@@ -236,6 +236,23 @@ export type EnumFuturesIndexKindWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel>
 }
 
+export type EnumNewsProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.NewsProvider | Prisma.EnumNewsProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNewsProviderFilter<$PrismaModel> | $Enums.NewsProvider
+}
+
+export type EnumNewsProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NewsProvider | Prisma.EnumNewsProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNewsProviderWithAggregatesFilter<$PrismaModel> | $Enums.NewsProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNewsProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNewsProviderFilter<$PrismaModel>
+}
+
 export type UuidFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -688,6 +705,23 @@ export type NestedEnumFuturesIndexKindWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel>
   _max?: Prisma.NestedEnumFuturesIndexKindFilter<$PrismaModel>
+}
+
+export type NestedEnumNewsProviderFilter<$PrismaModel = never> = {
+  equals?: $Enums.NewsProvider | Prisma.EnumNewsProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNewsProviderFilter<$PrismaModel> | $Enums.NewsProvider
+}
+
+export type NestedEnumNewsProviderWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.NewsProvider | Prisma.EnumNewsProviderFieldRefInput<$PrismaModel>
+  in?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  notIn?: $Enums.NewsProvider[] | Prisma.ListEnumNewsProviderFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumNewsProviderWithAggregatesFilter<$PrismaModel> | $Enums.NewsProvider
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumNewsProviderFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumNewsProviderFilter<$PrismaModel>
 }
 
 export type NestedUuidFilter<$PrismaModel = never> = {

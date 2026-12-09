@@ -3,11 +3,12 @@
  * Why: Keeps route paths separate from request-controller logic.
  */
 import { Router } from "express";
-import { getCandles, getDataStatus } from "../controllers/market.controller.js";
+import { getCandles, getDataStatus, getMarketReport } from "../controllers/market.controller.js";
 
 const router = Router();
 
 router.get("/candles", getCandles);
 router.get("/data-status", getDataStatus);
+router.get("/report", getMarketReport);
 
 export default router;

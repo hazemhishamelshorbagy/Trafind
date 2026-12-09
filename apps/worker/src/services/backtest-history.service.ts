@@ -1,7 +1,7 @@
 /**
  * What: Downloads and checks the candle history that only backtests use.
  * Why: It is large and paper trading does not need it, so it runs apart from
- * the startup check. A failed download is retried on the next call; a finished
+ * the startup check and the paper cycle. A failed download is retried on the next call; a finished
  * one is checked again daily, even if Binance itself has gaps.
  */
 import {

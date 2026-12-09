@@ -507,8 +507,8 @@ and process-signal handling:
 - Checks and repairs the latest candles of every timeframe (24 hours, or three
   candles if longer), re-audits the full 1m and 1h history daily (or every cycle while it is
   incomplete), then processes active Spot and Futures paper accounts.
-- After paper trading, downloads and re-checks daily the history used only by
-  backtests: 90 days of 15m, 800 days of 4h, and 1,500 days of 1d. A failed
+- On a separate scheduler, so paper trading never waits for it, adds the newest
+  backtest-only candles and downloads and re-checks daily their full history: 90 days of 15m, 800 days of 4h, and 1,500 days of 1d. A failed
   download is retried on the next cycle.
 - Stops the scheduler and disconnects Prisma when `SIGINT` or `SIGTERM` is
   received.

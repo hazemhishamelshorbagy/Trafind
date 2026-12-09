@@ -35,10 +35,15 @@ const SYMBOLS = getTradingSymbols();
 const PAPER_COLLECTIONS = CANDLE_COLLECTIONS.filter(
   ({ requiredForPaper }) => requiredForPaper,
 );
-const syncBacktestHistory = createBacktestHistorySync();
+const BACKTEST_COLLECTIONS = CANDLE_COLLECTIONS.filter(
+  ({ requiredForPaper }) => !requiredForPaper,
+);
+const syncBacktestHistory = createBacktestHistorySync({
+  collections: BACKTEST_COLLECTIONS,
+});
 const syncFundingRates = createFundingRateSync();
 const syncSymbolRules = createSymbolRulesSync();
-let stopScheduler: (() => Promise<void>) | undefined;
+const schedulerStops: (() => Promise<void>)[] = [];
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
 let lastFullHistoryAuditAt = 0;
@@ -125,8 +130,29 @@ function startLiveFeeds(): void {
 async function repairRecentHistory(symbol: string): Promise<void> {
   const now = new Date();
 
-  for (const { interval, marketTypes, requiredForPaper } of CANDLE_COLLECTIONS) {
+  for (const { interval, marketTypes } of PAPER_COLLECTIONS) {
     for (const marketType of marketTypes) {
+      await repairMissingCandles({
+        symbol,
+        interval,
+        marketType,
+        startTime: getRecentRepairStartTime(interval, now),
+        endTime: now,
+      });
+    }
+  }
+}
+
+/** Adds the newest candles of the timeframes used only by backtests. */
+async function repairRecentBacktestHistory(symbol: string): Promise<void> {
+  const now = new Date();
+
+  for (const { interval, marketTypes } of BACKTEST_COLLECTIONS) {
+    for (const marketType of marketTypes) {
+      if (isShuttingDown) {
+        return;
+      }
+
       try {
         await repairMissingCandles({
           symbol,
@@ -136,10 +162,6 @@ async function repairRecentHistory(symbol: string): Promise<void> {
           endTime: now,
         });
       } catch (error) {
-        // Backtest-only candles must never stop paper trading.
-        if (requiredForPaper) {
-          throw error;
-        }
         log.warn("Backtest candle repair failed; retrying next cycle", {
           symbol,
           interval,
@@ -280,9 +302,8 @@ async function runScheduledTasks(): Promise<void> {
     }
   }
 
-  // Last, so slow history downloads never delay paper trading.
+  // Last, so a slow history download never delays this cycle's paper trading.
   await syncFundingHistory();
-  await refreshBacktestHistory();
 
   if (errors.length === 1) {
     throw errors[0];
@@ -296,6 +317,19 @@ async function runScheduledTasks(): Promise<void> {
   }
 }
 
+/** Runs on its own scheduler, so slow downloads never hold up a paper cycle. */
+async function runBacktestDataTasks(): Promise<void> {
+  await refreshBacktestHistory();
+
+  for (const symbol of SYMBOLS) {
+    await repairRecentBacktestHistory(symbol);
+  }
+}
+
+async function stopSchedulers(): Promise<void> {
+  await Promise.all(schedulerStops.map((stop) => stop()));
+}
+
 async function startWorker(): Promise<void> {
   await verifyInitialHistory();
 
@@ -305,7 +339,7 @@ async function startWorker(): Promise<void> {
 
   startLiveFeeds();
 
-  stopScheduler = startDataRepairScheduler({
+  schedulerStops.push(startDataRepairScheduler({
     intervalMs: FIVE_MINUTES,
     task: runScheduledTasks,
     onError: (error) =>
@@ -315,7 +349,20 @@ async function startWorker(): Promise<void> {
         title: "Worker cycle failed (repair or paper trading)",
         details: { error },
       }),
-  });
+  }));
+
+  schedulerStops.push(startDataRepairScheduler({
+    intervalMs: FIVE_MINUTES,
+    task: runBacktestDataTasks,
+    logger: log.child({ component: "backtest-data-scheduler" }),
+    onError: (error) =>
+      alerter.send({
+        key: "backtest-data-cycle-failed",
+        severity: "warning",
+        title: "Backtest data cycle failed; paper trading is not affected",
+        details: { error },
+      }),
+  }));
 
   log.info("Worker started");
 }
@@ -331,8 +378,8 @@ async function shutdown(): Promise<void> {
   log.info("Worker shutting down");
 
   try {
-    // Stop new scheduled executions and wait for the current task.
-    await stopScheduler?.();
+    // Stop new scheduled executions and wait for the current tasks.
+    await stopSchedulers();
 
     // Stop Binance WebSocket connections.
     stopLiveFeeds?.();
@@ -370,7 +417,7 @@ void startWorker().catch(async (error) => {
   stopLiveFeeds?.();
 
   try {
-    await stopScheduler?.();
+    await stopSchedulers();
     await prisma.$disconnect();
   } finally {
     process.exit(1);

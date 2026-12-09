@@ -14,7 +14,7 @@ Futures trading bot, gated by out-of-sample evidence before real money.
 | `packages/database` | Prisma 7 schema, migrations, generated client (`src/generated/prisma`, committed), repositories |
 | `apps/worker` | Binance REST/WebSocket clients, gap repair, indicator services, historical loader, paper-trading service (persistence + scheduling) |
 | `apps/api` | Express 5 + Zod API, bearer auth, CORS allowlist, in-memory rate limit |
-| `apps/web` | Next.js 16 dashboard, password login, server-side proxy (BFF) to the API |
+| `apps/web` | Next.js 16 office: robot employees (`src/lib/team.ts`), each with a room, password login, server-side proxy (BFF) to the API. Reports may only state stored facts |
 
 `trading-core` and `database` are consumed through their compiled `dist/`, so
 run `pnpm build` (Turbo orders it) before running or typechecking the apps.

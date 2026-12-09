@@ -15,12 +15,18 @@ interface UpstreamRequest {
   method: "GET" | "PATCH" | "POST";
   query?: URLSearchParams;
   body?: string;
+  timeoutMs?: number;
+  /** JSON fields a POST may send; the API validates their values. */
+  bodyFields?: readonly string[];
 }
 
 type RouteResolution = UpstreamRequest | { invalid: true } | null;
 
 const ACCOUNT_ID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
+const DEFAULT_UPSTREAM_TIMEOUT_MS = 10_000;
+/** A backtest runs inside its request. */
+const BACKTEST_TIMEOUT_MS = 60_000;
 const MAX_UPSTREAM_RESPONSE_BYTES = 2 * 1024 * 1024;
 // Format check only; the API enforces the configured symbol allowlist.
 const SYMBOL_PATTERN = /^[A-Z0-9]{2,20}$/;
@@ -96,6 +102,77 @@ function resolveUpstreamRequest(
       return { invalid: true };
     }
     return { pathname: "/api/paper-trading/accounts", method: "GET" };
+  }
+
+  if (
+    method === "POST" &&
+    segments.length === 2 &&
+    segments[0] === "paper-trading" &&
+    segments[1] === "accounts"
+  ) {
+    return requestUrl.search || requestUrl.hash
+      ? { invalid: true }
+      : {
+          pathname: "/api/paper-trading/accounts",
+          method: "POST",
+          bodyFields: ["name", "symbol", "marketType", "initialCapital"],
+        };
+  }
+
+  if (
+    method === "GET" &&
+    segments.length === 2 &&
+    segments[0] === "market" &&
+    segments[1] === "data-status"
+  ) {
+    return requestUrl.search || requestUrl.hash
+      ? { invalid: true }
+      : { pathname: "/api/market/data-status", method: "GET" };
+  }
+
+  if (segments.length === 1 && segments[0] === "backtests") {
+    if (requestUrl.hash) {
+      return { invalid: true };
+    }
+    if (method === "POST") {
+      return requestUrl.search
+        ? { invalid: true }
+        : {
+            pathname: "/api/backtests",
+            method: "POST",
+            bodyFields: [
+              "symbol",
+              "interval",
+              "startTime",
+              "endTimeExclusive",
+              "initialCapital",
+            ],
+            timeoutMs: BACKTEST_TIMEOUT_MS,
+          };
+    }
+    if (method === "GET") {
+      const query = getAllowedQuery(requestUrl, ["limit"]);
+      const limit = query?.get("limit") ?? null;
+      if (
+        !query ||
+        (limit !== null &&
+          (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 100))
+      ) {
+        return { invalid: true };
+      }
+      return { pathname: "/api/backtests", method: "GET", query };
+    }
+  }
+
+  if (method === "GET" && segments.length === 2 && segments[0] === "backtests") {
+    return requestUrl.search ||
+      requestUrl.hash ||
+      !ACCOUNT_ID_PATTERN.test(segments[1])
+      ? { invalid: true }
+      : {
+          pathname: `/api/backtests/${encodeURIComponent(segments[1])}`,
+          method: "GET",
+        };
   }
 
   if (
@@ -243,6 +320,40 @@ async function validateMutationBody(
     return JSON.stringify({ status: parsedBody.status });
   }
 
+  if (upstream.bodyFields) {
+    if (!hasJsonContentType(request)) {
+      return "invalid";
+    }
+
+    const boundedBody = await readBoundedBody(request, 4096);
+    if (!boundedBody.success) {
+      return "invalid";
+    }
+
+    let parsedBody: unknown;
+    try {
+      parsedBody = JSON.parse(boundedBody.text);
+    } catch {
+      return "invalid";
+    }
+
+    const allowed = new Set(upstream.bodyFields);
+    if (
+      typeof parsedBody !== "object" ||
+      parsedBody === null ||
+      Array.isArray(parsedBody) ||
+      !Object.entries(parsedBody).every(
+        ([name, value]) =>
+          allowed.has(name) &&
+          (typeof value === "string" || typeof value === "number"),
+      )
+    ) {
+      return "invalid";
+    }
+
+    return JSON.stringify(parsedBody);
+  }
+
   if (upstream.method === "POST") {
     const body = await readBoundedBody(request, 0);
     if (!body.success || body.text.length !== 0) {
@@ -335,7 +446,9 @@ export async function handleDashboardBffRequest(
       body: upstreamRequest.body,
       cache: "no-store",
       redirect: "error",
-      signal: AbortSignal.timeout(10_000),
+      signal: AbortSignal.timeout(
+        upstreamRequest.timeoutMs ?? DEFAULT_UPSTREAM_TIMEOUT_MS,
+      ),
     });
   } catch {
     return dashboardErrorResponse(

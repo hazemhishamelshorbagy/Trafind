@@ -1,7 +1,7 @@
 import "server-only";
 
 import { cookies } from "next/headers";
-import type { NextResponse } from "next/server";
+import { connection, type NextResponse } from "next/server";
 import { getDashboardServerConfig } from "./dashboard-config";
 import type { DashboardServerConfig } from "./dashboard-config-core";
 import {
@@ -16,6 +16,8 @@ export const DASHBOARD_SESSION_COOKIE = "trafind-dashboard-session";
 export async function hasDashboardSession(
   config?: DashboardServerConfig,
 ): Promise<boolean> {
+  // The expiry check reads the clock, so it must never run in a prefetch.
+  await connection();
   const cookieStore = await cookies();
   const token = cookieStore.get(DASHBOARD_SESSION_COOKIE)?.value;
   const resolvedConfig = config ?? getDashboardServerConfig();

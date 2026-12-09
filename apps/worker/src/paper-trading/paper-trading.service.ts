@@ -2,8 +2,9 @@ import {
   commitPaperCandle,
   findPaperAccountsToProcess,
   findCandlesByTimeRange,
-  findLatestCandles
+  findLatestCandles,
 } from "@trafind/database";
+import { calculatePaperUnrealizedPnl } from "@trafind/database/paper-trading-metrics";
 import { getStrategy } from "../backtesting/strategies/strategy-registry.js";
 import type { Strategy } from "../backtesting/backtest.types.js";
 import { getBinanceFundingRateAt } from "../clients/binance-funding.client.js";
@@ -19,7 +20,7 @@ import type { CandleReadiness } from "../services/data-readiness.service.js";
 
 import {
   type PaperAccountState,
-  processPaperCandle
+  processPaperCandle,
 } from "./paper-trading.engine.js";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -91,18 +92,14 @@ function toState(account: PaperAccountRecord): PaperAccountState {
         : Number(account.averageEntryPrice),
 
     stopLossPrice:
-      account.stopLossPrice === null
-        ? null
-        : Number(account.stopLossPrice),
+      account.stopLossPrice === null ? null : Number(account.stopLossPrice),
 
     isolatedMargin: Number(account.isolatedMargin),
     realizedPnl: Number(account.realizedPnl),
     equity: Number(account.equity),
 
     lastMarkPrice:
-      account.lastMarkPrice === null
-        ? null
-        : Number(account.lastMarkPrice),
+      account.lastMarkPrice === null ? null : Number(account.lastMarkPrice),
 
     peakEquity: Number(account.peakEquity),
     maxDrawdownLocked: account.maxDrawdownLocked,
@@ -113,16 +110,14 @@ function toState(account: PaperAccountRecord): PaperAccountState {
     pendingReason: account.pendingReason,
 
     pendingStopLoss:
-      account.pendingStopLoss === null
-        ? null
-        : Number(account.pendingStopLoss),
+      account.pendingStopLoss === null ? null : Number(account.pendingStopLoss),
 
     pendingSignalOpenTime: account.pendingSignalOpenTime,
     lastProcessedOpenTime: account.lastProcessedOpenTime,
 
     leverage: account.leverage,
     feeRate: Number(account.feeRate),
-    slippageRate: Number(account.slippageRate)
+    slippageRate: Number(account.slippageRate),
   };
 }
 
@@ -134,7 +129,7 @@ function toCandle(candle: CandleRecord): Candle {
     high: Number(candle.high),
     low: Number(candle.low),
     close: Number(candle.close),
-    volume: Number(candle.volume)
+    volume: Number(candle.volume),
   };
 }
 
@@ -149,16 +144,14 @@ function isAtFundingTime(time: Date): boolean {
 
 export function validateContinuousCandles(
   candles: Candle[],
-  accountId: string
+  accountId: string,
 ): void {
   for (let index = 1; index < candles.length; index++) {
     const previousTime = candles[index - 1].openTime.getTime();
     const currentTime = candles[index].openTime.getTime();
 
     if (currentTime - previousTime !== ONE_HOUR_MS) {
-      throw new Error(
-        `Paper account ${accountId} has a missing H1 candle`
-      );
+      throw new Error(`Paper account ${accountId} has a missing H1 candle`);
     }
   }
 }
@@ -317,7 +310,7 @@ async function processAccount(
     account.symbol,
     account.interval,
     1,
-    account.marketType
+    account.marketType,
   );
 
   const latest = latestRows[0];
@@ -337,9 +330,7 @@ async function processAccount(
 
   const rangeStartTime = new Date(warmupStartTime);
 
-  const rangeEndTime = new Date(
-    latest.openTime.getTime() + ONE_HOUR_MS
-  );
+  const rangeEndTime = new Date(latest.openTime.getTime() + ONE_HOUR_MS);
 
   // 4. Load the complete historical range.
   const rows = await findCandlesByTimeRange(
@@ -386,7 +377,7 @@ async function processAccount(
     ) {
       fundingRate = await getBinanceFundingRateAt(
         account.symbol,
-        candle.openTime.getTime()
+        candle.openTime.getTime(),
       );
     }
 
@@ -403,36 +394,35 @@ async function processAccount(
     );
 
     // 10. Save account state and trades atomically.
-    const finalAccount = result.account;
+   const finalAccount = result.account;
 
-    const markPrice = finalAccount.lastMarkPrice ?? candle.close;
-    const unrealizedPnl =
-      finalAccount.assetQuantity > 0 &&
-      finalAccount.averageEntryPrice !== null
-        ? (markPrice - finalAccount.averageEntryPrice) *
-          finalAccount.assetQuantity
-        : 0;
+const markPrice = finalAccount.lastMarkPrice ?? candle.close;
 
-    const committed = await commitPaperCandle({
-      accountId: account.id,
-      expectedStatus: account.status,
-      expectedLastProcessedOpenTime: state.lastProcessedOpenTime,
-      expectedMaxDrawdownLocked: state.maxDrawdownLocked,
-      candleOpenTime: candle.openTime,
-      accountUpdate: result.account,
-      trades: result.trades,
-      equitySnapshot: {
-        accountId: account.id,
-        candleOpenTime: candle.openTime,
-        cash: finalAccount.cash,
-        assetQuantity: finalAccount.assetQuantity,
-        markPrice,
-        equity: finalAccount.equity,
-        realizedPnl: finalAccount.realizedPnl,
-        unrealizedPnl
-      }
-    });
+const unrealizedPnl = calculatePaperUnrealizedPnl(
+  finalAccount.assetQuantity,
+  finalAccount.averageEntryPrice,
+  markPrice,
+) ?? 0;
 
+const committed = await commitPaperCandle({
+  accountId: account.id,
+  expectedStatus: account.status,
+  expectedLastProcessedOpenTime: state.lastProcessedOpenTime,
+  expectedMaxDrawdownLocked: state.maxDrawdownLocked,
+  candleOpenTime: candle.openTime,
+  accountUpdate: result.account,
+  trades: result.trades,
+  equitySnapshot: {
+    accountId: account.id,
+    candleOpenTime: candle.openTime,
+    cash: finalAccount.cash,
+    assetQuantity: finalAccount.assetQuantity,
+    markPrice,
+    equity: finalAccount.equity,
+    realizedPnl: finalAccount.realizedPnl,
+    unrealizedPnl,
+  },
+});
     // Another worker may have processed this candle,
     // or the account may have been paused.
     if (!committed) {
@@ -441,7 +431,22 @@ async function processAccount(
 
     // 11. Update in-memory state after successful database commit.
     Object.assign(state, result.account, {
-      lastProcessedOpenTime: candle.openTime
+      lastProcessedOpenTime: candle.openTime,
+    });
+    console.info("[Paper Trading] Strategy Decision:", {
+      accountId: account.id,
+      accountName: account.name,
+      symbol: account.symbol,
+      candleOpenTime: candle.openTime.toISOString(),
+      action: result.decision.action,
+      reason: result.decision.reason,
+      stopLoss: result.decision.stopLoss,
+      executionStatus:
+        result.trades.length > 0
+          ? "EXECUTED"
+          : result.decision.action === "HOLD"
+            ? "NO_ACTION"
+            : "PENDING",
     });
   }
 }

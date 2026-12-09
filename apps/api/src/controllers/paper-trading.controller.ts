@@ -3,20 +3,36 @@ import {
   createPaperAccount as createPaperAccountRecord,
   findPaperAccount,
   listPaperAccounts,
+  listRecentPaperTrades,
+  PaperAccountStatus,
   rearmPaperAccountRisk,
   setPaperAccountStatus
 } from "@trafind/database";
-import { PaperAccountStatus } from "@trafind/database";
+import { projectPaperAccountMetrics } from "@trafind/database/paper-trading-metrics";
 import {
   createPaperAccountSchema,
   paperAccountIdSchema,
   paperAccountStatusSchema
 } from "../schemas/paper-trading.schema.js";
-
+import { getStrategy } from "@trafind/worker/backtesting/strategies/strategy-registry";
 type AccountSummary = Awaited<ReturnType<typeof listPaperAccounts>>[number];
 type AccountDetail = NonNullable<Awaited<ReturnType<typeof findPaperAccount>>>;
 
 function serializeAccount(account: AccountSummary | AccountDetail) {
+  const accountMetrics = projectPaperAccountMetrics({
+    status: account.status,
+    equity: Number(account.equity),
+    peakEquity: Number(account.peakEquity),
+    dailyStartingEquity: Number(account.dailyStartingEquity),
+    maxDrawdownLocked: account.maxDrawdownLocked,
+    assetQuantity: Number(account.assetQuantity),
+    averageEntryPrice: account.averageEntryPrice === null
+      ? null
+      : Number(account.averageEntryPrice),
+    lastMarkPrice: account.lastMarkPrice === null
+      ? null
+      : Number(account.lastMarkPrice),
+  });
   const result = {
     id: account.id,
     name: account.name,
@@ -24,7 +40,7 @@ function serializeAccount(account: AccountSummary | AccountDetail) {
     marketType: account.marketType === "SPOT" ? "spot" : "usdm",
     interval: "1h",
     strategyName: account.strategyName,
-    status: account.status.toLowerCase(),
+    status: accountMetrics.status,
     maxDrawdownLocked: account.maxDrawdownLocked,
     marginMode: account.marginMode?.toLowerCase() ?? null,
     leverage: account.leverage,
@@ -40,10 +56,13 @@ function serializeAccount(account: AccountSummary | AccountDetail) {
     isolatedMargin: Number(account.isolatedMargin),
     realizedPnl: Number(account.realizedPnl),
     equity: Number(account.equity),
+    unrealizedPnl: accountMetrics.unrealizedPnl,
     lastMarkPrice: account.lastMarkPrice === null
       ? null
       : Number(account.lastMarkPrice),
     lastProcessedOpenTime: account.lastProcessedOpenTime?.toISOString() ?? null,
+    position: accountMetrics.position,
+    risk: accountMetrics.risk,
     createdAt: account.createdAt.toISOString(),
     updatedAt: account.updatedAt.toISOString()
   };
@@ -83,12 +102,26 @@ function getId(requestId: string | string[] | undefined) {
 
 export const createPaperAccount: RequestHandler = async (req, res, next) => {
   const parsed = createPaperAccountSchema.safeParse(req.body);
+
   if (!parsed.success) {
     res.status(400).json({
       success: false,
       error: {
         message: "Invalid paper account request",
         details: parsed.error.issues
+      }
+    });
+    return;
+  }
+
+  // Validate strategy before attempting database creation.
+  try {
+    getStrategy(parsed.data.strategyName);
+  } catch {
+    res.status(400).json({
+      success: false,
+      error: {
+        message: `Unknown trading strategy: ${parsed.data.strategyName}`
       }
     });
     return;
@@ -120,7 +153,6 @@ export const createPaperAccount: RequestHandler = async (req, res, next) => {
     next(error);
   }
 };
-
 export const getPaperAccounts: RequestHandler = async (_req, res, next) => {
   try {
     const accounts = await listPaperAccounts();
@@ -268,6 +300,54 @@ export const rearmPaperAccountRiskLock: RequestHandler = async (
         executionMode: "paper",
         shortSellingEnabled: false
       }
+    });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const getRecentPaperTrades: RequestHandler = async (
+  req,
+  res,
+  next
+) => {
+  const rawLimit = req.query.limit;
+  const limit = rawLimit === undefined ? 10 : Number(rawLimit);
+
+  if (
+    (rawLimit !== undefined && typeof rawLimit !== "string") ||
+    !Number.isInteger(limit) ||
+    limit < 1 ||
+    limit > 100
+  ) {
+    res.status(400).json({
+      success: false,
+      error: {
+        message: "Limit must be an integer between 1 and 100"
+      }
+    });
+    return;
+  }
+
+  try {
+    const trades = await listRecentPaperTrades(limit);
+
+    res.status(200).json({
+      success: true,
+      data: trades.map((trade) => ({
+        id: trade.id,
+        accountName: trade.account.name,
+        symbol: trade.account.symbol,
+        candleOpenTime: trade.candleOpenTime.toISOString(),
+        action: trade.action.toLowerCase(),
+        executionPrice: Number(trade.executionPrice),
+        quantity: Number(trade.quantity),
+        fee: Number(trade.fee),
+        fundingAmount: Number(trade.fundingAmount),
+        realizedPnl: Number(trade.realizedPnl),
+        reason: trade.reason,
+        createdAt: trade.createdAt.toISOString()
+      }))
     });
   } catch (error) {
     next(error);

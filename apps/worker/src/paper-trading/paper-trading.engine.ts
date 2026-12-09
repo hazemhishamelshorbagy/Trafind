@@ -1,11 +1,16 @@
-import type { Candle, Strategy } from "../backtesting/backtest.types.js";
+
+import type { Candle ,Strategy} from "../backtesting/backtest.types.js";
+import {
+  calculatePaperRiskMetrics,
+  calculatePaperUnrealizedPnl,
+  DAILY_LOSS_LIMIT_REASON,
+  MAX_DAILY_LOSS,
+  MAX_DRAWDOWN,
+  MAX_DRAWDOWN_LIMIT_REASON,
+} from "@trafind/database/paper-trading-metrics";
 
 const RISK_PER_TRADE = 0.01;
-const MAX_DAILY_LOSS = 0.03;
-const MAX_DRAWDOWN = 0.1;
 const MINIMUM_MAINTENANCE_MARGIN_RATE = 0.005;
-const DAILY_LOSS_LIMIT_REASON = "DAILY_LOSS_LIMIT";
-const MAX_DRAWDOWN_LIMIT_REASON = "MAX_DRAWDOWN_LIMIT";
 
 type RiskLimitReason =
   | typeof DAILY_LOSS_LIMIT_REASON
@@ -48,16 +53,26 @@ export interface PaperTradeDraft {
   realizedPnl: number;
   reason: string;
 }
+export interface PaperStrategyDecision {
+  action: "BUY" | "SELL" | "HOLD";
+  reason: string;
+  stopLoss: number | null;
+}
 
 export interface PaperCandleResult {
   account: Omit<PaperAccountState, "id">;
   trades: PaperTradeDraft[];
+  decision: PaperStrategyDecision;
+
 }
 
+
 function markEquity(account: PaperAccountState, price: number) {
-  const unrealizedPnl = account.averageEntryPrice === null
-    ? 0
-    : (price - account.averageEntryPrice) * account.assetQuantity;
+  const unrealizedPnl = calculatePaperUnrealizedPnl(
+    account.assetQuantity,
+    account.averageEntryPrice,
+    price,
+  ) ?? 0;
 
   return account.marketType === "SPOT"
     ? account.cash + account.assetQuantity * price
@@ -72,18 +87,17 @@ function getRiskLimitReason(
     return MAX_DRAWDOWN_LIMIT_REASON;
   }
 
-  const equity = markEquity(account, price);
-  if (
-    (account.peakEquity - equity) / account.peakEquity >=
-    MAX_DRAWDOWN
-  ) {
+  const riskMetrics = calculatePaperRiskMetrics({
+    equity: markEquity(account, price),
+    peakEquity: account.peakEquity,
+    dailyStartingEquity: account.dailyStartingEquity,
+    maxDrawdownLocked: account.maxDrawdownLocked,
+  });
+  if (riskMetrics.currentDrawdownRatio >= MAX_DRAWDOWN) {
     return MAX_DRAWDOWN_LIMIT_REASON;
   }
 
-  if (
-    (account.dailyStartingEquity - equity) / account.dailyStartingEquity >=
-    MAX_DAILY_LOSS
-  ) {
+  if (riskMetrics.dailyLossRatio >= MAX_DAILY_LOSS) {
     return DAILY_LOSS_LIMIT_REASON;
   }
 
@@ -175,9 +189,10 @@ export function processPaperCandle(
   account: PaperAccountState,
   history: Candle[],
   candle: Candle,
-  strategy: Strategy,
+   strategy:Strategy,
   fundingRate?: number,
-  allowStrategyActions = true
+  allowStrategyActions = true,
+ 
 ): PaperCandleResult {
   if (
     account.marketType === "USD_M_FUTURES" &&
@@ -249,11 +264,13 @@ export function processPaperCandle(
     next.averageEntryPrice = null;
     next.stopLossPrice = null;
 
-    const equityAfterClose = markEquity(next, executionPrice);
-    if (
-      (next.peakEquity - equityAfterClose) / next.peakEquity >=
-      MAX_DRAWDOWN
-    ) {
+    const closeRiskMetrics = calculatePaperRiskMetrics({
+      equity: markEquity(next, executionPrice),
+      peakEquity: next.peakEquity,
+      dailyStartingEquity: next.dailyStartingEquity,
+      maxDrawdownLocked: next.maxDrawdownLocked,
+    });
+    if (closeRiskMetrics.currentDrawdownRatio >= MAX_DRAWDOWN) {
       next.maxDrawdownLocked = true;
     }
   }
@@ -317,17 +334,18 @@ export function processPaperCandle(
       executionPrice * (1 + next.feeRate) -
       stopExecutionPrice * (1 - next.feeRate);
     const equityAtEntry = markEquity(next, candle.open);
-    const drawdown =
-      (next.peakEquity - equityAtEntry) / next.peakEquity;
-    const dailyLoss =
-      (next.dailyStartingEquity - equityAtEntry) /
-      next.dailyStartingEquity;
+    const entryRiskMetrics = calculatePaperRiskMetrics({
+      equity: equityAtEntry,
+      peakEquity: next.peakEquity,
+      dailyStartingEquity: next.dailyStartingEquity,
+      maxDrawdownLocked: next.maxDrawdownLocked,
+    });
 
     if (
       riskPerUnit > 0 &&
       equityAtEntry > 0 &&
-      drawdown < MAX_DRAWDOWN &&
-      dailyLoss < MAX_DAILY_LOSS
+      entryRiskMetrics.currentDrawdownRatio < MAX_DRAWDOWN &&
+      entryRiskMetrics.dailyLossRatio < MAX_DAILY_LOSS
     ) {
       const riskQuantity = equityAtEntry * RISK_PER_TRADE / riskPerUnit;
       const capitalPerUnit = executionPrice *
@@ -433,25 +451,38 @@ export function processPaperCandle(
     ? strategy.analyze(history)
     : { action: "HOLD" as const, reason: "Account paused" };
   if (signal.action !== "HOLD") {
-    next.pendingAction = signal.action;
-    next.pendingReason = signal.reason;
-    next.pendingStopLoss = signal.stopLoss ?? null;
-    next.pendingSignalOpenTime = candle.openTime;
+    if (signal.action === "SELL" && next.assetQuantity === 0) {
+      // No open position to exit; do not set pending state for an unactionable SELL.
+    } else {
+      next.pendingAction = signal.action;
+      next.pendingReason = signal.reason;
+      next.pendingStopLoss = signal.stopLoss ?? null;
+      next.pendingSignalOpenTime = candle.openTime;
+    }
   }
 
   next.lastMarkPrice = candle.close;
   next.equity = markEquity(next, candle.close);
   next.peakEquity = Math.max(next.peakEquity, next.equity);
-  if (
-    (next.peakEquity - next.equity) / next.peakEquity >=
-    MAX_DRAWDOWN
-  ) {
+  const closingRiskMetrics = calculatePaperRiskMetrics({
+    equity: next.equity,
+    peakEquity: next.peakEquity,
+    dailyStartingEquity: next.dailyStartingEquity,
+    maxDrawdownLocked: next.maxDrawdownLocked,
+  });
+  if (closingRiskMetrics.currentDrawdownRatio >= MAX_DRAWDOWN) {
     next.maxDrawdownLocked = true;
   }
 
   const { id: _id, ...accountSnapshot } = next;
-  return {
-    account: accountSnapshot,
-    trades
-  };
+ return {
+  account: accountSnapshot,
+  trades,
+  decision: {
+    action: signal.action,
+    reason: signal.reason,
+    stopLoss: signal.stopLoss ?? null
+  },
+ 
+};
 }

@@ -433,6 +433,7 @@ const pausedStrategyExit = processPaperCandle(
 );
 assert.equal(pausedStrategyExit.trades.length, 0);
 assert.equal(pausedStrategyExit.account.assetQuantity, 1);
+assert.equal(pausedStrategyExit.decision.action, "HOLD");
 
 const pausedEntry = processPaperCandle(
   createAccount({
@@ -448,6 +449,7 @@ const pausedEntry = processPaperCandle(
 );
 assert.equal(pausedEntry.trades.length, 0);
 assert.equal(pausedEntry.account.assetQuantity, 0);
+assert.equal(pausedEntry.decision.action, "HOLD");
 
 const pausedRiskExit = processPaperCandle(
   createAccount({
@@ -644,5 +646,90 @@ assert.throws(
     ),
   /funding rate is required/
 );
+
+// Generate enough declining candles so fastEMA < slowEMA (strategy returns SELL).
+function decliningCandles(count: number, startClose: number, endClose: number): Candle[] {
+  const candles: Candle[] = [];
+  const step = (startClose - endClose) / Math.max(count - 1, 1);
+  const baseTime = Date.parse("2026-01-01T00:00:00.000Z");
+  for (let i = 0; i < count; i++) {
+    const close = startClose - step * i;
+    const openTime = new Date(baseTime + i * 3_600_000).toISOString();
+    candles.push(candle(openTime, close + 1, close - 1, close));
+  }
+  return candles;
+}
+
+const sellSignalCandles = decliningCandles(
+  emaTrendPullbackStrategy.minimumCandles,
+  100,
+  80
+);
+
+// SELL signal with zero position: no trade, pending state remains clear.
+const sellNoPosition = processPaperCandle(
+  createAccount({
+    cash: 1000,
+    assetQuantity: 0,
+    averageEntryPrice: null,
+    equity: 1000,
+    peakEquity: 1000,
+    dailyStartingEquity: 1000
+  }),
+  sellSignalCandles,
+  candle("2026-01-02T01:00:00.000Z", 81, 80, 80),
+  emaTrendPullbackStrategy
+);
+
+assert.equal(sellNoPosition.trades.length, 0);
+assert.equal(sellNoPosition.decision.action, "SELL");
+assert.equal(sellNoPosition.decision.reason, "EMA 50 fell below EMA 200");
+assert.equal(sellNoPosition.account.pendingAction, null);
+assert.equal(sellNoPosition.account.pendingReason, null);
+assert.equal(sellNoPosition.account.pendingStopLoss, null);
+assert.equal(sellNoPosition.account.pendingSignalOpenTime, null);
+assert.equal(sellNoPosition.account.assetQuantity, 0);
+
+// Repeated SELL signals with zero position: no trades, no pending state.
+const repeatedSell = processPaperCandle(
+  createAccount({
+    cash: 1000,
+    assetQuantity: 0,
+    averageEntryPrice: null,
+    equity: 1000,
+    peakEquity: 1000,
+    dailyStartingEquity: 1000
+  }),
+  sellSignalCandles,
+  candle("2026-01-02T02:00:00.000Z", 80, 79, 80),
+  emaTrendPullbackStrategy
+);
+
+assert.equal(repeatedSell.trades.length, 0);
+assert.equal(repeatedSell.account.pendingAction, null);
+assert.equal(repeatedSell.decision.action, "SELL");
+
+// SELL pendingAction with an open position: existing closeLong behavior preserved.
+const sellPendingWithPosition = processPaperCandle(
+  createAccount({
+    cash: 0,
+    assetQuantity: 10,
+    averageEntryPrice: 80,
+    equity: 800,
+    peakEquity: 800,
+    dailyStartingEquity: 800,
+    pendingAction: "SELL",
+    pendingReason: "strategy exit",
+    pendingStopLoss: null
+  }),
+  [],
+  candle("2026-01-01T02:00:00.000Z", 85, 84, 85),
+  emaTrendPullbackStrategy
+);
+
+assert.equal(sellPendingWithPosition.trades.length, 1);
+assert.equal(sellPendingWithPosition.trades[0].action, "SELL");
+assert.equal(sellPendingWithPosition.account.assetQuantity, 0);
+assert.equal(sellPendingWithPosition.account.pendingAction, null);
 
 console.log("Paper trading engine tests passed.");

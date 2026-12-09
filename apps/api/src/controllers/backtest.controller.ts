@@ -1,15 +1,18 @@
+
 import type { RequestHandler } from "express";
+
 import {
   findBacktestRun,
   findCandlesByTimeRange,
   findLatestBacktestRuns,
   saveBacktestRun
 } from "@trafind/database";
+
 import { calculateBuyAndHoldBenchmark } from "@trafind/worker/backtesting/buy-and-hold-benchmark";
 import { defaultBacktestConfig } from "@trafind/worker/backtesting/backtest.config";
 import { runBacktestEngine } from "@trafind/worker/backtesting/backtest-engine";
 import type { Candle } from "@trafind/worker/backtesting/backtest.types";
-import { emaTrendPullbackStrategy } from "@trafind/worker/backtesting/strategies/ema-trend-pullback.strategy";
+import { getStrategy } from "@trafind/worker/backtesting/strategies/strategy-registry";
 import {
   backtestHistoryQuerySchema,
   backtestRequestSchema
@@ -33,8 +36,25 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
 
   const startTime = new Date(parsed.data.startTime);
   const endTimeExclusive = new Date(parsed.data.endTimeExclusive);
+
   const expectedCandleCount =
     (endTimeExclusive.getTime() - startTime.getTime()) / ONE_HOUR_MS;
+
+  // Resolve the requested strategy.
+  // Unknown strategies are invalid client input, not server errors.
+  let strategy;
+
+  try {
+    strategy = getStrategy(parsed.data.strategyName);
+  } catch {
+    res.status(400).json({
+      success: false,
+      error: {
+        message: `Unknown trading strategy: ${parsed.data.strategyName}`
+      }
+    });
+    return;
+  }
 
   try {
     const storedCandles = await findCandlesByTimeRange(
@@ -66,6 +86,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       volume: Number(candle.volume)
     }));
 
+    // Verify that the historical candles are continuous and correctly aligned.
     for (let index = 0; index < candles.length; index++) {
       const expectedOpenTime =
         startTime.getTime() + index * ONE_HOUR_MS;
@@ -87,17 +108,21 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       ...defaultBacktestConfig,
       initialCapital: parsed.data.initialCapital
     };
+
+    // Run the backtest using the selected strategy.
     const backtest = runBacktestEngine({
       candles,
-      strategy: emaTrendPullbackStrategy,
+      strategy,
       config
     });
+
     const buyAndHold = calculateBuyAndHoldBenchmark({
       candles,
       initialCapital: config.initialCapital,
       feeRate: config.feeRate,
       slippageRate: config.slippageRate
     });
+
     const performance = {
       totalTrades: backtest.performance.totalTrades,
       winningTrades: backtest.performance.winningTrades,
@@ -108,9 +133,11 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       profitFactor: backtest.performance.profitFactor,
       netProfit: backtest.performance.netProfit
     };
+
     const result = {
       strategyName: backtest.strategyName,
       totalCandles: backtest.totalCandles,
+
       finalPortfolio: {
         cash: backtest.finalPortfolio.cash,
         assetQuantity: backtest.finalPortfolio.assetQuantity,
@@ -119,15 +146,18 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
         averageEntryPrice: backtest.finalPortfolio.averageEntryPrice,
         realizedPnL: backtest.finalPortfolio.realizedPnL
       },
+
       trades: backtest.trades.map((trade) => ({
         ...trade,
         entryTime: trade.entryTime.toISOString(),
         exitTime: trade.exitTime.toISOString()
       })),
+
       equityCurve: backtest.equityCurve.map((point) => ({
         time: point.time.toISOString(),
         equity: point.equity
       })),
+
       buyAndHold: {
         entryPrice: buyAndHold.entryPrice,
         exitPrice: buyAndHold.exitPrice,
@@ -136,6 +166,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
         totalReturn: buyAndHold.totalReturn
       }
     };
+
     const configuration = {
       initialCapital: config.initialCapital,
       feeRate: config.feeRate,
@@ -144,14 +175,14 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       maxOpenPositions: config.maxOpenPositions,
       maxDailyLoss: config.maxDailyLoss,
       maxDrawdown: config.maxDrawdown,
-      strategy: "ema-trend-pullback",
+      strategy: strategy.name,
       executionMarket: "spot"
     };
 
     const savedRun = await saveBacktestRun({
       symbol: parsed.data.symbol,
       interval: "H1",
-      strategyName: backtest.strategyName,
+      strategyName: strategy.name,
       startTime,
       endTimeExclusive,
       initialCapital: config.initialCapital,
@@ -223,6 +254,7 @@ export const getBacktestHistory: RequestHandler = async (req, res, next) => {
 export const getBacktest: RequestHandler = async (req, res, next) => {
   const idParam = req.params.id;
   const id = Array.isArray(idParam) ? idParam[0] : idParam;
+
   const isValidId =
     id !== undefined &&
     /^[\da-f]{8}(?:-[\da-f]{4}){3}-[\da-f]{12}$/i.test(id);
@@ -230,7 +262,9 @@ export const getBacktest: RequestHandler = async (req, res, next) => {
   if (!isValidId || id === undefined) {
     res.status(400).json({
       success: false,
-      error: { message: "Invalid backtest run ID" }
+      error: {
+        message: "Invalid backtest run ID"
+      }
     });
     return;
   }
@@ -241,7 +275,9 @@ export const getBacktest: RequestHandler = async (req, res, next) => {
     if (!run) {
       res.status(404).json({
         success: false,
-        error: { message: "Backtest run not found" }
+        error: {
+          message: "Backtest run not found"
+        }
       });
       return;
     }

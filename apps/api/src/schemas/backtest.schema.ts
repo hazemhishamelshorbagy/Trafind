@@ -26,8 +26,14 @@ const utcHour = z.string().refine(
 export const backtestRequestSchema = z.object({
   symbol: z.literal("SOLUSDT").default("SOLUSDT"),
   startTime: utcHour,
+   strategyName: z.string()
+    .trim()
+    .min(1)
+    .max(100)
+    .default("EMA Trend Pullback"),
   endTimeExclusive: utcHour,
-  initialCapital: z.number().finite().positive().max(1_000_000_000).default(1000)
+  initialCapital: z.number().finite().positive().max(1_000_000_000).default(1000),
+
 }).superRefine((request, context) => {
   const duration =
     Date.parse(request.endTimeExclusive) - Date.parse(request.startTime);

@@ -10,12 +10,14 @@ export interface CreatePaperAccountInput {
   name: string;
   marketType: MarketType;
   initialCapital: number;
+  strategyName?: string;
 }
 
 export function createPaperAccount(input: CreatePaperAccountInput) {
   return prisma.paperAccount.create({
     data: {
       ...input,
+      strategyName: input.strategyName ?? "EMA Trend Pullback",
       marginMode: input.marketType === MarketType.USD_M_FUTURES
         ? PaperMarginMode.ISOLATED
         : null,
@@ -170,5 +172,33 @@ export async function commitPaperCandle(
     });
 
     return true;
+  });
+}
+
+export function listRecentPaperTrades(limit = 10) {
+  return prisma.paperTrade.findMany({
+    orderBy: [
+      { createdAt: "desc" },
+      { id: "desc" }
+    ],
+    take: limit,
+    select: {
+      id: true,
+      candleOpenTime: true,
+      action: true,
+      executionPrice: true,
+      quantity: true,
+      fee: true,
+      fundingAmount: true,
+      realizedPnl: true,
+      reason: true,
+      createdAt: true,
+      account: {
+        select: {
+          name: true,
+          symbol: true
+        }
+      }
+    }
   });
 }

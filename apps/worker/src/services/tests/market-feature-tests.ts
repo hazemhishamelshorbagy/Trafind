@@ -3,7 +3,7 @@
  * Why: Verifies market-feature calculation against database data.
  */
 import { prisma } from "@trafind/database";
-import { calculateMarketFeatures, CandleInput } from "../../quantative/market-features.js";
+import { calculateMarketFeatures, CandleInput } from "@trafind/trading-core";
 import { getLatestMarketFeatures } from "../market-features.service.js";
 
 

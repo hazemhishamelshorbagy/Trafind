@@ -1,7 +1,7 @@
-import { calculateCandleATR } from "../../quantative/atr.js";
-import { calculateEMA } from "../../quantative/moving-averages.js";
-import { calculateRSI } from "../../quantative/rsi.js";
-import type { Candle, Strategy, TradingSignal } from "../backtest.types.js";
+import { calculateCandleATR } from "../indicators/atr.js";
+import { calculateEMA } from "../indicators/moving-averages.js";
+import { calculateRSI } from "../indicators/rsi.js";
+import type { Candle, Strategy, TradingSignal } from "../backtesting/backtest.types.js";
 
 const FAST_EMA_PERIOD = 50;
 const SLOW_EMA_PERIOD = 200;

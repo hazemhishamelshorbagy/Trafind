@@ -3,9 +3,9 @@ import {
   calculatePortfolioValue,
   buyAsset,
   sellAsset
-} from "../portfolio-simulator.js";
+} from "../src/backtesting/portfolio-simulator.js";
 
-import { simulateExecution } from "../execution-simulator.js";
+import { simulateExecution } from "../src/backtesting/execution-simulator.js";
 
 // 1. Start
 let portfolio = createPortfolio(1000);

@@ -7,7 +7,7 @@ import {
   MAX_DAILY_LOSS,
   MAX_DRAWDOWN,
   MAX_DRAWDOWN_LIMIT_REASON,
-} from "@trafind/database/paper-trading-metrics";
+} from "./risk-metrics.js";
 
 const RISK_PER_TRADE = 0.01;
 const MINIMUM_MAINTENANCE_MARGIN_RATE = 0.005;

@@ -3,10 +3,10 @@ import { prisma } from "@trafind/database";
 import type {
   Candle,
   Strategy
-} from "../../backtesting/backtest.types.js";
-import { processPaperCandle } from "../paper-trading.engine.js";
-import type { PaperAccountState } from "../paper-trading.engine.js";
-import { emaTrendPullbackStrategy } from "../../backtesting/strategies/ema-trend-pullback.strategy.js";
+} from "@trafind/trading-core";
+import { processPaperCandle } from "@trafind/trading-core";
+import type { PaperAccountState } from "@trafind/trading-core";
+import { emaTrendPullbackStrategy } from "@trafind/trading-core";
 import {
   getUnprocessedPaperCandles,
   processAccountsIndependently,

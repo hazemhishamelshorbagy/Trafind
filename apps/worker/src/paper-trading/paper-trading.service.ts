@@ -4,11 +4,11 @@ import {
   findCandlesByTimeRange,
   findLatestCandles,
 } from "@trafind/database";
-import { calculatePaperUnrealizedPnl } from "@trafind/database/paper-trading-metrics";
-import { getStrategy } from "../backtesting/strategies/strategy-registry.js";
-import type { Strategy } from "../backtesting/backtest.types.js";
+import { calculatePaperUnrealizedPnl } from "@trafind/trading-core";
+import { getStrategy } from "@trafind/trading-core";
+import type { Strategy } from "@trafind/trading-core";
 import { getBinanceFundingRateAt } from "../clients/binance-funding.client.js";
-import type { Candle } from "../backtesting/backtest.types.js";
+import type { Candle } from "@trafind/trading-core";
 import type { BinanceMarketType } from "../types/market.types.js";
 import { repairMissingCandles } from "../services/data-repair.service.js";
 import {
@@ -21,7 +21,7 @@ import type { CandleReadiness } from "../services/data-readiness.service.js";
 import {
   type PaperAccountState,
   processPaperCandle,
-} from "./paper-trading.engine.js";
+} from "@trafind/trading-core";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const inFlightPaperTradingRuns = new Set<string>();

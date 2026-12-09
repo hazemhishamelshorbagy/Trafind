@@ -9,10 +9,6 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
-    },
-    "./paper-trading-metrics": {
-      "types": "./dist/paper-trading-metrics.d.ts",
-      "import": "./dist/paper-trading-metrics.js"
     }
   },
   "scripts": {

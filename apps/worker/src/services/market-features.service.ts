@@ -3,7 +3,7 @@
  * Why: Provides the API-facing worker with normalized candle metrics.
  */
 import { findLatestCandles } from "@trafind/database";
-import { calculateMarketFeatures, CandleInput } from "../quantative/market-features.js";
+import { calculateMarketFeatures, CandleInput } from "@trafind/trading-core";
 type MarketInterval = "1m" | "5m" | "1h";
 
 const INTERVAL_MAP = {

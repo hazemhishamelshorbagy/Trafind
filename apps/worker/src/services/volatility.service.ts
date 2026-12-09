@@ -3,7 +3,7 @@
  * Why: Exposes volatility measurements to worker and API callers.
  */
 import { findLatestCandles } from "@trafind/database";
-import { calculateHistoricalVolatility } from "../quantative/volatility.js";
+import { calculateHistoricalVolatility } from "@trafind/trading-core";
 
 type MarketInterval = "1m" | "5m" | "1h";
 

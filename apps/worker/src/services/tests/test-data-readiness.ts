@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { getTradingSymbol } from "../../config/trading-symbol.js";
-import { getStrategy } from "../../backtesting/strategies/strategy-registry.js";
+import { getStrategy } from "@trafind/trading-core";
 import {
   emaTrendPullbackStrategy,
-} from "../../backtesting/strategies/ema-trend-pullback.strategy.js";
+} from "@trafind/trading-core";
 import {
   assessHourlyCandleReadiness,
   checkPaperTradingDataReadiness,

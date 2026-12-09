@@ -8,13 +8,13 @@ import {
   rearmPaperAccountRisk,
   setPaperAccountStatus
 } from "@trafind/database";
-import { projectPaperAccountMetrics } from "@trafind/database/paper-trading-metrics";
+import { projectPaperAccountMetrics } from "@trafind/trading-core";
 import {
   createPaperAccountSchema,
   paperAccountIdSchema,
   paperAccountStatusSchema
 } from "../schemas/paper-trading.schema.js";
-import { getStrategy } from "@trafind/worker/backtesting/strategies/strategy-registry";
+import { getStrategy } from "@trafind/trading-core";
 type AccountSummary = Awaited<ReturnType<typeof listPaperAccounts>>[number];
 type AccountDetail = NonNullable<Awaited<ReturnType<typeof findPaperAccount>>>;
 

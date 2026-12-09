@@ -86,7 +86,8 @@ research outputs, not evidence that the strategy is ready for live trading.
 | Path | Purpose |
 | --- | --- |
 | `apps/api` | Express HTTP server, environment parsing, security middleware, routes, and Zod validation |
-| `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, indicators, backtesting, paper trading, and worker startup |
+| `apps/worker` | Binance REST/WebSocket clients, collectors, mappers, validators, quality checks, recovery, scheduling, paper-trading persistence, and worker startup |
+| `packages/trading-core` | Shared, dependency-free trading logic: indicators, strategies, backtest engine, risk manager, and paper-trading engine |
 | `apps/web` | Next.js dashboard with password login and a server-side proxy to the API |
 | `packages/database` | Prisma schema, PostgreSQL client, generated Prisma types, and candle, backtest, and paper-trading repositories |
 | `docs/audit-correctness.md` | Read-only correctness audit of backtest, execution, risk, and paper-trading logic |
@@ -162,7 +163,7 @@ traded?
 ### Market features
 
 The market-feature module in
-[apps/worker/src/quantative/market-features.ts](apps/worker/src/quantative/market-features.ts)
+[packages/trading-core/src/indicators/market-features.ts](packages/trading-core/src/indicators/market-features.ts)
 calculates a summary for one candle.
 
 #### Price change
@@ -226,7 +227,7 @@ close, and the low must be below or equal to both.
 ### Percentage returns
 
 The return module in
-[apps/worker/src/quantative/returns.ts](apps/worker/src/quantative/returns.ts)
+[packages/trading-core/src/indicators/returns.ts](packages/trading-core/src/indicators/returns.ts)
 compares every closing price with the close immediately before it.
 
 ```text
@@ -245,7 +246,7 @@ the position gained or lost relative to its previous value.
 ### Simple Moving Average (SMA)
 
 The SMA module in
-[apps/worker/src/quantative/moving-averages.ts](apps/worker/src/quantative/moving-averages.ts)
+[packages/trading-core/src/indicators/moving-averages.ts](packages/trading-core/src/indicators/moving-averages.ts)
 adds the closing prices inside a moving time window and divides by the window
 length.
 
@@ -283,7 +284,7 @@ produces a faster line. A larger period produces a slower, smoother line.
 ### Relative Strength Index (RSI)
 
 RSI in
-[apps/worker/src/quantative/rsi.ts](apps/worker/src/quantative/rsi.ts)
+[packages/trading-core/src/indicators/rsi.ts](packages/trading-core/src/indicators/rsi.ts)
 measures whether recent closing-price changes are mostly gains or mostly losses.
 It converts that balance into a number from 0 to 100.
 
@@ -323,7 +324,7 @@ Special cases are handled safely:
 
 ### Average True Range (ATR)
 
-ATR in [apps/worker/src/quantative/atr.ts](apps/worker/src/quantative/atr.ts)
+ATR in [packages/trading-core/src/indicators/atr.ts](packages/trading-core/src/indicators/atr.ts)
 measures how far price usually moves in one candle. It combines:
 
 1. The current candle's high minus low.
@@ -355,7 +356,7 @@ It is commonly useful for:
 
 ### Moving Average Convergence Divergence (MACD)
 
-MACD in [apps/worker/src/quantative/macd.ts](apps/worker/src/quantative/macd.ts)
+MACD in [packages/trading-core/src/indicators/macd.ts](packages/trading-core/src/indicators/macd.ts)
 compares a fast EMA with a slow EMA. The default values are 12, 26, and 9.
 
 ```text
@@ -387,7 +388,7 @@ likely to give false or late signals during sideways, noisy markets.
 ### Historical volatility
 
 Historical volatility in
-[apps/worker/src/quantative/volatility.ts](apps/worker/src/quantative/volatility.ts)
+[packages/trading-core/src/indicators/volatility.ts](packages/trading-core/src/indicators/volatility.ts)
 describes how spread out the return values were over the selected closing-price
 series.
 
@@ -630,7 +631,7 @@ and return the latest indicator values:
   MACD line, signal line, and histogram.
 
 The underlying formulas live in
-`apps/worker/src/quantative/` and are separate from Prisma queries. This makes
+`packages/trading-core/src/indicators/` and are separate from Prisma queries. This makes
 the formulas reusable and easier to test. The services map `1m`, `5m`, and
 `1h` to the database's `M1`, `M5`, and `H1` interval names.
 
@@ -816,10 +817,11 @@ The API also includes:
    pnpm --filter @trafind/database migrate:dev
    ```
 
-4. Build the worker package. The API imports the compiled backtesting modules:
+4. Build the shared packages. The API and worker import the compiled
+   database and trading-core packages:
 
    ```sh
-   pnpm --filter @trafind/worker build
+   pnpm exec turbo run build --filter=@trafind/api --filter=@trafind/worker
    ```
 
 5. Start the API:
@@ -842,6 +844,7 @@ The API reads `PORT` and defaults to `4000`. The database process reads
 ```sh
 # Build a package
 pnpm --filter @trafind/database build
+pnpm --filter @trafind/trading-core build
 pnpm --filter @trafind/worker build
 pnpm --filter @trafind/api build
 
@@ -883,8 +886,8 @@ The EMA Trend Pullback strategy has an offline unit script and a database-backed
 six-month H1 backtest:
 
 ```powershell
-pnpm exec tsx apps/worker/src/backtesting/tests/test-ema-trend-pullback.unit.ts
-pnpm exec tsx apps/worker/src/backtesting/tests/test-cost-adjusted-risk.ts
+pnpm exec tsx packages/trading-core/tests/test-ema-trend-pullback.unit.ts
+pnpm exec tsx packages/trading-core/tests/test-cost-adjusted-risk.ts
 pnpm exec tsx apps/worker/src/backtesting/tests/test-ema-trend-pullback.strategy.ts
 ```
 

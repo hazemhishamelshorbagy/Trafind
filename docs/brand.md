@@ -32,7 +32,8 @@ of these together.
 | Paper | `#fffdf8` | Panels in light mode, the logo on dark |
 | Desk wood | `#d79a5b` | The office floor |
 
-The values in use are the variables at the top of `apps/web/src/app/globals.css`.
+The values in use are the variables at the top of `apps/web/src/app/globals.css`,
+each with its light and dark value.
 
 Brand colours never mean profit or loss. Green and red are for prices, the mood
 dots have their own colours, and each employee keeps theirs.

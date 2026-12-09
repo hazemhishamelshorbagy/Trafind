@@ -67,7 +67,7 @@ production database without asking.
 `apps/worker/src/services/tests/test-websocket.ts` hit live Binance endpoints.
 They can fail from network problems, region blocks, or rate limits. Report such
 failures as environmental, not as code bugs. Data-service scripts such as
-`test-data-repair`, `test-historical-service`, `test-trailing-gaps` and
+`test-data-repair`, `test-funding-sync`, `test-historical-service`, `test-trailing-gaps` and
 `test-data-quality` may also reach Binance or the DB, so read the file first.
 
 ## 5. CI

@@ -79,7 +79,8 @@ research outputs, not evidence that the strategy is ready for live trading.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - Backtests replay the paper-trading engine, so fills, position sizing, stops,
   and daily-loss/drawdown exits match paper trading exactly. Backtests are
-  still Spot-only because historical funding rates are not replayed yet.
+  still Spot-only. The worker stores about two years of Futures funding rates
+  per symbol, but backtests do not replay them yet.
 - Live trading is not implemented.
 - Rate limits in the API and dashboard are in-memory, so they hold only for a
   single-instance deployment.

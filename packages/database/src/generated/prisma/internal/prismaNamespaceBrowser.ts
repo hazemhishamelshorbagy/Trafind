@@ -52,6 +52,7 @@ export const AnyNull = runtime.AnyNull
 
 export const ModelName = {
   Candle: 'Candle',
+  FundingRate: 'FundingRate',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
   PaperTrade: 'PaperTrade',
@@ -94,6 +95,18 @@ export const CandleScalarFieldEnum = {
 } as const
 
 export type CandleScalarFieldEnum = (typeof CandleScalarFieldEnum)[keyof typeof CandleScalarFieldEnum]
+
+
+export const FundingRateScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  fundingTime: 'fundingTime',
+  fundingRate: 'fundingRate',
+  markPrice: 'markPrice',
+  createdAt: 'createdAt'
+} as const
+
+export type FundingRateScalarFieldEnum = (typeof FundingRateScalarFieldEnum)[keyof typeof FundingRateScalarFieldEnum]
 
 
 export const BacktestRunScalarFieldEnum = {
@@ -210,6 +223,14 @@ export const QueryMode = {
 export type QueryMode = (typeof QueryMode)[keyof typeof QueryMode]
 
 
+export const NullsOrder = {
+  first: 'first',
+  last: 'last'
+} as const
+
+export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
 export const JsonNullValueFilter = {
   DbNull: DbNull,
   JsonNull: JsonNull,
@@ -217,12 +238,4 @@ export const JsonNullValueFilter = {
 } as const
 
 export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
-
-
-export const NullsOrder = {
-  first: 'first',
-  last: 'last'
-} as const
-
-export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
 

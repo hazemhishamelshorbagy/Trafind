@@ -49,6 +49,10 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Never trust archive times.** Binance's open interest files were labelled five
   minutes early for months. Load them only through `restoreMeasurementTimes`, and
   accept gaps in open interest.
+- **News and the market report never trade.** `describeMarket` and stored headlines
+  are for people. Before a strategy uses them, backtest them, with a headline's
+  `availableAt` and never its `publishedAt`. Add a news site only if its terms
+  allow automated reading.
 - **Same history window everywhere.** Smoothed indicators depend on where their
   history starts. Give a strategy `lookbackCandles` and select its candles with
   `selectStrategyHistory`, never with a custom slice.

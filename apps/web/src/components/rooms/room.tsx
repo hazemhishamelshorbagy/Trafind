@@ -12,6 +12,7 @@ import { RobotPortrait } from "../office/robot";
 import { DataRoom } from "./data-room";
 import { FinanceRoom } from "./finance-room";
 import { MarketRoom } from "./market-room";
+import { NewsRoom } from "./news-room";
 import { ResearchRoom } from "./research-room";
 import { RiskRoom } from "./risk-room";
 import { SystemsRoom } from "./systems-room";
@@ -19,6 +20,7 @@ import { TradingRoom } from "./trading-room";
 
 const ROOMS: Record<TeamMemberId, React.ComponentType> = {
   data: DataRoom,
+  news: NewsRoom,
   markets: MarketRoom,
   research: ResearchRoom,
   trading: TradingRoom,

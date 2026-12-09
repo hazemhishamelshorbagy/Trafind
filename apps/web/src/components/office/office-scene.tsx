@@ -3,10 +3,13 @@
  * Why: It is the home page: one look shows who needs attention, and each desk
  * opens that employee's room.
  */
+import { Fragment, memo } from "react";
 import Link from "next/link";
+import { useWalkers } from "@/hooks/use-walkers";
 import { TEAM, type Briefing, type TeamMember, type TeamMemberId } from "@/lib/team";
 import { Box, Panel, project, shade, toPath } from "./iso";
-import { Robot } from "./robot";
+import { Robot, WalkingRobot } from "./robot";
+import { DESKS, type Spot, type WalkerPosition } from "./walking";
 
 const FLOOR = 13;
 const WALL = 3.3;
@@ -14,17 +17,6 @@ const WOOD = "#d79a5b";
 const DESK = "#e6b577";
 const NAVY = "#2c4268";
 const WHITE = "#fbfaf5";
-
-/** Desk centers. The middle of the room is the meeting table. */
-const DESKS: Record<TeamMemberId, { x: number; y: number; turned: boolean }> = {
-  systems: { x: 2.7, y: 2.7, turned: false },
-  markets: { x: 6.6, y: 2.3, turned: false },
-  research: { x: 10.6, y: 2.3, turned: false },
-  data: { x: 2.3, y: 6.6, turned: true },
-  finance: { x: 2.3, y: 10.6, turned: true },
-  trading: { x: 10.6, y: 6.6, turned: false },
-  risk: { x: 6.6, y: 10.6, turned: true },
-};
 
 const LAMPS: Record<Briefing["mood"], string> = {
   good: "#0aac23",
@@ -192,6 +184,7 @@ function Room() {
       <WallChart />
       <Whiteboard />
       <Shelves />
+      <CoffeeCorner />
       <ServerRack x={0.15} y={0.15} />
       <ServerRack x={1.15} y={0.15} />
       <ServerRack x={0.15} y={1.15} />
@@ -230,17 +223,14 @@ function Stool({ x, y }: { x: number; y: number }) {
   );
 }
 
-/** Coffee corner at the front of the room. */
-function Lounge() {
+/** Coffee counter between two desks, under the window. */
+function CoffeeCorner() {
   return (
     <g>
-      <Panel plane="floor" from={[9, 9.2]} to={[12.4, 12.2]} fill="#e9d9b8" opacity="0.75" />
-      <Box at={[9.6, 9.5, 0]} size={[2.2, 0.35, 1.05]} color="#4f83a8" />
-      <Box at={[9.6, 9.85, 0]} size={[2.2, 0.8, 0.5]} color="#5f96bd" />
-      <Box at={[10.1, 11.1, 0]} size={[1.3, 0.7, 0.4]} color={DESK} />
-      <Box at={[10.4, 11.35, 0.4]} size={[0.15, 0.15, 0.18]} color={WHITE} />
-      <Box at={[10.9, 11.3, 0.4]} size={[0.15, 0.15, 0.18]} color="#c2453f" />
-      <Plant x={12.3} y={9.8} />
+      <Box at={[0.05, 8.2, 0]} size={[0.75, 0.95, 0.85]} color="#b9854c" />
+      <Box at={[0.02, 8.16, 0.85]} size={[0.82, 1.03, 0.08]} color={WHITE} />
+      <Box at={[0.15, 8.3, 0.93]} size={[0.42, 0.4, 0.55]} color="#3c4a57" />
+      <Box at={[0.3, 8.85, 0.93]} size={[0.14, 0.14, 0.18]} color="#c2453f" />
     </g>
   );
 }
@@ -261,9 +251,25 @@ function Desk({ color }: { color: string }) {
   );
 }
 
-function Station({ member, briefing }: { member: TeamMember; briefing: Briefing }) {
+function moveTo([x, y]: Spot): string {
+  const [sx, sy] = project([x, y, 0]);
+  return `translate(${sx.toFixed(1)} ${sy.toFixed(1)})`;
+}
+
+/** Memoized, because a walking robot redraws the scene on every frame. */
+const Station = memo(function Station({
+  member,
+  briefing,
+  walker,
+  seated,
+}: {
+  member: TeamMember;
+  briefing: Briefing;
+  /** The employee, while they stand up from or return to this chair. */
+  walker?: WalkerPosition;
+  seated: boolean;
+}) {
   const desk = DESKS[member.id];
-  const [sx, sy] = project([desk.x, desk.y, 0]);
   const half = Math.max(86, briefing.headline.length * 7.1 + 32) / 2;
 
   return (
@@ -272,16 +278,23 @@ function Station({ member, briefing }: { member: TeamMember; briefing: Briefing 
       className="station"
       aria-label={`${member.name}, ${member.role}. ${briefing.detail}`}
     >
-      <g transform={`translate(${sx} ${sy})`}>
+      <g transform={moveTo([desk.x, desk.y])}>
         {/* Turned desks are mirrored, so half of the team faces each way. */}
         <g transform={desk.turned ? "scale(-1 1)" : undefined}>
           <Panel plane="floor" from={[-1.6, -1.25]} to={[1.6, 1.5]} fill={member.color} className="station-rug" />
           <Box at={[-0.42, -0.95, 0.62]} size={[0.84, 0.14, 0.95]} color={NAVY} />
           <Box at={[-0.42, -0.82, 0.42]} size={[0.84, 0.75, 0.18]} color={NAVY} />
         </g>
-        <g transform={`translate(${desk.turned ? -17 : 17} -24)`}>
-          <Robot id={member.id} color={member.color} mood={briefing.mood} />
-        </g>
+        {seated && (
+          <g transform={`translate(${desk.turned ? -17 : 17} -24)`}>
+            <Robot id={member.id} color={member.color} mood={briefing.mood} />
+          </g>
+        )}
+        {walker && (
+          <g transform={moveTo([walker.at[0] - desk.x, walker.at[1] - desk.y])}>
+            <WalkingRobot {...walker} color={member.color} mood={briefing.mood} />
+          </g>
+        )}
         <g transform={desk.turned ? "scale(-1 1)" : undefined}>
           <Desk color={member.color} />
         </g>
@@ -301,23 +314,63 @@ function Station({ member, briefing }: { member: TeamMember; briefing: Briefing 
       </g>
     </Link>
   );
-}
+});
 
-export function OfficeScene({ briefings }: { briefings: Record<TeamMemberId, Briefing> }) {
-  // Far to near, so closer desks cover the ones behind them.
-  const items = [
-    ...TEAM.map((member) => ({
-      depth: DESKS[member.id].x + DESKS[member.id].y,
-      node: <Station key={member.id} member={member} briefing={briefings[member.id]} />,
-    })),
-    { depth: 13.1, node: <MeetingTable key="table" /> },
-    { depth: 21, node: <Lounge key="lounge" /> },
-  ].sort((a, b) => a.depth - b.depth);
+const StaticRoom = memo(Room);
+const StaticTable = memo(MeetingTable);
+
+/** Far to near, so closer things cover the ones behind them. */
+const LAYERS: readonly { depth: number; member: TeamMember | null }[] = [
+  ...TEAM.map((member) => ({ depth: DESKS[member.id].x + DESKS[member.id].y, member })),
+  { depth: 13.1, member: null },
+].sort((a, b) => a.depth - b.depth);
+
+export function OfficeScene({
+  briefings,
+  walking,
+}: {
+  briefings: Record<TeamMemberId, Briefing>;
+  walking: boolean;
+}) {
+  // Whoever is asleep or needs the user stays at the desk.
+  const available = TEAM.filter(({ id }) => !["away", "alert"].includes(briefings[id].mood));
+  const walkers = useWalkers(walking, available.map(({ id }) => id).join(","));
+  const inAisle = walkers.filter(({ atDesk }) => !atDesk);
+
+  const drawWalkers = (from: number, to: number) =>
+    inAisle
+      .filter(({ at: [x, y] }) => x + y >= from && x + y < to)
+      .sort((a, b) => a.at[0] + a.at[1] - b.at[0] - b.at[1])
+      .map((walker) => (
+        <g key={walker.id} className="walker" transform={moveTo(walker.at)}>
+          <WalkingRobot
+            {...walker}
+            color={TEAM.find(({ id }) => id === walker.id)!.color}
+            mood={briefings[walker.id].mood}
+          />
+        </g>
+      ));
 
   return (
     <svg className="office-scene" viewBox="-520 -150 1040 690" role="group" aria-label="Trafind office">
-      <Room />
-      {items.map((item) => item.node)}
+      <StaticRoom />
+      {/* Walkers change layers; the links never move, so they keep the focus. */}
+      {LAYERS.map(({ depth, member }, index) => (
+        <Fragment key={member?.id ?? "table"}>
+          <g>{drawWalkers(index === 0 ? -Infinity : LAYERS[index - 1].depth, depth)}</g>
+          {member ? (
+            <Station
+              member={member}
+              briefing={briefings[member.id]}
+              walker={walkers.find(({ id, atDesk }) => atDesk && id === member.id)}
+              seated={!walkers.some(({ id }) => id === member.id)}
+            />
+          ) : (
+            <StaticTable />
+          )}
+        </Fragment>
+      ))}
+      <g>{drawWalkers(LAYERS[LAYERS.length - 1].depth, Infinity)}</g>
     </svg>
   );
 }

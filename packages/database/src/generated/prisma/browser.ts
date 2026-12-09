@@ -41,6 +41,11 @@ export type FuturesIndexCandle = Prisma.FuturesIndexCandleModel
  */
 export type OpenInterest = Prisma.OpenInterestModel
 /**
+ * Model NewsItem
+ * One headline and its link. Article text is never stored.
+ */
+export type NewsItem = Prisma.NewsItemModel
+/**
  * Model SymbolRules
  * Binance's current market-order rules. Refreshed daily; no history is kept.
  */

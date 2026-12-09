@@ -7,6 +7,8 @@ import type {
   CandleQuery,
   DataStatus,
   HealthResponse,
+  MarketReport,
+  News,
   NewPaperAccount,
   PaperAccount,
   PaperAccountDetail,
@@ -198,6 +200,16 @@ export async function getMarketCandles(
   );
 
   return response.data.candles;
+}
+
+export async function getMarketReport(): Promise<MarketReport> {
+  const response = await request<ApiResponse<MarketReport>>("/market/report");
+  return response.data;
+}
+
+export async function getNews(): Promise<News> {
+  const response = await request<ApiResponse<News>>("/news");
+  return response.data;
 }
 
 export async function getDataStatus(): Promise<DataStatus> {

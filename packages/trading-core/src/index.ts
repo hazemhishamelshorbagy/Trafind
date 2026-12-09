@@ -31,3 +31,4 @@ export * from "./paper/paper-trading.engine.js";
 
 export * from "./config/candle-intervals.js";
 export * from "./config/trading-symbols.js";
+export * from "./market/market-report.js";

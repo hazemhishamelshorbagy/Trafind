@@ -9,7 +9,7 @@ import { formatMoneyChange, formatPercent } from "../src/lib/format";
 import { handleDashboardBffRequest } from "../src/lib/server/dashboard-bff-core";
 import { briefTeam, EXPECTED_SERIES, type OfficeFacts } from "../src/lib/team";
 import { thinCurve } from "../src/lib/thin-curve";
-import type { DataStatus, PaperAccount } from "../src/lib/types";
+import type { CoinReport, DataStatus, MarketReport, News, PaperAccount } from "../src/lib/types";
 
 function dataStatus(change: Partial<DataStatus["series"][number]> = {}): DataStatus {
   const series = EXPECTED_SERIES.map((expected) => ({
@@ -43,12 +43,41 @@ function account(risk: Partial<PaperAccount["risk"]> = {}): PaperAccount {
   } as PaperAccount;
 }
 
+const NOW = Date.parse("2026-01-05T12:00:00.000Z");
+
+function market(change: Partial<CoinReport> = {}): MarketReport {
+  const report: CoinReport = {
+    asOf: "2026-01-05T11:59:59.999Z",
+    price: 100,
+    changePercent: -2,
+    direction: "falling",
+    movement: "normal",
+    openInterestChangePercent: 1,
+    fundingPercent: 0.01,
+    premiumPercent: 0,
+    events: [],
+    ...change,
+  };
+  return { checkedAt: "2026-01-05T12:00:00.000Z", coins: [{ symbol: "SOLUSDT", report }] };
+}
+
+const news: News = {
+  lastArrivedAt: "2026-01-05T11:50:00.000Z",
+  headlines: [
+    { title: "Solana news", source: "example.com", symbols: ["SOLUSDT"], publishedAt: "2026-01-05T10:00:00.000Z" },
+    { title: "Rates held", source: "Federal Reserve", symbols: [], publishedAt: "2026-01-05T09:00:00.000Z" },
+    { title: "Old", source: "example.com", symbols: ["SOLUSDT"], publishedAt: "2026-01-03T09:00:00.000Z" },
+  ].map((headline) => ({ ...headline, url: "https://example.com", copies: 1 })),
+};
+
 const facts: OfficeFacts = {
   apiOnline: true,
   data: dataStatus(),
   accounts: [account()],
   backtests: [],
-  market: { symbol: "SOLUSDT", changePercent: -2 },
+  market: market(),
+  news,
+  now: NOW,
 };
 
 describe("briefTeam", () => {
@@ -77,11 +106,38 @@ describe("briefTeam", () => {
       accounts: null,
       backtests: null,
       market: null,
+      news: null,
+      now: NOW,
     });
     expect(team.systems.mood).toBe("alert");
-    for (const id of ["data", "markets", "research", "trading", "risk", "finance"] as const) {
+    for (const id of ["data", "news", "markets", "research", "trading", "risk", "finance"] as const) {
       expect(team[id].mood).toBe("away");
     }
+  });
+
+  test("the news reader counts one day and notices silence", () => {
+    expect(briefTeam(facts).news).toMatchObject({ mood: "good", headline: "2 headlines" });
+    expect(briefTeam(facts).news.detail).toContain("Federal Reserve");
+    expect(briefTeam({ ...facts, now: NOW + 4 * 3_600_000 }).news.mood).toBe("warning");
+    expect(briefTeam({ ...facts, news: { lastArrivedAt: null, headlines: [] } }).news.mood).toBe("busy");
+  });
+
+  test("the analyst reports unusual events with the news reader's count", () => {
+    expect(briefTeam(facts).markets).toMatchObject({ mood: "good", headline: "0 rising, 1 falling" });
+    expect(briefTeam({ ...facts, market: market({ direction: "unclear" }) }).markets.headline).toBe("No clear direction");
+    const unusual = { ...facts, market: market({ events: ["big-fall"] }) };
+    expect(briefTeam(unusual).markets).toMatchObject({
+      mood: "warning",
+      detail: "SOL fell at least 8% in 24 hours. Nora has 1 headline about it.",
+    });
+    // Without news, the market report still works.
+    expect(briefTeam({ ...unusual, news: null }).markets.detail).toBe("SOL fell at least 8% in 24 hours.");
+  });
+
+  test("the analyst never presents old or missing prices as current", () => {
+    expect(briefTeam({ ...facts, now: NOW + 3 * 3_600_000 }).markets.headline).toBe("Prices are old");
+    const empty = { ...market(), coins: [{ symbol: "SOLUSDT", report: null }] };
+    expect(briefTeam({ ...facts, market: empty }).markets.headline).toBe("Waiting for data");
   });
 
   test("the risk officer warns near a limit and raises the alarm on a lock", () => {
@@ -163,12 +219,16 @@ describe("dashboard proxy", () => {
     const requests = [
       await send("paper-trading/accounts", "POST", { name: "A", symbol: "BTCUSDT", marketType: "spot" }),
       await send("market/data-status"),
+      await send("market/report"),
+      await send("news"),
       await send("backtests?limit=20"),
       await send("backtests/a3785a19-8efc-4c7f-99a6-6489a5c1a745"),
     ];
     expect(requests.map(({ calls }) => calls[0]?.url.replace("http://localhost:4000", ""))).toEqual([
       "/api/paper-trading/accounts",
       "/api/market/data-status",
+      "/api/market/report",
+      "/api/news",
       "/api/backtests?limit=20",
       "/api/backtests/a3785a19-8efc-4c7f-99a6-6489a5c1a745",
     ]);
@@ -182,6 +242,7 @@ describe("dashboard proxy", () => {
       await send("backtests?limit=1000"),
       await send("backtests/not-an-id"),
       await send("market/data-status?symbol=X"),
+      await send("news?limit=9"),
     ]) {
       expect(attempt).toEqual({ status: 400, calls: [] });
     }

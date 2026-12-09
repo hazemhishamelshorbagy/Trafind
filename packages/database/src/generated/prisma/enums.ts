@@ -67,3 +67,13 @@ export const FuturesIndexKind = {
 } as const
 
 export type FuturesIndexKind = (typeof FuturesIndexKind)[keyof typeof FuturesIndexKind]
+
+
+export const NewsProvider = {
+  FEDERAL_RESERVE: 'FEDERAL_RESERVE',
+  SEC: 'SEC',
+  CFTC: 'CFTC',
+  GDELT: 'GDELT'
+} as const
+
+export type NewsProvider = (typeof NewsProvider)[keyof typeof NewsProvider]

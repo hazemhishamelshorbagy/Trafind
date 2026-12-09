@@ -85,6 +85,8 @@ research outputs, not evidence that the strategy is ready for live trading.
   backtests do not use them yet.
 - Simulated entries follow Binance's current quantity steps and minimum order
   sizes, which the worker refreshes daily. Entries that are too small are skipped.
+- The worker collects crypto headlines from the Federal Reserve, SEC, CFTC, and the
+  [GDELT Project](https://www.gdeltproject.org/). They are shown, never traded on.
 - Live trading is not implemented.
 - Rate limits in the API and dashboard are in-memory, so they hold only for a
   single-instance deployment.

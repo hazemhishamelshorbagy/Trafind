@@ -8,6 +8,7 @@ import { toStoredInterval } from "@trafind/trading-core";
 import { candlesQuerySchema } from "../schemas/validation-schema.js";
 import { env } from "../config/env.js";
 import { cacheFor, describeCandleSeries, describeFuturesSeries } from "../services/data-status.js";
+import { loadMarketReport } from "../services/market-report.js";
 
 /** Counting every stored candle is slow, so callers share a one-minute result. */
 const loadDataStatus = cacheFor(60_000, async () => {
@@ -24,6 +25,22 @@ const loadDataStatus = cacheFor(60_000, async () => {
     futuresSeries: futures.map((summary) => describeFuturesSeries(summary, now))
   };
 });
+
+const loadMarketReports = cacheFor(60_000, async () => {
+  const now = new Date();
+  return {
+    checkedAt: now.toISOString(),
+    coins: await Promise.all(env.tradingSymbols.map((symbol) => loadMarketReport(symbol, now)))
+  };
+});
+
+export const getMarketReport: RequestHandler = async (_req, res, next) => {
+  try {
+    res.status(200).json({ success: true, data: await loadMarketReports() });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const getDataStatus: RequestHandler = async (_req, res, next) => {
   try {

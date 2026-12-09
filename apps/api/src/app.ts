@@ -6,6 +6,7 @@ import express from "express";
 
 import healthRouter from "./routes/health.routes.js";
 import marketRouter from "./routes/market.routes.js";
+import newsRouter from "./routes/news.routes.js";
 import backtestRouter from "./routes/backtest.routes.js";
 import paperTradingRouter from "./routes/paper-trading.routes.js";
 
@@ -30,6 +31,7 @@ app.use(express.json());
 
 app.use("/api", healthRouter);
 app.use("/api/market", marketRouter);
+app.use("/api/news", newsRouter);
 app.use("/api/backtests", backtestRouter);
 app.use("/api/paper-trading", paperTradingRouter);
 

@@ -7,7 +7,8 @@ export {
   findLatest,
   findCandleOpenTimes,
   findLatestCandles,
-  findCandlesByTimeRange
+  findCandlesByTimeRange,
+  summarizeCandleSeries
 } from "./repositories/candle.repository.js";
 export {
   saveFundingRates,

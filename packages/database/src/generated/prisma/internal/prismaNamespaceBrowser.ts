@@ -53,6 +53,7 @@ export const AnyNull = runtime.AnyNull
 export const ModelName = {
   Candle: 'Candle',
   FundingRate: 'FundingRate',
+  SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
   PaperTrade: 'PaperTrade',
@@ -107,6 +108,23 @@ export const FundingRateScalarFieldEnum = {
 } as const
 
 export type FundingRateScalarFieldEnum = (typeof FundingRateScalarFieldEnum)[keyof typeof FundingRateScalarFieldEnum]
+
+
+export const SymbolRulesScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  marketType: 'marketType',
+  status: 'status',
+  tickSize: 'tickSize',
+  stepSize: 'stepSize',
+  minQuantity: 'minQuantity',
+  maxQuantity: 'maxQuantity',
+  minNotional: 'minNotional',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SymbolRulesScalarFieldEnum = (typeof SymbolRulesScalarFieldEnum)[keyof typeof SymbolRulesScalarFieldEnum]
 
 
 export const BacktestRunScalarFieldEnum = {

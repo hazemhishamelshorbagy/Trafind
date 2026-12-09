@@ -13,6 +13,13 @@ import {
   MAX_DRAWDOWN,
   MAX_DRAWDOWN_LIMIT_REASON,
 } from "./risk-metrics.js";
+import {
+  fitEntryQuantity,
+  floorToStep,
+  validateSymbolRules,
+  type EntryRejection,
+  type SymbolRules,
+} from "./symbol-rules.js";
 
 const MINIMUM_MAINTENANCE_MARGIN_RATE = 0.005;
 export const LIQUIDATION_REASON = "Estimated 0.5% maintenance-margin liquidation";
@@ -102,7 +109,8 @@ export interface PaperCandleResult {
   account: Omit<PaperAccountState, "id">;
   trades: PaperTradeDraft[];
   decision: PaperStrategyDecision;
-
+  /** Set when an entry was due but the exchange's order rules would refuse it. */
+  rejectedEntry: EntryRejection | null;
 }
 
 
@@ -317,6 +325,8 @@ export function processPaperCandle(
   fundingRate?: number,
   allowStrategyActions = true,
   risk: PaperRiskConfig = DEFAULT_PAPER_RISK_CONFIG,
+  /** Exchange order rules for entries; null sizes entries without rounding. */
+  rules: SymbolRules | null = null,
 ): PaperCandleResult {
   if (
     account.marketType === "USD_M_FUTURES" &&
@@ -327,8 +337,17 @@ export function processPaperCandle(
 
   validateCandle(candle);
   validatePaperRiskConfig(risk);
+  if (rules) {
+    validateSymbolRules(rules);
+  }
 
   const next = { ...account };
+  let rejectedEntry: EntryRejection | null = null;
+  // Round the stop first, so the position is sized for the stop really used.
+  const entryStopLoss =
+    next.pendingStopLoss !== null && rules
+      ? floorToStep(next.pendingStopLoss, rules.tickSize)
+      : next.pendingStopLoss;
   const trades: PaperTradeDraft[] = [];
   const day = candle.openTime.toISOString().slice(0, 10);
 
@@ -383,13 +402,13 @@ export function processPaperCandle(
     allowStrategyActions &&
     next.assetQuantity === 0 &&
     !next.maxDrawdownLocked &&
-    next.pendingStopLoss !== null &&
-    next.pendingStopLoss > 0 &&
-    next.pendingStopLoss < candle.open
+    entryStopLoss !== null &&
+    entryStopLoss > 0 &&
+    entryStopLoss < candle.open
   ) {
     const executionPrice = candle.open * (1 + next.slippageRate);
     const stopExecutionPrice =
-      next.pendingStopLoss * (1 - next.slippageRate);
+      entryStopLoss * (1 - next.slippageRate);
     const riskPerUnit =
       executionPrice * (1 + next.feeRate) -
       stopExecutionPrice * (1 - next.feeRate);
@@ -411,7 +430,14 @@ export function processPaperCandle(
       const capitalPerUnit = executionPrice *
         (next.marketType === "SPOT" ? 1 + next.feeRate : 1 / next.leverage + next.feeRate);
       const capitalQuantity = next.cash / capitalPerUnit;
-      const quantity = Math.min(riskQuantity, capitalQuantity);
+      let quantity = Math.min(riskQuantity, capitalQuantity);
+
+      if (rules && quantity > 0 && Number.isFinite(quantity)) {
+        // Spot exits must meet the minimum value too, so check it at the stop.
+        // Futures exits are reduce-only, which Binance exempts.
+        const lowestPrice = next.marketType === "SPOT" ? entryStopLoss : candle.open;
+        ({ quantity, rejection: rejectedEntry } = fitEntryQuantity(quantity, lowestPrice, rules));
+      }
 
       if (quantity > 0 && Number.isFinite(quantity)) {
         const notional = executionPrice * quantity;
@@ -427,7 +453,7 @@ export function processPaperCandle(
 
         next.assetQuantity = quantity;
         next.averageEntryPrice = executionPrice;
-        next.stopLossPrice = next.pendingStopLoss;
+        next.stopLossPrice = entryStopLoss;
         next.realizedPnl -= fee;
         recordTrade(
           trades,
@@ -546,7 +572,7 @@ export function processPaperCandle(
     reason: signal.reason,
     stopLoss: signal.stopLoss ?? null
   },
- 
+  rejectedEntry,
 };
 }
 
@@ -629,5 +655,6 @@ export function closePaperPosition(
     account: accountSnapshot,
     trades,
     decision: { action: "HOLD", reason, stopLoss: null },
+    rejectedEntry: null,
   };
 }

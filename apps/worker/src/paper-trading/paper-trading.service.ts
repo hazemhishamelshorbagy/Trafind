@@ -3,6 +3,7 @@ import {
   findPaperAccountsToProcess,
   findCandlesByTimeRange,
   findLatestCandles,
+  findSymbolRules,
 } from "@trafind/database";
 import { calculatePaperUnrealizedPnl } from "@trafind/trading-core";
 import { alerter, log } from "../observability/index.js";
@@ -21,6 +22,7 @@ import {
 import type { CandleReadiness } from "../services/data-readiness.service.js";
 
 import {
+  DEFAULT_PAPER_RISK_CONFIG,
   isFundingTime,
   type PaperAccountState,
   processPaperCandle,
@@ -342,6 +344,14 @@ async function processAccount(
   );
   const firstUnprocessedIndex = candles.length - unprocessedCandles.length;
 
+  const symbolRules = await findSymbolRules(account.symbol, account.marketType);
+  if (!symbolRules) {
+    log.warn("No order rules stored; paper entries are not rounded", {
+      symbol: account.symbol,
+      marketType: account.marketType,
+    });
+  }
+
   // 7. Process all pending candles in chronological order.
   for (
     let candleIndex = firstUnprocessedIndex;
@@ -373,7 +383,9 @@ async function processAccount(
       candle,
       strategy,
       fundingRate,
-      allowStrategyActions
+      allowStrategyActions,
+      DEFAULT_PAPER_RISK_CONFIG,
+      symbolRules,
     );
 
     // 10. Save account state and trades atomically.
@@ -431,6 +443,17 @@ const committed = await commitPaperCandle({
       trades: result.trades,
     })) {
       await alerter.send(riskAlert);
+    }
+
+    if (result.rejectedEntry) {
+      log.warn("Paper entry skipped: order too small for Binance", {
+        accountId: account.id,
+        symbol: account.symbol,
+        marketType: account.marketType,
+        candleOpenTime: candle.openTime.toISOString(),
+        rejection: result.rejectedEntry,
+        rules: symbolRules,
+      });
     }
 
     log.info("Paper strategy decision", {

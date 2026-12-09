@@ -2,6 +2,8 @@
   "name": "@trafind/worker",
   "version": "1.0.0",
   "private": true,
+  "author": "Hazem Hisham",
+  "license": "UNLICENSED",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/index.ts",

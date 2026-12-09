@@ -66,7 +66,8 @@ export async function getKlines({
     endTime
   });
 
-  const response = await retry(
+  // Read the body inside the retry: it can time out after the headers arrive.
+  const data: unknown = await retry(
     async () => {
       const result = await fetch(url, {
         signal: AbortSignal.timeout(REQUEST_TIMEOUT)
@@ -79,7 +80,7 @@ export async function getKlines({
         );
       }
 
-      return result;
+      return result.json();
     },
     {
       retries: 2,
@@ -93,8 +94,6 @@ export async function getKlines({
       }
     }
   );
-
-  const data: unknown = await response.json();
 
   if (!Array.isArray(data)) {
     throw new Error("Invalid Binance response");

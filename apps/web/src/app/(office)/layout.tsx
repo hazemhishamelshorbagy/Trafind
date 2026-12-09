@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import LogoutButton from "@/components/auth/logout-button";
+import { Logo } from "@/components/brand/logo";
 import { hasDashboardSession } from "@/lib/server/dashboard-session";
 
 export const instant = false;
@@ -15,8 +16,8 @@ export default async function OfficeLayout({
   return (
     <div className="office">
       <header className="office-bar">
-        <Link href="/" className="office-brand">
-          Trafind
+        <Link href="/">
+          <Logo height={34} />
         </Link>
         <span className="office-mode">Practice money only</span>
         <LogoutButton />

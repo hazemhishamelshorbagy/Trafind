@@ -194,6 +194,12 @@ test("every candle length offers periods inside the API limits", () => {
   }
   expect(availablePeriods("15m").map(({ days }) => days)).toEqual([30, 90, 180]);
   expect(availablePeriods("1d").map(({ days }) => days)).toEqual([365, 730, 1095]);
+  // Futures are replayed hour by hour, and that history is shorter.
+  for (const interval of BACKTEST_INTERVALS) {
+    expect(availablePeriods(interval, "usdm").length).toBeGreaterThan(0);
+  }
+  expect(availablePeriods("1d", "usdm").map(({ days }) => days)).toEqual([365, 730]);
+  expect(availablePeriods("4h", "usdm").map(({ days }) => days)).toEqual([90, 180, 365, 730]);
   expect(backtestRange(30, Date.parse("2026-03-31T15:20:00Z"))).toEqual({
     startTime: "2026-03-01T00:00:00.000Z",
     endTimeExclusive: "2026-03-31T00:00:00.000Z",
@@ -243,7 +249,13 @@ describe("dashboard proxy", () => {
   }
 
   test("forwards the office's new requests", async () => {
-    const backtest = { symbol: "BTCUSDT", interval: "1h", initialCapital: 1000 };
+    const backtest = {
+      symbol: "BTCUSDT",
+      marketType: "usdm",
+      strategyName: "EMA Trend Pullback Long/Short",
+      interval: "1h",
+      initialCapital: 1000,
+    };
     expect((await send("backtests", "POST", backtest)).calls).toEqual([
       { url: "http://localhost:4000/api/backtests", body: JSON.stringify(backtest) },
     ]);

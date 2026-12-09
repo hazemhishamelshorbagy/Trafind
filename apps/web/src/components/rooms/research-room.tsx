@@ -18,19 +18,30 @@ import { Choice, Figures, Loaded, Panel, Table } from "./parts";
 
 const SHOWN_TRADES = 50;
 
+type Market = BacktestRun["marketType"];
+
+const MARKET_NAMES: Record<Market, string> = { spot: "Spot", usdm: "Futures" };
+const LONG_ONLY = "EMA Trend Pullback";
+const LONG_AND_SHORT = "EMA Trend Pullback Long/Short";
+
 function explain(error: Error): string {
   return error instanceof DashboardApiError && error.status === 422
-    ? "Some candles are missing in that period. Try a shorter one, or ask Dex what is missing."
+    ? "Some candles or funding payments are missing in that period. Try a shorter one, or ask Dex what is missing."
     : error.message;
 }
 
 function TestForm({ symbols, onFinished }: { symbols: string[]; onFinished: (id: string) => void }) {
   const queryClient = useQueryClient();
   const [symbol, setSymbol] = useState(symbols[0]);
+  const [marketType, setMarketType] = useState<Market>("spot");
+  const [futuresStrategy, setFuturesStrategy] = useState(LONG_AND_SHORT);
   const [interval, setCandleLength] = useState<BacktestInterval>("1h");
   const [wantedDays, setWantedDays] = useState("365");
   const [capital, setCapital] = useState("1000");
-  const periods = availablePeriods(interval).map(({ days, label }) => ({ value: String(days), label }));
+  const periods = availablePeriods(interval, marketType).map(({ days, label }) => ({
+    value: String(days),
+    label,
+  }));
   const days = periods.some(({ value }) => value === wantedDays)
     ? wantedDays
     : periods[periods.length - 1].value;
@@ -38,6 +49,8 @@ function TestForm({ symbols, onFinished }: { symbols: string[]; onFinished: (id:
     mutationFn: () =>
       runBacktest({
         symbol,
+        marketType,
+        strategyName: marketType === "usdm" ? futuresStrategy : LONG_ONLY,
         interval,
         initialCapital: Number(capital),
         ...backtestRange(Number(days), Date.now()),
@@ -63,6 +76,26 @@ function TestForm({ symbols, onFinished }: { symbols: string[]; onFinished: (id:
         onChange={setSymbol}
         options={symbols.map((value) => ({ value, label: coinName(value) }))}
       />
+      <Choice
+        label="Market"
+        value={marketType}
+        onChange={setMarketType}
+        options={[
+          { value: "spot", label: "Spot" },
+          { value: "usdm", label: "Futures, no leverage" },
+        ]}
+      />
+      {marketType === "usdm" && (
+        <Choice
+          label="Trade on"
+          value={futuresStrategy}
+          onChange={setFuturesStrategy}
+          options={[
+            { value: LONG_AND_SHORT, label: "Rises and falls" },
+            { value: LONG_ONLY, label: "Rises only" },
+          ]}
+        />
+      )}
       <Choice
         label="Candle length"
         value={interval}
@@ -90,8 +123,28 @@ function TestForm({ symbols, onFinished }: { symbols: string[]; onFinished: (id:
   );
 }
 
+function Directions({ sides }: { sides: NonNullable<BacktestRun["result"]["sides"]> }) {
+  return (
+    <Table columns={["Direction", "Trades", "Made money", "Profit", "Funding in that profit"]}>
+      {(["long", "short"] as const).map((side) => {
+        const { trades, winningTrades, pnl, funding } = sides[side];
+        return (
+          <tr key={side}>
+            <th scope="row">{side === "long" ? "Rises (long)" : "Falls (short)"}</th>
+            <td>{trades}</td>
+            <td>{trades > 0 ? `${((winningTrades / trades) * 100).toFixed(0)}%` : "None"}</td>
+            <td>{formatMoneyChange(pnl)}</td>
+            <td>{formatMoneyChange(funding)}</td>
+          </tr>
+        );
+      })}
+    </Table>
+  );
+}
+
 function TestResult({ run }: { run: BacktestRun }) {
   const { performance, result } = run;
+  const isFutures = run.marketType === "usdm";
   const lead = performance.totalReturn - result.buyAndHold.totalReturn;
   // From here the risk lock stays on, so the rest of the test is cash.
   const lockedAt =
@@ -100,8 +153,8 @@ function TestResult({ run }: { run: BacktestRun }) {
 
   return (
     <Panel
-      title={`${coinName(run.symbol)} on ${run.interval} candles`}
-      note={`${run.strategyName}, Spot, ${formatDate(run.startTime)} to ${formatDate(run.endTimeExclusive)}. Fees and slippage are included.`}
+      title={`${coinName(run.symbol)} ${MARKET_NAMES[run.marketType]} on ${run.interval} candles`}
+      note={`${run.strategyName}, ${formatDate(run.startTime)} to ${formatDate(run.endTimeExclusive)}. ${isFutures ? "Fees, slippage and funding" : "Fees and slippage"} are included.`}
     >
       <Figures
         items={[
@@ -126,6 +179,7 @@ function TestResult({ run }: { run: BacktestRun }) {
           whole period, so don&apos;t read it as the strategy winning.
         </p>
       )}
+      {isFutures && result.sides && <Directions sides={result.sides} />}
       <EquityChart curve={result.equityCurve} initialCapital={run.initialCapital} />
       {result.trades.length > 0 && (
         <details>
@@ -134,7 +188,7 @@ function TestResult({ run }: { run: BacktestRun }) {
               ? `Show the last ${SHOWN_TRADES} of ${result.trades.length} trades`
               : "Show every trade"}
           </summary>
-          <Table columns={["Bought", "Sold", "Buy price", "Sell price", "Profit", "Why it sold"]}>
+          <Table columns={["Opened", "Closed", "Direction", "Open price", "Close price", "Profit", "Why it closed"]}>
             {result.trades
               .slice(-SHOWN_TRADES)
               .reverse()
@@ -142,6 +196,7 @@ function TestResult({ run }: { run: BacktestRun }) {
                 <tr key={trade.entryTime}>
                   <th scope="row">{formatDateTime(trade.entryTime)}</th>
                   <td>{formatDateTime(trade.exitTime)}</td>
+                  <td>{trade.side === "SHORT" ? "Short" : "Long"}</td>
                   <td>{formatPrice(trade.entryPrice)}</td>
                   <td>{formatPrice(trade.exitPrice)}</td>
                   <td>{formatMoneyChange(trade.pnl)}</td>
@@ -185,7 +240,7 @@ export function ResearchRoom() {
                   <tr key={run.id} aria-current={run.id === shown ? "true" : undefined}>
                     <th scope="row">
                       <button type="button" className="link-button" onClick={() => setChosen(run.id)}>
-                        {coinName(run.symbol)} {run.interval}
+                        {coinName(run.symbol)} {MARKET_NAMES[run.marketType]} {run.interval}
                       </button>
                     </th>
                     <td>

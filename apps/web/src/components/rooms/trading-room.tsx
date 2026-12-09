@@ -109,10 +109,10 @@ function Account({ account }: { account: PaperAccount }) {
           },
           position.hasOpenPosition
             ? {
-                label: "Holding",
+                label: position.direction === "short" ? "Betting on a fall" : "Holding",
                 value: `${formatQuantity(position.quantity)} ${coin}`,
                 note: [
-                  position.entryPrice !== null && `Bought at ${formatPrice(position.entryPrice)}`,
+                  position.entryPrice !== null && `${position.direction === "short" ? "Sold" : "Bought"} at ${formatPrice(position.entryPrice)}`,
                   position.unrealizedPnl !== null && `${formatMoneyChange(position.unrealizedPnl)} so far`,
                 ]
                   .filter(Boolean)
@@ -121,7 +121,12 @@ function Account({ account }: { account: PaperAccount }) {
             : { label: "Holding", value: "Nothing" },
           ...(account.stopLossPrice === null
             ? []
-            : [{ label: "Sells if the price falls to", value: formatPrice(account.stopLossPrice) }]),
+            : [
+                {
+                  label: position.direction === "short" ? "Closes if the price rises to" : "Sells if the price falls to",
+                  value: formatPrice(account.stopLossPrice),
+                },
+              ]),
         ]}
       />
       <p className="panel-actions">

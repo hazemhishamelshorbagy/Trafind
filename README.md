@@ -1,3 +1,8 @@
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="apps/web/public/brand/trafind-logo-dark.svg">
+  <img src="apps/web/public/brand/trafind-logo.svg" alt="" width="243">
+</picture>
+
 # Trafind
 
 Trafind is a TypeScript trading research platform. It collects and repairs

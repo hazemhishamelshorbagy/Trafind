@@ -2,20 +2,23 @@
 
 import { useState } from "react";
 import { useNews } from "@/hooks/use-office";
-import { coinName, OFFICIAL_SOURCES } from "@/lib/team";
-import type { News } from "@/lib/types";
+import { coinName, OFFICIAL_SOURCES, TRUST_TEXT } from "@/lib/team";
+import type { News, TrustLevel } from "@/lib/types";
 import { HeadlineList } from "./headline-list";
 import { Choice, Loaded, Panel } from "./parts";
 
 const PAGE = 30;
+const LEVELS = Object.keys(TRUST_TEXT) as TrustLevel[];
 
 function NewsDesk({ headlines }: News) {
   const [topic, setTopic] = useState("all");
+  const [level, setLevel] = useState<TrustLevel | "all">("all");
   const [shown, setShown] = useState(PAGE);
   const coins = [...new Set(headlines.flatMap(({ symbols }) => symbols))].sort();
   // The chosen coin may leave the list when its last headline gets old.
   const current = ["all", "market", "official", ...coins].includes(topic) ? topic : "all";
-  const matching = headlines.filter(({ symbols, source }) => {
+  const matching = headlines.filter(({ symbols, source, trust }) => {
+    if (level !== "all" && trust.level !== level) return false;
     if (current === "all") return true;
     if (current === "market") return symbols.length === 0;
     return current === "official" ? OFFICIAL_SOURCES.includes(source) : symbols.includes(current);
@@ -38,10 +41,22 @@ function NewsDesk({ headlines }: News) {
             ...coins.map((symbol) => ({ value: symbol, label: coinName(symbol) })),
           ]}
         />
+        <Choice
+          label="Evidence"
+          value={level}
+          onChange={(value) => {
+            setLevel(value);
+            setShown(PAGE);
+          }}
+          options={[
+            { value: "all", label: "Any" },
+            ...LEVELS.map((value) => ({ value, label: TRUST_TEXT[value].label })),
+          ]}
+        />
       </div>
       <Panel
         title="Headlines of the last three days"
-        note="I sort them by the words in the title. I don't judge whether news is good, bad or true."
+        note="I read titles, not articles. The label shows how much evidence I found, not whether a story is true."
       >
         {matching.length === 0 ? (
           <p className="muted">No headlines here yet.</p>
@@ -53,6 +68,16 @@ function NewsDesk({ headlines }: News) {
             Show more
           </button>
         )}
+      </Panel>
+      <Panel title="What the labels mean">
+        <dl className="terms">
+          {LEVELS.map((value) => (
+            <div key={value}>
+              <dt>{TRUST_TEXT[value].label}</dt>
+              <dd>{TRUST_TEXT[value].meaning}</dd>
+            </div>
+          ))}
+        </dl>
       </Panel>
       <Panel title="Where I read">
         <p>

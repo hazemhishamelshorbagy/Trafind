@@ -2,10 +2,13 @@
  * What: Turns stored headlines into the list the office shows.
  * Why: Many sites republish one article, and readers need it once.
  */
+import { createTrustCheck } from "./news-trust.js";
+
 export interface StoredHeadline {
   title: string;
   url: string;
   source: string;
+  provider: string;
   publishedAt: Date;
   symbols: string[];
 }
@@ -27,6 +30,10 @@ export function toNewsFeed(headlines: readonly StoredHeadline[], limit: number) 
     const copies = (unique.get(key)?.copies ?? 0) + 1;
     unique.set(key, { ...headline, copies });
   }
+  // Headlines that are not shown still count as evidence.
+  const checkTrust = createTrustCheck(
+    headlines.map((headline) => ({ ...headline, official: headline.provider !== "GDELT" }))
+  );
   return [...unique.values()]
     .sort((a, b) => b.publishedAt.getTime() - a.publishedAt.getTime())
     .slice(0, limit)
@@ -36,6 +43,7 @@ export function toNewsFeed(headlines: readonly StoredHeadline[], limit: number) 
       source,
       publishedAt: publishedAt.toISOString(),
       symbols,
-      copies
+      copies,
+      trust: checkTrust(url)
     }));
 }

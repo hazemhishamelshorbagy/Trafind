@@ -288,9 +288,48 @@ select {
   overflow-wrap: anywhere;
 }
 
-.headlines p {
+.headlines p,
+.supporters {
   margin: 2px 0 0;
   font-size: 14px;
+}
+
+.trust-label {
+  display: inline-block;
+  margin-right: 4px;
+  padding: 0 8px;
+  border: 1px solid var(--ink-soft);
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+.trust-official {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.trust-several {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.trust-unconfirmed {
+  border-style: dashed;
+}
+
+.trust-careful {
+  border: 2px solid var(--down);
+}
+
+.supporters ul {
+  margin: 4px 0 0;
+  padding-left: 20px;
+  list-style: disc;
+}
+
+.supporters a {
+  font-weight: 400;
 }
 
 .terms dt {

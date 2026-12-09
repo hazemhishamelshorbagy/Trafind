@@ -332,6 +332,8 @@ test("paper-trading catch-up across accounts and markets", async () => {
     const originalCandleFindMany = candleDelegate.findMany;
     const originalTradeCreateMany = paperTradeDelegate.createMany;
     const originalSnapshotCreate = paperEquitySnapshotDelegate.create;
+    const symbolRulesDelegate = prisma.symbolRules;
+    const originalRulesFindUnique = symbolRulesDelegate.findUnique;
     const previousInitialHistoryComplete = isInitialHistoryComplete();
   
     Object.defineProperty(prisma, "$transaction", {
@@ -406,6 +408,17 @@ test("paper-trading catch-up across accounts and markets", async () => {
       value: async () => ({})
     });
   
+    Object.defineProperty(symbolRulesDelegate, "findUnique", {
+      configurable: true,
+      value: async () => ({
+        tickSize: "0.01",
+        stepSize: "0.1",
+        minQuantity: "0.1",
+        maxQuantity: "90000",
+        minNotional: "5"
+      })
+    });
+
     setInitialHistoryComplete(true);
     try {
       const serviceOverrides = {
@@ -465,6 +478,11 @@ test("paper-trading catch-up across accounts and markets", async () => {
       ]);
       assert.equal(strategyAnalysisCount, 1);
       assert.equal(accounts[1].assetQuantity > 0, true);
+      // The service must pass the stored rules to the engine: one decimal only.
+      assert.equal(
+        accounts[1].assetQuantity,
+        Number(accounts[1].assetQuantity.toFixed(1))
+      );
       assert.equal(
         getLastProcessedOpenTime("strategy-account")?.getTime(),
         latestClosedOpenTime.getTime()
@@ -499,6 +517,10 @@ test("paper-trading catch-up across accounts and markets", async () => {
       Object.defineProperty(paperEquitySnapshotDelegate, "create", {
         configurable: true,
         value: originalSnapshotCreate
+      });
+      Object.defineProperty(symbolRulesDelegate, "findUnique", {
+        configurable: true,
+        value: originalRulesFindUnique
       });
       setInitialHistoryComplete(previousInitialHistoryComplete);
     }

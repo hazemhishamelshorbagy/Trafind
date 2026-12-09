@@ -399,6 +399,7 @@ type FieldRefInputType<Model, FieldType> = Model extends never ? never : FieldRe
 export const ModelName = {
   Candle: 'Candle',
   FundingRate: 'FundingRate',
+  SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
   PaperTrade: 'PaperTrade',
@@ -418,7 +419,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
+    modelProps: "candle" | "fundingRate" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -567,6 +568,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.FundingRateCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.FundingRateCountAggregateOutputType> | number
+        }
+      }
+    }
+    SymbolRules: {
+      payload: Prisma.$SymbolRulesPayload<ExtArgs>
+      fields: Prisma.SymbolRulesFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SymbolRulesFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SymbolRulesFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>
+        }
+        findFirst: {
+          args: Prisma.SymbolRulesFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SymbolRulesFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>
+        }
+        findMany: {
+          args: Prisma.SymbolRulesFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>[]
+        }
+        create: {
+          args: Prisma.SymbolRulesCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>
+        }
+        createMany: {
+          args: Prisma.SymbolRulesCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SymbolRulesCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>[]
+        }
+        delete: {
+          args: Prisma.SymbolRulesDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>
+        }
+        update: {
+          args: Prisma.SymbolRulesUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>
+        }
+        deleteMany: {
+          args: Prisma.SymbolRulesDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SymbolRulesUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SymbolRulesUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>[]
+        }
+        upsert: {
+          args: Prisma.SymbolRulesUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SymbolRulesPayload>
+        }
+        aggregate: {
+          args: Prisma.SymbolRulesAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSymbolRules>
+        }
+        groupBy: {
+          args: Prisma.SymbolRulesGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SymbolRulesGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SymbolRulesCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SymbolRulesCountAggregateOutputType> | number
         }
       }
     }
@@ -937,6 +1012,23 @@ export const FundingRateScalarFieldEnum = {
 } as const
 
 export type FundingRateScalarFieldEnum = (typeof FundingRateScalarFieldEnum)[keyof typeof FundingRateScalarFieldEnum]
+
+
+export const SymbolRulesScalarFieldEnum = {
+  id: 'id',
+  symbol: 'symbol',
+  marketType: 'marketType',
+  status: 'status',
+  tickSize: 'tickSize',
+  stepSize: 'stepSize',
+  minQuantity: 'minQuantity',
+  maxQuantity: 'maxQuantity',
+  minNotional: 'minNotional',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type SymbolRulesScalarFieldEnum = (typeof SymbolRulesScalarFieldEnum)[keyof typeof SymbolRulesScalarFieldEnum]
 
 
 export const BacktestRunScalarFieldEnum = {
@@ -1417,6 +1509,7 @@ export type PrismaClientOptions = PrismaClientOptionsWithAccelerateUrl | PrismaC
 export type GlobalOmitConfig = {
   candle?: Prisma.CandleOmit
   fundingRate?: Prisma.FundingRateOmit
+  symbolRules?: Prisma.SymbolRulesOmit
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit
   paperTrade?: Prisma.PaperTradeOmit

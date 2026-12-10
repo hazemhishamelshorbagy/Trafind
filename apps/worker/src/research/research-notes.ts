@@ -68,6 +68,21 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     basedOn: ["costs-decide"],
   },
   {
+    slug: "weekly-momentum-result-2026",
+    kind: "LESSON",
+    title: "Study 7: weekly strongest coins rose with the market and fell with it",
+    titleAr: "الدراسة السابعة: أقوى العملات كل أسبوع طلعت مع السوق ونزلت معاه",
+    summary:
+      "Holding the 4 strongest of 20 coins each week made 318% from 2021 to 2024, less than holding all 20 (376%), with a worse drawdown. From December 2024 to December 2026 it lost 52% at double costs. Costs were small; the signal itself lost in the recent years.",
+    summaryAr:
+      "مسك أقوى 4 من 20 عملة كل أسبوع كسب 318% من 2021 لـ 2024، أقل من الاحتفاظ بالـ 20 كلهم (376%) وبهبوط أسوأ. ومن ديسمبر 2024 لديسمبر 2026 خسر 52% بضعف التكلفة. التكلفة كانت صغيرة؛ الإشارة نفسها هي اللي خسرت في السنين الأخيرة.",
+    limits: "20 coins chosen by volume before each block; one engine account per coin, which a shared-portfolio check confirmed in direction but not in size.",
+    limitsAr: "20 عملة متختارة بحجم التداول قبل كل فترة؛ وحساب منفصل لكل عملة، والمراجعة بمحفظة واحدة أكدت الاتجاه بس مش الحجم.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["common-risk-factors-2019", "five-strategies-result-2026"],
+  },
+  {
     slug: "own-trend-beats-ranking",
     kind: "LESSON",
     title: "A coin's own trend is better supported than ranking coins",
@@ -231,22 +246,23 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
   {
     slug: "idea-strongest-coins",
     kind: "IDEA",
-    ideaStatus: "POSTPONED",
+    ideaStatus: "FAILED",
     title: "3. Hold the strongest coins of the last three weeks",
     titleAr: "3. الاحتفاظ بأقوى العملات في آخر 3 أسابيع",
     summary:
-      "Every week hold the few coins that rose most, only while they are rising themselves. Why it may earn: attention may move slowly from coin to coin.",
+      "Failed study 7: every Sunday, hold the 4 strongest of 20 Spot coins while they rise. It made 318% from 2021 to 2024 but lost 52% from December 2024 to December 2026 at double costs, and 30% even without costs. A calmer version lost 24%. Why it might have earned: attention may move slowly from coin to coin.",
     summaryAr:
-      "كل أسبوع نمسك كام عملة طلعت أكتر، وبس وهي نفسها طالعة. ليه ممكن تكسب: اهتمام الناس ممكن يتنقل ببطء من عملة للتانية.",
-    limits: "Evidence is contested, crashes are severe, and five coins are far too few. Wait for the data of idea 1.",
-    limitsAr: "الدليل عليه خلاف، والانهيارات عنيفة، و5 عملات قليل جدًا. نستنى بيانات الفكرة الأولى.",
-    evidence: "WEAK",
-    reading: "MAIN_PARTS",
+      "فشلت في الدراسة السابعة: كل يوم حد نمسك أقوى 4 من 20 عملة Spot طول ما هي طالعة. كسبت 318% من 2021 لـ 2024، لكن خسرت 52% من ديسمبر 2024 لديسمبر 2026 بضعف التكلفة، و30% حتى من غير تكلفة. والنسخة الأهدى خسرت 24%. ليه كان ممكن تكسب: اهتمام الناس ممكن يتنقل ببطء من عملة للتانية.",
+    limits: "Long only, so it mostly follows the market. A version that also sells the weakest coins was not tested.",
+    limitsAr: "شراء بس، فهي ماشية مع السوق في الأغلب. نسخة بتبيع الأضعف كمان ما اتختبرتش.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
     basedOn: [
       "common-risk-factors-2019",
       "realistic-momentum-han",
       "momentum-crashes-2025",
       "trend-factor-revisited-2026",
+      "weekly-momentum-result-2026",
     ],
   },
   {

@@ -59,3 +59,27 @@ coins do. A pass leads to 2 to 3 months of paper trading, not to real money.
 
 Normal-cost results, long and short separately, and runs without the drawdown lock
 (they show whether the lock or the signal decided the result).
+
+### Development results (2026-12-10)
+
+Double costs, five accounts together. Failed rules are numbered as above.
+
+| Strategy | Return | Largest drawdown | Trades | Coins with profit | Locked | Verdict |
+| --- | --- | --- | --- | --- | --- | --- |
+| Breakout 20/10, 4h | −2.1% | 7.0% | 161 | 1 of 5 | 5 | Fails 1, 3, 4, 5, 6 |
+| Breakout 55/20, 4h | +0.8% | 5.5% | 108 | 2 of 5 | 5 | Fails 3, 4, 5 |
+| **EMA cross 20/100, 4h** | **+11.2%** | **4.2%** | **177** | **5 of 5** | **1** | **Passes** |
+| Breakout 20/10, 1d | +4.0% | 4.6% | 88 | 3 of 5 | 0 | Fails 2, 3, 4 |
+| Breakout 55/20, 1d | +7.1% | 3.0% | 43 | 4 of 5 | 1 | Fails 2 |
+| EMA cross 20/100, 1d | +5.8% | 2.6% | 21 | 5 of 5 | 0 | Fails 2 |
+
+Notes on EMA cross 20/100, 4h, written before the hidden run:
+
+- It made 9.1% at normal costs, less than at double costs. The daily loss limit closed
+  two large winners (BNB in September 2025, XRP in November 2024) on different days in
+  the two runs. That luck is worth about 3.5 points of the 11.2%.
+- 56 of 177 trades made money. Without the best five trades the profit is about zero,
+  which is typical of trend following and makes short periods unreliable.
+- Its neighbours made 7.8% (15/75) and 8.6% (25/125).
+- Entry side, entry price, fees, and funding of every trade were recomputed separately
+  and matched.

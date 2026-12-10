@@ -38,6 +38,21 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     basedOn: ["catching-crypto-trends-2025"],
   },
   {
+    slug: "funding-carry-result-2026",
+    kind: "LESSON",
+    title: "Study 5: funding no longer pays for a two-sided position",
+    titleAr: "الدراسة الخامسة: الـ funding ما بقاش يغطي مركز بجهتين",
+    summary:
+      "From December 2024 to December 2026, buying our five coins on Spot and selling them on Futures would have earned 1.0% a year on the capital, against 4% assumed for cash. Opening only when funding was high gave 3.9%, almost all of it interest. Even with perfect hindsight, staying in cash was better. In 2021 it earned 16.4%.",
+    summaryAr:
+      "من ديسمبر 2024 لديسمبر 2026، شراء عملاتنا الخمسة في Spot وبيعها في Futures كان هيكسب 1.0% في السنة على رأس المال، مقابل 4% افترضناها للكاش. والفتح وقت الـ funding العالي بس جاب 3.9%، تقريبًا كلها فايدة الكاش. وحتى لو عارفين المستقبل، الكاش كان أحسن. في 2021 كانت الفكرة بتكسب 16.4%.",
+    limits: "Only five large coins. Price gaps, liquidation, and rebalancing were left out.",
+    limitsAr: "5 عملات كبيرة بس. ومن غير حساب فرق السعر بين الجهتين والتصفية وإعادة الموازنة.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["crypto-carry-bis-2023", "perpetual-futures-2024"],
+  },
+  {
     slug: "own-trend-beats-ranking",
     kind: "LESSON",
     title: "A coin's own trend is better supported than ranking coins",
@@ -151,20 +166,18 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
   {
     slug: "idea-funding-carry",
     kind: "IDEA",
-    ideaStatus: "PROPOSED",
+    ideaStatus: "FAILED",
     title: "2. Buy spot, sell futures, and collect funding",
     titleAr: "2. شراء Spot وبيع Futures وتحصيل الـ funding",
     summary:
-      "Hold equal amounts on both sides, so the price direction hardly matters, and only while funding is high enough to pay the costs. Why it may earn: traders who want leverage pay for it. It would be a different source of profit from trends.",
+      "Closed by study 5: funding from December 2024 to December 2026 did not beat cash. The idea was to hold equal amounts on both sides, so the price direction hardly matters, and only while funding is high enough to pay the costs. Why it might have earned: traders who want leverage pay for it. It would have been a different source of profit from trends.",
     summaryAr:
-      "نمسك نفس الكمية في الجهتين، فاتجاه السعر تقريبًا ما يفرقش، وبس لما الـ funding يكفي التكلفة. ليه ممكن تكسب: اللي عايز رافعة مالية بيدفع تمنها. وده مصدر ربح مختلف عن الاتجاه.",
-    limits:
-      "The reward shrank after 2021, and our fees are higher than in the papers. A sharp rise can liquidate the futures side. The engine handles one side only today.",
-    limitsAr:
-      "العائد قل بعد 2021، ورسومنا أعلى من الأبحاث. وطلوع حاد ممكن يصفّي جهة Futures. والمحرك النهارده بيتعامل مع جهة واحدة بس.",
-    evidence: "MIXED",
-    reading: "MAIN_PARTS",
-    basedOn: ["crypto-carry-bis-2023", "perpetual-futures-2024", "basis-compression-2025", "carry-shrank"],
+      "اتقفلت في الدراسة الخامسة: الـ funding من ديسمبر 2024 لديسمبر 2026 ما كانش أحسن من الكاش. الفكرة كانت نمسك نفس الكمية في الجهتين، فاتجاه السعر تقريبًا ما يفرقش، وبس لما الـ funding يكفي التكلفة. ليه كان ممكن تكسب: اللي عايز رافعة مالية بيدفع تمنها. وده مصدر ربح مختلف عن الاتجاه.",
+    limits: "Only our five coins were checked. It could be looked at again if funding returns to levels like 2021.",
+    limitsAr: "راجعنا عملاتنا الخمسة بس. وممكن نبص عليها تاني لو الـ funding رجع لمستويات زي 2021.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["crypto-carry-bis-2023", "perpetual-futures-2024", "carry-shrank", "funding-carry-result-2026"],
   },
   {
     slug: "idea-strongest-coins",

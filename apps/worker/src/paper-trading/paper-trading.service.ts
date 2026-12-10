@@ -5,7 +5,14 @@ import {
   findLatestCandles,
   findSymbolRules,
 } from "@trafind/database";
-import { calculatePaperUnrealizedPnl } from "@trafind/trading-core";
+import {
+  aggregateCandles,
+  calculatePaperUnrealizedPnl,
+  fromStoredInterval,
+  getRequiredHourlyCandles,
+  selectStrategyStep,
+  type CandleIntervalName,
+} from "@trafind/trading-core";
 import { alerter, log } from "../observability/index.js";
 import { buildPaperRiskAlerts } from "./paper-trading-alerts.js";
 import { getStrategy } from "@trafind/trading-core";
@@ -23,10 +30,8 @@ import type { CandleReadiness } from "../services/data-readiness.service.js";
 
 import {
   DEFAULT_PAPER_RISK_CONFIG,
-  getStrategyHistoryLength,
   type PaperAccountState,
   processPaperCandle,
-  selectStrategyHistory,
 } from "@trafind/trading-core";
 
 const ONE_HOUR_MS = 60 * 60 * 1000;
@@ -229,15 +234,19 @@ export async function processAccountsWithReadiness<
   T extends {
     account: { id: string };
     strategy: Pick<Strategy, "minimumCandles" | "lookbackCandles">;
+    /** Candles the strategy decides on; hourly when omitted. */
+    interval?: CandleIntervalName;
   },
 >(
   accounts: readonly T[],
   checkReadiness: (requiredCandles: number) => Promise<CandleReadiness>,
   processAccountTask: (entry: T) => Promise<void>,
 ): Promise<void> {
+  const requirement = ({ strategy, interval = "1h" }: T) =>
+    getRequiredHourlyCandles(strategy, interval);
   const accountsByRequirement = new Map<number, T[]>();
   for (const entry of accounts) {
-    const requiredCandles = getStrategyHistoryLength(entry.strategy);
+    const requiredCandles = requirement(entry);
     const group = accountsByRequirement.get(requiredCandles) ?? [];
     group.push(entry);
     accountsByRequirement.set(requiredCandles, group);
@@ -265,8 +274,8 @@ export async function processAccountsWithReadiness<
     }
   }
 
-  const readyAccounts = accounts.filter(
-    ({ strategy }) => readinessByRequirement.get(getStrategyHistoryLength(strategy)),
+  const readyAccounts = accounts.filter((entry) =>
+    readinessByRequirement.get(requirement(entry)),
   );
   try {
     await processAccountsIndependently(readyAccounts, processAccountTask);
@@ -289,12 +298,16 @@ export async function processAccountsWithReadiness<
 async function processAccount(
   account: PaperAccountRecord,
   strategy: Strategy,
+  interval: CandleIntervalName,
   allowStrategyActions: boolean,
 ): Promise<void> {
-  // 1. Get the latest available H1 candle.
+  const requiredCandles = getRequiredHourlyCandles(strategy, interval);
+
+  // 1. Get the latest H1 candle. Every account trades on these, whatever its
+  // strategy decides on, so stops and funding are checked each hour.
   const latestRows = await findLatestCandles(
     account.symbol,
-    account.interval,
+    "H1",
     1,
     account.marketType,
   );
@@ -312,7 +325,7 @@ async function processAccount(
 
   // 3. Load enough historical candles before that point for indicators.
   const warmupStartTime =
-    processingStartTime - getStrategyHistoryLength(strategy) * ONE_HOUR_MS;
+    processingStartTime - requiredCandles * ONE_HOUR_MS;
 
   const rangeStartTime = new Date(warmupStartTime);
 
@@ -321,15 +334,16 @@ async function processAccount(
   // 4. Load the complete historical range.
   const rows = await findCandlesByTimeRange(
     account.symbol,
-    account.interval,
+    "H1",
     rangeStartTime,
     rangeEndTime,
     account.marketType,
   );
 
   const candles = rows.map(toCandle);
+  const signalCandles = interval === "1h" ? candles : aggregateCandles(candles, interval);
 
-  if (candles.length < strategy.minimumCandles) {
+  if (signalCandles.length < strategy.minimumCandles) {
     return;
   }
 
@@ -353,14 +367,17 @@ async function processAccount(
     });
   }
 
-  if (firstUnprocessedIndex + 1 < getStrategyHistoryLength(strategy)) {
+  if (firstUnprocessedIndex + 1 < requiredCandles) {
     log.warn("Paper strategy has less history than its backtest would use", {
       accountId: account.id,
       available: firstUnprocessedIndex + 1,
-      expected: getStrategyHistoryLength(strategy),
+      expected: requiredCandles,
     });
   }
 
+  const signalIndexByCloseTime = new Map(
+    signalCandles.map(({ closeTime }, index) => [closeTime.getTime(), index]),
+  );
   let fundingRates: Map<number, number> | undefined;
 
   // 7. Process all pending candles in chronological order.
@@ -388,13 +405,17 @@ async function processAccount(
     }
 
     // 9. Process the candle with the same history window a backtest uses.
-    const history = selectStrategyHistory(strategy, candles, candleIndex);
+    const step = selectStrategyStep(
+      strategy,
+      signalCandles,
+      signalIndexByCloseTime.get(candle.closeTime.getTime()),
+    );
 
     const result = processPaperCandle(
       state,
-      history,
+      step.history,
       candle,
-      strategy,
+      step.strategy,
       fundingRate,
       allowStrategyActions,
       DEFAULT_PAPER_RISK_CONFIG,
@@ -500,6 +521,7 @@ async function processActivePaperAccountsUnlocked(
   const accountsToProcess: Array<{
     account: PaperAccountRecord;
     strategy: Strategy;
+    interval: CandleIntervalName;
     allowStrategyActions: boolean;
   }> = [];
   for (const account of accounts) {
@@ -516,6 +538,11 @@ async function processActivePaperAccountsUnlocked(
       accountsToProcess.push({
         account,
         ...strategyResolution,
+        // Risk checks alone need no longer candles.
+        interval:
+          strategyResolution.strategy === riskOnlyStrategy
+            ? "1h"
+            : fromStoredInterval(account.interval),
       });
     }
   }
@@ -554,8 +581,8 @@ async function processActivePaperAccountsUnlocked(
           ),
       );
     },
-    ({ account, strategy, allowStrategyActions }) =>
-      processAccount(account, strategy, allowStrategyActions),
+    ({ account, strategy, interval, allowStrategyActions }) =>
+      processAccount(account, strategy, interval, allowStrategyActions),
   );
 }
 

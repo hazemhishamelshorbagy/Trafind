@@ -264,5 +264,7 @@ export interface NewPaperAccount {
   name: string;
   symbol: string;
   marketType: "spot" | "usdm";
+  strategyName: string;
+  interval: "1h" | "4h";
   initialCapital: number;
 }

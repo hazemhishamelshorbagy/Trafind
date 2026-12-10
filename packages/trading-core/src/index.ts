@@ -27,6 +27,7 @@ export * from "./strategies/strategy-registry.js";
 export * from "./strategies/trend-following.strategy.js";
 
 export * from "./paper/risk-metrics.js";
+export * from "./paper/signal-candles.js";
 export * from "./paper/symbol-rules.js";
 export * from "./paper/paper-trading.engine.js";
 

@@ -23,6 +23,7 @@ import {
   DOUBLE,
   DOUBLE_WITHOUT_LOCK,
   gains,
+  getLosingShare,
   HIDDEN,
   loadMarket,
   money,
@@ -30,6 +31,7 @@ import {
   percent,
   runAll,
   SYMBOLS,
+  toWeeklyProfits,
   type Market,
 } from "./study-tools.js";
 
@@ -38,8 +40,6 @@ const DEVELOPMENT = { start: new Date("2024-12-21T00:00:00Z"), end: HIDDEN.start
 const HOUR_MS = 3_600_000;
 /** The longest neighbour ranks 75 days of values that each look back 90 hours. */
 const HISTORY_MS = 79 * 24 * HOUR_MS;
-const WEEK_HOURS = 7 * 24;
-const RESAMPLES = 10_000;
 
 interface PositioningMarket extends Market {
   getPositioning(settings: PositioningSettings): PositioningByTime;
@@ -115,35 +115,6 @@ async function loadMarkets(interval: CandleIntervalName, period: { start: Date; 
   return markets;
 }
 
-/** Profit of each week; the last one may be shorter. */
-function toWeeklyProfits(equity: number[]): number[] {
-  const weeks: number[] = [];
-  for (let hour = 0; hour < equity.length - 1; hour += WEEK_HOURS) {
-    weeks.push(equity[Math.min(hour + WEEK_HOURS, equity.length - 1)] - equity[hour]);
-  }
-  return weeks;
-}
-
-/** Share of resampled histories without a profit. The seed is fixed, so it is repeatable. */
-function getLosingShare(weeks: number[]): number {
-  let seed = 20261210;
-  const random = () => {
-    seed = (seed + 0x6d2b79f5) | 0;
-    let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
-    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
-    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
-  };
-  let losing = 0;
-  for (let sample = 0; sample < RESAMPLES; sample++) {
-    let total = 0;
-    for (let week = 0; week < weeks.length; week++) {
-      total += weeks[Math.floor(random() * weeks.length)];
-    }
-    losing += total <= 0 ? 1 : 0;
-  }
-  return losing / RESAMPLES;
-}
-
 function getCorrelation(left: number[], right: number[]): number {
   const center = (values: number[]) => {
     const mean = values.reduce((sum, value) => sum + value, 0) / values.length;
@@ -204,7 +175,7 @@ async function runHidden(name: string, interval: string) {
   if (!idea || !timeframe) {
     throw new Error('Use --hidden "<strategy name>" <1h|4h>');
   }
-  const { equity, ...double } = runAll(await loadMarkets(timeframe, HIDDEN), idea.main.build, DOUBLE);
+  const { equity, results: _results, ...double } = runAll(await loadMarkets(timeframe, HIDDEN), idea.main.build, DOUBLE);
   console.log(`${name} ${interval}: ${double.profit > 0 && gains(double.coins) >= 3 ? "PASS" : "FAIL"}`);
   console.log({ ...double, losingShare: getLosingShare(toWeeklyProfits(equity)) });
 }

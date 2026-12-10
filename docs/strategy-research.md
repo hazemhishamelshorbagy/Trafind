@@ -103,3 +103,83 @@ How far to trust it:
   it, again.
 
 **Next gate:** 2 to 3 months of paper trading on 4h candles with unchanged settings.
+
+## Study 2: funding and open interest on Futures (rules fixed 2026-12-10)
+
+Study 1 used prices only. This one asks whether two other facts add something: what
+traders pay to hold a side (funding), and how many contracts are open (open interest).
+
+### Data
+
+- The same five Futures markets, plus stored funding rates and hourly open interest.
+- **Development period:** 2024-12-21 to 2026-06-10 (536 days, four blocks of 134). It
+  starts later than in study 1 because the rankings below need up to 79 days of history.
+- **Hidden period:** 2026-06-10 to 2026-12-10, run once, for at most one strategy that
+  passed every development rule.
+- Known leaks:
+  - Study 1 showed how its strategies did in both periods, and that all five coins fell
+    in the hidden one. So a hidden pass here is weaker evidence than it was in study 1.
+  - Breakout 55/20 on 4h, without the open interest filter, already failed on most of this
+    development period. Idea 2 is a second try of it.
+  - The spread of funding rates before 2026-06-10 was looked at while writing these
+    rules. No strategy below has been run on any of this data.
+
+### What a decision may use
+
+A decision is made at time T, when its candle closes.
+
+- **Funding:** the sum of all rates of the 72 hours before T, without an event at T
+  itself. A sum over hours doesn't depend on how often a coin pays.
+- **Open interest change:** the change in contracts (not in their dollar value) over 24
+  hours, up to the value measured one hour before T, because Binance publishes it with a
+  delay.
+- **Rank:** the share of the hourly values of the previous 60 days that are below the
+  current one; equal values count half. 0.9 means higher than 90% of them.
+- If a value is missing, the rank is unknown: no entry, and no exit that needs it. A rank
+  needs at least 90% of its 60 days.
+
+### Strategies
+
+Round numbers, not searched for. Each trades both directions on 1h and on 4h candles,
+which makes six candidates. The long side is described; the short side mirrors it.
+
+| Name | Long entry | Exit | Stop |
+| --- | --- | --- | --- |
+| Funding fade | Funding rank at most 0.1 (the crowd is short), and the close crosses above EMA 20 | Funding rank back to 0.5 or more | 3 ATR(20) |
+| Open interest breakout | Close above the high of the previous 55 candles, and open interest change rank at least 0.7, for both directions (new money) | Close below the low of the previous 20 | 2 ATR(20) |
+| Flush reversal | Open interest change rank at most 0.1, for both directions (positions were closed), price lower than 24 hours ago, close below EMA 50 but above the previous candle's high | Close above EMA 50 | 3 ATR(20) |
+
+### Account and costs
+
+The same as in study 1: one 1,000 USDT account per coin, and every pass rule at double
+costs (0.10% fee and 0.10% slippage per fill, plus real funding).
+
+### Pass rules for the development period
+
+Rules 1 to 5 of study 1 stay the same. Rule 6 covers more neighbours, and rule 7 is new,
+because twelve candidates have now been tried on nearly the same data.
+
+1. The five accounts together make a profit.
+2. At least 100 closed trades in total.
+3. At least 4 of 5 coins make a profit.
+4. At least 3 of the 4 blocks make a profit (five accounts together).
+5. At most one coin hits the 10% drawdown lock.
+6. All four neighbours also make a profit: every period 25% shorter, every period 25%
+   longer, and the extreme share (0.1, or 0.3 for the breakout) 25% smaller and 25%
+   larger. Periods are the EMA, breakout, funding, change, and ranking lengths, rounded;
+   ATR stays at 20.
+7. At most 10% of 10,000 resamples of the combined weekly results lose money.
+
+If several pass, the one with the highest profit divided by its largest combined drawdown
+goes on.
+
+### Pass rules for the hidden period
+
+At double costs: the five accounts together make a profit, and at least 3 of 5 coins do.
+A pass leads to separate paper accounts for 2 to 3 months, not to real money. The
+accounts of study 1 are not changed either way.
+
+### Reported, but not used to pass
+
+Normal-cost results, long and short separately, runs without the drawdown lock, and how
+closely the weekly results follow those of EMA cross 20/100 on 4h.

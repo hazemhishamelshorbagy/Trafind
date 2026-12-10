@@ -952,7 +952,7 @@ block, each coin's profit, holding the 20 coins and Bitcoin alone, and the worst
 
 **Both candidates are unclear.** They made a profit over the long and the short term at double costs, the
 first in these studies to do so, and moved little with Bitcoin. But each failed five or six rules: the
-profit was too uneven to count on. Profit is the sum of the blocks' results on 8,000 USDT.
+profit was too uneven to count on. Profit is the sum of the blocks' results on 8,000 USDT. Each side's profit includes its funding.
 
 | At double costs | A, both sides | B, with the trend | Holding the 20 |
 | --- | --- | --- | --- |
@@ -962,13 +962,13 @@ profit was too uneven to count on. Profit is the sum of the blocks' results on 8
 | Correlation with Bitcoin | 0.10 | 0.05 | |
 | Worst drawdown in a block (rule: below 40%) | 41.1% | 53.4% | 79.5% |
 | Worst week | −16.4% | −29.5% | |
-| Long side / short side / funding | +92.1% / −36.0% / −10.5% | +107.3% / −61.1% / −21.7% | |
+| Long side / short side (funding included) / funding | +92.1% / −36.0% / −10.5% | +107.3% / −61.1% / −21.7% | |
 | Neighbours: 14 and 28 days, 3 and 5 coins | −5.0, −16.3, +91.9, +4.9 | +14.4, +29.1, +88.0, −10.6 | |
 | Resamples with no profit (rule: at most 5%) | 25.5% | 33.2% | |
 | Short term profit | **+11.7%** | +15.3% | −118.9% |
 | Half-years from December 2024 | +2.6, +23.5, −2.1, −12.3 | −6.5, +19.7, +0.9, +1.1 | −35.4, −31.8, −41.1, −10.6 |
 | Short term Sharpe | 0.33 | 0.40 | −0.65 |
-| Long side / short side / funding | −30.6% / +42.3% / +28.6% | −23.5% / +38.7% / +29.9% | |
+| Long side / short side (funding included) / funding | −30.6% / +42.3% / +28.6% | −23.5% / +38.7% / +29.9% | |
 | Resamples with no profit (rule: at most 20%) | 31.6% | 39.2% | |
 
 - **A fails rules 2, 5, 8, 9 and 13; B fails 2, 5, 6, 8, 9 and 13.** Sharpe 0.49 and a 41.1% drawdown

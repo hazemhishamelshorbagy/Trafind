@@ -123,6 +123,29 @@ export async function downloadCandles(
       rows.push([time, +values[1], +values[2], +values[3], +values[4], +values[5]]);
     }
   }
+  // Some monthly files miss whole days that the daily files have.
+  const perDay = new Map<number, number>();
+  for (const [time] of rows) {
+    perDay.set(time - (time % 86_400_000), (perDay.get(time - (time % 86_400_000)) ?? 0) + 1);
+  }
+  const first = rows.reduce((least, [time]) => Math.min(least, time), Infinity);
+  const expected = 86_400_000 / intervalDurationMs(interval);
+  const incomplete: string[] = [];
+  for (let day = first - (first % 86_400_000); day < range.end; day += 86_400_000) {
+    if ((perDay.get(day) ?? 0) < expected) {
+      incomplete.push(new Date(day).toISOString().slice(0, 10));
+    }
+  }
+  const days = await inParallel(incomplete, (day) =>
+    fetchArchive(`${folder}/daily/klines/${symbol}/${interval}/${symbol}-${interval}-${day}.zip`),
+  );
+  for (const line of days.flatMap((text) => text?.split("\n") ?? [])) {
+    const values = line.split(",");
+    const time = toMs(Number(values[0]));
+    if (values.length > 5 && Number.isFinite(time) && time >= range.start && time < range.end) {
+      rows.push([time, +values[1], +values[2], +values[3], +values[4], +values[5]]);
+    }
+  }
   rows.sort((left, right) => left[0] - right[0]);
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(file, JSON.stringify(rows.filter((row, index) => index === 0 || row[0] !== rows[index - 1][0])));

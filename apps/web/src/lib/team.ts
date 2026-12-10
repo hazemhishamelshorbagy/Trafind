@@ -22,6 +22,7 @@ export type TeamMemberId =
   | "markets"
   | "research"
   | "trading"
+  | "futures"
   | "risk"
   | "finance"
   | "systems";
@@ -66,9 +67,16 @@ export const TEAM: readonly TeamMember[] = [
   {
     id: "trading",
     name: "Theo",
-    role: "Paper trader",
-    duty: "Trades simulated accounts. No real money is used.",
+    role: "Spot trader",
+    duty: "Trades simulated Spot accounts: he buys, then sells. No real money is used.",
     color: "#1f8f74",
+  },
+  {
+    id: "futures",
+    name: "Felix",
+    role: "Futures trader",
+    duty: "Trades simulated Futures accounts, betting on rises and falls, without leverage. No real money is used.",
+    color: "#6a8e23",
   },
   {
     id: "risk",
@@ -361,12 +369,13 @@ function briefResearch(backtests: BacktestSummary[]): Briefing {
   };
 }
 
-function briefTrading(accounts: PaperAccount[]): Briefing {
+function briefTrading(accounts: PaperAccount[], market: PaperAccount["marketType"]): Briefing {
+  accounts = accounts.filter((account) => account.marketType === market);
   if (accounts.length === 0) {
     return {
       mood: "good",
       headline: "No accounts",
-      detail: "Open a practice account and I'll start trading it.",
+      detail: `Open a ${market === "spot" ? "Spot" : "Futures"} practice account and I'll start trading it.`,
     };
   }
   const open = accounts.filter((account) => account.position.hasOpenPosition).length;
@@ -503,7 +512,8 @@ export function briefTeam(facts: OfficeFacts): Record<TeamMemberId, Briefing> {
     news: when(facts.news, (news) => briefNews(news, facts.now)),
     markets: when(facts.market, (market) => briefMarket(market, facts.news, facts.now)),
     research: when(facts.backtests, briefResearch),
-    trading: when(facts.accounts, briefTrading),
+    trading: when(facts.accounts, (accounts) => briefTrading(accounts, "spot")),
+    futures: when(facts.accounts, (accounts) => briefTrading(accounts, "usdm")),
     risk: when(facts.accounts, briefRisk),
     finance: when(facts.accounts, briefFinance),
     systems: briefSystems(facts),

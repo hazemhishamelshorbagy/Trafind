@@ -28,6 +28,7 @@ function dataStatus(change: Partial<DataStatus["series"][number]> = {}): DataSta
 function account(risk: Partial<PaperAccount["risk"]> = {}): PaperAccount {
   return {
     name: "Test",
+    marketType: "spot",
     status: "active",
     initialCapital: 1000,
     equity: 950,
@@ -99,6 +100,17 @@ describe("briefTeam", () => {
     expect(briefTeam({ ...facts, data: catchingUp }).data.headline).toBe("Catching up");
   });
 
+  test("Theo reports Spot accounts and Felix reports Futures accounts", () => {
+    const futures = { ...account(), name: "F", marketType: "usdm", position: { hasOpenPosition: true, direction: "short" } } as PaperAccount;
+    const team = briefTeam({ ...facts, accounts: [account(), futures] });
+    expect(team.trading).toMatchObject({ mood: "good", headline: "Waiting for a signal" });
+    expect(team.trading.detail).toContain("1 account active");
+    expect(team.futures).toMatchObject({ mood: "busy", headline: "1 open trade" });
+    expect(briefTeam({ ...facts, accounts: [account()] }).futures.detail).toBe(
+      "Open a Futures practice account and I'll start trading it.",
+    );
+  });
+
   test("a failed request is never shown as an empty or healthy answer", () => {
     const team = briefTeam({
       apiOnline: false,
@@ -110,7 +122,7 @@ describe("briefTeam", () => {
       now: NOW,
     });
     expect(team.systems.mood).toBe("alert");
-    for (const id of ["data", "news", "markets", "research", "trading", "risk", "finance"] as const) {
+    for (const id of ["data", "news", "markets", "research", "trading", "futures", "risk", "finance"] as const) {
       expect(team[id].mood).toBe("away");
     }
   });

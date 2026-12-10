@@ -90,7 +90,7 @@ async function runHidden(name: string, interval: string) {
   for (const symbol of SYMBOLS) {
     markets.push(await loadMarket(symbol, timeframe, HIDDEN));
   }
-  const { equity: _equity, ...double } = runAll(markets, idea.main, DOUBLE);
+  const { equity: _equity, results: _results, ...double } = runAll(markets, idea.main, DOUBLE);
   console.log(`${name} ${interval}: ${double.profit > 0 && gains(double.coins) >= 3 ? "PASS" : "FAIL"}`);
   console.log(double);
 }

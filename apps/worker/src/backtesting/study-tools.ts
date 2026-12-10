@@ -21,6 +21,8 @@ import {
 export const SYMBOLS = ["SOLUSDT", "BTCUSDT", "ETHUSDT", "BNBUSDT", "XRPUSDT"];
 export const HIDDEN = { start: new Date("2026-06-10T00:00:00Z"), end: new Date("2026-12-10T00:00:00Z") };
 const BLOCKS = 4;
+const WEEK_HOURS = 7 * 24;
+const RESAMPLES = 10_000;
 const HOUR_MS = intervalDurationMs("1h");
 
 export const NORMAL: BacktestConfig = {
@@ -141,6 +143,7 @@ function summarize(results: BacktestResult[], initialCapital: number) {
   return {
     /** All accounts together, at the start and after every hour. */
     equity: combined,
+    results,
     profit: combined[combined.length - 1] - combined[0],
     returnPercent: (combined[combined.length - 1] / combined[0] - 1) * 100,
     drawdownPercent: drawdown * 100,
@@ -152,6 +155,35 @@ function summarize(results: BacktestResult[], initialCapital: number) {
     shortProfit: sum(({ sides }) => sides.short.pnl),
     funding: sum(({ sides }) => sides.long.funding + sides.short.funding),
   };
+}
+
+/** Profit of each week; the last one may be shorter. */
+export function toWeeklyProfits(equity: number[]): number[] {
+  const weeks: number[] = [];
+  for (let hour = 0; hour < equity.length - 1; hour += WEEK_HOURS) {
+    weeks.push(equity[Math.min(hour + WEEK_HOURS, equity.length - 1)] - equity[hour]);
+  }
+  return weeks;
+}
+
+/** Share of resampled histories without a profit. The seed is fixed, so it is repeatable. */
+export function getLosingShare(weeks: number[]): number {
+  let seed = 20261210;
+  const random = () => {
+    seed = (seed + 0x6d2b79f5) | 0;
+    let value = Math.imul(seed ^ (seed >>> 15), 1 | seed);
+    value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value;
+    return ((value ^ (value >>> 14)) >>> 0) / 4294967296;
+  };
+  let losing = 0;
+  for (let sample = 0; sample < RESAMPLES; sample++) {
+    let total = 0;
+    for (let week = 0; week < weeks.length; week++) {
+      total += weeks[Math.floor(random() * weeks.length)];
+    }
+    losing += total <= 0 ? 1 : 0;
+  }
+  return losing / RESAMPLES;
 }
 
 export const gains = (values: number[]) => values.filter((value) => value > 0).length;

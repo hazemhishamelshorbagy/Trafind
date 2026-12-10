@@ -29,6 +29,7 @@ export * from "./strategies/positioning.strategy.js";
 export * from "./strategies/regime.strategy.js";
 export * from "./strategies/relative-momentum.strategy.js";
 export * from "./strategies/strategy-registry.js";
+export * from "./strategies/weekly-momentum.strategy.js";
 export * from "./strategies/trend-ensemble.strategy.js";
 export * from "./strategies/trend-following.strategy.js";
 

@@ -4,7 +4,7 @@
  * stops, risk-limit exits, funding, and liquidation. Paper trading calls it
  * per candle and the backtest replays it over history, so both always agree.
  */
-import type { Candle, PositionSide, Strategy } from "../backtesting/backtest.types.js";
+import type { Candle, PositionSide, PositionTarget, Strategy } from "../backtesting/backtest.types.js";
 import {
   calculatePaperRiskMetrics,
   calculatePaperUnrealizedPnl,
@@ -87,6 +87,8 @@ export interface PaperAccountState {
   pendingReason: string | null;
   pendingStopLoss: number | null;
   pendingSignalOpenTime: Date | null;
+  /** Share of equity to hold from the next open. Not stored, so only backtests use it. */
+  pendingExposure?: number;
   lastProcessedOpenTime: Date | null;
   leverage: number;
   feeRate: number;
@@ -290,7 +292,7 @@ function recordTrade(
   });
 }
 
-/** Closes the whole position at expectedPrice, made worse by slippage and the fee. */
+/** Closes the position, or part of it, at expectedPrice, made worse by slippage and the fee. */
 function closePosition(
   next: PaperAccountState,
   trades: PaperTradeDraft[],
@@ -298,6 +300,7 @@ function closePosition(
   expectedPrice: number,
   reason: string,
   risk: PaperRiskConfig,
+  quantity = Math.abs(next.assetQuantity),
 ) {
   if (next.assetQuantity === 0 || next.averageEntryPrice === null) {
     return;
@@ -306,9 +309,9 @@ function closePosition(
   const isLong = next.assetQuantity > 0;
   const executionPrice =
     expectedPrice * (isLong ? 1 - next.slippageRate : 1 + next.slippageRate);
-  const quantity = Math.abs(next.assetQuantity);
+  const closedQuantity = isLong ? quantity : -quantity;
   const fee = executionPrice * quantity * next.feeRate;
-  const grossPnl = (executionPrice - next.averageEntryPrice) * next.assetQuantity;
+  const grossPnl = (executionPrice - next.averageEntryPrice) * closedQuantity;
 
   if (next.marketType === "SPOT") {
     next.cash += executionPrice * quantity - fee;
@@ -320,9 +323,11 @@ function closePosition(
   const realizedPnl = grossPnl - fee;
   next.realizedPnl += realizedPnl;
   recordTrade(trades, next.id, candle, isLong ? "SELL" : "BUY", executionPrice, quantity, fee, 0, realizedPnl, reason);
-  next.assetQuantity = 0;
-  next.averageEntryPrice = null;
-  next.stopLossPrice = null;
+  next.assetQuantity -= closedQuantity;
+  if (next.assetQuantity === 0) {
+    next.averageEntryPrice = null;
+    next.stopLossPrice = null;
+  }
 
   const closeRiskMetrics = calculatePaperRiskMetrics({
     equity: markEquity(next, executionPrice),
@@ -333,6 +338,89 @@ function closePosition(
   if (closeRiskMetrics.currentDrawdownRatio >= risk.maxDrawdown) {
     next.maxDrawdownLocked = true;
   }
+}
+
+function validateTarget({ exposure, tolerance }: PositionTarget, marketType: string): void {
+  if (marketType !== "SPOT") {
+    throw new Error("Target positions are supported on Spot only");
+  }
+  if (!(exposure >= 0 && exposure <= 1) || !(tolerance >= 0 && tolerance < 1)) {
+    throw new Error("Invalid target position");
+  }
+}
+
+/** Whether the position, marked at the close, is too far from the target to leave as it is. */
+function needsResize(account: PaperAccountState, price: number, target: PositionTarget): boolean {
+  const held = account.assetQuantity * price;
+  const wanted = target.exposure * markEquity(account, price);
+  return Math.abs(held - wanted) > target.tolerance * wanted;
+}
+
+/**
+ * Buys or sells the difference to the target at the open. Order rules may skip a
+ * change of size, but never a full exit.
+ */
+function moveToExposure(
+  next: PaperAccountState,
+  trades: PaperTradeDraft[],
+  candle: Candle,
+  exposure: number,
+  reason: string,
+  risk: PaperRiskConfig,
+  rules: SymbolRules | null,
+): EntryRejection | null {
+  if (exposure === 0) {
+    closePosition(next, trades, candle, candle.open, reason, risk);
+    return null;
+  }
+
+  const equity = markEquity(next, candle.open);
+  const change = (exposure * equity) / candle.open - next.assetQuantity;
+  const executionPrice = candle.open * (1 + next.slippageRate);
+  let quantity =
+    change > 0
+      ? Math.min(change, next.cash / (executionPrice * (1 + next.feeRate)))
+      : -change;
+  if (change > 0) {
+    const { currentDrawdownRatio, dailyLossRatio } = calculatePaperRiskMetrics({
+      equity,
+      peakEquity: next.peakEquity,
+      dailyStartingEquity: next.dailyStartingEquity,
+      maxDrawdownLocked: next.maxDrawdownLocked,
+    });
+    if (
+      next.maxDrawdownLocked ||
+      currentDrawdownRatio >= risk.maxDrawdown ||
+      dailyLossRatio >= risk.maxDailyLoss
+    ) {
+      return null;
+    }
+  }
+  if (rules && quantity > 0) {
+    const fitted = fitEntryQuantity(quantity, candle.open, rules);
+    if (fitted.rejection) {
+      return fitted.rejection;
+    }
+    quantity = fitted.quantity;
+  }
+  if (!(quantity > 0)) {
+    return null;
+  }
+  if (change < 0) {
+    closePosition(next, trades, candle, candle.open, reason, risk, quantity);
+    return null;
+  }
+
+  const notional = executionPrice * quantity;
+  const fee = notional * next.feeRate;
+  const total = next.assetQuantity + quantity;
+  next.cash -= notional + fee;
+  next.averageEntryPrice =
+    ((next.averageEntryPrice ?? 0) * next.assetQuantity + notional) / total;
+  next.assetQuantity = total;
+  next.realizedPnl -= fee;
+  recordTrade(trades, next.id, candle, "BUY", executionPrice, quantity, fee, 0, -fee, reason);
+  return null;
 }
 
 function validateCandle(candle: Candle): void {
@@ -465,6 +553,16 @@ export function processPaperCandle(
     closePosition(next, trades, candle, openingLiquidationPrice, LIQUIDATION_REASON, risk);
   } else if (openingRiskReason !== null) {
     closePosition(next, trades, candle, candle.open, openingRiskReason, risk);
+  } else if (allowStrategyActions && next.pendingExposure !== undefined) {
+    rejectedEntry = moveToExposure(
+      next,
+      trades,
+      candle,
+      next.pendingExposure,
+      next.pendingReason ?? "Target position",
+      risk,
+      rules,
+    );
   } else if (
     allowStrategyActions &&
     ((next.pendingAction === "SELL" && next.assetQuantity > 0) ||
@@ -553,6 +651,7 @@ export function processPaperCandle(
   next.pendingReason = null;
   next.pendingStopLoss = null;
   next.pendingSignalOpenTime = null;
+  delete next.pendingExposure;
 
   const postCostRiskReason =
     next.assetQuantity !== 0
@@ -580,7 +679,14 @@ export function processPaperCandle(
         getPositionSide(next.assetQuantity),
       )
     : { action: "HOLD" as const, reason: "Account paused" };
-  if (signal.action !== "HOLD") {
+  if (signal.target) {
+    validateTarget(signal.target, next.marketType);
+    if (needsResize(next, candle.close, signal.target)) {
+      next.pendingExposure = signal.target.exposure;
+      next.pendingReason = signal.reason;
+      next.pendingSignalOpenTime = candle.openTime;
+    }
+  } else if (signal.action !== "HOLD") {
     const canOpenShort =
       next.marketType === "USD_M_FUTURES" &&
       next.assetQuantity === 0 &&
@@ -691,6 +797,7 @@ export function closePaperPosition(
   next.pendingReason = null;
   next.pendingStopLoss = null;
   next.pendingSignalOpenTime = null;
+  delete next.pendingExposure;
   next.lastMarkPrice = price;
   next.equity = markEquity(next, price);
 

@@ -303,3 +303,166 @@ Rules 1, 2, 4, and 6 hold. Rules 3, 5, and 7 fail. Double costs:
 **What follows:** the strategy isn't rejected, but its edge is small and unsteady, and
 study 1 probably showed it at a good time. Paper trading goes on unchanged. Passing it is
 not enough for real money without further evidence.
+
+## Study 4: long-only trend ensemble on 20 other coins (rules fixed 2026-12-10)
+
+The trend rules of [Catching Crypto Trends](https://concretumgroup.com/wp-content/uploads/2026/02/Catching-Crypto-Trends.pdf)
+(Zarattini, Pagani, Barbon, 2025), with the paper's settings, on months that the
+paper has not seen and coins that this project has not tested. Why it may earn: people react
+slowly and follow each other, so strong moves can continue.
+
+### Data
+
+- Binance Spot daily candles (UTC) against USDT, from each coin's first day on Binance.
+- **Test period: 2025-03-20 to 2026-12-10** (630 days, five blocks of 126). The paper's data
+  ends on 2025-03-19. The last candle used is 2026-12-09.
+- **Coins:** the 20 with the highest median daily volume in USDT from 2025-02-18 to
+  2025-03-19. Left out: our five coins, stablecoins, wrapped tokens, currencies, coins with
+  fewer than 365 days on Binance, and coins not trading on 2025-03-19. Pairs that Binance has
+  stopped since then were ranked too. Only candles before 2025-03-20 were requested.
+
+| Coin | Volume, million USDT | Coin | Volume | Coin | Volume | Coin | Volume |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| DOGE | 211.7 | TRX | 114.8 | RUNE | 59.6 | OM | 36.5 |
+| SUI | 187.9 | LINK | 82.2 | AAVE | 50.2 | DOT | 34.6 |
+| PEPE | 183.4 | HBAR | 71.6 | NEAR | 44.7 | SEI | 32.4 |
+| ADA | 146.9 | WIF | 65.8 | APT | 43.2 | UNI | 29.0 |
+| LTC | 117.2 | AVAX | 62.2 | WLD | 36.9 | CAKE | 29.0 |
+
+- The list is final. If a pair stops trading, its position is sold at the last close at
+  the run's costs, and the money stays in cash. Holding is treated the same way.
+- A missing day repeats the previous close with no volume. If a coin misses more than 3 days
+  while it is listed, the study waits until that is solved.
+- Known weaknesses:
+  - These coins move with our five, whose results from this period we have seen. The
+    general market direction of these months is therefore not new to us.
+  - Daily breakouts (20/10 and 55/20) already failed study 1 on our five coins.
+  - 21 months is short. Even a good strategy can fail here by bad luck.
+  - Small accounts can't follow it exactly. With a 5 USDT minimum order and 100% volatility,
+    one window's step needs about 180 USDT per coin, or 3,600 USDT for 20 coins.
+
+### Strategy
+
+For every coin and each window of **5, 10, 20, 30, 60, 90, 150, 250, and 360 days**, after
+the daily close:
+
+1. **In:** the close is the highest of the last n closes, today included.
+2. **Stop:** on the day of entry, the middle between the highest and lowest of the last n
+   closes. For each later day, the higher of the previous stop and the previous day's
+   middle. It never falls.
+3. **Out:** the close is at or below the stop. If 1 and 3 are both true, 1 wins, as in the
+   paper's formula.
+4. A window with fewer than n closes is out. Windows start flat on the coin's first day, so
+   some may already be in when the test starts.
+
+**Target position** = (windows that are in / 9) × the smaller of 100% and 25% / volatility.
+Volatility is the standard deviation of the last 90 daily returns × √365.
+
+The account moves to its target at the next day's open when any window goes in or out.
+Otherwise it does so only when the position differs from the target by more than 20% of the
+target.
+
+### Differences from the paper
+
+| Paper | Here | Why |
+| --- | --- | --- |
+| Trades at the close that gives the signal | Next day's open | No lookahead |
+| Up to 200% of the capital | Up to 100% | Spot has no leverage |
+| New top 20 every month | One fixed list | Simple, and chosen before the test |
+| Capital shared out again every month | Each coin keeps its own account | One engine account per coin |
+| 0.10% cost | Double costs, below | Our standard |
+
+### Account and costs
+
+- One Spot account of 1,000 USDT per coin, long only. Idle cash earns nothing.
+- Normal costs: 0.10% fee and 0.05% slippage per fill. **Double costs:** 0.20% and 0.10%.
+  Every pass rule uses double costs.
+- Binance's current order rules apply. A change below the minimum order is skipped, but an
+  exit is never blocked.
+- The 3% daily loss limit and the 10% drawdown lock are off, because the paper controls risk
+  by position size. Rule 5 limits the drawdown instead.
+- There is no stop inside the day. A coin that collapses is sold only after the daily close.
+
+### Before the run
+
+1. The engine today opens and closes whole positions, sized by the distance to a stop. Target
+   positions are added to `processPaperCandle`, not to the backtest. Existing strategies must
+   give exactly the same results as before.
+2. **Check against the paper**, only on candles before 2025-03-20, with 0.10% cost and no
+   slippage. Six coins were listed on Binance within about a month of the paper's start. Its Sharpe
+   ratios are AAVE 0.43, AVAX 1.49, DOT 0.60, NEAR 1.02, PEPE 1.48, and UNI 0.33. Ours
+   (average daily return / standard deviation × √365) may differ by 0.25 on average, ignoring
+   the sign. If they differ more, the cause must be found before the test. Only errors
+   in the code may be corrected, never a setting.
+3. Downloading the test period checks only gaps. No strategy is run on it.
+
+### Pass rules
+
+All at double costs:
+
+1. The 20 accounts together make a profit.
+2. At least 12 of 20 coins make a profit.
+3. At least 3 of 5 blocks make a profit.
+4. Without the two best coins, the others together still make a profit.
+5. The largest combined drawdown is at most 15%, measured at daily closes.
+6. Both neighbours make a profit: windows about 25% shorter (4, 8, 15, 23, 45, 68, 113, 188,
+   270) and 25% longer (6, 13, 25, 38, 75, 113, 188, 313, 450).
+7. At most 10% of 10,000 resamples of the combined weekly results make no profit.
+8. The Sharpe ratio is higher than that of buying the same 20 coins in equal amounts on
+   2025-03-20 and holding them, at the same costs.
+
+### What the result means
+
+- **Passed:** all eight hold. The next step is paper trading, after a protective stop inside the
+  day and account limits have been added and tested. It does not lead to real money directly.
+- **Rejected:** rule 1 or rule 8 fails. The idea is marked as failed.
+- **Unclear:** anything else. It is not traded, and a new test needs new data.
+
+The study is run once, and no setting is changed afterwards. If an error in the code is found
+later, both results are reported.
+
+### Reported, but not used to decide
+
+Normal costs, each coin and block, the number of fills and total costs, the average share of
+money invested, a run with the 3% and 10% limits, each window alone, holding BTC, and 4% a
+year on cash.
+
+### Check against the paper (2026-12-10, before the run)
+
+| | AAVE | AVAX | DOT | NEAR | PEPE | UNI |
+| --- | --- | --- | --- | --- | --- | --- |
+| Paper | 0.43 | 1.49 | 0.60 | 1.02 | 1.48 | 0.33 |
+| Ours | 0.39 | 1.55 | 0.60 | 1.12 | 1.50 | 0.41 |
+
+The average difference is 0.05 (at most 0.25 allowed), so the code follows the paper's rules.
+
+### Result (run once, 2026-12-10): rejected
+
+Rules 5 and 8 hold. Rules 1, 2, 3, 4, 6, and 7 fail. Double costs:
+
+| | Return | Sharpe | Largest drawdown |
+| --- | --- | --- | --- |
+| Trend ensemble | −2.7% | −0.27 | 8.9% |
+| Trend ensemble, normal costs | −1.5% | −0.14 | 8.2% |
+| Holding the 20 coins | −62.2% | −0.46 | 74.2% |
+| Holding BTC | −42.3% | −0.49 | 65.4% |
+
+- The 20 accounts of 1,000 USDT lost 533 USDT together. Fees and slippage were 461 USDT, so
+  about 72 USDT were lost even before costs.
+- 7 of 20 coins made a profit (12 needed). NEAR made 180 USDT, and APT lost 173.
+- 2 of 5 blocks made a profit: +245, −694, −509, −257, and +682 USDT. Holding returned +25.5%,
+  −42.5%, −38.9%, −7.5%, and −7.5% in them.
+- The neighbours lost 599 USDT (shorter) and 296 USDT (longer). 66.6% of the resamples made no
+  profit.
+- On average 6.6% of the money was invested. The small loss in a falling market comes mostly
+  from staying in cash. Cash at 4% a year would have made 7.0%.
+- With the 3% and 10% limits: −1.8%, and 16 of 20 accounts locked.
+- Of the nine windows alone, only 20 days (+2.1%) and 30 days (+1.8%) made a profit. Choosing
+  them now would be hindsight.
+- OM fell by 99% and was delisted in March 2026. The account lost 90 of 1,000 USDT.
+- Separate code without the trading engine gave the same profit for every coin and block, the
+  same 3,313 fills, and the same drawdown.
+
+**What follows:** the idea is marked as failed and is not traded. It protected capital far better
+than holding, but it did not earn anything. This period can't test it again. The result does not
+prove that trend following never works, because these months were mostly a falling market.

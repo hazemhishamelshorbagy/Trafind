@@ -11,6 +11,16 @@ export interface TradingSignal {
   action: TradingAction;
   reason: string;
   stopLoss?: number;
+  /** Spot only, with action HOLD: asks for a position size instead of a whole entry or exit. */
+  target?: PositionTarget;
+}
+
+/** A long position as a share of equity, reached at the next candle's open. */
+export interface PositionTarget {
+  /** From 0 (no position) to 1 (all equity). */
+  exposure: number;
+  /** Trade only if the position differs from the target by more than this share of it. */
+  tolerance: number;
 }
 
 export interface Candle {

@@ -8,7 +8,7 @@ interface SchedulerOptions {
   intervalMs: number;
   task: () => Promise<void>;
   /** Called when a cycle throws; the scheduler keeps running either way. */
-  onError?: (error: unknown) => void | Promise<void>;
+  onError?: (error: unknown) => void | Promise<unknown>;
   logger?: Logger;
 }
 

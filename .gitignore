@@ -13,3 +13,6 @@ apps/web/.next/
 
 # Downloaded history of apps/worker/src/backtesting/old-history-study.ts
 .study-cache/
+
+# When the worker last sent its daily report
+apps/worker/.state/

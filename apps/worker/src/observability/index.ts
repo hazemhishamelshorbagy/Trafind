@@ -13,5 +13,5 @@ export const alerter = createAlerter({
   logger: log.child({ component: "alerts" }),
 });
 
-export type { Alert, AlertSeverity } from "./alerts.js";
+export type { Alert, Alerter, AlertSeverity } from "./alerts.js";
 export type { Logger, LogFields } from "./logger.js";

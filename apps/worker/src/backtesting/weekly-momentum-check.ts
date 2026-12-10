@@ -107,7 +107,7 @@ for (const [name, vol] of [["A", null], ["B", 0.8]] as const) {
   for (const [period, blocks] of [["long", [0, 1, 2, 3]], ["short", [4, 5, 6, 7]]] as const) {
     const study = result[name].periods[period].double;
     const runs = blocks.map((b) => simulate(b, vol, 0.002, 0.001));
-    const ours = new Set(study.list.map((t: { symbol: string; entryTime: string }) => `${t.symbol} ${t.entryTime.slice(0, 10)}`));
+    const ours = new Set<string>(study.list.map((t: { symbol: string; entryTime: string }) => `${t.symbol} ${t.entryTime.slice(0, 10)}`));
     const theirs = new Set(runs.flatMap((r) => r.buys));
     const missing = [...ours].filter((x) => !theirs.has(x));
     const extra = [...theirs].filter((x) => !ours.has(x));

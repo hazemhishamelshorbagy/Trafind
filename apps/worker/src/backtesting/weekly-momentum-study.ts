@@ -132,6 +132,17 @@ const historyRange = (block: number) => ({
   end: blockRange(block).end,
 });
 
+/**
+ * A pair ends at its first gap of more than 3 days. Binance has given a stopped pair's symbol
+ * to a new coin (LUNA in May 2022), so what follows such a gap is not the same coin.
+ */
+function loadCoin(symbol: string, block: number): Candle[] {
+  const { candles, missing } = loadHistoryCandles(symbol, "SPOT", "1d", historyRange(block));
+  const gaps = new Set(missing);
+  const cut = missing.find((time) => [1, 2, 3].every((day) => gaps.has(time + day * DAY_MS)));
+  return cut === undefined ? candles : candles.filter(({ openTime }) => openTime.getTime() < cut);
+}
+
 function readUniverse(): Record<string, string[]> {
   return JSON.parse(readFileSync(`${CACHE}universe.json`, "utf8")) as Record<string, string[]>;
 }
@@ -143,12 +154,14 @@ async function download() {
     await inParallel(symbols, (symbol) => downloadCandles(symbol, "SPOT", "1d", historyRange(block)), 4);
     for (const symbol of symbols) {
       const { candles, missing } = loadHistoryCandles(symbol, "SPOT", "1d", historyRange(block));
-      const last = candles.at(-1)?.openTime.toISOString().slice(0, 10);
+      const used = loadCoin(symbol, block);
+      const left = missing.filter((time) => time <= used[used.length - 1].openTime.getTime());
+      const last = used.at(-1)?.openTime.toISOString().slice(0, 10);
       if (missing.length > 0 || last !== new Date(blockRange(block).end - DAY_MS).toISOString().slice(0, 10)) {
-        console.log(BLOCK_STARTS[block], symbol, "candles", candles.length, "missing days", missing.length, "last", last);
+        console.log(BLOCK_STARTS[block], symbol, "candles", candles.length, "missing days", missing.length, "used until", last);
       }
-      if (missing.length > MAX_MISSING_DAYS) {
-        throw new Error(`${symbol} misses ${missing.length} days`);
+      if (left.length > MAX_MISSING_DAYS) {
+        throw new Error(`${symbol} misses ${left.length} days`);
       }
     }
     console.log(BLOCK_STARTS[block], "loaded", symbols.length);
@@ -175,7 +188,7 @@ interface Block {
 
 function loadBlock(block: number) {
   const universe = readUniverse()[BLOCK_STARTS[block]];
-  return new Map(universe.map((symbol) => [symbol, loadHistoryCandles(symbol, "SPOT", "1d", historyRange(block)).candles]));
+  return new Map(universe.map((symbol) => [symbol, loadCoin(symbol, block)]));
 }
 
 function runBlock(block: number, coins: Map<string, Candle[]>, settings: WeeklyMomentumSettings, config: BacktestConfig): Block {

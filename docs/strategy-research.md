@@ -750,8 +750,11 @@ and its coin ranking traded every 19 hours. This one decides once a week on dail
 | 2026-06-10 | BTC, ETH, SOL, ZEC, XRP, BNB, NEAR, DOGE, SUI, TRX, WLD, TON, ADA, TAO, LINK, ONDO, PEPE, AVAX, INJ, LTC |
 
 - A pair that stops trading during a block is sold at its last close, and its money stays in cash.
-- A missing day repeats the previous close with no volume. If a held coin misses more than 3 days,
-  the study waits.
+- A missing day repeats the previous close with no volume. A pair ends at its first gap of more than
+  3 days, and is sold at the last close before it. Binance gave the symbol LUNAUSDT to a new coin two
+  weeks after the old LUNA stopped in May 2022, so candles after such a gap are another coin. This was
+  added after the download showed it, before any run. If a pair misses more than 3 days in total before
+  that, the study waits.
 - Known weaknesses:
   - Studies 4 and 6 used many of these months, and study 6 ranked coins on 4h candles. The direction of
     the market in every block is known.

@@ -205,4 +205,110 @@ export const RESEARCH_SOURCES: readonly SaveResearchNoteInput[] = [
     evidence: "MIXED",
     reading: "ABSTRACT",
   },
+  {
+    slug: "chan-algorithmic-trading-2013",
+    kind: "SOURCE",
+    title: "Algorithmic Trading: Winning Strategies and Their Rationale (book, chapter 1)",
+    titleAr: "كتاب Algorithmic Trading لإرنست تشان (الفصل الأول)",
+    authors: "Ernest P. Chan",
+    year: 2013,
+    url: "https://catalogimages.wiley.com/images/db/pdf/9781118460146.excerpt.pdf",
+    summary:
+      "How backtests mislead: future data, too many settings, missing delisted assets, and prices nobody could trade at. Changing a strategy after a failed unseen test turns that data into training data. Use few, simple rules, the same program for testing and live trading, and a fair comparison with holding. Most traders would be happy if live trading kept more than half of the tested Sharpe ratio.",
+    summaryAr:
+      "إزاي الاختبار على الماضي بيخدع: بيانات من المستقبل، وإعدادات كتير، وأصول اتشالت من السوق ومش موجودة في البيانات، وأسعار محدش كان يقدر ينفذ عليها. ولو عدّلت الاستراتيجية بعد ما فشلت على بيانات مخفية، البيانات دي ما بقتش مخفية. الحل: قواعد قليلة وبسيطة، ونفس البرنامج للاختبار والتداول الحقيقي، ومقارنة عادلة بالاحتفاظ. ومعظم المتداولين هيفرحوا لو التداول الحقيقي جاب أكتر من نص Sharpe بتاع الاختبار.",
+    limits:
+      "Only chapter 1 was read, from the publisher's free sample. Chapters 2 to 8, with the strategies and risk management, were not. The book is about stocks, currencies, and ordinary futures, and is older than today's crypto market.",
+    limitsAr:
+      "قريت الفصل الأول بس، من العينة المجانية الرسمية للناشر. الفصول من 2 لـ 8، وفيها الاستراتيجيات وإدارة المخاطر، ما اتقرتش. والكتاب عن الأسهم والعملات العادية والـ futures التقليدية، وأقدم من سوق الكريبتو الحالي.",
+    evidence: "GOOD",
+    reading: "MAIN_PARTS",
+  },
+  {
+    slug: "chan-book-review-2013",
+    kind: "SOURCE",
+    title: "Book review: Algorithmic Trading",
+    titleAr: "مراجعة لكتاب تشان",
+    authors: "Brenda Jubin",
+    year: 2013,
+    url: "https://www.investing.com/analysis/book-review:-algorithmic-trading-168692",
+    summary:
+      "What the review says about the later chapters: most prices do not return to an average by themselves, but some combinations of assets do. Momentum usually has a lower Sharpe ratio than mean reversion, yet adding it to a mean reversion portfolio improves the result and cuts the losses.",
+    summaryAr:
+      "اللي المراجعة بتقوله عن باقي الفصول: معظم الأسعار لوحدها مش بترجع لمتوسطها، لكن فيه خلطات من أصول بترجع. والزخم غالبًا Sharpe بتاعه أقل من الرجوع للمتوسط، بس إضافته لمحفظة رجوع للمتوسط بتحسن النتيجة وبتقلل الخسارة.",
+    limits: "A reader's short summary, not the book itself, and not about crypto.",
+    limitsAr: "ملخص قصير من قارئة، مش الكتاب نفسه، ومش عن الكريبتو.",
+    evidence: "WEAK",
+    reading: "MAIN_PARTS",
+  },
+  {
+    slug: "chan-stop-loss-2007",
+    kind: "SOURCE",
+    title: "What is your stop loss strategy?",
+    titleAr: "تشان: إيه استراتيجية وقف الخسارة بتاعتك؟",
+    authors: "Ernest P. Chan",
+    year: 2007,
+    url: "https://epchan.blogspot.com/2007/01/what-is-your-stop-loss-strategy.html",
+    summary:
+      "A price stop fits trend following, because a big loss usually means the trend has turned. It fits mean reversion badly, because the trade may only be early. There he prefers a time limit: measure how long the gap takes to close by half, and leave after about three times that.",
+    summaryAr:
+      "وقف الخسارة بالسعر مناسب لتتبع الاتجاه، لأن الخسارة الكبيرة غالبًا معناها إن الاتجاه اتغير. ومش مناسب للرجوع للمتوسط، لأن الصفقة ممكن تكون بدري بس. هناك بيفضّل حد زمني: نقيس الفرق بياخد قد إيه عشان يقل للنص، ونخرج بعد حوالي 3 أضعاف المدة دي.",
+    limits: "A blog post with examples from funds and oil, not a test. Some reader comments were read only in summary.",
+    limitsAr: "تدوينة بأمثلة من صناديق وبترول، مش اختبار. وجزء من التعليقات اتقرا ملخصه بس.",
+    evidence: "MIXED",
+    reading: "MAIN_PARTS",
+  },
+  {
+    slug: "chan-momentum-2011",
+    kind: "SOURCE",
+    title: "Momentum strategies in futures and forex",
+    titleAr: "تشان: استراتيجيات الزخم في الـ futures والعملات",
+    authors: "Ernest P. Chan",
+    year: 2011,
+    url: "https://epchan.blogspot.com/2011/03/momentum-strategies.html",
+    summary:
+      "In his experience single stocks mostly return to an average, while futures and currencies tend to trend. In the comments he prefers a stop without a profit target for momentum, and a profit target without a stop for reversals. He seldom finds a published strategy profitable as it is.",
+    summaryAr:
+      "من خبرته، الأسهم المنفردة غالبًا بترجع لمتوسطها، والـ futures والعملات بتميل للاتجاه. وفي التعليقات بيفضّل للزخم وقف خسارة من غير هدف ربح، وللرجوع للمتوسط هدف ربح من غير وقف خسارة. ونادرًا ما بيلاقي استراتيجية منشورة بتكسب زي ما هي.",
+    limits: "Opinion and experience without figures, and not about crypto.",
+    limitsAr: "رأي وخبرة من غير أرقام، ومش عن الكريبتو.",
+    evidence: "WEAK",
+    reading: "MAIN_PARTS",
+  },
+  {
+    slug: "crypto-pairs-bitmex-2021",
+    kind: "SOURCE",
+    title: "Evaluation of Dynamic Cointegration-Based Pairs Trading Strategy in the Cryptocurrency Market",
+    titleAr: "تداول أزواج العملات على BitMEX",
+    authors: "Tadi, Kortchemski",
+    year: 2021,
+    url: "https://arxiv.org/pdf/2109.10662",
+    summary:
+      "Buys one coin and sells a related one when their gap is unusually wide, on minute data over 39 weeks in 2018 and 2019. Choosing a new pair every week returned 13.9% to 17.3% a month with a Sharpe ratio near 7.",
+    summaryAr:
+      "بيشتري عملة ويبيع عملة مرتبطة بيها لما الفرق بينهم يبقى واسع بشكل غير عادي، على بيانات كل دقيقة لمدة 39 أسبوع في 2018 و2019. اختيار زوج جديد كل أسبوع كسب من 13.9% لـ 17.3% في الشهر، وSharpe حوالي 7.",
+    limits:
+      "We cannot expect this result. BitMEX paid traders 0.025% for limit orders, and those payments were 26% to 35% of the profit, and 56% in the version with many coins. It also needs limit orders to be filled, covers under a year, and counts profit and holding in Bitcoin.",
+    limitsAr:
+      "ما ينفعش نتوقع النتيجة دي. BitMEX كانت بتدفع للمتداول 0.025% على أوامر Limit، والمبالغ دي كانت من 26% لـ 35% من الربح، و56% في نسخة العملات الكتير. وكمان محتاج أوامر Limit تتنفذ فعلًا، ومدته أقل من سنة، وبيحسب الربح والاحتفاظ بالبيتكوين.",
+    evidence: "WEAK",
+    reading: "MAIN_PARTS",
+  },
+  {
+    slug: "crypto-pairs-2020",
+    kind: "SOURCE",
+    title: "Pairs Trading in Cryptocurrency Markets",
+    titleAr: "تداول الأزواج في سوق الكريبتو",
+    authors: "Fil, Kristoufek",
+    year: 2020,
+    url: "https://doi.org/10.1109/ACCESS.2020.3024619",
+    summary:
+      "Gaps between coins tend to close within the day, but not on daily prices. The result changes a lot with the settings, the trading costs, and how fast orders are filled.",
+    summaryAr:
+      "الفرق بين العملات بيميل يقفل خلال اليوم، لكن مش على الأسعار اليومية. والنتيجة بتتغير كتير حسب الإعدادات وتكلفة التداول وسرعة التنفيذ.",
+    limits: "Only search excerpts of the abstract were read, because the pages refused to open. We have no returns from it.",
+    limitsAr: "قريت مقتطفات من الملخص في نتايج البحث بس، لأن الصفحات رفضت تفتح. ومعندناش منه أرقام أرباح.",
+    evidence: "MIXED",
+    reading: "ABSTRACT",
+  },
 ];

@@ -719,3 +719,95 @@ Entries and exits are next to the trades; `five-strategies-study.ts report` prin
 9% in four years and lost in the last two; it is close to EMA cross 20/100, which paper accounts already
 run. Fixing the classifier or the impossible rule now would be tuning on seen results: a new idea
 needs a new study with new rules.
+
+## Study 7: hold the strongest coins of the week (rules fixed 2026-12-10)
+
+Idea 3 of the research notes: every week, hold the few Spot coins that rose most in the last three
+weeks, only while they are rising themselves. Why it may earn: attention moves slowly from coin to
+coin (Liu, Tsyvinski and Wu, 2019, found three-week momentum in coins). Study 6 showed that costs decide,
+and its coin ranking traded every 19 hours. This one decides once a week on daily candles.
+
+### Data
+
+- Binance Spot daily candles (UTC) against USDT, from the public archive.
+- **Long term: 2021-01-01 to 2024-12-10**, four blocks: 2021, 2022, 2023, 2024 until 10 December.
+- **Short term: 2024-12-10 to 2026-12-10**, four half-year blocks starting 10 December 2024, 10 June
+  2025, 10 December 2025, and 10 June 2026.
+- **Coins, chosen again before each block:** the 20 USDT pairs with the highest median daily
+  volume in the 30 days before the block, among every pair in the archive, including those stopped since.
+  Each needed 90 days of history. Left out: coins tied to a currency or to gold, wrapped coins, and
+  leveraged tokens. Only candles before the block were read. The lists are in the table below.
+
+| Block | The 20 coins, by volume |
+| --- | --- |
+| 2021-01-01 | BTC, ETH, XRP, LTC, BCH, LINK, ADA, BNB, XLM, YFI, EOS, SUSHI, DOT, TRX, VET, UNI, ZIL, THETA, ETC, EGLD |
+| 2022-01-01 | BTC, ETH, LUNA, BNB, MATIC, SAND, SOL, SHIB, GALA, AVAX, XRP, DOT, ADA, MANA, DOGE, FTM, NEAR, TRX, FIL, LINK |
+| 2023-01-01 | BTC, ETH, XRP, DOGE, BNB, LTC, MATIC, SOL, LINK, ADA, TWT, TRX, CHZ, SHIB, APE, MASK, DOT, FTM, OP, ATOM |
+| 2024-01-01 | BTC, ETH, SOL, XRP, AVAX, BNB, ADA, DOGE, OP, MATIC, ARB, LINK, INJ, DOT, NEAR, RUNE, SEI, LUNC, DYDX, SHIB |
+| 2024-12-10 | BTC, ETH, DOGE, XRP, SOL, PEPE, BNB, ADA, SUI, SHIB, WIF, WLD, XLM, AVAX, HBAR, BONK, ARB, FLOKI, NEAR, TRX |
+| 2025-06-10 | BTC, ETH, SOL, PEPE, XRP, DOGE, SUI, BNB, TRUMP, TRX, ENA, WIF, ADA, NEIRO, AVAX, UNI, AAVE, LINK, PNUT, LTC |
+| 2025-12-10 | BTC, ETH, SOL, ZEC, XRP, BNB, DOGE, SUI, TRX, LINK, ADA, AVAX, STRK, ENA, LTC, TAO, PEPE, UNI, BCH, PUMP |
+| 2026-06-10 | BTC, ETH, SOL, ZEC, XRP, BNB, NEAR, DOGE, SUI, TRX, WLD, TON, ADA, TAO, LINK, ONDO, PEPE, AVAX, INJ, LTC |
+
+- A pair that stops trading during a block is sold at its last close, and its money stays in cash.
+- A missing day repeats the previous close with no volume. If a held coin misses more than 3 days,
+  the study waits.
+- Known weaknesses:
+  - Studies 4 and 6 used many of these months, and study 6 ranked coins on 4h candles. The direction of
+    the market in every block is known.
+  - The idea comes from a paper whose data ended in 2018. Momentum has had severe crashes since.
+  - Order minimums are not applied. The smallest position, a quarter of 1,000 USDT times the volatility
+    scale, stays above Binance's 5 USDT minimum.
+
+### Strategy
+
+- **When:** at each Sunday's daily close (UTC). Orders fill at Monday's open. The first decision is the
+  first Sunday of the block, and everything is sold at the block's end.
+- **Score:** the return of the last 21 days, `close / close 21 days earlier − 1`.
+- **Hold** the 4 coins with the highest score among the block's 20, but only those with a score above
+  zero. An empty place stays in cash. Ties go to the alphabetical order.
+- **Candidate A, equal shares:** each held coin gets a quarter of the money.
+- **Candidate B, calmer in wild weeks:** each held coin gets a quarter times
+  `min(1, 80% / its volatility)`. Volatility is the standard deviation of the last 30 daily log returns,
+  times √365.
+- A coin that stays among the 4 is resized only if its share is more than 25% away from its target.
+  Coins that enter or leave are always traded.
+- **How it is run:** each coin has its own engine account of 1,000 USDT and holds its share of that
+  account. The portfolio is 1,000 USDT plus the profits of all the accounts. This keeps every fill in
+  `processPaperCandle`. It differs from one shared account only in that a position's size follows the
+  growth of its own account, not of the whole portfolio.
+- Costs per fill: 0.05% slippage and 0.10% fee (normal); double costs double both. Pass rules use
+  double costs. No daily loss limit or drawdown lock, because there is no stop to size against.
+
+The candidates are **A and B: 2**.
+
+### Pass rules
+
+Long term, all of them, at double costs:
+
+1. The portfolio makes a profit.
+2. Its daily Sharpe ratio is higher than that of holding the same 20 coins in equal amounts.
+3. Its worst block's drawdown is smaller than holding's.
+4. It beats holding in at least 3 of 4 blocks.
+5. It still makes a profit without the coin that earned the most.
+6. Every neighbour makes a profit: 14 and 28 days of score, 3 and 5 coins held, and for B a
+   volatility target of 60% and 100%.
+7. At most 5% of 10,000 resamples of the weekly results make no profit.
+8. At least 100 purchases.
+
+Short term, all of them:
+
+9. The portfolio makes a profit.
+10. Its daily Sharpe ratio is higher than holding's.
+11. At most 20% of the resamples make no profit.
+
+**Passed:** all eleven; the next step is a paper account, never real money directly. **Rejected:** a loss
+at double costs over the long or the short term. **Unclear:** anything else.
+
+Both periods are run once, and nothing is changed afterwards.
+
+### Reported, but not used to decide
+
+Normal costs, no costs, the share of money invested, purchases per week, holding Bitcoin alone, each
+block, each coin's profit, and whether the worst weeks came when the market turned up after a fall,
+which is how momentum usually crashes.

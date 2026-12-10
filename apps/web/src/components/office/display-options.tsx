@@ -1,5 +1,5 @@
 /**
- * What: Buttons for the light or dark theme and for full screen.
+ * What: A light or dark switch and a full-screen button.
  * Why: They sit in the top bar, so they work from the office and from every room.
  */
 "use client";
@@ -13,44 +13,45 @@ const ICONS = {
   shrink: "M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5",
 };
 
-function BarButton({
-  icon,
-  label,
-  onClick,
-}: {
-  icon: keyof typeof ICONS;
-  label: string;
-  onClick: () => void;
-}) {
+function Icon({ name }: { name: keyof typeof ICONS }) {
   return (
-    <button type="button" className="bar-button" aria-label={label} title={label} onClick={onClick}>
-      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
-        <path d={ICONS[icon]} />
-      </svg>
-      <span className="bar-button-text">{label}</span>
-    </button>
+    <svg className="bar-icon" viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+      <path d={ICONS[name]} />
+    </svg>
   );
 }
+
+const THEMES = [
+  { value: "light", label: "Light", icon: "sun" },
+  { value: "dark", label: "Dark", icon: "moon" },
+] as const;
 
 export function DisplayOptions() {
   const [theme, setTheme] = useTheme();
   const [fullScreen, toggleFullScreen] = useFullScreen();
+  const fullScreenLabel = fullScreen === "on" ? "Exit full screen" : "Full screen";
 
   return (
     <>
-      {theme && (
-        <BarButton
-          icon={theme === "dark" ? "sun" : "moon"}
-          label={theme === "dark" ? "Light theme" : "Dark theme"}
-          onClick={() => setTheme(theme === "dark" ? "light" : "dark")}
-        />
-      )}
+      <div className="theme-switch" role="group" aria-label="Theme">
+        {THEMES.map(({ value, label, icon }) => (
+          <button key={value} type="button" aria-pressed={theme === value} onClick={() => setTheme(value)}>
+            <Icon name={icon} />
+            {label}
+          </button>
+        ))}
+      </div>
       {fullScreen !== "unavailable" && (
-        <BarButton
-          icon={fullScreen === "on" ? "shrink" : "expand"}
-          label={fullScreen === "on" ? "Exit full screen" : "Full screen"}
+        <button
+          type="button"
+          className="bar-button"
+          aria-label={fullScreenLabel}
+          title={fullScreenLabel}
           onClick={() => void toggleFullScreen()}
-        />
+        >
+          <Icon name={fullScreen === "on" ? "shrink" : "expand"} />
+          <span className="bar-button-text">{fullScreenLabel}</span>
+        </button>
       )}
     </>
   );

@@ -10,8 +10,8 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
   {
     slug: "own-studies-2026",
     kind: "LESSON",
-    title: "Our three studies: 1 of 12 candidates passed, then proved unsteady",
-    titleAr: "دراساتنا التلاتة: واحدة من 12 نجحت، وبعدها طلعت مش ثابتة",
+    title: "Our first three studies: 1 of 12 candidates passed, then proved unsteady",
+    titleAr: "أول 3 دراسات لينا: واحدة من 12 نجحت، وبعدها طلعت مش ثابتة",
     summary:
       "EMA cross 20/100 on 4h made 11.2% in development and 9.7% in the hidden six months, but about 2.6% a year on 2021 to 2024. Breakouts, trading against funding, and two open interest ideas failed. Details: docs/strategy-research.md.",
     summaryAr:
@@ -22,6 +22,22 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     reading: "OWN_WORK",
   },
   {
+    slug: "trend-ensemble-result-2026",
+    kind: "LESSON",
+    title: "Study 4: the paper's trend rules lost money on new months",
+    titleAr: "الدراسة الرابعة: قواعد بحث الاتجاه خسرت على شهور جديدة",
+    summary:
+      "Our code matched the paper on old data (Sharpe 0.05 apart on average). On 20 coins from March 2025 to December 2026 it lost 2.7% at double costs and 1.5% at normal costs, while holding lost 62%. It protected the money mainly by staying in cash: 6.6% was invested on average.",
+    summaryAr:
+      "الكود بتاعنا طابق البحث على البيانات القديمة (متوسط فرق Sharpe كان 0.05). لكن على 20 عملة من مارس 2025 لديسمبر 2026 خسر 2.7% بضعف التكلفة و1.5% بالتكلفة العادية، والاحتفاظ بالعملات خسر 62%. الحماية جت أساسًا من البقاء كاش: المتوسط المستثمر كان 6.6% بس.",
+    limits:
+      "One period of 21 months, mostly falling. It does not prove that trend following never works.",
+    limitsAr: "فترة واحدة 21 شهر، ومعظمها سوق نازل. ده مش إثبات إن تتبع الاتجاه عمره ما بينفع.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["catching-crypto-trends-2025"],
+  },
+  {
     slug: "own-trend-beats-ranking",
     kind: "LESSON",
     title: "A coin's own trend is better supported than ranking coins",
@@ -29,11 +45,11 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     summary:
       "What we read supports following each coin's own trend more than buying the strongest and selling the weakest coins.",
     summaryAr: "اللي قريناه بيدعم إننا نمشي مع اتجاه كل عملة لوحدها، أكتر من إننا نشتري الأقوى ونبيع الأضعف.",
-    limits: "Our own trend strategy made only about 2.6% a year on 2021 to 2024.",
-    limitsAr: "استراتيجية الاتجاه بتاعتنا كسبت حوالي 2.6% في السنة بس على 2021–2024.",
+    limits: "Our own trend strategy made only about 2.6% a year on 2021 to 2024, and the paper's rules lost money after March 2025.",
+    limitsAr: "استراتيجية الاتجاه بتاعتنا كسبت حوالي 2.6% في السنة بس على 2021–2024، وقواعد البحث خسرت بعد مارس 2025.",
     evidence: "MIXED",
     reading: "MAIN_PARTS",
-    basedOn: ["realistic-momentum-han", "catching-crypto-trends-2025", "common-risk-factors-2019", "own-studies-2026"],
+    basedOn: ["realistic-momentum-han", "catching-crypto-trends-2025", "common-risk-factors-2019", "own-studies-2026", "trend-ensemble-result-2026"],
   },
   {
     slug: "costs-decide",
@@ -101,9 +117,9 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     title: "A fair test needs coins and months nobody has used",
     titleAr: "الاختبار العادل محتاج عملات وشهور محدش استخدمها",
     summary:
-      "The trend paper ends in March 2025, and we have only tested five coins. Other coins from 20 March 2025 onwards are therefore new to the paper and to us. They must be chosen by their trading volume before that day, including coins that were delisted later.",
+      "The trend paper ends in March 2025, and we had only tested five coins. So study 4 used 20 other coins from 20 March 2025, which can no longer test this idea. Coins must be chosen by their trading volume before the test, including coins that were delisted later.",
     summaryAr:
-      "بحث الاتجاه بينتهي في مارس 2025، وإحنا اختبرنا 5 عملات بس. يعني عملات تانية من 20 مارس 2025 وبعدها جديدة على البحث وعلينا. لازم نختارها بحجم تداولها قبل اليوم ده، ومنها العملات اللي اتشالت من البورصة بعد كده.",
+      "بحث الاتجاه بينتهي في مارس 2025، وكنا اختبرنا 5 عملات بس. عشان كده الدراسة الرابعة استخدمت 20 عملة تانية من 20 مارس 2025، وما ينفعش نختبر بيهم الفكرة دي تاني. لازم نختار العملات بحجم تداولها قبل الاختبار، ومنها العملات اللي اتشالت من البورصة بعد كده.",
     limits:
       "Coins move together, so these months are not fully independent of the ones we saw. About 21 months is short.",
     limitsAr: "العملات بتتحرك مع بعض، فالشهور دي مش مستقلة تمامًا عن اللي شفناه. وحوالي 21 شهر مدة قصيرة.",
@@ -117,20 +133,20 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
   {
     slug: "idea-trend-ensemble",
     kind: "IDEA",
-    ideaStatus: "PROPOSED",
+    ideaStatus: "FAILED",
     title: "1. Long-only trend ensemble on daily candles",
     titleAr: "1. مجموعة اتجاهات، شراء بس، على شموع يومية",
     summary:
-      "Use the paper's rules unchanged on about 20 other coins from 20 March 2025. Why it may earn: people react slowly and then follow the crowd, so strong moves can continue. Nine windows avoid betting on one lucky setting, and daily decisions keep costs low.",
+      "Failed study 4 on 20 other coins from 20 March 2025: it lost 2.7%. The idea was to use the paper's rules unchanged. Why it might have earned: people react slowly and then follow the crowd, so strong moves can continue. Nine windows avoid betting on one lucky setting, and daily decisions keep costs low.",
     summaryAr:
-      "نستخدم قواعد البحث زي ما هي على حوالي 20 عملة تانية من 20 مارس 2025. ليه ممكن تكسب: الناس بتتأخر في رد فعلها وبعدين تمشي ورا بعض، فالحركة القوية ممكن تكمّل. و9 فترات بدل رقم واحد بتقلل الاعتماد على الحظ، والقرار اليومي بيقلل التكلفة.",
+      "فشلت في الدراسة الرابعة على 20 عملة تانية من 20 مارس 2025: خسرت 2.7%. الفكرة كانت نستخدم قواعد البحث زي ما هي. ليه كان ممكن تكسب: الناس بتتأخر في رد فعلها وبعدين تمشي ورا بعض، فالحركة القوية ممكن تكمّل. و9 فترات بدل رقم واحد بتقلل الاعتماد على الحظ، والقرار اليومي بيقلل التكلفة.",
     limits:
-      "Close to the strategy we already run, and our single breakouts did not pass. It earns little when the market falls. The engine needs positions that can be partly opened and closed.",
+      "The tested months were mostly a falling market, where a long-only idea earns little. A new test needs new data.",
     limitsAr:
-      "قريبة من الاستراتيجية الشغالة عندنا، وأفكار الـ breakout المنفردة ما نجحتش قبل كده. مكسبها قليل لما السوق ينزل. والمحرك محتاج يدعم فتح وقفل جزء من المركز.",
-    evidence: "MIXED",
-    reading: "MAIN_PARTS",
-    basedOn: ["catching-crypto-trends-2025", "own-trend-beats-ranking", "costs-decide", "clean-test-data"],
+      "شهور الاختبار كان معظمها سوق نازل، والشراء بس مكسبه قليل فيه. وأي اختبار جديد محتاج بيانات جديدة.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["catching-crypto-trends-2025", "trend-ensemble-result-2026", "clean-test-data"],
   },
   {
     slug: "idea-funding-carry",

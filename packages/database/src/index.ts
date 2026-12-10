@@ -24,6 +24,7 @@ export {
 } from "./repositories/news.repository.js";
 export {
   findLatestFuturesIndexCandle,
+  findOpenInterestByTimeRange,
   findRecentOpenInterest,
   saveFuturesIndexCandles,
   saveOpenInterest,

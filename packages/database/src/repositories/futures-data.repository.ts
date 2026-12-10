@@ -117,6 +117,13 @@ export async function findLatestFuturesIndexCandle(
 }
 
 /** Oldest first. */
+export async function findOpenInterestByTimeRange(symbol: string, startTime: Date, endTimeExclusive: Date) {
+  return prisma.openInterest.findMany({
+    where: { symbol, time: { gte: startTime, lt: endTimeExclusive } },
+    orderBy: { time: "asc" }
+  });
+}
+
 export async function findRecentOpenInterest(symbol: string, since: Date) {
   return prisma.openInterest.findMany({
     where: { symbol, time: { gte: since } },

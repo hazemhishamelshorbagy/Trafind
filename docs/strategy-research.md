@@ -183,3 +183,32 @@ accounts of study 1 are not changed either way.
 
 Normal-cost results, long and short separately, runs without the drawdown lock, and how
 closely the weekly results follow those of EMA cross 20/100 on 4h.
+
+### Development results (2026-12-10)
+
+**All six fail, so the hidden period was not run.** Double costs, five accounts together.
+
+| Strategy | Return | Largest drawdown | Trades | Coins with profit | Locked | Resamples without profit | Fails |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Funding fade, 1h | −7.8% | 9.5% | 93 | 0 of 5 | 5 | 97% | 1 to 7 |
+| Open interest breakout, 1h | −0.4% | 6.2% | 76 | 3 of 5 | 5 | 58% | 1 to 7 |
+| Flush reversal, 1h | −7.8% | 8.3% | 317 | 0 of 5 | 4 | 100% | 1, 3 to 7 |
+| Funding fade, 4h | −2.9% | 6.6% | 129 | 2 of 5 | 2 | 83% | 1, 3 to 7 |
+| Open interest breakout, 4h | −1.8% | 4.8% | 142 | 2 of 5 | 5 | 62% | 1, 3 to 7 |
+| Flush reversal, 4h | −0.9% | 1.5% | 90 | 2 of 5 | 0 | 73% | 1 to 4, 6, 7 |
+
+Notes:
+
+- EMA cross 20/100 on 4h made 6.2% over the same days at the same costs.
+- Normal costs change one sign only: open interest breakout on 1h makes 1.5%, still with
+  all five accounts locked.
+- A run without any fee, slippage, or drawdown lock was added afterwards, to see why they
+  fail. Funding fade (−6.8% on 1h, −0.1% on 4h) and flush reversal (−1.7% and 0.2%) have
+  no edge even then. Open interest breakout makes 17.8% on 1h and 4.7% on 4h, so costs
+  eat it: without the lock, the 1h version loses 7.3% at double costs over 527 trades.
+- 120 rankings were recomputed in SQL, and the entry rule and entry price of all 1,639
+  trades of the runs without the lock were checked by separate code. All matched.
+
+Nothing is registered for accounts, and no setting was changed after seeing a result.
+Any variation of these ideas is a new study with its own rules, and needs data that
+neither study has used.

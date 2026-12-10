@@ -16,14 +16,15 @@ import { NewsRoom } from "./news-room";
 import { ResearchRoom } from "./research-room";
 import { RiskRoom } from "./risk-room";
 import { SystemsRoom } from "./systems-room";
-import { TradingRoom } from "./trading-room";
+import { FuturesRoom, SpotRoom } from "./trading-room";
 
 const ROOMS: Record<TeamMemberId, React.ComponentType> = {
   data: DataRoom,
   news: NewsRoom,
   markets: MarketRoom,
   research: ResearchRoom,
-  trading: TradingRoom,
+  trading: SpotRoom,
+  futures: FuturesRoom,
   risk: RiskRoom,
   finance: FinanceRoom,
   systems: SystemsRoom,

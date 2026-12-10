@@ -5,12 +5,13 @@ import { formatDateTime, formatMoney, formatMoneyChange, formatPrice, formatQuan
 import { coinName } from "@/lib/team";
 import { Loaded, Panel, Table } from "./parts";
 
-export function RecentTrades() {
+export function RecentTrades({ market }: { market?: "spot" | "usdm" } = {}) {
   return (
     <Panel title="Trade book" note="The last 10 entries.">
       <Loaded query={useRecentPaperTrades()}>
-        {(trades) =>
-          trades.length === 0 ? (
+        {(all) => {
+          const trades = (market ? all.filter((trade) => trade.marketType === market) : all).slice(0, 10);
+          return trades.length === 0 ? (
             <p className="muted">Nothing has been traded yet.</p>
           ) : (
             <Table columns={["Time", "Account", "Action", "Amount", "Price", "Fee", "Profit"]}>
@@ -28,8 +29,8 @@ export function RecentTrades() {
                 </tr>
               ))}
             </Table>
-          )
-        }
+          );
+        }}
       </Loaded>
     </Panel>
   );

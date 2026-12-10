@@ -247,7 +247,8 @@ export function listRecentPaperTrades(limit = 10) {
       account: {
         select: {
           name: true,
-          symbol: true
+          symbol: true,
+          marketType: true
         }
       }
     }

@@ -90,6 +90,7 @@ export interface RecentPaperTrade {
   id: string;
   accountName: string;
   symbol: string;
+  marketType: "spot" | "usdm";
   candleOpenTime: string;
   action: "buy" | "sell" | "funding";
   executionPrice: number;

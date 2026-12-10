@@ -1,6 +1,6 @@
 /**
- * What: Theo's short message every few hours: each paper account's money, position, and
- * what it waits for.
+ * What: Theo's (Spot) and Felix's (Futures) short message every few hours: each paper
+ * account's money, position, and what it waits for.
  * Why: Trades can be days apart, and alerts only come with trades, so a quiet chat did
  * not show that the accounts were checked. Kept pure: it only states stored facts.
  */
@@ -13,6 +13,7 @@ const DEFAULT_CHECK_IN_HOURS = 4;
 const MAX_LISTED_ACCOUNTS = 12;
 
 export interface CheckInAccount extends ReportAccount {
+  market: "SPOT" | "USD_M_FUTURES";
   /** A filled order waiting for the next hourly open. */
   pendingAction: string | null;
   /** EMA 20 and EMA 100 on the account's own candles, for EMA-cross accounts. */
@@ -84,20 +85,31 @@ export function buildCheckIn({
   hours: number;
   accounts: readonly CheckInAccount[];
 }): Alert {
-  const hidden = accounts.length - MAX_LISTED_ACCOUNTS;
   const open = accounts.filter((account) => account.assetQuantity !== 0).length;
+  const listed = accounts.slice(0, MAX_LISTED_ACCOUNTS);
+  const hidden = accounts.length - listed.length;
+  const section = (title: string, market: CheckInAccount["market"]) => {
+    const mine = listed.filter((account) => account.market === market);
+    return mine.length === 0
+      ? []
+      : [
+          "",
+          title,
+          ...mine.flatMap((account) => {
+            const wait = describeWait(account);
+            return [describeAccount(account, now), ...(wait ? [`  → ${wait}`] : [])];
+          }),
+        ];
+  };
   return {
     key: `check-in:${blockEnd.toISOString()}`,
     severity: "info",
     title: `Check-in ${clock(blockEnd)}`,
     message: [
-      `🕓 Theo's ${hours}h check-in, candles to ${clock(blockEnd)} (practice money)`,
+      `🕓 ${hours}h check-in, candles to ${clock(blockEnd)} (practice money)`,
       open === 0 ? "No open positions." : `${open} open position${open === 1 ? "" : "s"}.`,
-      "",
-      ...accounts.slice(0, MAX_LISTED_ACCOUNTS).flatMap((account) => {
-        const wait = describeWait(account);
-        return [describeAccount(account, now), ...(wait ? [`  → ${wait}`] : [])];
-      }),
+      ...section("Theo, Spot:", "SPOT"),
+      ...section("Felix, Futures:", "USD_M_FUTURES"),
       ...(hidden > 0 ? [`and ${hidden} more in the office`] : []),
       ...(accounts.length === 0 ? ["No practice accounts."] : []),
       "",

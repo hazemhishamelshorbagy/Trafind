@@ -83,7 +83,7 @@ export function RiskRoom() {
       {(accounts) =>
         accounts.length === 0 ? (
           <Panel title="Nothing to watch">
-            <p className="muted">Theo can open a practice account.</p>
+            <p className="muted">Theo (Spot) or Felix (Futures) can open a practice account.</p>
           </Panel>
         ) : (
           accounts.map((account) => <AccountRisk key={account.id} account={account} />)

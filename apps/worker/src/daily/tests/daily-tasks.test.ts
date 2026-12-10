@@ -142,10 +142,10 @@ test("the report hour defaults to 9 and must be a real hour", () => {
   expect(() => readReportHour({ DAILY_REPORT_HOUR: "24" })).toThrow();
 });
 
-describe("Theo's check-in", () => {
+describe("the traders' check-in", () => {
   const utc = (day: number, hour: number, minute = 0) => new Date(Date.UTC(2026, 11, day, hour, minute));
   const checkIn = (now: Date, overrides: Partial<CheckInAccount> = {}): CheckInAccount => ({
-    ...account(now), pendingAction: null, averages: null, ...overrides,
+    ...account(now), market: "SPOT", pendingAction: null, averages: null, ...overrides,
   });
 
   test("reads the hours and finds the last 4h block in UTC", () => {
@@ -165,8 +165,14 @@ describe("Theo's check-in", () => {
     expect(describeWait(checkIn(now, { pendingAction: "BUY" }))).toBe("buy order fills at the next hourly open");
     expect(describeWait(checkIn(now))).toBe("no signal, waiting");
     expect(describeWait(checkIn(now, { status: "PAUSED" }))).toBeNull();
-    const message = buildCheckIn({ now, blockEnd: utc(20, 16), hours: 4, accounts: [checkIn(now)] }).message!;
-    expect(message).toContain("No open positions.");
+    const message = buildCheckIn({
+      now, blockEnd: utc(20, 16), hours: 4,
+      accounts: [checkIn(now), checkIn(now, { name: "ETH", market: "USD_M_FUTURES", assetQuantity: -1 })],
+    }).message!;
+    expect(message).toContain("1 open position.");
+    expect(message.indexOf("Theo, Spot:")).toBeLessThan(message.indexOf("BTC Acc"));
+    expect(message.indexOf("Felix, Futures:")).toBeLessThan(message.indexOf("ETH: "));
+    expect(message.indexOf("BTC Acc")).toBeLessThan(message.indexOf("Felix, Futures:"));
     expect(message).toContain("BTC Acc: 1012.50 USDT (+1.2%)");
     expect(message).toContain("  → no signal, waiting");
   });

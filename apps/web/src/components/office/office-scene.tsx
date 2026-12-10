@@ -233,24 +233,6 @@ function Room() {
   );
 }
 
-function MeetingTable() {
-  return (
-    <g>
-      <Panel plane="floor" from={[4.9, 4.9]} to={[8.3, 8.3]} fill="#0f5c6e" opacity="0.5" />
-      <Panel plane="floor" from={[5.1, 5.1]} to={[8.1, 8.1]} fill="none" stroke="#ffffff" strokeOpacity="0.5" strokeWidth="1.5" />
-      <Stool x={5.5} y={6.6} />
-      <Stool x={6.6} y={5.5} />
-      <Box at={[6.35, 6.35, 0]} size={[0.5, 0.5, 0.75]} color="#b9854c" />
-      <Box at={[5.7, 5.7, 0.75]} size={[1.8, 1.8, 0.12]} color={DESK} />
-      <Box at={[6, 6.1, 0.87]} size={[0.5, 0.36, 0.02]} color={WHITE} />
-      <Box at={[6.75, 6.6, 0.87]} size={[0.36, 0.5, 0.02]} color="#dfeaf2" />
-      <Box at={[6.9, 6, 0.87]} size={[0.16, 0.16, 0.2]} color="#c2453f" />
-      <Stool x={7.8} y={6.6} />
-      <Stool x={6.6} y={7.8} />
-    </g>
-  );
-}
-
 function Stool({ x, y }: { x: number; y: number }) {
   return (
     <g>
@@ -354,13 +336,12 @@ const Station = memo(function Station({
 });
 
 const StaticRoom = memo(Room);
-const StaticTable = memo(MeetingTable);
 
 /** Far to near, so closer things cover the ones behind them. */
-const LAYERS: readonly { depth: number; member: TeamMember | null }[] = [
-  ...TEAM.map((member) => ({ depth: DESKS[member.id].x + DESKS[member.id].y, member })),
-  { depth: 13.1, member: null },
-].sort((a, b) => a.depth - b.depth);
+const LAYERS: readonly { depth: number; member: TeamMember }[] = TEAM.map((member) => ({
+  depth: DESKS[member.id].x + DESKS[member.id].y,
+  member,
+})).sort((a, b) => a.depth - b.depth);
 
 export function OfficeScene({
   briefings,
@@ -393,18 +374,14 @@ export function OfficeScene({
       <StaticRoom />
       {/* Walkers change layers; the links never move, so they keep the focus. */}
       {LAYERS.map(({ depth, member }, index) => (
-        <Fragment key={member?.id ?? "table"}>
+        <Fragment key={member.id}>
           <g>{drawWalkers(index === 0 ? -Infinity : LAYERS[index - 1].depth, depth)}</g>
-          {member ? (
-            <Station
-              member={member}
-              briefing={briefings[member.id]}
-              walker={walkers.find(({ id, atDesk }) => atDesk && id === member.id)}
-              seated={!walkers.some(({ id }) => id === member.id)}
-            />
-          ) : (
-            <StaticTable />
-          )}
+          <Station
+            member={member}
+            briefing={briefings[member.id]}
+            walker={walkers.find(({ id, atDesk }) => atDesk && id === member.id)}
+            seated={!walkers.some(({ id }) => id === member.id)}
+          />
         </Fragment>
       ))}
       <g>{drawWalkers(LAYERS[LAYERS.length - 1].depth, Infinity)}</g>

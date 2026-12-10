@@ -108,6 +108,7 @@ async function loadCheckInAccounts(now: Date): Promise<CheckInAccount[]> {
   return Promise.all(
     (await listPaperAccounts()).map(async (account) => ({
       ...(await toReportAccount(account, now)),
+      market: account.marketType,
       pendingAction: account.pendingAction,
       averages: await loadAverages(account).catch(() => null),
     })),

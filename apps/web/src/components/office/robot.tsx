@@ -77,6 +77,13 @@ function Accessory({ id, color }: { id: TeamMemberId; color: string }) {
           <circle cx="-10" cy="-33" r="1.8" fill={dark} />
         </g>
       );
+    case "futures": // badge with an arrow up and an arrow down: rises and falls
+      return (
+        <g>
+          <circle cx="0" cy="-22" r="7" fill="#fffdf4" stroke={dark} strokeWidth="1.5" />
+          <path d="M-3 -19v-6l-2 2m2 -2l2 2M3 -25v6l-2 -2m2 2l2 -2" fill="none" stroke={dark} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
+        </g>
+      );
     case "risk": // peaked cap
       return (
         <g>

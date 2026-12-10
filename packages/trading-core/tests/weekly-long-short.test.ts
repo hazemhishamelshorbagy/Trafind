@@ -91,6 +91,6 @@ describe("weekly long-short strategy", () => {
   });
 
   test("is not offered to paper accounts", () => {
-    expect(getAvailableStrategies().map(({ name }) => name)).not.toContain("Weekly long-short");
+    expect(getAvailableStrategies()).not.toContain("Weekly long-short");
   });
 });

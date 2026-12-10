@@ -11,7 +11,7 @@ import {
 } from "@trafind/database";
 
 import { calculateBuyAndHoldBenchmark } from "@trafind/trading-core";
-import { defaultBacktestConfig } from "@trafind/trading-core";
+import { defaultBacktestConfig, TAKER_FEE_RATES } from "@trafind/trading-core";
 import { runBacktestEngine } from "@trafind/trading-core";
 import type { Candle, CandleIntervalName } from "@trafind/trading-core";
 import {
@@ -206,6 +206,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
 
     const config = {
       ...defaultBacktestConfig,
+      feeRate: TAKER_FEE_RATES[marketType],
       initialCapital: parsed.data.initialCapital
     };
 

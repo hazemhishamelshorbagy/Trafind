@@ -212,3 +212,61 @@ Notes:
 Nothing is registered for accounts, and no setting was changed after seeing a result.
 Any variation of these ideas is a new study with its own rules, and needs data that
 neither study has used.
+
+## Study 3: EMA cross 20/100 on older history (rules fixed 2026-12-10)
+
+The strategy on the paper accounts passed study 1, but a few trades made most of its
+profit, and it was the best of six. This study runs it, unchanged, on years that had no
+part in choosing it.
+
+### Data
+
+- The same five Futures markets, **2021-01-01 to 2024-10-14**, where study 1 begins. SOL
+  was listed in September 2020, and the strategy needs 500 candles of 4h before it starts.
+- Hourly candles and every funding event are downloaded from Binance into a local folder,
+  not into the database. The 4h candles are built from the hourly ones, as paper accounts
+  do.
+- If Binance has no candle for an hour, the previous close is repeated with no volume. A
+  missing 8-hour funding event counts as zero. If a coin misses more than 24 hours or 3
+  funding events, the study is not run until that is solved.
+- Known weaknesses:
+  - No strategy of this project has been run on these years. But it is well known that
+    2021 rose and 2022 fell strongly, which suits trend following.
+  - The five coins were picked because they are large today. That favours long trades,
+    mostly in SOL, which rose the most.
+  - Today's order rules are used, because old ones are not published.
+
+### Account and costs
+
+- Four blocks: 2021, 2022, 2023, and 2024 until 14 October. Every block starts five new
+  accounts of 1,000 USDT, and an open position is closed at its end. Otherwise one 10%
+  drawdown lock could end a coin's test years early. That makes 20 accounts.
+- Everything else is as in study 1. Every rule uses double costs (0.10% fee and 0.10%
+  slippage per fill, plus real funding).
+
+### Rules
+
+1. The 20 accounts together make a profit.
+2. At least 4 of 5 coins make a profit over all blocks.
+3. At least 3 of the 4 blocks make a profit.
+4. Without the best block, the others together still make a profit.
+5. At most 5 of the 20 accounts hit the drawdown lock.
+6. Both neighbours of study 1 (15/75 and 25/125) make a profit.
+7. At most 10% of 10,000 resamples of the combined weekly results lose money.
+
+### What the result means
+
+- **Confirmed:** all seven hold. Paper trading goes on as planned.
+- **Rejected:** rule 1 fails. The strategy is not a candidate for real money, whatever
+  the paper accounts earn by March 2027.
+- **Unclear:** anything else. Paper trading goes on, but passing it is not enough for real
+  money without further evidence.
+
+The study is run once. Its result changes no setting of the strategy, and after it these
+years can't test EMA cross again. They stay unused for other ideas.
+
+### Reported, but not used to decide
+
+Normal costs, long and short separately, each coin in each block, a run without the
+drawdown lock, the share of the best five trades, the result without SOL, and buying and
+holding the five coins.

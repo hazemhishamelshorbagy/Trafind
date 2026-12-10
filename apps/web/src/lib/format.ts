@@ -57,6 +57,11 @@ export function formatDate(value: string | number): string {
   return DATE.format(new Date(value));
 }
 
+/** For "when do I look again": the reader's own clock. Use it only in the browser. */
+export function formatLocalTime(value: string | number): string {
+  return new Date(value).toLocaleString("en-GB", { weekday: "short", hour: "numeric", minute: "2-digit", hour12: true });
+}
+
 /** Candles are stored in UTC, so times are shown in UTC too. */
 export function formatDateTime(value: string | number): string {
   return `${DATE_TIME.format(new Date(value))} UTC`;

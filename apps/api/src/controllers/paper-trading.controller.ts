@@ -9,6 +9,7 @@ import {
   setPaperAccountStatus
 } from "@trafind/database";
 import { projectPaperAccountMetrics } from "@trafind/trading-core";
+import { loadAccountCheck } from "../services/account-check.js";
 import {
   createPaperAccountSchema,
   paperAccountIdSchema,
@@ -160,7 +161,12 @@ export const getPaperAccounts: RequestHandler = async (_req, res, next) => {
     const accounts = await listPaperAccounts();
     res.status(200).json({
       success: true,
-      data: accounts.map(serializeAccount)
+      data: await Promise.all(
+        accounts.map(async (account) => ({
+          ...serializeAccount(account),
+          lastCheck: await loadAccountCheck(account)
+        }))
+      )
     });
   } catch (error) {
     next(error);

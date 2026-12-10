@@ -5,6 +5,7 @@
  */
 import type { Candle, PositionSide, Strategy, TradingSignal } from "../backtesting/backtest.types.js";
 import { calculateEMA } from "../indicators/moving-averages.js";
+import { selectStrategyHistory } from "../paper/paper-trading.engine.js";
 import { ATR_LOOKBACK_CANDLES, ATR_PERIOD, HOLD, openLong, openShort } from "./entry-signals.js";
 
 /** The highest high and lowest low of the `period` candles before the last one. */
@@ -97,3 +98,12 @@ export function createEmaCrossStrategy(fastPeriod: number, slowPeriod: number): 
  * settings stay fixed during paper trading.
  */
 export const emaCrossStrategy = createEmaCrossStrategy(20, 100);
+
+/** EMA 20 and EMA 100 as `emaCrossStrategy` sees them after the last candle, or null without enough candles. */
+export function getEmaCrossAverages(candles: Candle[]): { fast: number; slow: number } | null {
+  if (candles.length < emaCrossStrategy.minimumCandles) {
+    return null;
+  }
+  const closes = selectStrategyHistory(emaCrossStrategy, candles).map(({ close }) => close);
+  return { fast: calculateEMA(closes, 20).at(-1)!, slow: calculateEMA(closes, 100).at(-1)! };
+}

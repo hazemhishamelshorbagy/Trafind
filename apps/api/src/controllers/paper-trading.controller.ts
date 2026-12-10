@@ -14,7 +14,7 @@ import {
   paperAccountIdSchema,
   paperAccountStatusSchema
 } from "../schemas/paper-trading.schema.js";
-import { getStrategy } from "@trafind/trading-core";
+import { getStrategy, TAKER_FEE_RATES } from "@trafind/trading-core";
 type AccountSummary = Awaited<ReturnType<typeof listPaperAccounts>>[number];
 type AccountDetail = NonNullable<Awaited<ReturnType<typeof findPaperAccount>>>;
 
@@ -127,10 +127,13 @@ export const createPaperAccount: RequestHandler = async (req, res, next) => {
     return;
   }
 
+  const marketType = parsed.data.marketType === "spot" ? "SPOT" : "USD_M_FUTURES";
+
   try {
     const account = await createPaperAccountRecord({
       ...parsed.data,
-      marketType: parsed.data.marketType === "spot" ? "SPOT" : "USD_M_FUTURES"
+      marketType,
+      feeRate: TAKER_FEE_RATES[marketType]
     });
 
     res.status(201).json({

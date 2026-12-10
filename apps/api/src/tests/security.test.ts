@@ -187,6 +187,17 @@ test("rate limiting isolates IPs and expires old windows", async () => {
   });
 });
 
+test("only this computer can connect unless a token is set", () => {
+  assert.equal(envSchema.parse({}).HOST, "127.0.0.1");
+  assert.equal(envSchema.parse({ API_AUTH_TOKEN: " " }).API_AUTH_TOKEN, undefined);
+  for (const HOST of ["0.0.0.0", "::", "192.168.1.5"]) {
+    assert.equal(envSchema.safeParse({ HOST }).success, false);
+    assert.equal(envSchema.safeParse({ HOST, API_AUTH_TOKEN: "" }).success, false);
+    assert.equal(envSchema.safeParse({ HOST, API_AUTH_TOKEN: "configured-secret" }).success, true);
+  }
+  assert.equal(envSchema.safeParse({ NODE_ENV: "production", API_AUTH_TOKEN: "" }).success, false);
+});
+
 test("API defaults and production token validation are enforced", () => {
   const defaults = envSchema.parse({ NODE_ENV: "test" });
   assert.equal(defaults.API_AUTH_TOKEN, undefined);

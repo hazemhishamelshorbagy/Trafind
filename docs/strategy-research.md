@@ -663,3 +663,59 @@ the code is found later, both results are reported.
 Normal costs. Runs without any cost and without account limits, which show whether the signal has an
 edge at all. Win rate, average win against average loss, and time in a trade, next to what the text
 expects. Long and short separately. Each block. The correlation of the returns of strategies 1 and 2.
+
+### Result (run once, 2026-12-10): rejected
+
+**All 29 candidates are rejected.** Each lost money at double costs over the long or the short term,
+and most lost in both. Profit is the sum of the blocks' results, as a share of one block's capital.
+Entries and exits are next to the trades; `five-strategies-study.ts report` prints all of it.
+
+| Candidate | Long term, double | Short term, double | Trades long | Without any cost, long / short |
+| --- | --- | --- | --- | --- |
+| 1 Spot 15m | 4.5% | −15.6% | 259 | 29.3% / −3.3% |
+| 1 Spot 1h | −2.5% | −1.2% | 80 | 3.2% / 1.3% |
+| 1 Spot 4h | 8.6% | −3.4% | 65 | 27.4% / −3.0% |
+| 1 Futures 15m | 4.4% | −17.7% | 274 | 27.8% / 1.0% |
+| 1 Futures 1h | −13.5% | 3.9% | 178 | −6.0% / 10.3% |
+| 1 Futures 4h | 6.3% | −2.0% | 139 | 26.3% / −0.7% |
+| 2, all six | no trade | no trade | 0 | no trade |
+| 2b Spot 15m / 1h / 4h | −39.3% / −21.8% / −2.2% | −38.6% / −11.8% / −4.3% | 413 / 233 / 37 | −3.4% / −4.5% / −0.3% long |
+| 2b Futures 15m / 1h / 4h | −39.2% / −27.7% / −2.9% | −38.4% / −19.5% / −4.5% | 493 / 439 / 82 | 1.9% / −4.3% / −0.3% long |
+| 3 Futures 4h | −57.6% | −52.7% | 4,571 | 17.7% / 1.1% |
+| 4 Spot 15m / 1h / 4h | −37.6% / −14.0% / 1.7% | −38.0% / −4.7% / −3.1% | 452 / 383 / 119 | −23.5% / 10.1% / 6.1% long |
+| 4 Futures 15m / 1h / 4h | −32.5% / −12.6% / 3.3% | −33.7% / −15.1% / −3.7% | 475 / 534 / 212 | −31.2% / 14.3% / 8.4% long |
+| 5 Spot 1h / 4h | −34.6% / −9.8% | −36.9% / −9.6% | 1,118 / 509 | 8.5% / 2.8% long |
+| 5b Spot 1h / 4h | −32.5% / −10.5% | −37.8% / −11.7% | 941 / 473 | 9.9% / 2.8% long |
+
+- **The market regime failed its check, before any strategy ran.** Over the next 20 candles, moves
+  after `TRENDING` were not straighter than after `RANGING`; they were slightly less straight on most
+  timeframes (1h, long term: 0.216 up, 0.223 down, 0.232 ranging). In the long term the price rose more
+  after `TRENDING_UP` than after the others, but it rose after `TRENDING_DOWN` too. Its settings were
+  not changed.
+- **Strategy 2 can never trade as written.** In about 33,000 candles that closed more than 2.5
+  deviations from the average, the MACD histogram never rose on that same candle, so it never rose two
+  candles in a row when the next one came back inside. 2b, which needs only the last candle, traded.
+- **Costs decide almost everything.** Without costs or account limits, 1 (long term), 3 (long term), 4
+  on 1h, and 5 on 1h earned money. With normal costs they did not, except 1 on 4h and 4 on 4h, which
+  were small and lost in the short term.
+- **Win rates were below what the text expects**, at normal costs:
+  - Strategy 1: 15% to 20%, against 35% to 45%. The average win was 3 to 8 times the average loss.
+  - Strategy 2b: 32% to 46%, against 60% to 70%.
+  - Strategy 4: 25% to 33%, against 40% to 50%.
+  - Strategy 5: 54% to 60%, against 65% to 75%. Its average win was about half its average loss, the
+    opposite of what the text expects. The emergency stop (5b) made no real difference.
+- Strategy 3 reached its 15% portfolio limit in every long-term block and three of four short-term
+  ones. It changed coins very often (about 19 hours a trade), and each change paid costs twice.
+  Sharpe: −3.88 long term, −6.37 short term. Holding the ten coins: 0.77 and −0.65.
+- The 15m versions hit the account's 10% drawdown lock in most blocks.
+- The neighbours of the four long-term winners were mixed: 1 Spot 4h and 1 Futures 4h stayed
+  profitable, 1 on 15m and 4 on 4h did not.
+- Correlation of the hourly returns of 1 and 2b: −0.02 on 1h, −0.02 to −0.03 on 4h, 0.00 on 15m. They
+  would spread risk, but neither earns.
+- Separate code confirmed all 4,977 entries it checked (9 candidates) and all 7,712 choices of
+  strategy 3. The downloaded candles equal the database's in 67,102 of 67,104 compared.
+
+**What follows:** none of the five goes to paper trading. Strategy 1 on 4h, the closest, earned 6% to
+9% in four years and lost in the last two; it is close to EMA cross 20/100, which paper accounts already
+run. Fixing the classifier or the impossible rule now would be tuning on seen results: a new idea
+needs a new study with new rules.

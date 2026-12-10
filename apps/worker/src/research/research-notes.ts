@@ -53,6 +53,21 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     basedOn: ["crypto-carry-bis-2023", "perpetual-futures-2024"],
   },
   {
+    slug: "five-strategies-result-2026",
+    kind: "LESSON",
+    title: "Study 6: five specified strategies all lost after costs",
+    titleAr: "الدراسة السادسة: الخمس استراتيجيات خسروا كلهم بعد التكلفة",
+    summary:
+      "Regime trend, band fade, coin ranking, squeeze breakout, and RSI(2) were tested on 2021 to 2024 and on the two years after, 29 versions in all. All lost at double costs in at least one period. The ADX regime label did not predict straighter moves, and the band fade's rule can never trigger. Without costs some earned, so costs and frequent trading decided.",
+    summaryAr:
+      "اتعمل اختبار لاتجاه حسب حالة السوق، والارتداد من الباندز، وترتيب العملات، وكسر الضغط، وRSI(2) على 2021–2024 وعلى السنتين اللي بعدهم، 29 نسخة في المجموع. كلهم خسروا بضعف التكلفة في فترة واحدة على الأقل. علامة حالة السوق بالـ ADX ما توقعتش حركة أوضح، وقاعدة الارتداد من الباندز مستحيل تتحقق. بعضهم كسب من غير تكلفة، يعني التكلفة وكتر الصفقات هما اللي حسموا.",
+    limits: "Five large coins (ten for ranking). Rules were tested exactly as written, including unclear ones read as documented.",
+    limitsAr: "5 عملات كبيرة (و10 لترتيب العملات). القواعد اتختبرت زي ما هي مكتوبة، والغامض منها اتفسّر زي ما هو موثّق.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["costs-decide"],
+  },
+  {
     slug: "own-trend-beats-ranking",
     kind: "LESSON",
     title: "A coin's own trend is better supported than ranking coins",

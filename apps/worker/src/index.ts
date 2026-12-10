@@ -6,6 +6,9 @@
  * USDⓈ-M Futures paper trading, which stays gated until history is complete.
  */
 
+// First: the modules below read these settings while they load.
+import "./config/load-env.js";
+
 import { prisma } from "@trafind/database";
 
 import { repairMissingCandles } from "./services/data-repair.service.js";

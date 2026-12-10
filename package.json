@@ -16,6 +16,7 @@
   },
   "scripts": {
     "dev": "turbo run build --filter=./packages/* && pnpm --parallel --filter \"./apps/*\" run dev",
+    "telegram": "tsx apps/worker/src/observability/connect-telegram.ts",
     "build": "turbo run build",
     "test": "vitest run",
     "test:watch": "vitest",

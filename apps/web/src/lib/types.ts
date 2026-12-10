@@ -29,6 +29,15 @@ export interface PaperRiskMetrics {
   riskLockReason: "MAX_DRAWDOWN_LIMIT" | null;
 }
 
+/** What the account's strategy last saw. */
+export interface AccountCheck {
+  closedAt: string;
+  nextAt: string;
+  waitingOrder: "buy" | "sell" | null;
+  /** Only for EMA cross 20/100. */
+  averages: { fast: number; slow: number } | null;
+}
+
 export interface PaperAccount {
   id: string;
   name: string;
@@ -51,6 +60,8 @@ export interface PaperAccount {
   unrealizedPnl: number | null;
   lastMarkPrice: number | null;
   lastProcessedOpenTime: string | null;
+  /** Only in the list of accounts. */
+  lastCheck?: AccountCheck | null;
   position: PaperPosition;
   risk: PaperRiskMetrics;
   createdAt: string;

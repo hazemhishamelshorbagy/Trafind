@@ -1,5 +1,6 @@
 import { prisma } from "../client.js";
 import {
+  CandleInterval,
   MarketType,
   PaperMarginMode,
   PaperAccountStatus
@@ -13,6 +14,8 @@ export interface CreatePaperAccountInput {
   marketType: MarketType;
   initialCapital: number;
   strategyName?: string;
+  /** Candles the strategy decides on; defaults to the schema's H1. */
+  interval?: CandleInterval;
   /** Defaults to the schema's Spot fee. */
   feeRate?: number;
 }

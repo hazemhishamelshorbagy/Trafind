@@ -19,14 +19,15 @@ export interface CandleCollection {
 const BOTH_MARKETS = ["SPOT", "USD_M_FUTURES"] as const;
 
 /**
- * Hourly history must cover a strategy's lookback (1,000 candles, 42 days) plus
- * the time a paper account may need to catch up after the worker was off.
+ * Hourly history must cover the longest strategy lookback (500 candles of 4h, built
+ * from 2,000 hourly ones, 84 days) plus the time a paper account may need to catch
+ * up after the worker was off.
  * The longer hourly history is separate, so paper trading never waits for it.
  * 800 days match the stored funding rates: two years plus indicator warm-up.
  */
 export const CANDLE_COLLECTIONS: readonly CandleCollection[] = [
   { interval: "1m", marketTypes: ["SPOT"], historyDays: 30, requiredForPaper: true },
-  { interval: "1h", marketTypes: BOTH_MARKETS, historyDays: 90, requiredForPaper: true },
+  { interval: "1h", marketTypes: BOTH_MARKETS, historyDays: 130, requiredForPaper: true },
   { interval: "1h", marketTypes: BOTH_MARKETS, historyDays: 800, requiredForPaper: false },
   { interval: "15m", marketTypes: BOTH_MARKETS, historyDays: 800, requiredForPaper: false },
   { interval: "4h", marketTypes: BOTH_MARKETS, historyDays: 800, requiredForPaper: false },

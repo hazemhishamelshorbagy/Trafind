@@ -13,7 +13,6 @@ import {
   createPaperAccountState,
   LIQUIDATION_REASON,
   processPaperCandle,
-  selectStrategyHistory,
   STOP_LOSS_REASON,
   validatePaperRiskConfig,
   type PaperAccountState,
@@ -24,6 +23,7 @@ import {
   DAILY_LOSS_LIMIT_REASON,
   MAX_DRAWDOWN_LIMIT_REASON,
 } from "../paper/risk-metrics.js";
+import { selectStrategyStep } from "../paper/signal-candles.js";
 import type { SymbolRules } from "../paper/symbol-rules.js";
 
 const BACKTEST_ACCOUNT_ID = "backtest";
@@ -54,13 +54,6 @@ interface BacktestEngineInput {
   /** Replays a 1x isolated USD-M Futures account; omit for Spot. */
   futures?: FuturesReplay;
 }
-
-/** Manages the open position between two closes of the strategy's own candles. */
-const betweenSignals: Strategy = {
-  name: "Between signals",
-  minimumCandles: 0,
-  analyze: () => ({ action: "HOLD", reason: "Waiting for the candle to close" }),
-};
 
 function validateExecutionCandles(execution: Candle[], tested: Candle[]): void {
   const isContinuous = execution.every(
@@ -248,11 +241,12 @@ export function runBacktestEngine({
   for (const candle of execution) {
     const closesSignalCandle =
       candle.closeTime.getTime() === candles[signalIndex]?.closeTime.getTime();
+    const step = selectStrategyStep(strategy, candles, closesSignalCandle ? signalIndex : undefined);
     const result = processPaperCandle(
       state,
-      closesSignalCandle ? selectStrategyHistory(strategy, candles, signalIndex) : [],
+      step.history,
       candle,
-      closesSignalCandle ? strategy : betweenSignals,
+      step.strategy,
       futures?.fundingRates.get(candle.openTime.getTime()),
       true,
       risk,

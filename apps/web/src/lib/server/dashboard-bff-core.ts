@@ -115,7 +115,7 @@ function resolveUpstreamRequest(
       : {
           pathname: "/api/paper-trading/accounts",
           method: "POST",
-          bodyFields: ["name", "symbol", "marketType", "initialCapital"],
+          bodyFields: ["name", "symbol", "marketType", "strategyName", "interval", "initialCapital"],
         };
   }
 

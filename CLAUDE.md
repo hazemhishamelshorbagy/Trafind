@@ -62,6 +62,8 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Rules before results.** Fix a study's settings, periods, and pass rules in
   `docs/strategy-research.md` and commit them before its first run. A hidden period
   is run once.
+- **Paper accounts always trade on 1h candles.** A longer `interval` only sets when the
+  strategy decides. Use `selectStrategyStep` for this in backtests, paper, and live.
 - Timeframe names and lengths live only in `trading-core`
   (`config/candle-intervals.ts`).
 - Paper Futures accounts are 1x isolated margin; changing leverage requires

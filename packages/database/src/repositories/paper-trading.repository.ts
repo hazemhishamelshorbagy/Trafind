@@ -183,6 +183,39 @@ export async function commitPaperCandle(
   });
 }
 
+/**
+ * Profit of the position that `closingAction` closed on `closedAt`, after both fees
+ * and all funding. Null if its opening trade is not stored.
+ */
+export async function findClosedPositionProfit(
+  accountId: string,
+  closingAction: "BUY" | "SELL",
+  closedAt: Date
+): Promise<number | null> {
+  // One position at a time, so the latest opposite trade opened it.
+  const entry = await prisma.paperTrade.findFirst({
+    where: {
+      accountId,
+      action: closingAction === "SELL" ? "BUY" : "SELL",
+      candleOpenTime: { lte: closedAt }
+    },
+    orderBy: { candleOpenTime: "desc" },
+    select: { candleOpenTime: true }
+  });
+  if (!entry) {
+    return null;
+  }
+
+  const { _sum } = await prisma.paperTrade.aggregate({
+    where: {
+      accountId,
+      candleOpenTime: { gte: entry.candleOpenTime, lte: closedAt }
+    },
+    _sum: { realizedPnl: true }
+  });
+  return _sum.realizedPnl === null ? null : Number(_sum.realizedPnl);
+}
+
 export function listRecentPaperTrades(limit = 10) {
   return prisma.paperTrade.findMany({
     orderBy: [

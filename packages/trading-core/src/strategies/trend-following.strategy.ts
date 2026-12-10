@@ -4,29 +4,8 @@
  * settings. Only the one that passed is registered for accounts.
  */
 import type { Candle, PositionSide, Strategy, TradingSignal } from "../backtesting/backtest.types.js";
-import { calculateCandleATR } from "../indicators/atr.js";
 import { calculateEMA } from "../indicators/moving-averages.js";
-
-const ATR_PERIOD = 20;
-/** Lets ATR 20 forget its starting value. */
-const ATR_LOOKBACK_CANDLES = 200;
-
-const HOLD: TradingSignal = { action: "HOLD", reason: "No entry or exit condition met" };
-
-function openLong(candles: Candle[], atrMultiplier: number, reason: string): TradingSignal {
-  const stopLoss =
-    candles[candles.length - 1].close - atrMultiplier * calculateCandleATR(candles, ATR_PERIOD).at(-1)!;
-  return stopLoss > 0 ? { action: "BUY", reason, stopLoss } : HOLD;
-}
-
-function openShort(candles: Candle[], atrMultiplier: number, reason: string): TradingSignal {
-  return {
-    action: "SELL",
-    reason,
-    stopLoss:
-      candles[candles.length - 1].close + atrMultiplier * calculateCandleATR(candles, ATR_PERIOD).at(-1)!,
-  };
-}
+import { ATR_LOOKBACK_CANDLES, ATR_PERIOD, HOLD, openLong, openShort } from "./entry-signals.js";
 
 /** The highest high and lowest low of the `period` candles before the last one. */
 function previousRange(candles: Candle[], period: number) {
@@ -113,5 +92,8 @@ export function createEmaCrossStrategy(fastPeriod: number, slowPeriod: number): 
   };
 }
 
-/** Passed study 1 on 4h Futures candles. Its settings stay fixed during paper trading. */
+/**
+ * Passed study 1 on 4h Futures candles, but study 3 (2021 to 2024) was unclear. Its
+ * settings stay fixed during paper trading.
+ */
 export const emaCrossStrategy = createEmaCrossStrategy(20, 100);

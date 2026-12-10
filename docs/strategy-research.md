@@ -103,3 +103,203 @@ How far to trust it:
   it, again.
 
 **Next gate:** 2 to 3 months of paper trading on 4h candles with unchanged settings.
+
+## Study 2: funding and open interest on Futures (rules fixed 2026-12-10)
+
+Study 1 used prices only. This one asks whether two other facts add something: what
+traders pay to hold a side (funding), and how many contracts are open (open interest).
+
+### Data
+
+- The same five Futures markets, plus stored funding rates and hourly open interest.
+- **Development period:** 2024-12-21 to 2026-06-10 (536 days, four blocks of 134). It
+  starts later than in study 1 because the rankings below need up to 79 days of history.
+- **Hidden period:** 2026-06-10 to 2026-12-10, run once, for at most one strategy that
+  passed every development rule.
+- Known leaks:
+  - Study 1 showed how its strategies did in both periods, and that all five coins fell
+    in the hidden one. So a hidden pass here is weaker evidence than it was in study 1.
+  - Breakout 55/20 on 4h, without the open interest filter, already failed on most of this
+    development period. Idea 2 is a second try of it.
+  - The spread of funding rates before 2026-06-10 was looked at while writing these
+    rules. No strategy below has been run on any of this data.
+
+### What a decision may use
+
+A decision is made at time T, when its candle closes.
+
+- **Funding:** the sum of all rates of the 72 hours before T, without an event at T
+  itself. A sum over hours doesn't depend on how often a coin pays.
+- **Open interest change:** the change in contracts (not in their dollar value) over 24
+  hours, up to the value measured one hour before T, because Binance publishes it with a
+  delay.
+- **Rank:** the share of the hourly values of the previous 60 days that are below the
+  current one; equal values count half. 0.9 means higher than 90% of them.
+- If a value is missing, the rank is unknown: no entry, and no exit that needs it. A rank
+  needs at least 90% of its 60 days.
+
+### Strategies
+
+Round numbers, not searched for. Each trades both directions on 1h and on 4h candles,
+which makes six candidates. The long side is described; the short side mirrors it.
+
+| Name | Long entry | Exit | Stop |
+| --- | --- | --- | --- |
+| Funding fade | Funding rank at most 0.1 (the crowd is short), and the close crosses above EMA 20 | Funding rank back to 0.5 or more | 3 ATR(20) |
+| Open interest breakout | Close above the high of the previous 55 candles, and open interest change rank at least 0.7, for both directions (new money) | Close below the low of the previous 20 | 2 ATR(20) |
+| Flush reversal | Open interest change rank at most 0.1, for both directions (positions were closed), price lower than 24 hours ago, close below EMA 50 but above the previous candle's high | Close above EMA 50 | 3 ATR(20) |
+
+### Account and costs
+
+The same as in study 1: one 1,000 USDT account per coin, and every pass rule at double
+costs (0.10% fee and 0.10% slippage per fill, plus real funding).
+
+### Pass rules for the development period
+
+Rules 1 to 5 of study 1 stay the same. Rule 6 covers more neighbours, and rule 7 is new,
+because twelve candidates have now been tried on nearly the same data.
+
+1. The five accounts together make a profit.
+2. At least 100 closed trades in total.
+3. At least 4 of 5 coins make a profit.
+4. At least 3 of the 4 blocks make a profit (five accounts together).
+5. At most one coin hits the 10% drawdown lock.
+6. All four neighbours also make a profit: every period 25% shorter, every period 25%
+   longer, and the extreme share (0.1, or 0.3 for the breakout) 25% smaller and 25%
+   larger. Periods are the EMA, breakout, funding, change, and ranking lengths, rounded;
+   ATR stays at 20.
+7. At most 10% of 10,000 resamples of the combined weekly results lose money.
+
+If several pass, the one with the highest profit divided by its largest combined drawdown
+goes on.
+
+### Pass rules for the hidden period
+
+At double costs: the five accounts together make a profit, and at least 3 of 5 coins do.
+A pass leads to separate paper accounts for 2 to 3 months, not to real money. The
+accounts of study 1 are not changed either way.
+
+### Reported, but not used to pass
+
+Normal-cost results, long and short separately, runs without the drawdown lock, and how
+closely the weekly results follow those of EMA cross 20/100 on 4h.
+
+### Development results (2026-12-10)
+
+**All six fail, so the hidden period was not run.** Double costs, five accounts together.
+
+| Strategy | Return | Largest drawdown | Trades | Coins with profit | Locked | Resamples without profit | Fails |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Funding fade, 1h | −7.8% | 9.5% | 93 | 0 of 5 | 5 | 97% | 1 to 7 |
+| Open interest breakout, 1h | −0.4% | 6.2% | 76 | 3 of 5 | 5 | 58% | 1 to 7 |
+| Flush reversal, 1h | −7.8% | 8.3% | 317 | 0 of 5 | 4 | 100% | 1, 3 to 7 |
+| Funding fade, 4h | −2.9% | 6.6% | 129 | 2 of 5 | 2 | 83% | 1, 3 to 7 |
+| Open interest breakout, 4h | −1.8% | 4.8% | 142 | 2 of 5 | 5 | 62% | 1, 3 to 7 |
+| Flush reversal, 4h | −0.9% | 1.5% | 90 | 2 of 5 | 0 | 73% | 1 to 4, 6, 7 |
+
+Notes:
+
+- EMA cross 20/100 on 4h made 6.2% over the same days at the same costs.
+- Normal costs change one sign only: open interest breakout on 1h makes 1.5%, still with
+  all five accounts locked.
+- A run without any fee, slippage, or drawdown lock was added afterwards, to see why they
+  fail. Funding fade (−6.8% on 1h, −0.1% on 4h) and flush reversal (−1.7% and 0.2%) have
+  no edge even then. Open interest breakout makes 17.8% on 1h and 4.7% on 4h, so costs
+  eat it: without the lock, the 1h version loses 7.3% at double costs over 527 trades.
+- 120 rankings were recomputed in SQL, and the entry rule and entry price of all 1,639
+  trades of the runs without the lock were checked by separate code. All matched.
+
+Nothing is registered for accounts, and no setting was changed after seeing a result.
+Any variation of these ideas is a new study with its own rules, and needs data that
+neither study has used.
+
+## Study 3: EMA cross 20/100 on older history (rules fixed 2026-12-10)
+
+The strategy on the paper accounts passed study 1, but a few trades made most of its
+profit, and it was the best of six. This study runs it, unchanged, on years that had no
+part in choosing it.
+
+### Data
+
+- The same five Futures markets, **2021-01-01 to 2024-10-14**, where study 1 begins. SOL
+  was listed in September 2020, and the strategy needs 500 candles of 4h before it starts.
+- Hourly candles and every funding event are downloaded from Binance into a local folder,
+  not into the database. The 4h candles are built from the hourly ones, as paper accounts
+  do.
+- If Binance has no candle for an hour, the previous close is repeated with no volume. A
+  missing 8-hour funding event counts as zero. If a coin misses more than 24 hours or 3
+  funding events, the study is not run until that is solved.
+- Known weaknesses:
+  - No strategy of this project has been run on these years. But it is well known that
+    2021 rose and 2022 fell strongly, which suits trend following.
+  - The five coins were picked because they are large today. That favours long trades,
+    mostly in SOL, which rose the most.
+  - Today's order rules are used, because old ones are not published.
+
+### Account and costs
+
+- Four blocks: 2021, 2022, 2023, and 2024 until 14 October. Every block starts five new
+  accounts of 1,000 USDT, and an open position is closed at its end. Otherwise one 10%
+  drawdown lock could end a coin's test years early. That makes 20 accounts.
+- Everything else is as in study 1. Every rule uses double costs (0.10% fee and 0.10%
+  slippage per fill, plus real funding).
+
+### Rules
+
+1. The 20 accounts together make a profit.
+2. At least 4 of 5 coins make a profit over all blocks.
+3. At least 3 of the 4 blocks make a profit.
+4. Without the best block, the others together still make a profit.
+5. At most 5 of the 20 accounts hit the drawdown lock.
+6. Both neighbours of study 1 (15/75 and 25/125) make a profit.
+7. At most 10% of 10,000 resamples of the combined weekly results lose money.
+
+### What the result means
+
+- **Confirmed:** all seven hold. Paper trading goes on as planned.
+- **Rejected:** rule 1 fails. The strategy is not a candidate for real money, whatever
+  the paper accounts earn by March 2027.
+- **Unclear:** anything else. Paper trading goes on, but passing it is not enough for real
+  money without further evidence.
+
+The study is run once. Its result changes no setting of the strategy, and after it these
+years can't test EMA cross again. They stay unused for other ideas.
+
+### Reported, but not used to decide
+
+Normal costs, long and short separately, each coin in each block, a run without the
+drawdown lock, the share of the best five trades, the result without SOL, and buying and
+holding the five coins.
+
+### Result (run once, 2026-12-10): unclear
+
+Rules 1, 2, 4, and 6 hold. Rules 3, 5, and 7 fail. Double costs:
+
+| Block | Return | Largest drawdown | Trades | Accounts locked | Holding the five coins |
+| --- | --- | --- | --- | --- | --- |
+| 2021 | +8.2% | 5.2% | 100 | 1 | +2,641% |
+| 2022 | −0.8% | 6.8% | 127 | 2 | −67% |
+| 2023 | +6.2% | 7.4% | 96 | 3 | +255% |
+| 2024, until 14 October | −3.8% | 9.3% | 101 | 5 | +34% |
+
+- The 20 accounts of 1,000 USDT made 488 USDT together. That is about 2.6% a year on the
+  capital, far less than the +9.7% of the hidden six months in study 1.
+- Two of four blocks made a profit (rule 3 needs three), 11 of 20 accounts hit the
+  drawdown lock (at most 5), and 24.6% of the resamples made no profit (at most 10%).
+- All five coins made a profit over the four blocks: BNB 167, ETH 119, SOL 103, BTC 68, XRP
+  31. Without SOL, 386 USDT remain.
+- 104 of 424 trades made money. The best five made 736 USDT, more than the whole profit.
+- Longs made 732 USDT and shorts lost 243, although 2022 fell by two thirds. In study 1's
+  hidden period shorts made more than longs, so neither side is reliable.
+- The neighbours made 504 USDT (15/75) and 45 USDT (25/125).
+- Normal costs: 819 USDT, with the same two losing or flat years (2022 +9, 2024 −165).
+  Without the drawdown lock: 903 USDT.
+- The holding column shows how much the choice of today's large coins flatters these years.
+  Its 2021 figure comes mostly from SOL and BNB.
+- Entry rule, prices, exits by the strategy, fees, and funding of all 424 trades were
+  recomputed by separate code and matched. In the month that the download shares with the
+  database, every hourly candle and funding rate was equal.
+
+**What follows:** the strategy isn't rejected, but its edge is small and unsteady, and
+study 1 probably showed it at a good time. Paper trading goes on unchanged. Passing it is
+not enough for real money without further evidence.

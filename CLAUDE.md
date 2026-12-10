@@ -56,6 +56,9 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
   are for people. Before a strategy uses them, backtest them, with a headline's
   `availableAt` and never its `publishedAt`. Add a news site only if its terms
   allow automated reading.
+- **Research notes never trade.** Sources, lessons, and ideas live in
+  `apps/worker/src/research`; `pnpm research` copies them into `research_notes`. Record
+  what was really read (`reading`) and the limits of every claim.
 - **Same history window everywhere.** Smoothed indicators depend on where their
   history starts. Give a strategy `lookbackCandles` and select its candles with
   `selectStrategyHistory`, never with a custom slice.

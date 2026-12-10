@@ -1040,10 +1040,6 @@ export type NullableEnumPaperSignalActionFieldUpdateOperationsInput = {
   set?: $Enums.PaperSignalAction | null
 }
 
-export type NullableStringFieldUpdateOperationsInput = {
-  set?: string | null
-}
-
 export type NullableDateTimeFieldUpdateOperationsInput = {
   set?: Date | string | null
 }

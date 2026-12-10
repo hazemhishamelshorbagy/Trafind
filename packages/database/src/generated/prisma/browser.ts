@@ -46,6 +46,11 @@ export type OpenInterest = Prisma.OpenInterestModel
  */
 export type NewsItem = Prisma.NewsItemModel
 /**
+ * Model ResearchNote
+ * What research taught us, for people to read. Trading never uses this table.
+ */
+export type ResearchNote = Prisma.ResearchNoteModel
+/**
  * Model SymbolRules
  * Binance's current market-order rules. Refreshed daily; no history is kept.
  */

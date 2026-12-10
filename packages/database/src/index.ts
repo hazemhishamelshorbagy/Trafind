@@ -23,6 +23,10 @@ export {
   type SaveNewsItemInput
 } from "./repositories/news.repository.js";
 export {
+  saveResearchNotes,
+  type SaveResearchNoteInput
+} from "./repositories/research-note.repository.js";
+export {
   findLatestFuturesIndexCandle,
   findOpenInterestByTimeRange,
   findRecentOpenInterest,

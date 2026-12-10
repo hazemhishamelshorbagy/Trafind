@@ -4,6 +4,7 @@
  * strategy, risk, and fill logic, so it lives here with no database or
  * network dependencies.
  */
+export * from "./indicators/adx.js";
 export * from "./indicators/atr.js";
 export * from "./indicators/bollinger-bands.js";
 export * from "./indicators/futures-positioning.js";
@@ -25,6 +26,8 @@ export * from "./backtesting/performance-analyzer.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/positioning.strategy.js";
+export * from "./strategies/regime.strategy.js";
+export * from "./strategies/relative-momentum.strategy.js";
 export * from "./strategies/strategy-registry.js";
 export * from "./strategies/trend-ensemble.strategy.js";
 export * from "./strategies/trend-following.strategy.js";
@@ -37,3 +40,4 @@ export * from "./paper/paper-trading.engine.js";
 export * from "./config/candle-intervals.js";
 export * from "./config/trading-symbols.js";
 export * from "./market/market-report.js";
+export * from "./market/market-regime.js";

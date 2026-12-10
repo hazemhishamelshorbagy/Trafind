@@ -51,6 +51,7 @@ export function Room({ id }: { id: TeamMemberId }) {
           >
             <RobotPortrait id={other.id} color={other.color} mood={briefings[other.id].mood} size={24} />
             {other.name}
+            {other.market && <span className="muted"> {other.market}</span>}
           </Link>
         ))}
       </nav>

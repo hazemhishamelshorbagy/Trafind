@@ -519,3 +519,31 @@ prices, double costs, and its own rules comes next. It is not a pass for trading
 Double costs, each coin and year, the older years, the share of time that B is open, idle cash
 without interest, C, and a capital of 1.5 times the position (a 2x short, which the project
 does not allow today).
+
+### Result (run once, 2026-12-10): closed
+
+Neither A nor B meets any of the three rules. Yearly return on the capital, normal costs:
+
+| | Two years | 2024-12 to 2025-12 | 2025-12 to 2026-12 |
+| --- | --- | --- | --- |
+| Needed | 6.0% | 4.0% | 4.0% |
+| A, always open | 1.0% | 1.2% | 0.8% |
+| B, only when it pays | 3.9% | 3.8% | 4.0% |
+| C, perfect hindsight | 4.0% | 4.0% | 4.0% |
+| Only cash | 4.0% | 4.0% | 4.0% |
+
+- **Even perfect hindsight never opens a position.** In the best stretch of any coin (ETH), funding
+  was 0.24% of the position above the interest on cash. Opening and closing costs 0.50%.
+- B was open 5.2% of the time. It opened once per coin, all in the first year, and lost a
+  little each time. Its return is almost entirely interest on cash: without interest, 0.1%.
+- A per coin: BTC 2.1%, ETH 1.8%, XRP 1.0%, BNB 0.0%, SOL 0.0%. Funding was negative in 41% of
+  SOL's events and 36% of XRP's.
+- Double costs: A 0.8%, B 3.8%. Capital of 1.5 times the position: A 1.3%, B 3.9%.
+- Older years, A and B: 2021 16.4% and 17.4%, 2022 −4.8% and 4.0%, 2023 1.5% and 4.4%, 2024 until 10
+  December 4.8% and 5.9%. The reward was real in 2021 and has mostly gone, as the papers say.
+- Separate code gave the same returns for A and B. 180 stored rates per coin were
+  compared with Binance again and were equal.
+
+**What follows:** no second side is built. The calculation left out everything that would make the
+result worse, so a full test could not save the idea on these coins. It says nothing about
+smaller coins, or about years with funding like 2021.

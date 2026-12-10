@@ -142,6 +142,40 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     reading: "OWN_WORK",
     basedOn: ["catching-crypto-trends-2025", "own-studies-2026"],
   },
+  {
+    slug: "proof-needs-years",
+    kind: "LESSON",
+    title: "A modest edge needs years of results before luck is unlikely",
+    titleAr: "الميزة المتوسطة محتاجة سنين نتايج قبل ما نستبعد الحظ",
+    summary:
+      "The book multiplies the daily Sharpe ratio by the square root of the number of days, and asks for at least 2.33 for a 1% chance of pure luck. By our arithmetic, a yearly Sharpe ratio of 1 needs about 5.4 years, and 2 needs about 1.4 years. A few months of practice trading can show a fault, but cannot prove an edge.",
+    summaryAr:
+      "الكتاب بيضرب Sharpe اليومي في جذر عدد الأيام، وبيطلب 2.33 على الأقل عشان احتمال الحظ يبقى 1%. بحسابنا، Sharpe سنوي قيمته 1 محتاج حوالي 5.4 سنة، و2 محتاج حوالي 1.4 سنة. كام شهر تدريب ممكن يكشفوا عيب، بس ما يثبتوش ميزة.",
+    limits:
+      "This assumes steady, normally spread returns, and one strategy tried once. Crypto has bigger jumps, and trying many strategies needs even stronger proof. The book shows that other ways of testing give other answers.",
+    limitsAr:
+      "ده بافتراض عوائد ثابتة وتوزيعها طبيعي، واستراتيجية واحدة اتجربت مرة واحدة. الكريبتو قفزاته أكبر، وتجربة استراتيجيات كتير محتاجة دليل أقوى. والكتاب نفسه بيوضح إن طرق اختبار تانية بتدي إجابات مختلفة.",
+    evidence: "GOOD",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-algorithmic-trading-2013"],
+  },
+  {
+    slug: "exit-fits-entry",
+    kind: "LESSON",
+    title: "The exit must fit the reason for the entry",
+    titleAr: "طريقة الخروج لازم تناسب سبب الدخول",
+    summary:
+      "Trend following: cut losses with a stop and let profits run. Mean reversion: take profit when the price returns, and leave when too much time has passed. A close stop can spoil mean reversion by selling just before the return.",
+    summaryAr:
+      "تتبع الاتجاه: نقفل الخسارة بوقف ونسيب المكسب يكمّل. الرجوع للمتوسط: ناخد الربح لما السعر يرجع، ونخرج لو الوقت طال. ووقف الخسارة القريب ممكن يبوّظ الرجوع للمتوسط، لأنه بيبيع قبل الرجوع على طول.",
+    limits:
+      "One author's experience outside crypto. Our engine still requires a stop on every entry, because a coin may never come back. So a reversal idea would need a distant safety stop plus a time limit, and a test.",
+    limitsAr:
+      "خبرة كاتب واحد بره الكريبتو. والمحرك بتاعنا لسه بيطلب وقف خسارة مع كل دخول، لأن العملة ممكن ما ترجعش أبدًا. فأي فكرة رجوع للمتوسط محتاجة وقف أمان بعيد مع حد زمني، ومحتاجة اختبار.",
+    evidence: "MIXED",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-stop-loss-2007", "chan-momentum-2011"],
+  },
 ];
 
 const IDEAS: readonly SaveResearchNoteInput[] = [
@@ -214,6 +248,24 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
     evidence: "WEAK",
     reading: "ABSTRACT",
     basedOn: ["bitcoin-time-of-day-2019", "costs-decide"],
+  },
+  {
+    slug: "idea-pairs-reversion",
+    kind: "IDEA",
+    ideaStatus: "POSTPONED",
+    title: "5. Trade the gap between two related coins",
+    titleAr: "5. التداول على الفرق بين عملتين مرتبطتين",
+    summary:
+      "When two coins that move together drift apart, buy the cheaper one and sell the other on Futures, then close when the gap shrinks or too much time passes. Why it may earn: a sudden large order can push one coin away for a short while. It would be a different source of profit from trends.",
+    summaryAr:
+      "لما عملتين بيتحركوا مع بعض يبعدوا عن بعض، نشتري الأرخص ونبيع التانية في Futures، ونقفل لما الفرق يقل أو الوقت يطول. ليه ممكن تكسب: أمر كبير مفاجئ ممكن يبعّد عملة عن التانية لفترة قصيرة. وده مصدر ربح مختلف عن الاتجاه.",
+    limits:
+      "The evidence points to fast trading, where costs hurt most, and the best published result leaned on payments for limit orders. Two coins can also stay apart for good. Our engine cannot yet hold two linked positions.",
+    limitsAr:
+      "الدليل بيشاور على تداول سريع، وده أكتر مكان التكلفة بتوجع فيه، وأحسن نتيجة منشورة اعتمدت على مكافآت أوامر Limit. وكمان العملتين ممكن يفضلوا بعيد عن بعض للأبد. والمحرك بتاعنا لسه ما بيقدرش يمسك مركزين مربوطين ببعض.",
+    evidence: "WEAK",
+    reading: "MAIN_PARTS",
+    basedOn: ["crypto-pairs-bitmex-2021", "crypto-pairs-2020", "chan-book-review-2013", "exit-fits-entry", "costs-decide"],
   },
   {
     slug: "idea-ema-cross",

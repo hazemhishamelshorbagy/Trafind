@@ -66,7 +66,7 @@ research outputs, not evidence that the strategy is ready for live trading.
 - A daily-loss limit that resets each UTC day and a persistent max-drawdown
   lock, with an API endpoint to re-arm a locked account
 - Paper trading stays disabled for a symbol while its initial 1m (30 days) or 1h
-  (90 days) history is incomplete
+  (130 days) history is incomplete
 - Structured worker logs (JSON in production) and optional alerts to Telegram,
   Discord, Slack, or a generic webhook for startup failures, failed cycles,
   incomplete history, and paper risk-limit exits, liquidations, and drawdown
@@ -87,7 +87,7 @@ research outputs, not evidence that the strategy is ready for live trading.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - Backtests replay the paper-trading engine, so fills, position sizing, stops,
   and daily-loss/drawdown exits match paper trading exactly. They run
-  on any stored timeframe; paper accounts trade 1h only. Futures backtests are 1x,
+  on any stored timeframe; paper accounts decide on 1h candles, or 4h for Futures. Futures backtests are 1x,
   can trade short, and charge the stored funding events (about two years per
   symbol). Hourly mark price, premium index, and open interest are stored too, but
   backtests do not use them yet.
@@ -511,7 +511,7 @@ Supported interval mappings:
 [apps/worker/src/index.ts](apps/worker/src/index.ts) provides `startWorker()`
 and process-signal handling:
 
-- For each symbol, verifies 30 days of Spot `1m` and 90 days of Spot and
+- For each symbol, verifies 30 days of Spot `1m` and 130 days of Spot and
   USDⓈ-M Futures `1h` history at startup.
 - Starts Spot 1m, Spot 1h, and USDⓈ-M Futures 1h WebSocket feeds.
 - Starts in degraded mode if missing candles remain after the initial repair

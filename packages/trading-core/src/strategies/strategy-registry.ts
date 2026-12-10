@@ -3,10 +3,12 @@ import {
   emaTrendPullbackLongShortStrategy,
   emaTrendPullbackStrategy
 } from "./ema-trend-pullback.strategy.js";
+import { emaCrossStrategy } from "./trend-following.strategy.js";
 
 const strategies: Record<string, Strategy> = {
   [emaTrendPullbackStrategy.name]: emaTrendPullbackStrategy,
-  [emaTrendPullbackLongShortStrategy.name]: emaTrendPullbackLongShortStrategy
+  [emaTrendPullbackLongShortStrategy.name]: emaTrendPullbackLongShortStrategy,
+  [emaCrossStrategy.name]: emaCrossStrategy
 };
 
 export function getStrategy(strategyName: string): Strategy {

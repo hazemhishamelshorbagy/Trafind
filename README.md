@@ -70,7 +70,9 @@ research outputs, not evidence that the strategy is ready for live trading.
 - Structured worker logs (JSON in production) and optional alerts to Telegram,
   Discord, Slack, or a generic webhook for startup failures, failed cycles,
   incomplete history, and paper risk-limit exits, liquidations, and drawdown
-  locks
+  locks.
+  Every opened and closed paper position is reported too. Run `pnpm telegram` to
+  connect a Telegram bot, then restart the worker.
 - API bearer-token authentication (required in production), a CORS allowlist,
   and per-IP rate limiting
 - Next.js dashboard with password login, signed session cookies, login rate

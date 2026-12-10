@@ -1,5 +1,6 @@
 import {
   commitPaperCandle,
+  findClosedPositionProfit,
   findPaperAccountsToProcess,
   findCandlesByTimeRange,
   findLatestCandles,
@@ -14,7 +15,7 @@ import {
   type CandleIntervalName,
 } from "@trafind/trading-core";
 import { alerter, log } from "../observability/index.js";
-import { buildPaperRiskAlerts } from "./paper-trading-alerts.js";
+import { buildPaperAlerts, findClosingTrade } from "./paper-trading-alerts.js";
 import { getStrategy } from "@trafind/trading-core";
 import type { Strategy } from "@trafind/trading-core";
 import { getBinanceFundingRates } from "../clients/binance-funding.client.js";
@@ -31,6 +32,7 @@ import type { CandleReadiness } from "../services/data-readiness.service.js";
 import {
   DEFAULT_PAPER_RISK_CONFIG,
   type PaperAccountState,
+  type PaperTradeDraft,
   processPaperCandle,
 } from "@trafind/trading-core";
 
@@ -295,6 +297,24 @@ export async function processAccountsWithReadiness<
   }
 }
 
+/** For the alert only, so a failed lookup must never stop an account. */
+async function findAlertProfit(
+  accountId: string,
+  quantityBefore: number,
+  trades: readonly PaperTradeDraft[],
+): Promise<number | null> {
+  const closingTrade = findClosingTrade(quantityBefore, trades);
+  if (!alerter.enabled || !closingTrade || closingTrade.action === "FUNDING") {
+    return null;
+  }
+  try {
+    return await findClosedPositionProfit(accountId, closingTrade.action, closingTrade.candleOpenTime);
+  } catch (error) {
+    log.warn("Profit for the trade alert could not be read", { accountId, error });
+    return null;
+  }
+}
+
 async function processAccount(
   account: PaperAccountRecord,
   strategy: Strategy,
@@ -460,12 +480,13 @@ const committed = await commitPaperCandle({
 
     // 11. Update in-memory state after successful database commit.
     const wasMaxDrawdownLocked = state.maxDrawdownLocked;
+    const quantityBefore = state.assetQuantity;
     Object.assign(state, result.account, {
       lastProcessedOpenTime: candle.openTime,
     });
 
-    // 12. Alert on risk-limit exits, liquidations, and new drawdown locks.
-    for (const riskAlert of buildPaperRiskAlerts({
+    // 12. Alert on opened and closed positions and new drawdown locks.
+    for (const alert of buildPaperAlerts({
       accountId: account.id,
       accountName: account.name,
       symbol: account.symbol,
@@ -474,9 +495,12 @@ const committed = await commitPaperCandle({
       wasMaxDrawdownLocked,
       isMaxDrawdownLocked: result.account.maxDrawdownLocked,
       equity: result.account.equity,
+      quantityBefore,
+      stopLossPrice: result.account.stopLossPrice,
+      positionProfit: await findAlertProfit(account.id, quantityBefore, result.trades),
       trades: result.trades,
     })) {
-      await alerter.send(riskAlert);
+      await alerter.send(alert);
     }
 
     if (result.rejectedEntry) {

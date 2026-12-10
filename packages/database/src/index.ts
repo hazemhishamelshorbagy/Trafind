@@ -52,6 +52,7 @@ export {
   setPaperAccountStatus,
   rearmPaperAccountRisk,
   commitPaperCandle,
+  findClosedPositionProfit,
     listRecentPaperTrades
 } from "./repositories/paper-trading.repository.js";
 export { PaperAccountStatus } from "./generated/prisma/enums.js";

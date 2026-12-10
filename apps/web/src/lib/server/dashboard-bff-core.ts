@@ -140,6 +140,8 @@ function resolveUpstreamRequest(
             method: "POST",
             bodyFields: [
               "symbol",
+              "marketType",
+              "strategyName",
               "interval",
               "startTime",
               "endTimeExclusive",

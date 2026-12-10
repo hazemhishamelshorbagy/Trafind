@@ -4,6 +4,8 @@ import type { ClosedTrade } from "../src/backtesting/performance.types.js";
 
 function trade(pnl: number, day: number): ClosedTrade {
   return {
+    side: "LONG",
+    funding: 0,
     entryPrice: 100,
     exitPrice: 100 + pnl,
     quantity: 1,

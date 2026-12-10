@@ -24,11 +24,14 @@ const PERIODS = [
 ];
 
 /** Collected history is 800 days, or 1,500 for daily candles. */
-export function availablePeriods(interval: BacktestInterval) {
-  const historyDays = interval === "1d" ? 1500 : 800;
+export function availablePeriods(interval: BacktestInterval, marketType: "spot" | "usdm" = "spot") {
+  const isFutures = marketType === "usdm";
+  // Futures need hourly candles and funding too, which go back 800 days.
+  const historyDays = interval === "1d" && !isFutures ? 1500 : 800;
   return PERIODS.filter(({ days }) => {
     const candles = days * CANDLES_PER_DAY[interval];
-    return days < historyDays && candles >= MIN_CANDLES && candles <= MAX_CANDLES;
+    const replayed = isFutures ? days * Math.max(24, CANDLES_PER_DAY[interval]) : candles;
+    return days < historyDays && candles >= MIN_CANDLES && replayed <= MAX_CANDLES;
   });
 }
 

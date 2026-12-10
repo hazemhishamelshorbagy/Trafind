@@ -357,7 +357,7 @@ function briefResearch(backtests: BacktestSummary[]): Briefing {
   return {
     mood: "good",
     headline: `Last test ${result}`,
-    detail: `My last test was ${coinName(latest.symbol)} on ${latest.interval} candles: ${result} after fees. One test proves nothing on its own.`,
+    detail: `My last test was ${coinName(latest.symbol)} ${latest.marketType === "usdm" ? "Futures" : "Spot"} on ${latest.interval} candles: ${result} after costs. One test proves nothing on its own.`,
   };
 }
 
@@ -382,7 +382,7 @@ function briefTrading(accounts: PaperAccount[]): Briefing {
     ? {
         mood: "good",
         headline: "Waiting for a signal",
-        detail: `${plural(active, "account")} active, nothing open. I only buy when the strategy says so.`,
+        detail: `${plural(active, "account")} active, nothing open. I only trade when the strategy says so.`,
       }
     : {
         mood: "away",

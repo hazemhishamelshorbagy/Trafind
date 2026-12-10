@@ -1,7 +1,19 @@
 import type {
+  ClosedTrade,
   PerformanceInput,
-  PerformanceReport
+  PerformanceReport,
+  SideReport
 } from "./performance.types.js";
+
+export function summarizeSide(trades: ClosedTrade[], side: ClosedTrade["side"]): SideReport {
+  const matching = trades.filter((trade) => trade.side === side);
+  return {
+    trades: matching.length,
+    winningTrades: matching.filter(({ pnl }) => pnl > 0).length,
+    pnl: matching.reduce((sum, { pnl }) => sum + pnl, 0),
+    funding: matching.reduce((sum, { funding }) => sum + funding, 0)
+  };
+}
 
 export function analyzePerformance({
   initialCapital,

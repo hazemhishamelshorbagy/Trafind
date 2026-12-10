@@ -1,52 +1,36 @@
 @import "tailwindcss";
 
 /* The palette and its rules are in docs/brand.md. */
+/* Light value first, then dark. The page follows the device until the user chooses. */
 :root {
-  color-scheme: light;
-  --sky: #98d3d3;
-  --sky-low: #cdeae6;
-  --panel: #fffdf8;
-  --line: #e3dccd;
-  --ink: #1b2f3a;
-  --ink-soft: #566871;
-  --ink-on-sky: #12303f;
-  --accent: #0f5c6e;
-  --on-accent: #ffffff;
-  --up: #00a07f;
-  --down: #ec4647;
-  --series: #257de0;
-  --glass: #b3e0e3;
-  --wall-left: #fbf8f0;
-  --wall-right: #eee9dd;
-  --scene-shadow: #5a9a9e;
-  --logo: #12303f;
-  --logo-eyes: #7be3d0;
-  --logo-candle: #0f5c6e;
+  color-scheme: light dark;
+  --sky: light-dark(#98d3d3, #0b202b);
+  --sky-low: light-dark(#cdeae6, #123543);
+  --panel: light-dark(#fffdf8, #182c36);
+  --line: light-dark(#e3dccd, #31474f);
+  --ink: light-dark(#1b2f3a, #eef4f1);
+  --ink-soft: light-dark(#566871, #a5b8bd);
+  --ink-on-sky: light-dark(#12303f, #e1f1ef);
+  --accent: light-dark(#0f5c6e, #7be3d0);
+  --on-accent: light-dark(#ffffff, #0b2530);
+  --up: light-dark(#00a07f, #00a888);
+  --down: light-dark(#ec4647, #eb6263);
+  --series: light-dark(#257de0, #338ced);
+  --glass: light-dark(#b3e0e3, #1f4f5d);
+  --wall-left: light-dark(#fbf8f0, #d8d3c6);
+  --wall-right: light-dark(#eee9dd, #c4beb0);
+  --scene-shadow: light-dark(#5a9a9e, #06141b);
+  --logo: light-dark(#12303f, #fffdf8);
+  --logo-eyes: light-dark(#7be3d0, #12303f);
+  --logo-candle: light-dark(#0f5c6e, #7be3d0);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --sky: #0b202b;
-    --sky-low: #123543;
-    --panel: #182c36;
-    --line: #31474f;
-    --ink: #eef4f1;
-    --ink-soft: #a5b8bd;
-    --ink-on-sky: #e1f1ef;
-    --accent: #7be3d0;
-    --on-accent: #0b2530;
-    --up: #00a888;
-    --down: #eb6263;
-    --series: #338ced;
-    --glass: #1f4f5d;
-    --wall-left: #d8d3c6;
-    --wall-right: #c4beb0;
-    --scene-shadow: #06141b;
-    --logo: #fffdf8;
-    --logo-eyes: #12303f;
-    --logo-candle: #7be3d0;
-  }
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
 }
 
 * {
@@ -795,6 +779,23 @@ summary {
   cursor: pointer;
 }
 
+.bar-button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: center;
+  min-width: 40px;
+}
+
+.bar-button path {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.bar-button,
 .logout-button {
   white-space: nowrap;
   min-height: 40px;
@@ -805,7 +806,49 @@ summary {
   cursor: pointer;
 }
 
+/* Full screen, from the button or the F11 key: use the whole desktop. */
+@media (display-mode: fullscreen) and (min-width: 641px) {
+  .office {
+    max-width: none;
+    padding: 0 32px 32px;
+  }
+
+  .office-floor {
+    max-width: none;
+  }
+
+  /* Leaves room for the bar, the greeting, and the button under the floor. */
+  .office-scene {
+    height: calc(100vh - 170px);
+    min-height: 420px;
+  }
+}
+
+@media (max-width: 860px) {
+  .bar-button {
+    padding: 0 9px;
+  }
+
+  .bar-button-text {
+    display: none;
+  }
+}
+
 @media (max-width: 640px) {
+  .office-bar {
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+
+  .office-bar > a {
+    margin-right: auto;
+  }
+
+  .office-mode {
+    order: 1;
+    width: 100%;
+  }
+
   .office {
     padding: 0 12px 32px;
   }

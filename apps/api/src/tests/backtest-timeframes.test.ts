@@ -3,7 +3,11 @@
  * Why: Misaligned ranges or warm-up across a gap would give wrong results.
  */
 import { describe, expect, test } from "vitest";
-import { countWarmupCandles } from "../controllers/backtest.controller.js";
+import {
+  countWarmupCandles,
+  requireCompleteCandles,
+  requireCompleteFunding,
+} from "../controllers/backtest.controller.js";
 import { backtestRequestSchema, MAX_BACKTEST_CANDLES } from "../schemas/backtest.schema.js";
 import { intervalDurationMs, type CandleIntervalName } from "@trafind/trading-core";
 
@@ -58,5 +62,53 @@ describe("countWarmupCandles", () => {
     ["nothing when the newest is missing", at(-3, -2), 0],
   ])("counts %s", (_name, times, expected) => {
     expect(countWarmupCandles(times, new Date(START), 1000)).toBe(expected);
+  });
+});
+
+describe("Futures backtest request", () => {
+  const futures = (interval: CandleIntervalName, candles: number) =>
+    backtestRequestSchema.safeParse({
+      marketType: "usdm",
+      interval,
+      startTime: new Date(START).toISOString(),
+      endTimeExclusive: new Date(START + candles * intervalDurationMs(interval)).toISOString(),
+    }).success;
+
+  test("is Spot unless asked, and refuses other markets", () => {
+    expect(request("1h", 201).data?.marketType).toBe("spot");
+    expect(backtestRequestSchema.safeParse({ marketType: "options" }).success).toBe(false);
+  });
+
+  test("limits long candles by the hours that are replayed", () => {
+    expect(futures("4h", MAX_BACKTEST_CANDLES / 4)).toBe(true);
+    expect(futures("4h", MAX_BACKTEST_CANDLES / 4 + 1)).toBe(false);
+    expect(futures("1d", 800)).toBe(true);
+    expect(futures("1d", 900)).toBe(false);
+    expect(futures("15m", MAX_BACKTEST_CANDLES)).toBe(true);
+  });
+});
+
+describe("stored data for a backtest", () => {
+  const hour = intervalDurationMs("1h");
+  const start = new Date(START);
+  const end = new Date(START + 24 * hour);
+  const hourly = Array.from({ length: 24 }, (_, index) => ({ openTime: new Date(START + index * hour) }));
+  const funding = (...hours: number[]) => new Map(hours.map((at) => [START + at * hour, 0.0001]));
+
+  test("must have every candle at its own time", () => {
+    expect(() => requireCompleteCandles(hourly, start, end, hour)).not.toThrow();
+    expect(() => requireCompleteCandles(hourly.slice(1), start, end, hour)).toThrow(/incomplete/);
+    expect(() =>
+      requireCompleteCandles([...hourly.slice(1), { openTime: end }], start, end, hour),
+    ).toThrow(/misaligned/);
+  });
+
+  test("must have funding at 00:00, 08:00, and 16:00, and may have more", () => {
+    expect(() => requireCompleteFunding(funding(0, 8, 16), start, end)).not.toThrow();
+    expect(() => requireCompleteFunding(funding(0, 4, 8, 12, 16, 20), start, end)).not.toThrow();
+    expect(() => requireCompleteFunding(funding(0, 16), start, end)).toThrow(/Funding/);
+    expect(() =>
+      requireCompleteFunding(funding(8, 16), new Date(START + hour / 4), end),
+    ).not.toThrow();
   });
 });

@@ -60,7 +60,8 @@ export function findPaperAccountsToProcess(
         { status: PaperAccountStatus.ACTIVE },
         {
           status: PaperAccountStatus.PAUSED,
-          assetQuantity: { gt: 0 }
+          // A short position is negative.
+          assetQuantity: { not: 0 }
         }
       ],
       ...(marketType ? { marketType } : {}),

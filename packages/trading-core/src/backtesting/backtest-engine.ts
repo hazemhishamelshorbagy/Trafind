@@ -139,15 +139,29 @@ function toExitReason(reason: string): ExitReason {
   }
 }
 
+/** Average price after adding a fill; a single fill keeps its exact price. */
+function averagePrice(price: number, quantity: number, fill: PaperTradeDraft): number {
+  return quantity === 0
+    ? fill.executionPrice
+    : (price * quantity + fill.executionPrice * fill.quantity) / (quantity + fill.quantity);
+}
+
 /**
- * Pairs each entry fill with the opposite fill that closes it. Exit time is the
+ * Joins the fills from flat to flat into one trade. A position that was built or
+ * reduced in steps gets average prices and the total quantity. Exit time is the
  * open time of the candle where the exit happened, or the last candle's close
  * time for the end-of-backtest close.
  */
 function toClosedTrades(fills: PaperTradeDraft[], lastCandle: Candle): ClosedTrade[] {
   const closed: ClosedTrade[] = [];
   let entry: PaperTradeDraft | null = null;
+  let held = 0;
+  let entered = 0;
+  let exited = 0;
+  let entryPrice = 0;
+  let exitPrice = 0;
   let funding = 0;
+  let realized = 0;
 
   for (const fill of fills) {
     if (fill.action === "FUNDING") {
@@ -156,20 +170,31 @@ function toClosedTrades(fills: PaperTradeDraft[], lastCandle: Candle): ClosedTra
     }
     if (!entry) {
       entry = fill;
-      funding = 0;
-      continue;
+      held = entered = exited = funding = realized = 0;
     }
     if (fill.action === entry.action) {
-      throw new Error("Engine opened a second position while one was open");
+      entryPrice = averagePrice(entryPrice, entered, fill);
+      entered += fill.quantity;
+      held += fill.quantity;
+      // An entry's realizedPnl is -entryFee; an exit's is gross PnL - exitFee.
+      realized += fill.realizedPnl;
+      continue;
+    }
+    exitPrice = averagePrice(exitPrice, exited, fill);
+    exited += fill.quantity;
+    // The same sums as the engine's, so a full exit leaves exactly zero.
+    held -= fill.quantity;
+    if (held !== 0) {
+      realized += fill.realizedPnl;
+      continue;
     }
     const exitReason = toExitReason(fill.reason);
     closed.push({
       side: entry.action === "BUY" ? "LONG" : "SHORT",
-      entryPrice: entry.executionPrice,
-      exitPrice: fill.executionPrice,
-      quantity: fill.quantity,
-      // The entry's realizedPnl is -entryFee; the exit's is gross PnL - exitFee.
-      pnl: entry.realizedPnl + funding + fill.realizedPnl,
+      entryPrice,
+      exitPrice,
+      quantity: entered,
+      pnl: realized + funding + fill.realizedPnl,
       funding,
       entryTime: entry.candleOpenTime,
       exitTime: exitReason === "END_OF_BACKTEST" ? lastCandle.closeTime : fill.candleOpenTime,

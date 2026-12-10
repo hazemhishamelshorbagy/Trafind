@@ -4,7 +4,7 @@
  * stops, risk-limit exits, funding, and liquidation. Paper trading calls it
  * per candle and the backtest replays it over history, so both always agree.
  */
-import type { Candle, PositionSide, PositionTarget, Strategy } from "../backtesting/backtest.types.js";
+import type { Candle, PositionSide, PositionTarget, Strategy, TradeTiming } from "../backtesting/backtest.types.js";
 import {
   calculatePaperRiskMetrics,
   calculatePaperUnrealizedPnl,
@@ -118,6 +118,27 @@ export interface PaperCandleResult {
   decision: PaperStrategyDecision;
   /** Set when an entry was due but the exchange's order rules would refuse it. */
   rejectedEntry: EntryRejection | null;
+  /** Give it to the next candle's call. Not stored, so only backtests pass it on. */
+  timing: TradeTiming;
+}
+
+/** When the position was opened, or the last one closed, after this candle's fills. */
+function updateTiming(
+  timing: TradeTiming,
+  quantityBefore: number,
+  quantityAfter: number,
+  trades: PaperTradeDraft[],
+  candle: Candle,
+): TradeTiming {
+  // A position that opens and stops out inside one candle has an entry and an exit.
+  const fills = trades.filter(({ action }) => action !== "FUNDING").length;
+  if (fills === 0) {
+    return timing;
+  }
+  if (quantityAfter === 0) {
+    return { lastExitTime: candle.openTime };
+  }
+  return quantityBefore === 0 ? { ...timing, entryTime: candle.openTime } : timing;
 }
 
 export function getPositionSide(assetQuantity: number): PositionSide {
@@ -472,6 +493,8 @@ export function processPaperCandle(
   risk: PaperRiskConfig = DEFAULT_PAPER_RISK_CONFIG,
   /** Exchange order rules for entries; null sizes entries without rounding. */
   rules: SymbolRules | null = null,
+  /** From the previous candle's result, for strategies that count candles. */
+  previousTiming: TradeTiming = {},
 ): PaperCandleResult {
   if (
     account.marketType === "USD_M_FUTURES" &&
@@ -673,10 +696,12 @@ export function processPaperCandle(
     closePosition(next, trades, candle, intrabarExit.referencePrice, intrabarExit.reason, risk);
   }
 
+  const timing = updateTiming(previousTiming, account.assetQuantity, next.assetQuantity, trades, candle);
   const signal = allowStrategyActions
     ? strategy.analyze(
         selectStrategyHistory(strategy, history),
         getPositionSide(next.assetQuantity),
+        timing,
       )
     : { action: "HOLD" as const, reason: "Account paused" };
   if (signal.target) {
@@ -723,6 +748,7 @@ export function processPaperCandle(
     stopLoss: signal.stopLoss ?? null
   },
   rejectedEntry,
+  timing,
 };
 }
 
@@ -807,5 +833,6 @@ export function closePaperPosition(
     trades,
     decision: { action: "HOLD", reason, stopLoss: null },
     rejectedEntry: null,
+    timing: { lastExitTime: candle.openTime },
   };
 }

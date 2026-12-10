@@ -33,6 +33,12 @@ export interface Candle {
   volume: number;
 }
 
+/** Open times of the candles where the position was opened, and where the last one was closed. */
+export interface TradeTiming {
+  entryTime?: Date;
+  lastExitTime?: Date;
+}
+
 export interface Strategy {
   name: string;
   minimumCandles: number;
@@ -43,6 +49,9 @@ export interface Strategy {
    * strategy receives all the history the caller has.
    */
   lookbackCandles?: number;
-  /** `position` is what the account holds once the last candle has closed. */
-  analyze(candles: Candle[], position?: PositionSide): TradingSignal;
+  /**
+   * `position` is what the account holds once the last candle has closed. Paper accounts
+   * do not store `timing`, so a strategy that needs it can't be registered for them yet.
+   */
+  analyze(candles: Candle[], position?: PositionSide, timing?: TradeTiming): TradingSignal;
 }

@@ -73,6 +73,12 @@ research outputs, not evidence that the strategy is ready for live trading.
   locks.
   Every opened and closed paper position is reported too. Run `pnpm telegram` to
   connect a Telegram bot, then restart the worker.
+- With alerts on, a daily report of every paper account, sent at or after
+  `DAILY_REPORT_HOUR` (default 9). If it does not come, the worker is not running
+- A daily database backup once `BACKUP_DIR` is set in `apps/worker/.env`. The
+  newest 14 are kept. To restore one, stop Trafind, create an empty database, run
+  `pg_restore --no-owner --no-privileges -d <new database> <file>`, and point
+  `DATABASE_URL` to it. Keep a copy on another disk
 - API bearer-token authentication (required in production), a CORS allowlist,
   and per-IP rate limiting
 - Next.js dashboard with password login, signed session cookies, login rate

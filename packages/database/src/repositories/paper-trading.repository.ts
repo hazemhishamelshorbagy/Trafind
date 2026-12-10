@@ -216,6 +216,16 @@ export async function findClosedPositionProfit(
   return _sum.realizedPnl === null ? null : Number(_sum.realizedPnl);
 }
 
+/** Equity after the last candle that opened at or before `time`, or null if there is none. */
+export async function findPaperEquityAt(accountId: string, time: Date): Promise<number | null> {
+  const snapshot = await prisma.paperEquitySnapshot.findFirst({
+    where: { accountId, candleOpenTime: { lte: time } },
+    orderBy: { candleOpenTime: "desc" },
+    select: { equity: true }
+  });
+  return snapshot && Number(snapshot.equity);
+}
+
 export function listRecentPaperTrades(limit = 10) {
   return prisma.paperTrade.findMany({
     orderBy: [

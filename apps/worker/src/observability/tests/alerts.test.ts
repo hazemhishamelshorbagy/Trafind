@@ -75,7 +75,7 @@ describe("alerter", () => {
       }) as typeof fetch,
     });
 
-    await expect(alerter.send(lockAlert)).resolves.toBeUndefined();
+    await expect(alerter.send(lockAlert)).resolves.toBe(false);
     expect(logs.join("\n")).not.toContain("secret-token");
     expect(logs.some((line) => line.includes("Alert delivery failed"))).toBe(true);
   });
@@ -87,6 +87,23 @@ describe("alerter", () => {
     );
     await alerter.send(lockAlert);
     expect(logs.some((entry) => entry.line.includes('"status":429'))).toBe(true);
+  });
+
+  test("says whether it was delivered, and lets an undelivered alert be sent again", async () => {
+    let status = 500;
+    const alerter = createAlerter({
+      target: { kind: "slack", url: "https://hooks.example.test/x" },
+      logger: createLogger({ format: "json", write: () => undefined }),
+      fetch: (async () => new Response("", { status })) as typeof fetch,
+    });
+    expect(await alerter.send(lockAlert)).toBe(false);
+    status = 200;
+    expect(await alerter.send(lockAlert)).toBe(true);
+    expect(await alerter.send(lockAlert)).toBe(false);
+  });
+
+  test("sends a ready message as it is", () => {
+    expect(formatAlertText({ ...lockAlert, message: "line 1\nline 2" })).toBe("line 1\nline 2");
   });
 
   test("formats details and caps message length", () => {

@@ -4,8 +4,9 @@ import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useDataStatus } from "@/hooks/use-office";
 import { paperAccountsQueryKey, usePaperAccounts } from "@/hooks/use-paper-accounts";
+import { describeGap, explainCheck } from "@/lib/account-check";
 import { createPaperAccount, DashboardApiError, updatePaperAccountStatus } from "@/lib/client";
-import { formatMoney, formatMoneyChange, formatPercent, formatPrice, formatQuantity } from "@/lib/format";
+import { formatLocalTime, formatMoney, formatMoneyChange, formatPercent, formatPrice, formatQuantity } from "@/lib/format";
 import { coinName } from "@/lib/team";
 import type { PaperAccount } from "@/lib/types";
 import { Choice, Figures, Loaded, Panel } from "./parts";
@@ -111,7 +112,39 @@ function NewAccountForm({ symbols }: { symbols: string[] }) {
   );
 }
 
-function Account({ account }: { account: PaperAccount }) {
+function LastCheck({ account, now }: { account: PaperAccount; now: number }) {
+  const { lastCheck } = account;
+  const explanation = explainCheck(account, now);
+  if (!lastCheck || account.status !== "active") {
+    return null;
+  }
+  return (
+    <>
+      <Figures
+        items={[
+          {
+            label: `Last ${account.interval} candle checked`,
+            value: formatLocalTime(lastCheck.closedAt),
+            note: "When it closed, your time",
+          },
+          ...(lastCheck.averages
+            ? [
+                {
+                  label: "EMA 20 against EMA 100",
+                  value: describeGap(lastCheck.averages),
+                  note: `${formatPrice(lastCheck.averages.fast)} and ${formatPrice(lastCheck.averages.slow)}`,
+                },
+              ]
+            : []),
+          { label: "Next check", value: formatLocalTime(lastCheck.nextAt), note: "Your time" },
+        ]}
+      />
+      {explanation && <p>{explanation}</p>}
+    </>
+  );
+}
+
+function Account({ account, now }: { account: PaperAccount; now: number }) {
   const queryClient = useQueryClient();
   const { position } = account;
   const coin = coinName(account.symbol);
@@ -155,6 +188,7 @@ function Account({ account }: { account: PaperAccount }) {
               ]),
         ]}
       />
+      <LastCheck account={account} now={now} />
       <p className="panel-actions">
         <span className={`mood mood-${active ? "good" : "away"}`}>{active ? "Trading" : "Paused"}</span>
         <button type="button" className="button" disabled={change.isPending} onClick={() => change.mutate()}>
@@ -174,7 +208,7 @@ export function TradingRoom() {
   return (
     <>
       <Loaded query={accounts}>
-        {(data) => data.map((account) => <Account key={account.id} account={account} />)}
+        {(data) => data.map((account) => <Account key={account.id} account={account} now={accounts.dataUpdatedAt} />)}
       </Loaded>
       <Panel title="Open a practice account" note="It trades by itself with simulated money.">
         <Loaded query={status}>{({ symbols }) => <NewAccountForm symbols={symbols} />}</Loaded>

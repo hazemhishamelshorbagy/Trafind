@@ -13,6 +13,8 @@ export interface CreatePaperAccountInput {
   marketType: MarketType;
   initialCapital: number;
   strategyName?: string;
+  /** Defaults to the schema's Spot fee. */
+  feeRate?: number;
 }
 
 export function createPaperAccount(input: CreatePaperAccountInput) {

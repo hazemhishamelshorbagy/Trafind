@@ -24,6 +24,7 @@ export * from "./backtesting/performance-analyzer.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/strategy-registry.js";
+export * from "./strategies/trend-following.strategy.js";
 
 export * from "./paper/risk-metrics.js";
 export * from "./paper/symbol-rules.js";

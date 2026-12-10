@@ -466,3 +466,56 @@ Rules 5 and 8 hold. Rules 1, 2, 3, 4, 6, and 7 fail. Double costs:
 **What follows:** the idea is marked as failed and is not traded. It protected capital far better
 than holding, but it did not earn anything. This period can't test it again. The result does not
 prove that trend following never works, because these months were mostly a falling market.
+
+## Study 5: does funding pay for a two-sided position? (rules fixed 2026-12-10)
+
+A calculation before any building. The idea is to buy a coin on Spot and sell the same amount
+on Futures. The price then hardly matters, and the short side receives funding whenever the
+rate is positive. The trading engine can hold only one side, so this first asks whether the
+funding was high enough to be worth a second one.
+
+### Data
+
+- Every stored funding event of SOL, BTC, ETH, BNB, and XRP.
+- **Deciding period: 2024-12-10 to 2026-12-10**, split into two years. Older funding, from
+  2021-01-01, is only reported, because research shows that the reward shrank after 2021.
+- If a coin misses more than 3 of the 00:00, 08:00, and 16:00 UTC events, the calculation waits.
+- Known leak: study 2 used funding as a signal on these coins. How much a two-sided position
+  would have earned was not calculated.
+
+### Calculation
+
+- Money: for a position of 100 USDT, 100 buys the coin and 100 is the margin of a 1x short, so
+  the **capital is twice the position**. Each coin gets a fifth of the capital.
+- Income: the sum of the funding rates while the position is open, on a constant position.
+- Costs, as elsewhere: 0.10% fee on Spot, 0.05% on Futures, and 0.05% slippage per fill. Opening
+  both sides costs 0.25% of the position, and closing them another 0.25%.
+- Cash that is not in a position earns 4% a year. Nothing is compounded.
+- **A, always open:** opened on the first day and closed on the last.
+- **B, only when it pays:** after a funding event, the rates of the last 7 days are added and
+  scaled to a year. It opens at 15% or more and closes below 5%. It earns from the next event
+  on. The settings are round numbers around the 8% a year that a position needs to match cash.
+  They were not searched for. Each year starts without a position, and an open one is closed at
+  its end.
+- **C, perfect hindsight:** the best possible times to open and close, at the same costs. No
+  real strategy can reach it. It shows the ceiling.
+
+This flatters the idea. It leaves out price differences between the two sides, keeping them
+equal, moving margin after a sharp rise, and liquidation.
+
+### When the idea goes on
+
+A or B must reach all of these by itself, at normal costs:
+
+1. At least **6% a year** on the capital over the two years: cash plus 2 points for the extra risk.
+2. At least 4% in each of the two years.
+3. At least 3 of 5 coins above 4% a year.
+
+If neither does, the idea is closed and no second side is built. If one does, a full test with
+prices, double costs, and its own rules comes next. It is not a pass for trading.
+
+### Reported, but not used to decide
+
+Double costs, each coin and year, the older years, the share of time that B is open, idle cash
+without interest, C, and a capital of 1.5 times the position (a 2x short, which the project
+does not allow today).

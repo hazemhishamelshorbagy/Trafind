@@ -33,6 +33,8 @@ export interface TeamMember {
   role: string;
   duty: string;
   color: string;
+  /** Shown beside the name, where two people do the same job in different markets. */
+  market?: "Spot" | "Futures";
 }
 
 export const TEAM: readonly TeamMember[] = [
@@ -70,6 +72,7 @@ export const TEAM: readonly TeamMember[] = [
     role: "Spot trader",
     duty: "Trades simulated Spot accounts: he buys, then sells. No real money is used.",
     color: "#1f8f74",
+    market: "Spot",
   },
   {
     id: "futures",
@@ -77,6 +80,7 @@ export const TEAM: readonly TeamMember[] = [
     role: "Futures trader",
     duty: "Trades simulated Futures accounts, betting on rises and falls, without leverage. No real money is used.",
     color: "#6a8e23",
+    market: "Futures",
   },
   {
     id: "risk",

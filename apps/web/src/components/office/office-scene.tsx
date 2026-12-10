@@ -289,7 +289,8 @@ const Station = memo(function Station({
   seated: boolean;
 }) {
   const desk = DESKS[member.id];
-  const half = Math.max(86, briefing.headline.length * 7.1 + 32) / 2;
+  const nameWidth = (member.name.length + (member.market ? member.market.length + 1 : 0)) * 8.6 + 22;
+  const half = Math.max(86, nameWidth, briefing.headline.length * 7.1 + 32) / 2;
 
   return (
     <Link
@@ -324,6 +325,7 @@ const Station = memo(function Station({
           />
           <text x={10 - half} y="-24" className="station-name">
             {member.name}
+            {member.market && <tspan className="station-market"> {member.market}</tspan>}
           </text>
           <circle cx={15 - half} cy="-11.5" r="4.5" fill={LAMPS[briefing.mood]} />
           <text x={24 - half} y="-7" className="station-headline">

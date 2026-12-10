@@ -109,7 +109,8 @@ pnpm --filter @trafind/web dev
   and optional alerts via `ALERT_TELEGRAM_BOT_TOKEN` + `ALERT_TELEGRAM_CHAT_ID`
   (set by `pnpm telegram`)
   or `ALERT_WEBHOOK_URL` + `ALERT_WEBHOOK_KIND` (`discord`|`slack`|`generic`).
-  `DAILY_REPORT_HOUR` (default 9, local time) sets the daily report; `BACKUP_DIR` turns on
+  `DAILY_REPORT_HOUR` (default 9, local time) sets the daily report and `CHECK_IN_HOURS`
+  (default 4, 0 = off) Theo's check-in after each UTC block; `BACKUP_DIR` turns on
   the daily `pg_dump` backup and `PG_DUMP_PATH` locates it (`apps/worker/src/daily`).
   Use `log` and `alerter` from `apps/worker/src/observability` instead of
   `console` in new worker code; alerts never throw and are de-duplicated.

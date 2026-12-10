@@ -18,6 +18,8 @@ export interface Alert {
   severity: AlertSeverity;
   title: string;
   details?: Record<string, unknown>;
+  /** Sent as it is in place of the title and details, for messages meant to be read daily. */
+  message?: string;
 }
 
 export type AlertTarget =
@@ -26,7 +28,8 @@ export type AlertTarget =
 
 export interface Alerter {
   readonly enabled: boolean;
-  send(alert: Alert): Promise<void>;
+  /** Resolves to whether this call delivered the alert. It never rejects. */
+  send(alert: Alert): Promise<boolean>;
 }
 
 export interface AlerterOptions {
@@ -40,6 +43,8 @@ export interface AlerterOptions {
 
 const DEFAULT_DEDUPE_WINDOW_MS = 15 * 60 * 1000;
 const DEFAULT_TIMEOUT_MS = 5_000;
+/** Chat APIs cap message size; keep well under Discord's 2,000 characters. */
+const MAX_TEXT_LENGTH = 1900;
 const SEVERITY_ICON: Record<AlertSeverity, string> = {
   info: "ℹ️",
   warning: "⚠️",
@@ -47,6 +52,9 @@ const SEVERITY_ICON: Record<AlertSeverity, string> = {
 };
 
 export function formatAlertText(alert: Alert, service = "trafind-worker"): string {
+  if (alert.message !== undefined) {
+    return alert.message.slice(0, MAX_TEXT_LENGTH);
+  }
   const lines = [`${SEVERITY_ICON[alert.severity]} [${alert.severity.toUpperCase()}] ${alert.title}`];
   for (const [key, value] of Object.entries(alert.details ?? {})) {
     const rendered =
@@ -58,8 +66,7 @@ export function formatAlertText(alert: Alert, service = "trafind-worker"): strin
     lines.push(`${key}: ${rendered}`);
   }
   lines.push(`service: ${service}`);
-  // Chat APIs cap message size; keep well under Discord's 2,000 characters.
-  return lines.join("\n").slice(0, 1900);
+  return lines.join("\n").slice(0, MAX_TEXT_LENGTH);
 }
 
 function buildRequest(target: AlertTarget, alert: Alert): { url: string; body: unknown } {
@@ -101,7 +108,7 @@ export function createAlerter({
   return {
     enabled: target !== undefined,
 
-    async send(alert: Alert): Promise<void> {
+    async send(alert: Alert): Promise<boolean> {
       const logFields = { alertKey: alert.key, severity: alert.severity, ...alert.details };
       if (alert.severity === "critical") {
         logger.error(alert.title, logFields);
@@ -112,14 +119,14 @@ export function createAlerter({
       }
 
       if (!target) {
-        return;
+        return false;
       }
 
       const currentTime = now();
       const previous = lastSentAt.get(alert.key);
       if (previous !== undefined && currentTime - previous < dedupeWindowMs) {
         logger.debug("Alert suppressed as duplicate", { alertKey: alert.key });
-        return;
+        return false;
       }
       lastSentAt.set(alert.key, currentTime);
 
@@ -131,13 +138,14 @@ export function createAlerter({
           body: JSON.stringify(body),
           signal: AbortSignal.timeout(timeoutMs),
         });
-        if (!response.ok) {
-          logger.warn("Alert delivery failed", {
-            alertKey: alert.key,
-            channel: target.kind,
-            status: response.status,
-          });
+        if (response.ok) {
+          return true;
         }
+        logger.warn("Alert delivery failed", {
+          alertKey: alert.key,
+          channel: target.kind,
+          status: response.status,
+        });
       } catch (error) {
         logger.warn("Alert delivery failed", {
           alertKey: alert.key,
@@ -146,6 +154,9 @@ export function createAlerter({
           reason: error instanceof Error ? error.name : "unknown",
         });
       }
+      // Nobody saw it, so the next alert with this key is not a repeat.
+      lastSentAt.delete(alert.key);
+      return false;
     },
   };
 }

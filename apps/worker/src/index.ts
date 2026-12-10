@@ -30,6 +30,8 @@ import {
   getRecentRepairStartTime,
 } from "./config/candle-collection.js";
 import { getTradingSymbols } from "./config/trading-symbol.js";
+import { createDailyTasks, readReportHour } from "./daily/daily-tasks.js";
+import { readBackupConfig } from "./daily/database-backup.js";
 import { alerter, log } from "./observability/index.js";
 
 const FIVE_MINUTES = 5 * 60 * 1000;
@@ -57,7 +59,18 @@ const schedulerStops: (() => Promise<void>)[] = [];
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
 let lastFullHistoryAuditAt = 0;
-log.info("Worker starting", { symbols: SYMBOLS, alertsEnabled: alerter.enabled });
+let hasRunPaperTrading = false;
+const dailyTasksAbort = new AbortController();
+const backupConfig = readBackupConfig(process.env);
+const runDailyTasks = createDailyTasks({
+  alerter,
+  logger: log.child({ component: "daily" }),
+  reportHour: readReportHour(process.env),
+  backup: backupConfig,
+  signal: dailyTasksAbort.signal,
+  isReady: () => hasRunPaperTrading,
+});
+log.info("Worker starting", { symbols: SYMBOLS, alertsEnabled: alerter.enabled, backupsEnabled: backupConfig !== undefined });
 
 /** Returns whether the history that paper trading depends on has no gaps. */
 async function verifySymbolHistory(symbol: string, now: Date): Promise<boolean> {
@@ -316,6 +329,7 @@ async function runScheduledTasks(): Promise<void> {
       errors.push(error);
     }
   }
+  hasRunPaperTrading = true;
 
   // Last, so a slow history download never delays this cycle's paper trading.
   await syncFundingHistory();
@@ -451,6 +465,19 @@ async function startWorker(): Promise<void> {
       }),
   }));
 
+  schedulerStops.push(startDataRepairScheduler({
+    intervalMs: FIVE_MINUTES,
+    task: runDailyTasks,
+    logger: log.child({ component: "daily-scheduler" }),
+    onError: (error) =>
+      alerter.send({
+        key: "daily-tasks-failed",
+        severity: "warning",
+        title: "The daily report failed; trading is not affected",
+        details: { error },
+      }),
+  }));
+
   log.info("Worker started");
 }
 
@@ -461,6 +488,7 @@ async function shutdown(): Promise<void> {
   }
 
   isShuttingDown = true;
+  dailyTasksAbort.abort();
 
   log.info("Worker shutting down");
 

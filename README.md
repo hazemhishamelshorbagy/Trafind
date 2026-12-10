@@ -863,17 +863,14 @@ The API also includes:
    pnpm exec turbo run build --filter=@trafind/api --filter=@trafind/worker
    ```
 
-5. Start the API:
+5. Start the worker, API, and web office together:
 
    ```sh
-   pnpm --filter @trafind/api dev
+   pnpm dev
    ```
 
-6. Start the worker:
-
-   ```sh
-   pnpm --filter @trafind/worker dev
-   ```
+   It builds the shared packages first. `Ctrl+C` stops all three; on Windows,
+   answer `Y` if asked to terminate the batch job.
 
 The API reads `PORT` and defaults to `4000`. The database process reads
 `DATABASE_URL` from `packages/database/.env`.
@@ -893,7 +890,9 @@ pnpm --filter @trafind/database generate
 # Apply development migrations
 pnpm --filter @trafind/database migrate:dev
 
-# Run package development servers
+# Run everything, or one app
+pnpm dev
+pnpm --filter @trafind/web dev
 pnpm --filter @trafind/api dev
 pnpm --filter @trafind/worker dev
 
@@ -906,7 +905,6 @@ Build ordering can also be coordinated with Turbo:
 
 ```sh
 pnpm exec turbo build
-pnpm exec turbo dev
 ```
 
 ## Tests

@@ -102,6 +102,7 @@ pnpm --filter @trafind/web dev
   Initial-history readiness is tracked per symbol.
 - `apps/worker/.env` observability: `LOG_FORMAT` (`json`|`pretty`), `LOG_LEVEL`,
   and optional alerts via `ALERT_TELEGRAM_BOT_TOKEN` + `ALERT_TELEGRAM_CHAT_ID`
+  (set by `pnpm telegram`)
   or `ALERT_WEBHOOK_URL` + `ALERT_WEBHOOK_KIND` (`discord`|`slack`|`generic`).
   Use `log` and `alerter` from `apps/worker/src/observability` instead of
   `console` in new worker code; alerts never throw and are de-duplicated.

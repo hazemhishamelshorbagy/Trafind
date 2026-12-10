@@ -547,3 +547,175 @@ Neither A nor B meets any of the three rules. Yearly return on the capital, norm
 **What follows:** no second side is built. The calculation left out everything that would make the
 result worse, so a full test could not save the idea on these coins. It says nothing about
 smaller coins, or about years with funding like 2021.
+
+## Study 6: five strategies, long and short term (rules fixed 2026-12-10)
+
+Five strategies that the project's owner specified. They are tested as written. Where the text
+leaves a number open, contradicts itself, or asks for something the engine does not do, the choice
+below was made before any run.
+
+### Data
+
+- **Long term: 2021-01-01 to 2024-12-10.** Four blocks: 2021, 2022, 2023, and 2024 until 10
+  December.
+- **Short term: 2024-12-10 to 2026-12-10.** Four blocks of about half a year, starting on 10
+  December 2024, 10 June 2025, 10 December 2025, and 10 June 2026.
+- Every block starts with new accounts, and open positions are closed at its end.
+- SOL, BTC, ETH, BNB, and XRP against USDT, on Spot and on Futures. The history is 15-minute candles
+  from 2020-09-15 in a local folder. The 1h, 4h, and 1d candles are built from them.
+- A missing candle repeats the previous close with no volume, and a missing 8-hour funding event
+  counts as zero. If a coin misses more than 48 hours or 3 funding events, the study waits.
+- Strategy 3 has its own coins, the **ten Futures contracts with the highest median daily volume**
+  in the 30 days before each period, among all USDT contracts that Binance has archived, including
+  those stopped since then. They needed 60 days of history. Only candles before each period were read.
+  - Long term: BTC, ETH, XRP, LTC, LINK, BCH, YFI, SUSHI, ADA, XLM.
+  - Short term: BTC, ETH, DOGE, XRP, SOL, 1000PEPE, SUI, ADA, BNB, WIF.
+- Known weaknesses:
+  - None of these strategies has been run on any of this data. But studies 1 to 5 used most of it,
+    so the direction of the market in each year is known, and so is that EMA cross 20/100 earned
+    little from 2021 to 2024. Strategy 1 is close to it.
+  - The five coins were picked because they are large today, which favours long trades.
+  - With 29 candidates, some will look good by luck. Rule 6 is stricter than before for that reason.
+
+### Market regime
+
+One definition, shared by strategies 1, 2, and 4. Its settings are not changed after the results.
+
+- **Trending:** ADX(14) is at least **25**. It is `TRENDING_UP` if EMA 50 of the longer candles is
+  higher than **5** of those candles ago, and `TRENDING_DOWN` if it is lower.
+- **Ranging:** ADX(14) is below 25.
+- Strategies 1 and 2 take ADX from their own candles and the slope from the last closed 4h candle.
+- Strategy 4 asks for the trend of the higher timeframe, so both come from the longer candles: 4h for
+  15m and 1h, and 1d for 4h.
+- **Check, reported before the strategies:** over the next 20 candles, is the move straighter (net
+  move divided by the sum of all moves) after trending than after ranging candles, and does the price
+  go on in the labelled direction? A classifier that fails is not tuned.
+
+### Strategies
+
+Signals use closed candles and are filled at the next open. Short entries mirror long ones and exist on
+Futures only. ATR is ATR(14). Stops are placed from the close that gives the signal.
+
+| | Long entry | Exit | Stop | Candles |
+| --- | --- | --- | --- | --- |
+| **1. Regime trend** | `TRENDING_UP`. EMA 25 crossed above EMA 100 on the previous candle and is still above. RSI(14) above 55 and higher than 3 candles ago. ATR above half the median of its last 20 values | EMA 25 below EMA 100 | 1.75 ATR | 15m, 1h, 4h |
+| **2. Band fade** | `RANGING`. The previous close was more than 2.5 deviations below the 20-candle average, and this close is above the lower band (2 deviations). MACD histogram (12, 26, 9) rose on both of the last 2 candles. The middle band is at most 2.5 ATR away. At least 5 candles since the last exit | Close at or above the middle band after at least 2 candles, or 20 candles | 1 ATR. Also out when a close is below the lower band and more than 0.5 ATR below the low of the signal candle | 15m, 1h, 4h |
+| **3. Relative momentum** | Among the best 2 of 10 coins by the return of 20 candles; short the worst 2 | No longer in that group | None, see below | 4h, Futures |
+| **4. Squeeze breakout** | Longer trend `TRENDING_UP`. On the previous candle fewer than 20% of the last 100 bandwidths were lower. This close is above the upper band (20, 2) | More than 80% of the last 100 bandwidths are lower, or the longer trend is the opposite one | 1.5 ATR | 15m, 1h, 4h |
+| **5. RSI(2) pullback** | RSI(2) below 5 and close above the average of 200 closes. Long only, on Spot | RSI(2) above 70, or 5 candles | 2 ATR, or none | 1h, 4h |
+
+What had to be decided:
+
+| In the text | Here | Why |
+| --- | --- | --- |
+| 1: EMA 25 crosses on this candle, and was already above on the previous one | The cross was on the previous candle | Both can't be true at once. The explanation asks for one candle of confirmation |
+| 2: the histogram rises for 2 candles | As written, and a second version (**2b**) where only the last candle must rise | The first of the two candles is the one that closed far outside the band, when momentum usually still falls. The written rule may leave almost no trades |
+| 2: target at the middle band | Out at the next open after a close beyond it | The engine has no limit orders |
+| 3: no stop for a position | An emergency stop 10 ATR away. The account risks 10% at that stop, so one ATR is 1%, as asked | The engine opens nothing without a stop |
+| 3: portfolio loss limit of 15% | When all accounts together are 15% below their peak at an hourly close, everything is sold at the next 4h decision, until the next block | As asked |
+| 5: no stop in the base version, optionally 2 ATR | Both are candidates: **5** with 2 ATR, and **5b** with an emergency stop 10 ATR away at 5% risk, which gives nearly the same position size | As above |
+
+### Account and costs
+
+- One 1,000 USDT account per coin and block, 1x, and 1% risk per trade. The 3% daily loss limit and the
+  10% drawdown lock are on, except for strategy 3, which has its own limit, and 5b, whose daily limit
+  would act as a stop: its daily limit is off.
+- Normal costs per fill: 0.05% slippage, and a fee of 0.10% on Spot or 0.05% on Futures, plus real
+  funding. **Double costs** double the fee and the slippage. Pass rules use double costs.
+- Futures accounts on 4h candles are checked every hour, as paper accounts are. Others are checked on
+  their own candles.
+
+The candidates are 1, 2, 2b, and 4 on two markets and three timeframes (24), 5 and 5b on two timeframes
+(4), and 3. That makes **29**.
+
+### Pass rules
+
+Long term, all of them:
+
+1. All accounts together make a profit.
+2. At least 100 closed trades.
+3. At least 4 of 5 coins make a profit (not for strategy 3).
+4. At least 3 of 4 blocks make a profit.
+5. Every neighbour makes a profit: all periods 25% shorter and 25% longer, and, with the original
+   periods, an ADX limit of 20 and 30. Periods are EMA, RSI(14), bands, MACD, rank, the 200-candle
+   average, and the 20-candle return. For strategy 5, an entry level of 4 and 6 replaces the ADX limit.
+   Neighbours are run only for candidates that meet rule 1.
+6. At most **1%** of 10,000 resamples of the combined weekly results make no profit.
+7. The daily Sharpe ratio is higher than that of holding the same coins in equal amounts.
+
+Short term, all of them:
+
+8. All accounts together make a profit.
+9. At least 3 of 5 coins make a profit (not for strategy 3).
+10. At most 20% of the resamples make no profit.
+
+### What the result means
+
+- **Passed:** all ten hold. The next step is paper trading, never real money directly.
+- **Rejected:** it loses money at double costs over the long or the short term.
+- **Unclear:** anything else. It is not traded.
+
+Both periods are run once for every candidate, and no setting is changed afterwards. If an error in
+the code is found later, both results are reported.
+
+### Reported, but not used to decide
+
+Normal costs. Runs without any cost and without account limits, which show whether the signal has an
+edge at all. Win rate, average win against average loss, and time in a trade, next to what the text
+expects. Long and short separately. Each block. The correlation of the returns of strategies 1 and 2.
+
+### Result (run once, 2026-12-10): rejected
+
+**All 29 candidates are rejected.** Each lost money at double costs over the long or the short term,
+and most lost in both. Profit is the sum of the blocks' results, as a share of one block's capital.
+Entries and exits are next to the trades; `five-strategies-study.ts report` prints all of it.
+
+| Candidate | Long term, double | Short term, double | Trades long | Without any cost, long / short |
+| --- | --- | --- | --- | --- |
+| 1 Spot 15m | 4.5% | −15.6% | 259 | 29.3% / −3.3% |
+| 1 Spot 1h | −2.5% | −1.2% | 80 | 3.2% / 1.3% |
+| 1 Spot 4h | 8.6% | −3.4% | 65 | 27.4% / −3.0% |
+| 1 Futures 15m | 4.4% | −17.7% | 274 | 27.8% / 1.0% |
+| 1 Futures 1h | −13.5% | 3.9% | 178 | −6.0% / 10.3% |
+| 1 Futures 4h | 6.3% | −2.0% | 139 | 26.3% / −0.7% |
+| 2, all six | no trade | no trade | 0 | no trade |
+| 2b Spot 15m / 1h / 4h | −39.3% / −21.8% / −2.2% | −38.6% / −11.8% / −4.3% | 413 / 233 / 37 | −3.4% / −4.5% / −0.3% long |
+| 2b Futures 15m / 1h / 4h | −39.2% / −27.7% / −2.9% | −38.4% / −19.5% / −4.5% | 493 / 439 / 82 | 1.9% / −4.3% / −0.3% long |
+| 3 Futures 4h | −57.6% | −52.7% | 4,571 | 17.7% / 1.1% |
+| 4 Spot 15m / 1h / 4h | −37.6% / −14.0% / 1.7% | −38.0% / −4.7% / −3.1% | 452 / 383 / 119 | −23.5% / 10.1% / 6.1% long |
+| 4 Futures 15m / 1h / 4h | −32.5% / −12.6% / 3.3% | −33.7% / −15.1% / −3.7% | 475 / 534 / 212 | −31.2% / 14.3% / 8.4% long |
+| 5 Spot 1h / 4h | −34.6% / −9.8% | −36.9% / −9.6% | 1,118 / 509 | 8.5% / 2.8% long |
+| 5b Spot 1h / 4h | −32.5% / −10.5% | −37.8% / −11.7% | 941 / 473 | 9.9% / 2.8% long |
+
+- **The market regime failed its check, before any strategy ran.** Over the next 20 candles, moves
+  after `TRENDING` were not straighter than after `RANGING`; they were slightly less straight on most
+  timeframes (1h, long term: 0.216 up, 0.223 down, 0.232 ranging). In the long term the price rose more
+  after `TRENDING_UP` than after the others, but it rose after `TRENDING_DOWN` too. Its settings were
+  not changed.
+- **Strategy 2 can never trade as written.** In about 33,000 candles that closed more than 2.5
+  deviations from the average, the MACD histogram never rose on that same candle, so it never rose two
+  candles in a row when the next one came back inside. 2b, which needs only the last candle, traded.
+- **Costs decide almost everything.** Without costs or account limits, 1 (long term), 3 (long term), 4
+  on 1h, and 5 on 1h earned money. With normal costs they did not, except 1 on 4h and 4 on 4h, which
+  were small and lost in the short term.
+- **Win rates were below what the text expects**, at normal costs:
+  - Strategy 1: 15% to 20%, against 35% to 45%. The average win was 3 to 8 times the average loss.
+  - Strategy 2b: 32% to 46%, against 60% to 70%.
+  - Strategy 4: 25% to 33%, against 40% to 50%.
+  - Strategy 5: 54% to 60%, against 65% to 75%. Its average win was about half its average loss, the
+    opposite of what the text expects. The emergency stop (5b) made no real difference.
+- Strategy 3 reached its 15% portfolio limit in every long-term block and three of four short-term
+  ones. It changed coins very often (about 19 hours a trade), and each change paid costs twice.
+  Sharpe: −3.88 long term, −6.37 short term. Holding the ten coins: 0.77 and −0.65.
+- The 15m versions hit the account's 10% drawdown lock in most blocks.
+- The neighbours of the four long-term winners were mixed: 1 Spot 4h and 1 Futures 4h stayed
+  profitable, 1 on 15m and 4 on 4h did not.
+- Correlation of the hourly returns of 1 and 2b: −0.02 on 1h, −0.02 to −0.03 on 4h, 0.00 on 15m. They
+  would spread risk, but neither earns.
+- Separate code confirmed all 4,977 entries it checked (9 candidates) and all 7,712 choices of
+  strategy 3. The downloaded candles equal the database's in 67,102 of 67,104 compared.
+
+**What follows:** none of the five goes to paper trading. Strategy 1 on 4h, the closest, earned 6% to
+9% in four years and lost in the last two; it is close to EMA cross 20/100, which paper accounts already
+run. Fixing the classifier or the impossible rule now would be tuning on seen results: a new idea
+needs a new study with new rules.

@@ -4,7 +4,7 @@
  * of reimplementing fills, sizing, and risk exits, so a backtest and a paper
  * account fed the same candles produce the same trades.
  */
-import type { Candle, Strategy } from "./backtest.types.js";
+import type { Candle, Strategy, TradeTiming } from "./backtest.types.js";
 import type { BacktestConfig } from "./backtest.config.js";
 import type { ClosedTrade, EquityPoint, ExitReason, SideReport } from "./performance.types.js";
 import { analyzePerformance, summarizeSide } from "./performance-analyzer.js";
@@ -262,6 +262,7 @@ export function runBacktestEngine({
   let riskLockedAt: Date | null = null;
 
   let signalIndex = warmupCandles;
+  let timing: TradeTiming = {};
 
   for (const candle of execution) {
     const closesSignalCandle =
@@ -276,7 +277,9 @@ export function runBacktestEngine({
       true,
       risk,
       rules,
+      timing,
     );
+    timing = result.timing;
     if (closesSignalCandle) {
       signalIndex++;
     }

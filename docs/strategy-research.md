@@ -947,3 +947,55 @@ Both periods are run once, and nothing is changed afterwards.
 
 Normal costs, no costs, the profit of the long and the short side, funding, emergency stops, each
 block, each coin's profit, holding the 20 coins and Bitcoin alone, and the worst weeks.
+
+### Result (run once, 2026-12-11): unclear
+
+**Both candidates are unclear.** They made a profit over the long and the short term at double costs, the
+first in these studies to do so, and moved little with Bitcoin. But each failed five or six rules: the
+profit was too uneven to count on. Profit is the sum of the blocks' results on 8,000 USDT.
+
+| At double costs | A, both sides | B, with the trend | Holding the 20 |
+| --- | --- | --- | --- |
+| Long term profit | **+56.1%** | +46.1% | +344.7% |
+| Blocks 2021, 2022, 2023, 2024 | +5.4, −8.7, +16.6, +42.8 | −14.2, +20.8, +7.8, +31.7 | +265.7, −79.3, +116.2, +42.1 |
+| Daily Sharpe (rule: at least 0.5) | 0.49 | 0.43 | 0.68 |
+| Correlation with Bitcoin | 0.10 | 0.05 | |
+| Worst drawdown in a block (rule: below 40%) | 41.1% | 53.4% | 79.5% |
+| Worst week | −16.4% | −29.5% | |
+| Long side / short side / funding | +92.1% / −36.0% / −10.5% | +107.3% / −61.1% / −21.7% | |
+| Neighbours: 14 and 28 days, 3 and 5 coins | −5.0, −16.3, +91.9, +4.9 | +14.4, +29.1, +88.0, −10.6 | |
+| Resamples with no profit (rule: at most 5%) | 25.5% | 33.2% | |
+| Short term profit | **+11.7%** | +15.3% | −118.9% |
+| Half-years from December 2024 | +2.6, +23.5, −2.1, −12.3 | −6.5, +19.7, +0.9, +1.1 | −35.4, −31.8, −41.1, −10.6 |
+| Short term Sharpe | 0.33 | 0.40 | −0.65 |
+| Long side / short side / funding | −30.6% / +42.3% / +28.6% | −23.5% / +38.7% / +29.9% | |
+| Resamples with no profit (rule: at most 20%) | 31.6% | 39.2% | |
+
+- **A fails rules 2, 5, 8, 9 and 13; B fails 2, 5, 6, 8, 9 and 13.** Sharpe 0.49 and a 41.1% drawdown
+  missed their limits narrowly, but the neighbours and the resamples did not: two of A's four neighbours
+  lost, and a quarter of the resamples made nothing.
+- **The two sides took turns.** From 2021 to 2024 the bought coins earned and the sold coins lost; in
+  the last two years it was the other way round. Each side alone followed the market; together they
+  were nearly independent of it.
+- **Funding mattered.** Over the short term the positions received 28.6% of the capital in funding,
+  mostly by selling weak coins whose buyers paid to hold them. Over the long term they paid 10.5%.
+- Costs were moderate: A made 97.0% without costs and 76.4% at normal costs over the long term, 31.9%
+  and 21.8% over the short term. About 100 positions were opened a half-year.
+- The best coins were XRP (+2,721 USDT), SOL and BTC over the long term, and ZEC, NEIRO and WIF over the
+  short term. The worst were LTC (−1,253) and SUI (−1,426).
+
+**The separate check** (`long-short-study-check.ts`) ranks the coins and simulates each position from the
+downloaded files, without the engine. It agrees with the study in all 16 blocks to two decimals, in all
+2,240 positions, and in all 64 emergency stops.
+
+**Reported, not used to decide: the emergency stop and the re-entry hurt.** The 50% stops, 34 for A,
+lost 11,852 USDT over the long term and 3,950 over the short term, counting each stopped position's
+whole result. The coin was reopened an hour later while it stayed in its group, so LAB, which fell about
+90% in July 2026, was bought and stopped three times in four days. A first version of the check, which
+had no stops, made 53.3% over the long term and 76.5% over the short term. This is not a result: it was
+seen after the run, and a position with no stop is not allowed. A new study may try a stop that waits a
+week before reopening, with its rules fixed first.
+
+**What follows:** not traded, and no paper account. It is the first idea here that did not simply follow
+the market, so it stays open (`idea-long-short-momentum`). A new study would need new rules, fixed
+before its run, and months after 10 December 2026 that no study has seen.

@@ -75,6 +75,7 @@ function simulate(block: number, lookback: number, perSide: number, withTrend: b
   };
 
   let profit = 0;
+  let stops = 0;
   const entries: string[] = [];
   for (const [s, { hours, funding }] of coins) {
     const used = hours.filter((r) => r[0] >= start && r[0] < end);
@@ -83,10 +84,12 @@ function simulate(block: number, lookback: number, perSide: number, withTrend: b
     let side = 0;
     let qty = 0;
     let entry = 0;
+    let stop = 0;
+    let stopAt = 0; // the stop of the pending entry, set at the signal's close
     let pending = 0; // side wanted at this hour's open; 0 with an open position means close
     let act = false;
     for (let i = 0; i < used.length; i++) {
-      const [t, open] = used[i];
+      const [t, open, high, low, close] = used[i];
       if (side !== 0 && funding.has(t)) cash += -side * qty * open * funding.get(t)!;
       if (act) {
         if (side !== 0) {
@@ -98,15 +101,24 @@ function simulate(block: number, lookback: number, perSide: number, withTrend: b
           qty = cash / (entry * (1 + fee));
           cash -= entry * qty * fee;
           side = pending;
+          stop = stopAt;
           entries.push(`${s} ${side > 0 ? "LONG" : "SHORT"} ${new Date(t).toISOString().slice(0, 13)}`);
         }
         act = false;
+      }
+      // The emergency stop, during the hour; a gap past it fills at the open.
+      if (side !== 0 && (side > 0 ? low <= stop : high >= stop)) {
+        const price = (side > 0 ? Math.min(open, stop) : Math.max(open, stop)) * (1 - side * slip);
+        cash += side * (price - entry) * qty - price * qty * fee;
+        side = 0;
+        stops++;
       }
       // The signal at this hour's close.
       const want = wanted(s, t + H - 1);
       if (want !== side) {
         act = true;
         pending = side !== 0 ? 0 : want;
+        stopAt = close * (1 - want * 0.5);
       }
     }
     if (side !== 0) {
@@ -115,7 +127,7 @@ function simulate(block: number, lookback: number, perSide: number, withTrend: b
     }
     profit += cash - 1000;
   }
-  return { ret: profit / (2 * perSide * 1000), entries };
+  return { ret: profit / (2 * perSide * 1000), entries, stops };
 }
 
 const SETTINGS = { A: false, B: true } as const;
@@ -133,7 +145,7 @@ for (const [name, withTrend] of Object.entries(SETTINGS)) {
       "| study blocks", study.blocks.map((x: number) => (100 * x).toFixed(2)).join(" "),
       "| check", runs.map((r) => (100 * r.ret).toFixed(2)).join(" "),
       "| entries", ours.size, "same", ours.size - missing.length, "only study", missing.length, "only check", extra.length,
-      "| study stops", stops,
+      "| study stops", stops, "check stops", runs.reduce((a, r) => a + r.stops, 0),
       missing.slice(0, 3).join(", "), extra.slice(0, 3).join(", "),
     );
   }

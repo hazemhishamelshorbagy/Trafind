@@ -426,3 +426,43 @@ later, both results are reported.
 Normal costs, each coin and block, the number of fills and total costs, the average share of
 money invested, a run with the 3% and 10% limits, each window alone, holding BTC, and 4% a
 year on cash.
+
+### Check against the paper (2026-12-10, before the run)
+
+| | AAVE | AVAX | DOT | NEAR | PEPE | UNI |
+| --- | --- | --- | --- | --- | --- | --- |
+| Paper | 0.43 | 1.49 | 0.60 | 1.02 | 1.48 | 0.33 |
+| Ours | 0.39 | 1.55 | 0.60 | 1.12 | 1.50 | 0.41 |
+
+The average difference is 0.05 (at most 0.25 allowed), so the code follows the paper's rules.
+
+### Result (run once, 2026-12-10): rejected
+
+Rules 5 and 8 hold. Rules 1, 2, 3, 4, 6, and 7 fail. Double costs:
+
+| | Return | Sharpe | Largest drawdown |
+| --- | --- | --- | --- |
+| Trend ensemble | −2.7% | −0.27 | 8.9% |
+| Trend ensemble, normal costs | −1.5% | −0.14 | 8.2% |
+| Holding the 20 coins | −62.2% | −0.46 | 74.2% |
+| Holding BTC | −42.3% | −0.49 | 65.4% |
+
+- The 20 accounts of 1,000 USDT lost 533 USDT together. Fees and slippage were 461 USDT, so
+  about 72 USDT were lost even before costs.
+- 7 of 20 coins made a profit (12 needed). NEAR made 180 USDT, and APT lost 173.
+- 2 of 5 blocks made a profit: +245, −694, −509, −257, and +682 USDT. Holding returned +25.5%,
+  −42.5%, −38.9%, −7.5%, and −7.5% in them.
+- The neighbours lost 599 USDT (shorter) and 296 USDT (longer). 66.6% of the resamples made no
+  profit.
+- On average 6.6% of the money was invested. The small loss in a falling market comes mostly
+  from staying in cash. Cash at 4% a year would have made 7.0%.
+- With the 3% and 10% limits: −1.8%, and 16 of 20 accounts locked.
+- Of the nine windows alone, only 20 days (+2.1%) and 30 days (+1.8%) made a profit. Choosing
+  them now would be hindsight.
+- OM fell by 99% and was delisted in March 2026. The account lost 90 of 1,000 USDT.
+- Separate code without the trading engine gave the same profit for every coin and block, the
+  same 3,313 fills, and the same drawdown.
+
+**What follows:** the idea is marked as failed and is not traded. It protected capital far better
+than holding, but it did not earn anything. This period can't test it again. The result does not
+prove that trend following never works, because these months were mostly a falling market.

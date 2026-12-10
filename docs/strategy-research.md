@@ -814,3 +814,33 @@ Both periods are run once, and nothing is changed afterwards.
 Normal costs, no costs, the share of money invested, purchases per week, holding Bitcoin alone, each
 block, each coin's profit, and whether the worst weeks came when the market turned up after a fall,
 which is how momentum usually crashes.
+
+### Result (run once, 2026-12-10): rejected
+
+**Both candidates are rejected.** They made large profits over the long term and lost over the short
+term, at every cost. Profit is the sum of the blocks' results.
+
+| | Long term, double | Short term, double | Short term, no costs | Long-term Sharpe | Worst drawdown, long |
+| --- | --- | --- | --- | --- | --- |
+| A, equal shares | 317.7% | −52.0% | −30.1% | 0.65 | 82.5% |
+| B, calmer | 228.1% | −24.4% | −5.9% | 0.72 | 65.9% |
+| Holding the 20 coins | 375.7% | −117.2% | | 0.72 | 78.5% |
+
+- Blocks, A at double costs: 2021 238.0%, 2022 −79.8%, 2023 86.3%, 2024 73.2%; then −49.2%, 18.3%,
+  −33.4%, 12.2%. Holding: 277.6%, −77.6%, 113.9%, 61.8%; then −36.0%, −25.2%, −45.6%, −10.4%.
+- A fails rules 2, 3, 4, 9 and 11. B fails 4, 9 and 11: it matched holding's Sharpe (0.72) with a
+  smaller drawdown, but beat holding in only 2 of 4 long-term blocks and lost in the short term.
+- Every neighbour made money over the long term (A 275% to 330%, B 181% to 256%), so the long-term
+  result does not hang on one setting. It hangs on the market: the strategy holds 3 coins on average,
+  so it rises and falls with them.
+- Costs were small here: 306 purchases in four years, and normal costs took about 25 points of 342%.
+  Unlike study 6, the signal lost before costs over the short term.
+- The worst weeks were falls of the whole market after a rise (FTX in November 2022: −40%, Bitcoin
+  −19%), not the sharp rebounds after a fall that usually hurt momentum.
+- **Separate code** simulated one shared portfolio without the engine. It bought the same 455 coins on
+  the same days. Its returns differ in strong years, because in the study each coin's position follows
+  its own account: 2021 440% instead of 238%, and 508% instead of 318% over the long term for A. Over
+  the short term it lost too: A −68.3%, B −38.7%. The verdict is the same.
+
+**What follows:** not traded. Over the long term it was a riskier way of holding the market, and in the
+last two years it lost money while choosing the best coins.

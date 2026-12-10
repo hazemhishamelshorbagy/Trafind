@@ -46,7 +46,7 @@ function unzipSingle(zip: Buffer): string {
 }
 
 /** The file's text, or null if Binance has no such file. */
-async function fetchArchive(path: string): Promise<string | null> {
+export async function fetchArchive(path: string): Promise<string | null> {
   for (let attempt = 0; ; attempt++) {
     try {
       const response = await fetch(`${ARCHIVE}/${path}`, { signal: AbortSignal.timeout(60_000) });
@@ -82,9 +82,9 @@ function archiveParts({ start, end }: HistoryRange): string[] {
 }
 
 /** Times since 2025 are written in microseconds in Spot files. */
-const toMs = (time: number) => (time > 1e14 ? Math.floor(time / 1000) : time);
+export const toMs = (time: number) => (time > 1e14 ? Math.floor(time / 1000) : time);
 
-async function inParallel<T>(items: string[], work: (item: string) => Promise<T>, width = 6): Promise<T[]> {
+export async function inParallel<T>(items: string[], work: (item: string) => Promise<T>, width = 6): Promise<T[]> {
   const results: T[] = new Array(items.length);
   let next = 0;
   await Promise.all(

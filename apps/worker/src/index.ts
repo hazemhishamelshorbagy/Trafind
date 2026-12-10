@@ -30,6 +30,7 @@ import {
   getRecentRepairStartTime,
 } from "./config/candle-collection.js";
 import { getTradingSymbols } from "./config/trading-symbol.js";
+import { readCheckInHours } from "./daily/check-in.js";
 import { createDailyTasks, readReportHour } from "./daily/daily-tasks.js";
 import { readBackupConfig } from "./daily/database-backup.js";
 import { alerter, log } from "./observability/index.js";
@@ -66,6 +67,7 @@ const runDailyTasks = createDailyTasks({
   alerter,
   logger: log.child({ component: "daily" }),
   reportHour: readReportHour(process.env),
+  checkInHours: readCheckInHours(process.env),
   backup: backupConfig,
   signal: dailyTasksAbort.signal,
   isReady: () => hasRunPaperTrading,
@@ -473,7 +475,7 @@ async function startWorker(): Promise<void> {
       alerter.send({
         key: "daily-tasks-failed",
         severity: "warning",
-        title: "The daily report failed; trading is not affected",
+        title: "The daily report or check-in failed; trading is not affected",
         details: { error },
       }),
   }));

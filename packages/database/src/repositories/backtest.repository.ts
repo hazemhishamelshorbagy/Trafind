@@ -1,9 +1,10 @@
 import { prisma } from "../client.js";
-import { CandleInterval } from "../generated/prisma/enums.js";
+import { CandleInterval, MarketType } from "../generated/prisma/enums.js";
 import type { Prisma } from "../generated/prisma/client.js";
 
 export interface SaveBacktestRunInput {
   symbol: string;
+  marketType: MarketType;
   interval: CandleInterval;
   strategyName: string;
   startTime: Date;
@@ -40,6 +41,7 @@ export function findLatestBacktestRuns(limit: number) {
     select: {
       id: true,
       symbol: true,
+      marketType: true,
       interval: true,
       strategyName: true,
       startTime: true,

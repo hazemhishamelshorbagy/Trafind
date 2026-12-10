@@ -11,7 +11,7 @@ export interface HealthResponse {
 
 export interface PaperPosition {
   hasOpenPosition: boolean;
-  direction: "long" | null;
+  direction: "long" | "short" | null;
   quantity: number;
   entryPrice: number | null;
   markPrice: number | null;
@@ -204,6 +204,7 @@ export interface BacktestPerformance {
 export interface BacktestSummary {
   id: string;
   symbol: string;
+  marketType: "spot" | "usdm";
   interval: CandleInterval;
   strategyName: string;
   startTime: string;
@@ -217,14 +218,23 @@ export interface BacktestSummary {
 }
 
 export interface BacktestTrade {
+  /** Missing in tests saved before short trades existed. */
+  side?: "LONG" | "SHORT";
   entryTime: string;
   exitTime: string;
   entryPrice: number;
   exitPrice: number;
   quantity: number;
-  /** Net of fees. */
+  /** Net of fees and funding. */
   pnl: number;
   exitReason: string;
+}
+
+export interface BacktestSide {
+  trades: number;
+  winningTrades: number;
+  pnl: number;
+  funding: number;
 }
 
 export interface BacktestRun extends BacktestSummary {
@@ -235,11 +245,15 @@ export interface BacktestRun extends BacktestSummary {
     rejectedEntries: number;
     /** Missing in tests saved before it was recorded. */
     riskLockedAt?: string | null;
+    /** Missing in tests saved before short trades existed. */
+    sides?: { long: BacktestSide; short: BacktestSide };
   };
 }
 
 export interface BacktestRequest {
   symbol: string;
+  marketType: "spot" | "usdm";
+  strategyName: string;
   interval: CandleInterval;
   startTime: string;
   endTimeExclusive: string;

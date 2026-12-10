@@ -25,7 +25,7 @@ The completed pipeline currently covers:
 - Average True Range (ATR)
 - MACD and its signal and histogram
 - Historical volatility and percentage returns
-- EMA Trend Pullback backtesting, benchmark comparison, and persisted run history
+- EMA Trend Pullback backtesting on Spot and Futures (long and short), benchmark comparison, and persisted run history
 - Paper trading for Spot and USDⓈ-M Futures with persistent hard risk limits
 - API and dashboard authentication
 
@@ -75,6 +75,8 @@ research outputs, not evidence that the strategy is ready for live trading.
   and per-IP rate limiting
 - Next.js dashboard with password login, signed session cookies, login rate
   limiting, and a server-side proxy that allowlists API routes
+- Light and dark themes (the device's setting until you choose) and a
+  full-screen button
 
 ### Current boundaries
 
@@ -84,9 +86,10 @@ research outputs, not evidence that the strategy is ready for live trading.
   orders. The web office shows every configured symbol.
 - The market-candle endpoint reads the selected market from PostgreSQL.
 - Backtests replay the paper-trading engine, so fills, position sizing, stops,
-  and daily-loss/drawdown exits match paper trading exactly. Backtests are
-  still Spot-only, on any stored timeframe; paper accounts trade 1h only. The worker stores about two years of Futures funding rates
-  per symbol, plus hourly mark price, premium index, and open interest, but
+  and daily-loss/drawdown exits match paper trading exactly. They run
+  on any stored timeframe; paper accounts trade 1h only. Futures backtests are 1x,
+  can trade short, and charge the stored funding events (about two years per
+  symbol). Hourly mark price, premium index, and open interest are stored too, but
   backtests do not use them yet.
 - Simulated entries follow Binance's current quantity steps and minimum order
   sizes, which the worker refreshes daily. Entries that are too small are skipped.
@@ -766,11 +769,13 @@ are logged and returned as HTTP 500.
 
 ### Backtest API
 
-`POST /api/backtests` runs and stores an EMA Trend Pullback Spot backtest.
+`POST /api/backtests` runs and stores an EMA Trend Pullback backtest.
 
 ```json
 {
   "symbol": "SOLUSDT",
+  "marketType": "usdm",
+  "strategyName": "EMA Trend Pullback Long/Short",
   "interval": "1h",
   "startTime": "2026-06-01T00:00:00Z",
   "endTimeExclusive": "2026-06-11T00:00:00Z",
@@ -778,11 +783,18 @@ are logged and returned as HTTP 500.
 }
 ```
 
+`marketType` is `spot` (default) or `usdm`. `strategyName` is `EMA Trend Pullback`
+(default, long only) or `EMA Trend Pullback Long/Short`, which opens shorts on
+Futures only. Futures runs on 4h and 1d candles are executed hour by hour, so the
+20,000-candle limit counts those hours. `result.sides` reports long and short
+trades separately, with their funding.
+
 `interval` accepts the timeframes above and defaults to `1h`. Both times must be
 UTC open times of that timeframe; the end is exclusive. The range must hold 201
 to 20,000 candles. Up to 1,000 stored candles before the range warm up the
 indicators and are not traded. The API rejects
-incomplete candle ranges instead of backtesting across gaps. A successful
+incomplete candle ranges, and Futures ranges with missing funding, instead of
+backtesting across gaps. A successful
 response contains a persisted run ID,
 trade/equity details, performance metrics, and a fee/slippage-adjusted
 buy-and-hold benchmark.

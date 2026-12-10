@@ -4,6 +4,7 @@ import type { RequestHandler } from "express";
 import {
   findBacktestRun,
   findCandlesByTimeRange,
+  findFundingRatesByTimeRange,
   findLatestBacktestRuns,
   findSymbolRules,
   saveBacktestRun
@@ -12,17 +13,19 @@ import {
 import { calculateBuyAndHoldBenchmark } from "@trafind/trading-core";
 import { defaultBacktestConfig } from "@trafind/trading-core";
 import { runBacktestEngine } from "@trafind/trading-core";
-import type { Candle } from "@trafind/trading-core";
+import type { Candle, CandleIntervalName } from "@trafind/trading-core";
 import {
   fromStoredInterval,
   getStrategy,
   getStrategyHistoryLength,
   intervalDurationMs,
+  isFundingTime,
   toStoredInterval
 } from "@trafind/trading-core";
 import {
   backtestHistoryQuerySchema,
-  backtestRequestSchema
+  backtestRequestSchema,
+  executionInterval
 } from "../schemas/backtest.schema.js";
 
 /**
@@ -44,6 +47,101 @@ export function countWarmupCandles(
   return count;
 }
 
+/** A range whose stored data cannot give a trustworthy test. */
+class IncompleteRangeError extends Error {
+  constructor(message: string, readonly details: Record<string, unknown>) {
+    super(message);
+  }
+}
+
+type StoredCandle = Awaited<ReturnType<typeof findCandlesByTimeRange>>[number];
+
+function toCandle(candle: StoredCandle): Candle {
+  return {
+    openTime: candle.openTime,
+    closeTime: candle.closeTime,
+    open: Number(candle.open),
+    high: Number(candle.high),
+    low: Number(candle.low),
+    close: Number(candle.close),
+    volume: Number(candle.volume)
+  };
+}
+
+/** Refuses a range with a missing or misaligned candle. */
+export function requireCompleteCandles(
+  candles: readonly { openTime: Date }[],
+  startTime: Date,
+  endTimeExclusive: Date,
+  candleMs: number
+): void {
+  const expectedCandles = (endTimeExclusive.getTime() - startTime.getTime()) / candleMs;
+  if (candles.length !== expectedCandles) {
+    throw new IncompleteRangeError("Historical range is incomplete", {
+      expectedCandles,
+      actualCandles: candles.length
+    });
+  }
+  candles.forEach(({ openTime }, index) => {
+    const expectedOpenTime = startTime.getTime() + index * candleMs;
+    if (openTime.getTime() !== expectedOpenTime) {
+      throw new IncompleteRangeError("Historical range contains a missing or misaligned candle", {
+        expectedOpenTime: new Date(expectedOpenTime).toISOString(),
+        actualOpenTime: openTime.toISOString()
+      });
+    }
+  });
+}
+
+/** Every contract pays at 00:00, 08:00, and 16:00 UTC, so a gap there is missing data. */
+export function requireCompleteFunding(
+  fundingRates: ReadonlyMap<number, number>,
+  startTime: Date,
+  endTimeExclusive: Date
+): void {
+  const hourMs = intervalDurationMs("1h");
+  const firstHour = Math.ceil(startTime.getTime() / hourMs) * hourMs;
+  for (let time = firstHour; time < endTimeExclusive.getTime(); time += hourMs) {
+    if (isFundingTime(new Date(time)) && !fundingRates.has(time)) {
+      throw new IncompleteRangeError("Funding history is incomplete", {
+        missingFundingTime: new Date(time).toISOString()
+      });
+    }
+  }
+}
+
+async function loadFuturesReplay(
+  symbol: string,
+  interval: CandleIntervalName,
+  startTime: Date,
+  endTimeExclusive: Date
+) {
+  const events = await findFundingRatesByTimeRange(symbol, startTime, endTimeExclusive);
+  const fundingRates = new Map(
+    events.map(({ fundingTime, fundingRate }) => [fundingTime.getTime(), Number(fundingRate)])
+  );
+  requireCompleteFunding(fundingRates, startTime, endTimeExclusive);
+
+  const replayed = executionInterval("usdm", interval);
+  if (replayed === interval) {
+    return { fundingRates };
+  }
+
+  const rows = await findCandlesByTimeRange(
+    symbol,
+    toStoredInterval(replayed),
+    startTime,
+    endTimeExclusive,
+    "USD_M_FUTURES"
+  );
+  requireCompleteCandles(rows, startTime, endTimeExclusive, intervalDurationMs(replayed));
+  return { fundingRates, executionCandles: rows.map(toCandle) };
+}
+
+function toMarketName(marketType: "SPOT" | "USD_M_FUTURES") {
+  return marketType === "SPOT" ? "spot" : "usdm";
+}
+
 export const createBacktest: RequestHandler = async (req, res, next) => {
   const parsed = backtestRequestSchema.safeParse(req.body);
 
@@ -61,10 +159,9 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
   const startTime = new Date(parsed.data.startTime);
   const endTimeExclusive = new Date(parsed.data.endTimeExclusive);
 
-  const { interval } = parsed.data;
+  const { interval, symbol } = parsed.data;
+  const marketType = parsed.data.marketType === "spot" ? "SPOT" : "USD_M_FUTURES";
   const candleMs = intervalDurationMs(interval);
-  const expectedCandleCount =
-    (endTimeExclusive.getTime() - startTime.getTime()) / candleMs;
 
   // Resolve the requested strategy.
   // Unknown strategies are invalid client input, not server errors.
@@ -85,60 +182,27 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
   try {
     // Also load the history before the range, as a paper account would have.
     const loadedCandles = await findCandlesByTimeRange(
-      parsed.data.symbol,
+      symbol,
       toStoredInterval(interval),
       new Date(startTime.getTime() - getStrategyHistoryLength(strategy) * candleMs),
-      endTimeExclusive
+      endTimeExclusive,
+      marketType
     );
     const storedCandles = loadedCandles.filter(({ openTime }) => openTime >= startTime);
     const earlierCandles = loadedCandles.filter(({ openTime }) => openTime < startTime);
 
-    if (storedCandles.length !== expectedCandleCount) {
-      res.status(422).json({
-        success: false,
-        error: {
-          message: "Historical range is incomplete",
-          expectedCandles: expectedCandleCount,
-          actualCandles: storedCandles.length
-        }
-      });
-      return;
-    }
+    requireCompleteCandles(storedCandles, startTime, endTimeExclusive, candleMs);
 
     const warmupCandles = countWarmupCandles(
       earlierCandles.map(({ openTime }) => openTime),
       startTime,
       candleMs
     );
-    const toCandle = (candle: (typeof loadedCandles)[number]): Candle => ({
-      openTime: candle.openTime,
-      closeTime: candle.closeTime,
-      open: Number(candle.open),
-      high: Number(candle.high),
-      low: Number(candle.low),
-      close: Number(candle.close),
-      volume: Number(candle.volume)
-    });
     const candles = storedCandles.map(toCandle);
     const warmup = earlierCandles.slice(earlierCandles.length - warmupCandles).map(toCandle);
-
-    // Verify that the historical candles are continuous and correctly aligned.
-    for (let index = 0; index < candles.length; index++) {
-      const expectedOpenTime =
-        startTime.getTime() + index * candleMs;
-
-      if (candles[index].openTime.getTime() !== expectedOpenTime) {
-        res.status(422).json({
-          success: false,
-          error: {
-            message: "Historical range contains a missing or misaligned candle",
-            expectedOpenTime: new Date(expectedOpenTime).toISOString(),
-            actualOpenTime: candles[index].openTime.toISOString()
-          }
-        });
-        return;
-      }
-    }
+    const futures = marketType === "USD_M_FUTURES"
+      ? await loadFuturesReplay(symbol, interval, startTime, endTimeExclusive)
+      : undefined;
 
     const config = {
       ...defaultBacktestConfig,
@@ -146,7 +210,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
     };
 
     // Today's rules are applied to the whole range; Binance publishes no history.
-    const symbolRules = await findSymbolRules(parsed.data.symbol, "SPOT");
+    const symbolRules = await findSymbolRules(symbol, marketType);
 
     // Run the backtest using the selected strategy.
     const backtest = runBacktestEngine({
@@ -154,7 +218,8 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       warmupCandles,
       strategy,
       config,
-      rules: symbolRules
+      rules: symbolRules,
+      futures
     });
 
     const buyAndHold = calculateBuyAndHoldBenchmark({
@@ -180,6 +245,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       totalCandles: backtest.totalCandles,
       rejectedEntries: backtest.rejectedEntries,
       riskLockedAt: backtest.riskLockedAt?.toISOString() ?? null,
+      sides: { long: { ...backtest.sides.long }, short: { ...backtest.sides.short } },
 
       finalPortfolio: {
         cash: backtest.finalPortfolio.cash,
@@ -219,13 +285,15 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       maxDailyLoss: config.maxDailyLoss,
       maxDrawdown: config.maxDrawdown,
       strategy: strategy.name,
-      executionMarket: "spot",
+      executionMarket: parsed.data.marketType,
+      executionInterval: executionInterval(parsed.data.marketType, interval),
       warmupCandles,
       symbolRules
     };
 
     const savedRun = await saveBacktestRun({
-      symbol: parsed.data.symbol,
+      symbol,
+      marketType,
       interval: toStoredInterval(interval),
       strategyName: strategy.name,
       startTime,
@@ -244,6 +312,7 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       data: {
         id: savedRun.id,
         symbol: savedRun.symbol,
+        marketType: toMarketName(savedRun.marketType),
         interval,
         strategyName: savedRun.strategyName,
         startTime: savedRun.startTime.toISOString(),
@@ -258,6 +327,13 @@ export const createBacktest: RequestHandler = async (req, res, next) => {
       }
     });
   } catch (error) {
+    if (error instanceof IncompleteRangeError) {
+      res.status(422).json({
+        success: false,
+        error: { message: error.message, ...error.details }
+      });
+      return;
+    }
     next(error);
   }
 };
@@ -283,6 +359,7 @@ export const getBacktestHistory: RequestHandler = async (req, res, next) => {
       success: true,
       data: runs.map((run) => ({
         ...run,
+        marketType: toMarketName(run.marketType),
         interval: fromStoredInterval(run.interval),
         startTime: run.startTime.toISOString(),
         endTimeExclusive: run.endTimeExclusive.toISOString(),
@@ -331,6 +408,7 @@ export const getBacktest: RequestHandler = async (req, res, next) => {
       success: true,
       data: {
         ...run,
+        marketType: toMarketName(run.marketType),
         interval: fromStoredInterval(run.interval),
         startTime: run.startTime.toISOString(),
         endTimeExclusive: run.endTimeExclusive.toISOString(),

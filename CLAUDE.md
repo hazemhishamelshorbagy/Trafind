@@ -34,7 +34,9 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Costs always on.** Every simulated fill applies fee and slippage; Futures
   positions pay every funding event that happened while they were open.
 - **Shorts are Futures only.** `assetQuantity` is negative while short. Only a signal
-  with a `stopLoss` opens a position, and one signal never closes and reverses.
+  with a `stopLoss` opens a position, and one signal never closes and reverses. The exception
+  is a signal's `target` (a share of equity, changed in steps): Spot backtests only, because
+  it has no stop and its pending order is not stored.
 - **Stops that gap fill at the open**, not at the stop price.
 - **One code path.** `processPaperCandle` is the only implementation of fills,
   sizing, stops, and risk exits. `runBacktestEngine` replays it over history,

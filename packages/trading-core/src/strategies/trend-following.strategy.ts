@@ -92,5 +92,8 @@ export function createEmaCrossStrategy(fastPeriod: number, slowPeriod: number): 
   };
 }
 
-/** Passed study 1 on 4h Futures candles. Its settings stay fixed during paper trading. */
+/**
+ * Passed study 1 on 4h Futures candles, but study 3 (2021 to 2024) was unclear. Its
+ * settings stay fixed during paper trading.
+ */
 export const emaCrossStrategy = createEmaCrossStrategy(20, 100);

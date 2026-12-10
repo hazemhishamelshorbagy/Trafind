@@ -83,3 +83,23 @@ Notes on EMA cross 20/100, 4h, written before the hidden run:
 - Its neighbours made 7.8% (15/75) and 8.6% (25/125).
 - Entry side, entry price, fees, and funding of every trade were recomputed separately
   and matched.
+
+### Hidden-period result (run once, 2026-12-10)
+
+**EMA cross 20/100, 4h passes:** +9.7% at double costs, largest drawdown 3.5%, 59
+trades, 5 of 5 coins in profit, no account locked. Longs made 227 USDT and shorts 257,
+on five accounts of 1,000 USDT. All five coins fell in this period, by 4% to 28%.
+
+How far to trust it:
+
+- 16 of 59 trades made money, and the best five made almost all the profit (36 of 483
+  USDT remains without them).
+- Two of the four parts of the period lost money.
+- Resampling the weekly results gives a 90% range of about −1.5% to +23% for these six
+  months. About 8% of the resamples made no profit, in each period.
+- The five coins move together, so "5 of 5" is weaker than five separate successes. Six
+  candidates were tried, which also raises the chance of a lucky winner.
+- The hidden period is now used. It can't test this strategy, or a changed version of
+  it, again.
+
+**Next gate:** 2 to 3 months of paper trading on 4h candles with unchanged settings.

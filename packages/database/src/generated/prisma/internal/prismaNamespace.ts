@@ -402,6 +402,7 @@ export const ModelName = {
   FuturesIndexCandle: 'FuturesIndexCandle',
   OpenInterest: 'OpenInterest',
   NewsItem: 'NewsItem',
+  ResearchNote: 'ResearchNote',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -422,7 +423,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -793,6 +794,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.NewsItemCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.NewsItemCountAggregateOutputType> | number
+        }
+      }
+    }
+    ResearchNote: {
+      payload: Prisma.$ResearchNotePayload<ExtArgs>
+      fields: Prisma.ResearchNoteFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ResearchNoteFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ResearchNoteFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>
+        }
+        findFirst: {
+          args: Prisma.ResearchNoteFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ResearchNoteFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>
+        }
+        findMany: {
+          args: Prisma.ResearchNoteFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>[]
+        }
+        create: {
+          args: Prisma.ResearchNoteCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>
+        }
+        createMany: {
+          args: Prisma.ResearchNoteCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ResearchNoteCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>[]
+        }
+        delete: {
+          args: Prisma.ResearchNoteDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>
+        }
+        update: {
+          args: Prisma.ResearchNoteUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>
+        }
+        deleteMany: {
+          args: Prisma.ResearchNoteDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ResearchNoteUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ResearchNoteUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>[]
+        }
+        upsert: {
+          args: Prisma.ResearchNoteUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchNotePayload>
+        }
+        aggregate: {
+          args: Prisma.ResearchNoteAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateResearchNote>
+        }
+        groupBy: {
+          args: Prisma.ResearchNoteGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResearchNoteGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ResearchNoteCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResearchNoteCountAggregateOutputType> | number
         }
       }
     }
@@ -1282,6 +1357,30 @@ export const NewsItemScalarFieldEnum = {
 export type NewsItemScalarFieldEnum = (typeof NewsItemScalarFieldEnum)[keyof typeof NewsItemScalarFieldEnum]
 
 
+export const ResearchNoteScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  kind: 'kind',
+  title: 'title',
+  titleAr: 'titleAr',
+  summary: 'summary',
+  summaryAr: 'summaryAr',
+  limits: 'limits',
+  limitsAr: 'limitsAr',
+  evidence: 'evidence',
+  reading: 'reading',
+  ideaStatus: 'ideaStatus',
+  authors: 'authors',
+  year: 'year',
+  url: 'url',
+  basedOn: 'basedOn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResearchNoteScalarFieldEnum = (typeof ResearchNoteScalarFieldEnum)[keyof typeof ResearchNoteScalarFieldEnum]
+
+
 export const SymbolRulesScalarFieldEnum = {
   id: 'id',
   symbol: 'symbol',
@@ -1563,6 +1662,62 @@ export type ListEnumNewsProviderFieldRefInput<$PrismaModel> = FieldRefInputType<
 
 
 /**
+ * Reference to a field of type 'ResearchNoteKind'
+ */
+export type EnumResearchNoteKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchNoteKind'>
+    
+
+
+/**
+ * Reference to a field of type 'ResearchNoteKind[]'
+ */
+export type ListEnumResearchNoteKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchNoteKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ResearchEvidence'
+ */
+export type EnumResearchEvidenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchEvidence'>
+    
+
+
+/**
+ * Reference to a field of type 'ResearchEvidence[]'
+ */
+export type ListEnumResearchEvidenceFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchEvidence[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ResearchReading'
+ */
+export type EnumResearchReadingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchReading'>
+    
+
+
+/**
+ * Reference to a field of type 'ResearchReading[]'
+ */
+export type ListEnumResearchReadingFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchReading[]'>
+    
+
+
+/**
+ * Reference to a field of type 'ResearchIdeaStatus'
+ */
+export type EnumResearchIdeaStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchIdeaStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'ResearchIdeaStatus[]'
+ */
+export type ListEnumResearchIdeaStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'ResearchIdeaStatus[]'>
+    
+
+
+/**
  * Reference to a field of type 'Json'
  */
 export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
@@ -1808,6 +1963,7 @@ export type GlobalOmitConfig = {
   futuresIndexCandle?: Prisma.FuturesIndexCandleOmit
   openInterest?: Prisma.OpenInterestOmit
   newsItem?: Prisma.NewsItemOmit
+  researchNote?: Prisma.ResearchNoteOmit
   symbolRules?: Prisma.SymbolRulesOmit
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit

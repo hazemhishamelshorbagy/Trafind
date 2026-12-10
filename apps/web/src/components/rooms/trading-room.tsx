@@ -11,15 +11,27 @@ import type { PaperAccount } from "@/lib/types";
 import { Choice, Figures, Loaded, Panel } from "./parts";
 import { RecentTrades } from "./recent-trades";
 
+const PULLBACK = { strategyName: "EMA Trend Pullback", interval: "1h" } as const;
+/** The only strategy that passed docs/strategy-research.md, on these candles. */
+const TREND = { strategyName: "EMA cross 20/100", interval: "4h" } as const;
+
 function NewAccountForm({ symbols }: { symbols: string[] }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [symbol, setSymbol] = useState(symbols[0]);
   const [marketType, setMarketType] = useState<"spot" | "usdm">("spot");
+  const [futuresPlan, setFuturesPlan] = useState<"trend" | "pullback">("trend");
+  const plan = marketType === "usdm" && futuresPlan === "trend" ? TREND : PULLBACK;
   const [capital, setCapital] = useState("1000");
   const create = useMutation({
     mutationFn: () =>
-      createPaperAccount({ name: name.trim(), symbol, marketType, initialCapital: Number(capital) }),
+      createPaperAccount({
+        name: name.trim(),
+        symbol,
+        marketType,
+        ...plan,
+        initialCapital: Number(capital),
+      }),
     onSuccess: () => {
       setName("");
       return queryClient.invalidateQueries({ queryKey: paperAccountsQueryKey });
@@ -59,6 +71,17 @@ function NewAccountForm({ symbols }: { symbols: string[] }) {
           { value: "usdm", label: "Futures, no leverage" },
         ]}
       />
+      {marketType === "usdm" && (
+        <Choice
+          label="Strategy"
+          value={futuresPlan}
+          onChange={setFuturesPlan}
+          options={[
+            { value: "trend", label: "Trend following, rises and falls, 4h" },
+            { value: "pullback", label: "Trend pullback, rises only, 1h" },
+          ]}
+        />
+      )}
       <label className="field">
         <span>Practice money (USDT)</span>
         <input
@@ -74,6 +97,9 @@ function NewAccountForm({ symbols }: { symbols: string[] }) {
       <button type="submit" className="button button-main" disabled={create.isPending}>
         {create.isPending ? "Opening…" : "Open account"}
       </button>
+      {plan === TREND && (
+        <p>It waits for a new trend, so the first trade can take days or weeks.</p>
+      )}
       {create.isError && (
         <p role="alert">
           {create.error instanceof DashboardApiError && create.error.status === 409

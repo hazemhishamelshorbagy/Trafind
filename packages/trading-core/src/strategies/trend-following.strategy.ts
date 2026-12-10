@@ -1,7 +1,7 @@
 /**
  * What: Builds trend-following strategies that trade both directions.
  * Why: The study in docs/strategy-research.md compares them and their neighbouring
- * settings. They are not registered for accounts until one passes it.
+ * settings. Only the one that passed is registered for accounts.
  */
 import type { Candle, PositionSide, Strategy, TradingSignal } from "../backtesting/backtest.types.js";
 import { calculateCandleATR } from "../indicators/atr.js";
@@ -112,3 +112,6 @@ export function createEmaCrossStrategy(fastPeriod: number, slowPeriod: number): 
     },
   };
 }
+
+/** Passed study 1 on 4h Futures candles. Its settings stay fixed during paper trading. */
+export const emaCrossStrategy = createEmaCrossStrategy(20, 100);

@@ -14,7 +14,7 @@ import {
   paperAccountIdSchema,
   paperAccountStatusSchema
 } from "../schemas/paper-trading.schema.js";
-import { getStrategy, TAKER_FEE_RATES } from "@trafind/trading-core";
+import { fromStoredInterval, getStrategy, TAKER_FEE_RATES, toStoredInterval } from "@trafind/trading-core";
 type AccountSummary = Awaited<ReturnType<typeof listPaperAccounts>>[number];
 type AccountDetail = NonNullable<Awaited<ReturnType<typeof findPaperAccount>>>;
 
@@ -38,7 +38,7 @@ function serializeAccount(account: AccountSummary | AccountDetail) {
     name: account.name,
     symbol: account.symbol,
     marketType: account.marketType === "SPOT" ? "spot" : "usdm",
-    interval: "1h",
+    interval: fromStoredInterval(account.interval),
     strategyName: account.strategyName,
     status: accountMetrics.status,
     maxDrawdownLocked: account.maxDrawdownLocked,
@@ -63,6 +63,8 @@ function serializeAccount(account: AccountSummary | AccountDetail) {
     lastProcessedOpenTime: account.lastProcessedOpenTime?.toISOString() ?? null,
     position: accountMetrics.position,
     risk: accountMetrics.risk,
+    executionMode: "paper",
+    shortSellingEnabled: account.marketType === "USD_M_FUTURES",
     createdAt: account.createdAt.toISOString(),
     updatedAt: account.updatedAt.toISOString()
   };
@@ -133,16 +135,13 @@ export const createPaperAccount: RequestHandler = async (req, res, next) => {
     const account = await createPaperAccountRecord({
       ...parsed.data,
       marketType,
+      interval: toStoredInterval(parsed.data.interval),
       feeRate: TAKER_FEE_RATES[marketType]
     });
 
     res.status(201).json({
       success: true,
-      data: {
-        ...serializeAccount(account),
-        executionMode: "paper",
-        shortSellingEnabled: false
-      }
+      data: serializeAccount(account)
     });
   } catch (error) {
     if (isUniqueConstraintError(error)) {
@@ -161,11 +160,7 @@ export const getPaperAccounts: RequestHandler = async (_req, res, next) => {
     const accounts = await listPaperAccounts();
     res.status(200).json({
       success: true,
-      data: accounts.map((account) => ({
-        ...serializeAccount(account),
-        executionMode: "paper",
-        shortSellingEnabled: false
-      }))
+      data: accounts.map(serializeAccount)
     });
   } catch (error) {
     next(error);
@@ -194,11 +189,7 @@ export const getPaperAccount: RequestHandler = async (req, res, next) => {
 
     res.status(200).json({
       success: true,
-      data: {
-        ...serializeAccount(account),
-        executionMode: "paper",
-        shortSellingEnabled: false
-      }
+      data: serializeAccount(account)
     });
   } catch (error) {
     next(error);
@@ -247,11 +238,7 @@ export const updatePaperAccountStatus: RequestHandler = async (
 
     res.status(200).json({
       success: true,
-      data: {
-        ...serializeAccount(account),
-        executionMode: "paper",
-        shortSellingEnabled: false
-      }
+      data: serializeAccount(account)
     });
   } catch (error) {
     next(error);
@@ -298,11 +285,7 @@ export const rearmPaperAccountRiskLock: RequestHandler = async (
 
     res.status(200).json({
       success: true,
-      data: {
-        ...serializeAccount(account),
-        executionMode: "paper",
-        shortSellingEnabled: false
-      }
+      data: serializeAccount(account)
     });
   } catch (error) {
     next(error);

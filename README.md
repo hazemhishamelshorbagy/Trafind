@@ -809,8 +809,10 @@ The API also includes:
 
 - `notFoundHandler()` — returns HTTP 404 for unmatched routes.
 - `errorHandler()` — logs unexpected errors and returns HTTP 500.
-- Environment validation — validates `PORT`, `NODE_ENV`, `API_AUTH_TOKEN`,
+- Environment validation — validates `PORT`, `HOST`, `NODE_ENV`, `API_AUTH_TOKEN`,
   `CORS_ORIGIN`, and rate-limit settings; the default port is `4000`.
+- Local by default — `HOST` defaults to `127.0.0.1`, so other computers cannot
+  connect. Any other address requires `API_AUTH_TOKEN`.
 - Bearer authentication — when `API_AUTH_TOKEN` is configured, all API routes
   except `GET /api/health` require `Authorization: Bearer <token>`. Production
   startup requires this token; it is server-only and must not use a
@@ -872,7 +874,7 @@ The API also includes:
    It builds the shared packages first. `Ctrl+C` stops all three; on Windows,
    answer `Y` if asked to terminate the batch job.
 
-The API reads `PORT` and defaults to `4000`. The database process reads
+The API reads `HOST` and `PORT` and defaults to `127.0.0.1:4000`. The database process reads
 `DATABASE_URL` from `packages/database/.env`.
 
 ## Development commands

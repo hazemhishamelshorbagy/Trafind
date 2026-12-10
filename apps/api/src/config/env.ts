@@ -6,6 +6,8 @@ import "dotenv/config";
 import { z } from "zod";
 import { parseTradingSymbols } from "@trafind/trading-core";
 
+const LOOPBACK_HOSTS = ["127.0.0.1", "::1", "localhost"];
+
 const envSchema = z.object({
   NODE_ENV: z
     .enum(["development", "test", "production"])
@@ -18,7 +20,11 @@ const envSchema = z.object({
     .max(65535)
     .default(4000),
 
-  API_AUTH_TOKEN: z.string().min(1).optional(),
+  // Only this computer can connect unless another address is set on purpose.
+  HOST: z.string().trim().min(1).default("127.0.0.1"),
+
+  // The example file leaves this blank, which means no token.
+  API_AUTH_TOKEN: z.string().trim().optional().transform((token) => token || undefined),
   CORS_ORIGIN: z.string().min(1).default("http://localhost:3000"),
   RATE_LIMIT_MAX: z.coerce.number().int().min(1).default(100),
   RATE_LIMIT_WINDOW_MS: z.coerce.number().int().min(1).default(60000),
@@ -33,6 +39,12 @@ const envSchema = z.object({
       code: "custom",
       path: ["API_AUTH_TOKEN"],
       message: "API_AUTH_TOKEN is required in production",
+    });
+  } else if (!LOOPBACK_HOSTS.includes(config.HOST) && !config.API_AUTH_TOKEN) {
+    context.addIssue({
+      code: "custom",
+      path: ["API_AUTH_TOKEN"],
+      message: "API_AUTH_TOKEN is required when HOST lets other computers connect",
     });
   }
 

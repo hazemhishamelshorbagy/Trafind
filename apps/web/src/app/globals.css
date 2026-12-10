@@ -193,6 +193,11 @@ select {
   font-weight: 700;
 }
 
+.station-market {
+  fill: var(--ink-soft);
+  font-weight: 500;
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .robot-eyes {
     animation: blink 5s infinite;

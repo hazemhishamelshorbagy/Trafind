@@ -59,6 +59,9 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Same history window everywhere.** Smoothed indicators depend on where their
   history starts. Give a strategy `lookbackCandles` and select its candles with
   `selectStrategyHistory`, never with a custom slice.
+- **Rules before results.** Fix a study's settings, periods, and pass rules in
+  `docs/strategy-research.md` and commit them before its first run. A hidden period
+  is run once.
 - Timeframe names and lengths live only in `trading-core`
   (`config/candle-intervals.ts`).
 - Paper Futures accounts are 1x isolated margin; changing leverage requires

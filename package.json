@@ -15,6 +15,7 @@
     }
   },
   "scripts": {
+    "dev": "turbo run build --filter=./packages/* && pnpm --parallel --filter \"./apps/*\" run dev",
     "build": "turbo run build",
     "test": "vitest run",
     "test:watch": "vitest",

@@ -77,6 +77,7 @@ pnpm build          # turbo: database, trading-core, worker, api, web
 pnpm typecheck      # sources and tests
 pnpm test           # all Vitest projects (offline)
 pnpm lint
+pnpm dev            # worker, API, and web together (not turbo dev: it hangs on Ctrl+C on Windows)
 pnpm --filter @trafind/api dev
 pnpm --filter @trafind/worker dev
 pnpm --filter @trafind/web dev

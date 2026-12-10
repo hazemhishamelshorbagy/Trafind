@@ -270,3 +270,36 @@ years can't test EMA cross again. They stay unused for other ideas.
 Normal costs, long and short separately, each coin in each block, a run without the
 drawdown lock, the share of the best five trades, the result without SOL, and buying and
 holding the five coins.
+
+### Result (run once, 2026-12-10): unclear
+
+Rules 1, 2, 4, and 6 hold. Rules 3, 5, and 7 fail. Double costs:
+
+| Block | Return | Largest drawdown | Trades | Accounts locked | Holding the five coins |
+| --- | --- | --- | --- | --- | --- |
+| 2021 | +8.2% | 5.2% | 100 | 1 | +2,641% |
+| 2022 | −0.8% | 6.8% | 127 | 2 | −67% |
+| 2023 | +6.2% | 7.4% | 96 | 3 | +255% |
+| 2024, until 14 October | −3.8% | 9.3% | 101 | 5 | +34% |
+
+- The 20 accounts of 1,000 USDT made 488 USDT together. That is about 2.6% a year on the
+  capital, far less than the +9.7% of the hidden six months in study 1.
+- Two of four blocks made a profit (rule 3 needs three), 11 of 20 accounts hit the
+  drawdown lock (at most 5), and 24.6% of the resamples made no profit (at most 10%).
+- All five coins made a profit over the four blocks: BNB 167, ETH 119, SOL 103, BTC 68, XRP
+  31. Without SOL, 386 USDT remain.
+- 104 of 424 trades made money. The best five made 736 USDT, more than the whole profit.
+- Longs made 732 USDT and shorts lost 243, although 2022 fell by two thirds. In study 1's
+  hidden period shorts made more than longs, so neither side is reliable.
+- The neighbours made 504 USDT (15/75) and 45 USDT (25/125).
+- Normal costs: 819 USDT, with the same two losing or flat years (2022 +9, 2024 −165).
+  Without the drawdown lock: 903 USDT.
+- The holding column shows how much the choice of today's large coins flatters these years.
+  Its 2021 figure comes mostly from SOL and BNB.
+- Entry rule, prices, exits by the strategy, fees, and funding of all 424 trades were
+  recomputed by separate code and matched. In the month that the download shares with the
+  database, every hourly candle and funding rate was equal.
+
+**What follows:** the strategy isn't rejected, but its edge is small and unsteady, and
+study 1 probably showed it at a good time. Paper trading goes on unchanged. Passing it is
+not enough for real money without further evidence.

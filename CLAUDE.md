@@ -93,7 +93,8 @@ pnpm --filter @trafind/web dev
 - `packages/database/.env`: `DATABASE_URL` (PostgreSQL 15+). The database
   client loads this file itself and **throws at import** if `DATABASE_URL` is
   unset, so anything importing `@trafind/database` needs it defined.
-- `apps/api/.env`: `PORT`, `API_AUTH_TOKEN` (required in production),
+- `apps/api/.env`: `PORT`, `HOST` (default `127.0.0.1`), `API_AUTH_TOKEN` (required in
+  production or when `HOST` is not local; same value in `apps/web/.env.local`),
   `CORS_ORIGIN`, `RATE_LIMIT_MAX`, `RATE_LIMIT_WINDOW_MS`.
 - `apps/worker/.env` and `apps/api/.env`: `TRADING_SYMBOLS`, a comma-separated
   list (default in `DEFAULT_TRADING_SYMBOLS`, max 10, legacy `SYMBOL` still read). Keep both apps

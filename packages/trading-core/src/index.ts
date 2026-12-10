@@ -6,6 +6,7 @@
  */
 export * from "./indicators/atr.js";
 export * from "./indicators/bollinger-bands.js";
+export * from "./indicators/futures-positioning.js";
 export * from "./indicators/macd.js";
 export * from "./indicators/market-features.js";
 export * from "./indicators/moving-averages.js";
@@ -23,6 +24,7 @@ export * from "./backtesting/performance.types.js";
 export * from "./backtesting/performance-analyzer.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
+export * from "./strategies/positioning.strategy.js";
 export * from "./strategies/strategy-registry.js";
 export * from "./strategies/trend-following.strategy.js";
 

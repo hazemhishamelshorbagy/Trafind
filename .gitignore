@@ -10,3 +10,6 @@ dist/
 .turbo/
 .next/
 apps/web/.next/
+
+# Downloaded history of apps/worker/src/backtesting/old-history-study.ts
+.study-cache/

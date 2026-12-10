@@ -77,3 +77,40 @@ export const NewsProvider = {
 } as const
 
 export type NewsProvider = (typeof NewsProvider)[keyof typeof NewsProvider]
+
+
+export const ResearchNoteKind = {
+  SOURCE: 'SOURCE',
+  LESSON: 'LESSON',
+  IDEA: 'IDEA'
+} as const
+
+export type ResearchNoteKind = (typeof ResearchNoteKind)[keyof typeof ResearchNoteKind]
+
+
+export const ResearchReading = {
+  MAIN_PARTS: 'MAIN_PARTS',
+  ABSTRACT: 'ABSTRACT',
+  OWN_WORK: 'OWN_WORK'
+} as const
+
+export type ResearchReading = (typeof ResearchReading)[keyof typeof ResearchReading]
+
+
+export const ResearchEvidence = {
+  GOOD: 'GOOD',
+  MIXED: 'MIXED',
+  WEAK: 'WEAK'
+} as const
+
+export type ResearchEvidence = (typeof ResearchEvidence)[keyof typeof ResearchEvidence]
+
+
+export const ResearchIdeaStatus = {
+  PROPOSED: 'PROPOSED',
+  POSTPONED: 'POSTPONED',
+  FAILED: 'FAILED',
+  PAPER_TRADING: 'PAPER_TRADING'
+} as const
+
+export type ResearchIdeaStatus = (typeof ResearchIdeaStatus)[keyof typeof ResearchIdeaStatus]

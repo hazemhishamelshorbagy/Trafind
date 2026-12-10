@@ -17,6 +17,7 @@
   "scripts": {
     "dev": "turbo run build --filter=./packages/* && pnpm --parallel --filter \"./apps/*\" run dev",
     "telegram": "tsx apps/worker/src/observability/connect-telegram.ts",
+    "research": "turbo run build --filter=@trafind/database && tsx apps/worker/src/research/save-research-notes.ts",
     "build": "turbo run build",
     "test": "vitest run",
     "test:watch": "vitest",

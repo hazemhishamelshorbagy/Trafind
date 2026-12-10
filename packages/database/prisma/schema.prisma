@@ -150,6 +150,65 @@ model NewsItem {
   @@map("news_items")
 }
 
+enum ResearchNoteKind {
+  /// A published paper or article.
+  SOURCE
+  /// Something learned from sources or from our own studies.
+  LESSON
+  /// A strategy that could be tested.
+  IDEA
+}
+
+/// How much was really read.
+enum ResearchReading {
+  MAIN_PARTS
+  ABSTRACT
+  /// Our own tests or calculations.
+  OWN_WORK
+}
+
+enum ResearchEvidence {
+  GOOD
+  MIXED
+  WEAK
+}
+
+enum ResearchIdeaStatus {
+  PROPOSED
+  POSTPONED
+  FAILED
+  PAPER_TRADING
+}
+
+/// What research taught us, for people to read. Trading never uses this table.
+model ResearchNote {
+  id         Int                 @id @default(autoincrement())
+  /// Stable name, so saving a note again updates it.
+  slug       String              @unique @db.VarChar(80)
+  kind       ResearchNoteKind
+  title      String              @db.VarChar(200)
+  titleAr    String              @db.VarChar(200)
+  summary    String
+  summaryAr  String
+  /// Why it may be wrong, or may not work for us.
+  limits     String
+  limitsAr   String
+  evidence   ResearchEvidence
+  reading    ResearchReading
+  /// Only for ideas.
+  ideaStatus ResearchIdeaStatus?
+  /// Only for sources, like year and url.
+  authors    String?             @db.VarChar(200)
+  year       Int?
+  url        String?             @db.VarChar(1000)
+  /// Slugs of the notes this one rests on.
+  basedOn    String[]            @db.VarChar(80)
+  createdAt  DateTime            @default(now()) @db.Timestamptz(3)
+  updatedAt  DateTime            @updatedAt @db.Timestamptz(3)
+
+  @@map("research_notes")
+}
+
 /// Binance's current market-order rules. Refreshed daily; no history is kept.
 model SymbolRules {
   id          Int        @id @default(autoincrement())

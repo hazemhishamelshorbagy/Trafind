@@ -75,6 +75,8 @@ research outputs, not evidence that the strategy is ready for live trading.
   connect a Telegram bot, then restart the worker.
 - With alerts on, a daily report of every paper account, sent at or after
   `DAILY_REPORT_HOUR` (default 9). If it does not come, the worker is not running
+- A `research_notes` table with the papers read, the lessons, and the strategy ideas, in
+  English and Arabic. `pnpm research` updates it from `apps/worker/src/research`
 - A daily database backup once `BACKUP_DIR` is set in `apps/worker/.env`. The
   newest 14 are kept. To restore one, stop Trafind, create an empty database, run
   `pg_restore --no-owner --no-privileges -d <new database> <file>`, and point

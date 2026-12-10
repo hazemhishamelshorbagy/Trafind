@@ -844,3 +844,106 @@ term, at every cost. Profit is the sum of the blocks' results.
 
 **What follows:** not traded. Over the long term it was a riskier way of holding the market, and in the
 last two years it lost money while choosing the best coins.
+
+## Study 8: buy the strongest coins and sell the weakest, each week (rules fixed 2026-12-11)
+
+Every week, buy the Futures coins that rose most in the last three weeks and sell (short) those that
+fell most, in equal amounts. Why it may earn: studies 4, 6 and 7 bought only, so they rose and fell with
+the market. Here a fall of the whole market moves both sides, so what is left is the gap between strong
+and weak coins (cross-sectional momentum; Liu, Tsyvinski and Wu, 2019). Study 6 ranked coins every
+4 hours and lost to costs; this one decides once a week.
+
+### Data
+
+- Binance USDⓈ-M Futures hourly candles (UTC) against USDT, and every funding rate, from the public
+  archive. Daily candles for the ranking are made from the hourly ones.
+- **Long term: 2021-01-01 to 2024-12-10**, four blocks: 2021, 2022, 2023, 2024 until 10 December.
+- **Short term: 2024-12-10 to 2026-12-10**, four half-year blocks starting 10 December 2024, 10 June
+  2025, 10 December 2025, and 10 June 2026.
+- **Coins, chosen again before each block:** the 20 USDT perpetual contracts with the highest median
+  daily volume in the 30 days before the block, among every contract in the archive, including those
+  stopped since. Each needed 90 days of history. Left out: coins tied to a currency or to gold, wrapped
+  coins, leveraged tokens, and every contract that Binance labels as following something other than a
+  coin (shares such as CRCL, metals, oil, indexes). Only candles before the block were read. The lists
+  are in the table below. `1000PEPE` and the like are contracts for 1,000 coins.
+
+| Block | The 20 contracts, by volume |
+| --- | --- |
+| 2021-01-01 | BTC, ETH, XRP, LTC, LINK, BCH, YFI, SUSHI, ADA, XLM, EOS, BNB, UNI, DOT, ZIL, EGLD, THETA, WAVES, ETC, TRX |
+| 2022-01-01 | BTC, ETH, LUNA, SAND, MATIC, SOL, GALA, 1000SHIB, AVAX, MANA, XRP, NEAR, DOT, BNB, ADA, FTM, DOGE, LINK, LTC, SUSHI |
+| 2023-01-01 | BTC, ETH, DOGE, XRP, BNB, LTC, MATIC, LINK, MASK, SOL, APE, ADA, CHZ, AXS, ETC, DYDX, FTM, OCEAN, WAVES, EOS |
+| 2024-01-01 | BTC, ETH, SOL, AVAX, XRP, ADA, DOGE, MATIC, LINK, OP, BNB, TRB, ARB, INJ, DOT, FIL, NEAR, SEI, DYDX, ATOM |
+| 2024-12-10 | BTC, ETH, DOGE, XRP, SOL, 1000PEPE, SUI, ADA, BNB, WIF, XLM, 1000SHIB, WLD, AVAX, HBAR, 1000BONK, NEAR, LTC, TIA, LINK |
+| 2025-06-10 | BTC, ETH, SOL, 1000PEPE, XRP, DOGE, SUI, FARTCOIN, TRUMP, MOODENG, WIF, ENA, ADA, BNB, AAVE, LINK, VIRTUAL, AVAX, NEIRO, LTC |
+| 2025-12-10 | ETH, BTC, SOL, ZEC, XRP, DOGE, BNB, SUI, HYPE, 1000PEPE, PIPPIN, LINK, AVAX, ADA, ENA, FARTCOIN, BCH, LTC, PUMP, TAO |
+| 2026-06-10 | BTC, ETH, SOL, HYPE, ZEC, XRP, DOGE, LAB, BNB, NEAR, WLD, SUI, 1000PEPE, ADA, TON, ONDO, TAO, LINK, AVAX, FIL |
+
+- A missing hour repeats the previous close with no volume. A contract ends at its first stretch of
+  more than 72 hours without trading (missing hours or hours with no volume), and its position is
+  closed at the last close before it. Binance keeps publishing flat candles for a stopped contract, and
+  has given a stopped symbol to a new coin. This ends LUNA on 12 May 2022, MATIC on 3 September 2024
+  and TON on 22 June 2026.
+- Funding comes from the monthly archive files. A month with no file (TON in 2026) and the last days
+  come from Binance's funding API. With these, no funding event is missing while a contract trades.
+- These two rules, and leaving out share contracts, were added after the coin choice and the download
+  showed the problems, before any run.
+- Known weaknesses:
+  - Studies 4, 6 and 7 used these months, and study 6 ranked the long-term coins on 4h candles. The
+    direction of the market in every block is known.
+  - Momentum can crash when the weakest coins jump together. The worst week is a pass rule.
+  - Order minimums are not applied; every position is about 1,000 USDT, far above them.
+
+### Strategy
+
+- **When:** at each Sunday's daily close (UTC). Orders fill at Monday's first hourly open. A coin's
+  side is kept until the next Sunday's ranking. A block starts with the last ranking before it, and
+  everything is closed at its end.
+- **Score:** the return of the last 21 days, `close / close 21 days earlier − 1`. A coin needs both
+  closes to be ranked, and a Sunday needs at least twice as many ranked coins as places on a side.
+- **Candidate A, always both sides:** buy the 4 coins with the highest score and sell the 4 with the
+  lowest. Ties go to the alphabetical order.
+- **Candidate B, with the trend:** the same, but buy only coins with a score above zero and sell only
+  coins with a score below zero. An empty place stays in cash.
+- A coin that moves from one side to the other is closed at Monday's open and reopened an hour later,
+  because one signal never closes and reverses.
+- **How it is run:** each coin has its own engine account of 1,000 USDT, 1x isolated margin, and a
+  position uses the whole account. The portfolio has 8 places of 1,000 USDT, so its capital is 8,000
+  USDT (6,000 and 10,000 for the neighbours with 3 and 5 coins a side). Its value is that capital plus
+  the profits of all the accounts. Every fill and funding payment is in `processPaperCandle`.
+- **Emergency stop:** 50% from the entry price, because the engine opens nothing without a stop. If it
+  is hit, the coin is reopened at the next hour while it stays in its group.
+- Costs per fill: 0.05% slippage and the 0.05% Futures taker fee (normal); double costs double both.
+  Funding is always paid. Pass rules use double costs. No daily loss limit or drawdown lock.
+
+The candidates are **A and B: 2**.
+
+### Pass rules
+
+Long term, all of them, at double costs:
+
+1. The portfolio makes a profit.
+2. Its daily Sharpe ratio is at least 0.5.
+3. It makes a profit in at least 3 of the 4 blocks.
+4. Its daily returns move little with Bitcoin's: a correlation between −0.3 and 0.3.
+5. Its worst drawdown inside a block is below 40%.
+6. No week loses more than 25% of the capital.
+7. It still makes a profit without the coin that earned the most.
+8. Every neighbour makes a profit: 14 and 28 days of score, 3 and 5 coins a side.
+9. At most 5% of 10,000 resamples of the weekly results make no profit.
+10. At least 100 positions opened.
+
+Short term, all of them:
+
+11. The portfolio makes a profit.
+12. Its daily Sharpe ratio is above zero.
+13. At most 20% of the resamples make no profit.
+
+**Passed:** all thirteen; the next step is a paper account, never real money directly. **Rejected:** a
+loss at double costs over the long or the short term. **Unclear:** anything else.
+
+Both periods are run once, and nothing is changed afterwards.
+
+### Reported, but not used to decide
+
+Normal costs, no costs, the profit of the long and the short side, funding, emergency stops, each
+block, each coin's profit, holding the 20 coins and Bitcoin alone, and the worst weeks.

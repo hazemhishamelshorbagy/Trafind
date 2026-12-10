@@ -330,6 +330,7 @@ export const getRecentPaperTrades: RequestHandler = async (
         id: trade.id,
         accountName: trade.account.name,
         symbol: trade.account.symbol,
+        marketType: trade.account.marketType === "SPOT" ? "spot" : "usdm",
         candleOpenTime: trade.candleOpenTime.toISOString(),
         action: trade.action.toLowerCase(),
         executionPrice: Number(trade.executionPrice),

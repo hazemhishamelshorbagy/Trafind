@@ -7,7 +7,7 @@ import type { TeamMemberId } from "@/lib/team";
 
 export type Spot = readonly [x: number, y: number];
 
-/** Desk centers. The middle of the room is the meeting table. */
+/** Desk centers, three by three, with Felix in the middle. */
 export const DESKS: Record<TeamMemberId, { x: number; y: number; turned: boolean }> = {
   systems: { x: 2.7, y: 2.7, turned: false },
   markets: { x: 6.6, y: 2.3, turned: false },
@@ -15,6 +15,7 @@ export const DESKS: Record<TeamMemberId, { x: number; y: number; turned: boolean
   data: { x: 2.3, y: 6.6, turned: true },
   finance: { x: 2.3, y: 10.6, turned: true },
   trading: { x: 10.6, y: 6.6, turned: false },
+  futures: { x: 6.6, y: 6.6, turned: false },
   risk: { x: 6.6, y: 10.6, turned: true },
   news: { x: 10.6, y: 10.6, turned: false },
 };
@@ -31,18 +32,15 @@ const COLLEAGUES: Record<TeamMemberId, readonly TeamMemberId[]> = {
   data: ["markets", "systems"],
   news: ["markets", "risk"],
   markets: ["news", "research"],
-  research: ["markets", "trading"],
-  trading: ["risk", "research"],
-  risk: ["trading", "finance"],
+  research: ["markets", "trading", "futures"],
+  trading: ["risk", "research", "futures"],
+  futures: ["trading", "risk", "research"],
+  risk: ["trading", "futures", "finance"],
   finance: ["risk", "data"],
   systems: ["data", "trading"],
 };
 
 const COFFEE: Spot = [1.35, AISLES[1]];
-const TABLE_SIDES: readonly Spot[] = [
-  [AISLES[0], 6.2],
-  [AISLES[1], 6.9],
-];
 
 export interface Walk {
   id: TeamMemberId;
@@ -113,12 +111,11 @@ function walkTo(id: TeamMemberId, goals: readonly Spot[]): Walk {
   return { id, route, seconds: (2 * routeLength(route)) / SPEED + VISIT_SECONDS };
 }
 
-/** Every walk a robot can make: to a colleague, to the coffee, or to the table. */
+/** Every walk a robot can make: to a colleague or to the coffee. */
 export function possibleWalks(id: TeamMemberId): Walk[] {
   return [
     ...COLLEAGUES[id].map((colleague) => walkTo(id, desksAisleSpots(colleague))),
     walkTo(id, [COFFEE]),
-    walkTo(id, TABLE_SIDES),
   ];
 }
 

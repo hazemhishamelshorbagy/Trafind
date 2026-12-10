@@ -16,11 +16,11 @@ const PULLBACK = { strategyName: "EMA Trend Pullback", interval: "1h" } as const
 /** The only strategy that passed docs/strategy-research.md, on these candles. */
 const TREND = { strategyName: "EMA cross 20/100", interval: "4h" } as const;
 
-function NewAccountForm({ symbols }: { symbols: string[] }) {
+function NewAccountForm({ symbols, market }: { symbols: string[]; market: "spot" | "usdm" }) {
   const queryClient = useQueryClient();
   const [name, setName] = useState("");
   const [symbol, setSymbol] = useState(symbols[0]);
-  const [marketType, setMarketType] = useState<"spot" | "usdm">("spot");
+  const marketType = market;
   const [futuresPlan, setFuturesPlan] = useState<"trend" | "pullback">("trend");
   const plan = marketType === "usdm" && futuresPlan === "trend" ? TREND : PULLBACK;
   const [capital, setCapital] = useState("1000");
@@ -62,15 +62,6 @@ function NewAccountForm({ symbols }: { symbols: string[] }) {
         value={symbol}
         onChange={setSymbol}
         options={symbols.map((value) => ({ value, label: coinName(value) }))}
-      />
-      <Choice
-        label="Market"
-        value={marketType}
-        onChange={setMarketType}
-        options={[
-          { value: "spot", label: "Spot" },
-          { value: "usdm", label: "Futures, no leverage" },
-        ]}
       />
       {marketType === "usdm" && (
         <Choice
@@ -201,19 +192,34 @@ function Account({ account, now }: { account: PaperAccount; now: number }) {
   );
 }
 
-export function TradingRoom() {
+/** Theo's and Felix's rooms differ only in which market they show. */
+function TradingRoom({ market }: { market: "spot" | "usdm" }) {
   const status = useDataStatus();
   const accounts = usePaperAccounts();
+  const label = market === "spot" ? "Spot" : "Futures";
 
   return (
     <>
       <Loaded query={accounts}>
-        {(data) => data.map((account) => <Account key={account.id} account={account} now={accounts.dataUpdatedAt} />)}
+        {(data) => {
+          const mine = data.filter((account) => account.marketType === market);
+          return mine.length === 0 ? (
+            <p className="muted">No {label} practice accounts yet.</p>
+          ) : (
+            mine.map((account) => <Account key={account.id} account={account} now={accounts.dataUpdatedAt} />)
+          );
+        }}
       </Loaded>
-      <Panel title="Open a practice account" note="It trades by itself with simulated money.">
-        <Loaded query={status}>{({ symbols }) => <NewAccountForm symbols={symbols} />}</Loaded>
+      <Panel
+        title={`Open a ${label} practice account`}
+        note={market === "spot" ? "It trades by itself with simulated money." : "It trades by itself with simulated money, 1x, no leverage."}
+      >
+        <Loaded query={status}>{({ symbols }) => <NewAccountForm symbols={symbols} market={market} />}</Loaded>
       </Panel>
-      <RecentTrades />
+      <RecentTrades market={market} />
     </>
   );
 }
+
+export const SpotRoom = () => <TradingRoom market="spot" />;
+export const FuturesRoom = () => <TradingRoom market="usdm" />;

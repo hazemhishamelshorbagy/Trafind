@@ -51,7 +51,7 @@ export function isBehind(account: Pick<ReportAccount, "status" | "lastProcessedO
   );
 }
 
-function describeAccount(account: ReportAccount, now: Date): string {
+export function describeAccount(account: ReportAccount, now: Date): string {
   const { equity, initialCapital, equityDayAgo, assetQuantity } = account;
   const position =
     assetQuantity === 0

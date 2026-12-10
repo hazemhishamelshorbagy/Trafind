@@ -7,7 +7,8 @@ export const recentPaperTradesQueryKey = ["recent-paper-trades"] as const;
 export function useRecentPaperTrades() {
   return useQuery({
     queryKey: recentPaperTradesQueryKey,
-    queryFn: () => getRecentPaperTrades(10),
+    // More than shown, so each trader's room still has 10 after keeping its own market.
+    queryFn: () => getRecentPaperTrades(40),
     refetchInterval: 60_000,
   });
 }

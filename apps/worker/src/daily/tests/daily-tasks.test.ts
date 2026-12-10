@@ -4,6 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Alert } from "../../observability/index.js";
 import { createLogger } from "../../observability/logger.js";
+import { buildCheckIn, describeWait, lastBlockEnd, readCheckInHours, type CheckInAccount } from "../check-in.js";
 import { buildDailyReport, type ReportAccount } from "../daily-report.js";
 import { createDailyTasks, readReportHour, type DailyTasksOptions } from "../daily-tasks.js";
 
@@ -139,4 +140,101 @@ test("the report hour defaults to 9 and must be a real hour", () => {
   expect(readReportHour({})).toBe(9);
   expect(readReportHour({ DAILY_REPORT_HOUR: "0" })).toBe(0);
   expect(() => readReportHour({ DAILY_REPORT_HOUR: "24" })).toThrow();
+});
+
+describe("the traders' check-in", () => {
+  const utc = (day: number, hour: number, minute = 0) => new Date(Date.UTC(2026, 11, day, hour, minute));
+  const checkIn = (now: Date, overrides: Partial<CheckInAccount> = {}): CheckInAccount => ({
+    ...account(now), market: "SPOT", pendingAction: null, averages: null, ...overrides,
+  });
+
+  test("reads the hours and finds the last 4h block in UTC", () => {
+    expect(readCheckInHours({})).toBe(4);
+    expect(readCheckInHours({ CHECK_IN_HOURS: "0" })).toBe(0);
+    expect(() => readCheckInHours({ CHECK_IN_HOURS: "5" })).toThrow();
+    expect(lastBlockEnd(utc(20, 15, 59), 4)).toEqual(utc(20, 12));
+    expect(lastBlockEnd(utc(20, 16), 4)).toEqual(utc(20, 16));
+  });
+
+  test("says what each account waits for, from stored facts", () => {
+    const now = utc(20, 16, 5);
+    expect(describeWait(checkIn(now, { averages: { fast: 99, slow: 100 } })))
+      .toBe("EMA 20 is 1.00% below EMA 100, trend down; waiting for a cross");
+    expect(describeWait(checkIn(now, { assetQuantity: -2, averages: { fast: 98, slow: 100 } })))
+      .toBe("keeps it until EMA 20 goes above EMA 100 (now 2.00% apart) or the stop is hit");
+    expect(describeWait(checkIn(now, { pendingAction: "BUY" }))).toBe("buy order fills at the next hourly open");
+    expect(describeWait(checkIn(now))).toBe("no signal, waiting");
+    expect(describeWait(checkIn(now, { status: "PAUSED" }))).toBeNull();
+    const message = buildCheckIn({
+      now, blockEnd: utc(20, 16), hours: 4,
+      accounts: [checkIn(now), checkIn(now, { name: "ETH", market: "USD_M_FUTURES", assetQuantity: -1 })],
+    }).message!;
+    expect(message).toContain("1 open position.");
+    expect(message.indexOf("Theo, Spot:")).toBeLessThan(message.indexOf("BTC Acc"));
+    expect(message.indexOf("Felix, Futures:")).toBeLessThan(message.indexOf("ETH: "));
+    expect(message.indexOf("BTC Acc")).toBeLessThan(message.indexOf("Felix, Futures:"));
+    expect(message).toContain("BTC Acc: 1012.50 USDT (+1.2%)");
+    expect(message).toContain("  → no signal, waiting");
+  });
+
+  describe("scheduling", () => {
+    let directory: string;
+    beforeEach(async () => {
+      directory = await mkdtemp(join(tmpdir(), "trafind-check-in-"));
+    });
+    afterEach(() => rm(directory, { recursive: true, force: true }));
+
+    function setup(lastProcessed: (now: Date) => Date = (now) => lastBlockEnd(now, 4)) {
+      const state = { now: utc(20, 16, 5), sent: [] as Alert[] };
+      const create = () => createDailyTasks({
+        alerter: { enabled: true, send: async (alert) => (state.sent.push(alert), true) },
+        logger: createLogger({ format: "json", write: () => undefined }),
+        reportHour: 9,
+        checkInHours: 4,
+        isReady: () => true,
+        now: () => state.now,
+        statePath: join(directory, "report"),
+        checkInStatePath: join(directory, "check-in"),
+        loadAccounts: async () => [],
+        loadCheckIns: async (now) => [checkIn(now, { lastProcessedOpenTime: new Date(lastProcessed(now).getTime() - HOUR) })],
+      });
+      return { state, create };
+    }
+    const checkIns = (sent: Alert[]) => sent.filter(({ key }) => key.startsWith("check-in:")).map(({ key }) => key);
+
+    test("sends one per block, also across restarts", async () => {
+      const { state, create } = setup();
+      await create()();
+      await create()();
+      state.now = utc(20, 17);
+      await create()();
+      expect(checkIns(state.sent)).toEqual([`check-in:${utc(20, 16).toISOString()}`]);
+      state.now = utc(20, 20, 5);
+      await create()();
+      expect(checkIns(state.sent)).toHaveLength(2);
+    });
+
+    test("waits for accounts to handle the block's last candle, then sends anyway", async () => {
+      const { state, create } = setup(() => utc(20, 12));
+      const run = create();
+      for (let i = 0; i < 3; i++) await run();
+      expect(checkIns(state.sent)).toHaveLength(0);
+      await run();
+      expect(checkIns(state.sent)).toHaveLength(1);
+    });
+
+    test("skips a block it reaches too late, and stays off at 0", async () => {
+      const late = setup();
+      late.state.now = utc(20, 18, 30);
+      await late.create()();
+      expect(checkIns(late.state.sent)).toHaveLength(0);
+      const off = createDailyTasks({
+        alerter: { enabled: true, send: async () => { throw new Error("must not send"); } },
+        logger: createLogger({ format: "json", write: () => undefined }),
+        reportHour: 23, checkInHours: 0, isReady: () => true, now: () => utc(20, 16, 5),
+        statePath: join(directory, "r"), loadAccounts: async () => [],
+      });
+      await off();
+    });
+  });
 });

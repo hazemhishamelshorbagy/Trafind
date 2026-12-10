@@ -56,6 +56,7 @@ export const ModelName = {
   FuturesIndexCandle: 'FuturesIndexCandle',
   OpenInterest: 'OpenInterest',
   NewsItem: 'NewsItem',
+  ResearchNote: 'ResearchNote',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -154,6 +155,30 @@ export const NewsItemScalarFieldEnum = {
 } as const
 
 export type NewsItemScalarFieldEnum = (typeof NewsItemScalarFieldEnum)[keyof typeof NewsItemScalarFieldEnum]
+
+
+export const ResearchNoteScalarFieldEnum = {
+  id: 'id',
+  slug: 'slug',
+  kind: 'kind',
+  title: 'title',
+  titleAr: 'titleAr',
+  summary: 'summary',
+  summaryAr: 'summaryAr',
+  limits: 'limits',
+  limitsAr: 'limitsAr',
+  evidence: 'evidence',
+  reading: 'reading',
+  ideaStatus: 'ideaStatus',
+  authors: 'authors',
+  year: 'year',
+  url: 'url',
+  basedOn: 'basedOn',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResearchNoteScalarFieldEnum = (typeof ResearchNoteScalarFieldEnum)[keyof typeof ResearchNoteScalarFieldEnum]
 
 
 export const SymbolRulesScalarFieldEnum = {

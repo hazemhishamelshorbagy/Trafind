@@ -1,0 +1,13 @@
+{
+ "study": "12",
+ "specFile": "apps/worker/src/research/studies/study-12.ts",
+ "specSha256": "58ef86d445e1c08d56be967d3e50607e5d60e21b0eed4342145239fbdb8f1bf6",
+ "specCommit": "8078b2948851d0e91b09aeebab6d7672bd06a760",
+ "runs": [
+  {
+   "period": "development",
+   "at": "2026-12-11T21:05:53.531Z",
+   "commit": "8078b2948851d0e91b09aeebab6d7672bd06a760"
+  }
+ ]
+}

@@ -1447,3 +1447,33 @@ Futures together. It is not a pass for trading.
 
 Double costs, cash earning 0%, each half-year and the four long-term years, coins left out for
 having no Spot market, the share of time B is open, C, and the best and worst coins.
+
+### Result (run once, 2026-12-11): closed
+
+Neither A nor B meets rules 1 and 2. Yearly return on the capital, normal costs, 4% on idle cash:
+
+| | Two years | 2024-12 | 2025-06 | 2025-12 | 2026-06 |
+| --- | --- | --- | --- | --- | --- |
+| Needed | 6.0% | 4.0% (3 of 4) | | | |
+| A, always open | 0.4% | 0.5% | 0.7% | −0.7% | 1.0% |
+| B, only when it pays | 3.9% | 3.5% | 4.0% | 4.0% | 3.9% |
+| C, perfect hindsight | 4.0% | 4.0% | 4.0% | 4.0% | 4.0% |
+| Only cash | 4.0% | 4.0% | 4.0% | 4.0% | 4.0% |
+
+- **Even perfect hindsight never opens a position in the deciding period**, as on the five large coins.
+  The smaller coins' funding was higher at times, but never long enough to pay 0.50% in and out.
+- B passes rule 3 (51 of 72 coin half-years above 4%) only because of the interest on cash: without
+  it, B earns 0.0%. It was open 4.8% of the time.
+- A, coin half-years: none above 4%. Best LTC 2.6%, ADA 2.5%, LINK 2.4%; worst ENA −6.2%, TAO −4.0%,
+  TRUMP −3.7%, whose funding was often negative.
+- Double costs: A −0.1%, B 3.7%. Cash earning 0%: A 0.4%, B 0.0%, C 1.2%.
+- **The long term shows when it worked:** A 2021 18.7%, 2022 −1.9%, 2023 2.4%, 2024 6.1%; B 19.3%, 4.0%,
+  4.5%, 6.7%. Like study 5, the reward was large in 2021 and has mostly gone.
+- Left out for having no Spot market: MATIC in 2024 (renamed POL), FARTCOIN and MOODENG in 2025-06,
+  HYPE, PIPPIN and FARTCOIN in 2025-12, HYPE, LAB and TON in 2026-06.
+- **The separate check** (`carry-universe-check.ts`) adds each coin's funding directly, without study 5's code, and gives the same
+  return for A in all 8 blocks to one decimal.
+
+**What follows:** no two-sided engine is built. Funding carry is closed on the large and the smaller
+coins alike. It could be looked at again only if funding returns to levels like 2021, which Cara's room
+shows as it happens.

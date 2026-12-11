@@ -1398,3 +1398,82 @@ sum of the blocks' results on 8,000 USDT.
 
 **What follows:** not traded. The idea is closed (`idea-cross-sectional-reversal`, FAILED). A version with
 cheaper orders or fewer trades would be a new idea fitted to these months, so it needs months nobody has used.
+
+## Study 11: does funding pay for a two-sided position on smaller coins? (rules fixed 2026-12-11)
+
+Study 5 closed the Spot-plus-Futures-short idea on our five large coins and said nothing about smaller
+ones. Smaller coins often have higher funding, because more traders there want leverage. This repeats
+study 5's calculation, unchanged, on study 8's twenty coins. It is again only a calculation, which
+flatters the idea, to decide whether a full two-sided test is worth building.
+
+### Data
+
+- Study 8's coins, funding and hourly Futures candles, unchanged: twenty coins chosen before each
+  block, and a contract ends at its first stretch of more than 72 hours without trading.
+- **Deciding period: 2024-12-10 to 2026-12-10**, in study 8's four half-years. The years 2021 to 2024,
+  study 8's long term, are only reported, as in study 5.
+- **A coin counts only if Binance sells it on Spot for USDT.** Binance's public archive must hold a
+  Spot daily candle for the block's first day and for its last day, under the Futures name or under
+  that name without a leading "1000". A coin that fails is left out of that block and reported.
+- Each coin's position starts at the block's start and ends at the block's end, or at the end of
+  its Futures history. Each block is counted on its own, so A opens and closes in every block.
+
+### Calculation
+
+Study 5's code (`funding-carry.ts`) with study 5's settings, unchanged:
+
+- Capital is twice the position: one part buys the coin, one is the margin of a 1x short.
+- Income is the sum of the funding rates while open, on a constant position.
+- Opening both sides costs 0.25% of the position and closing them another 0.25% (0.10% Spot fee,
+  0.05% Futures fee, 0.05% slippage per fill). Cash not in a position earns 4% a year.
+- **A, always open.** **B, only when it pays:** opens when the last 7 days of funding scaled to a
+  year reach 15%, and closes below 5%. **C, perfect hindsight,** shows the ceiling and never passes.
+- The block's result is the mean over its coins, each with an equal part of the capital, and the
+  time after a coin's history ends earns cash interest. It is written as a yearly return.
+
+### When the idea goes on
+
+A or B must reach all of these by itself, at normal costs, in the deciding period:
+
+1. At least **6% a year** on the capital over the two years.
+2. At least 4% a year in at least 3 of the 4 half-years.
+3. At least half of the coin half-years above 4% a year.
+
+If neither does, the idea is closed on these coins too. If one does, the next step is a full test
+with both prices, double costs, and its own rules, which needs the engine to hold Spot and
+Futures together. It is not a pass for trading.
+
+### Reported, but not used to decide
+
+Double costs, cash earning 0%, each half-year and the four long-term years, coins left out for
+having no Spot market, the share of time B is open, C, and the best and worst coins.
+
+### Result (run once, 2026-12-11): closed
+
+Neither A nor B meets rules 1 and 2. Yearly return on the capital, normal costs, 4% on idle cash:
+
+| | Two years | 2024-12 | 2025-06 | 2025-12 | 2026-06 |
+| --- | --- | --- | --- | --- | --- |
+| Needed | 6.0% | 4.0% (3 of 4) | | | |
+| A, always open | 0.4% | 0.5% | 0.7% | −0.7% | 1.0% |
+| B, only when it pays | 3.9% | 3.5% | 4.0% | 4.0% | 3.9% |
+| C, perfect hindsight | 4.0% | 4.0% | 4.0% | 4.0% | 4.0% |
+| Only cash | 4.0% | 4.0% | 4.0% | 4.0% | 4.0% |
+
+- **Even perfect hindsight never opens a position in the deciding period**, as on the five large coins.
+  The smaller coins' funding was higher at times, but never long enough to pay 0.50% in and out.
+- B passes rule 3 (51 of 72 coin half-years above 4%) only because of the interest on cash: without
+  it, B earns 0.0%. It was open 4.8% of the time.
+- A, coin half-years: none above 4%. Best LTC 2.6%, ADA 2.5%, LINK 2.4%; worst ENA −6.2%, TAO −4.0%,
+  TRUMP −3.7%, whose funding was often negative.
+- Double costs: A −0.1%, B 3.7%. Cash earning 0%: A 0.4%, B 0.0%, C 1.2%.
+- **The long term shows when it worked:** A 2021 18.7%, 2022 −1.9%, 2023 2.4%, 2024 6.1%; B 19.3%, 4.0%,
+  4.5%, 6.7%. Like study 5, the reward was large in 2021 and has mostly gone.
+- Left out for having no Spot market: MATIC in 2024 (renamed POL), FARTCOIN and MOODENG in 2025-06,
+  HYPE, PIPPIN and FARTCOIN in 2025-12, HYPE, LAB and TON in 2026-06.
+- **The separate check** (`carry-universe-check.ts`) adds each coin's funding directly, without study 5's code, and gives the same
+  return for A in all 8 blocks to one decimal.
+
+**What follows:** no two-sided engine is built. Funding carry is closed on the large and the smaller
+coins alike. It could be looked at again only if funding returns to levels like 2021, which Cara's room
+shows as it happens.

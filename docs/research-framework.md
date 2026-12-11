@@ -37,9 +37,11 @@ cost analysis → forward testing → decision.
     later ones.
   - Each event is measured from the next open over `horizon` candles, with funding, MAE and MFE.
   - Events of one coin never overlap, and events of one UTC day count once.
-- **Strategy** (`type: "strategy"`): runs a `Strategy` through the trading engine (`runAll`, which
+- **Strategy** (`type: "strategy"`): runs a `Strategy` through the trading engine (`runGroups`, which
   calls `runBacktestEngine`), once with the account's limits and once signal-only (`signalOnly`). All
-  fills, stops and funding come from the one code path.
+  fills, stops and funding come from the one code path. The study's `market` decides how: a Spot study
+  pays the Spot fee (`SPOT_COSTS`), gets no funding and never opens a short; a Futures study uses
+  `FUTURES_COSTS` and every funding event.
 
 Both kinds use the same families (trend, momentum, mean reversion, arbitrage, carry), statistics and
 decision.
@@ -60,6 +62,30 @@ decision.
 - **ACCEPT:** only for confirmatory work.
 
 Exploratory work is capped at INCONCLUSIVE: it finds leads, it can't confirm them.
+
+## Declarative strategies (discovery engine, stage A)
+
+A strategy can be written as data, a `StrategySpec` (`trading-core/src/research/strategy-spec.ts`), instead of
+code. This is what generated ideas (a grid now, AI later) will be: never code.
+
+- **Vocabulary.** Features in `research/features.ts`: `close`, `return`, `ema`, `rsi`, `atr`, `volatility`, on
+  `1h`, `4h` or `1d` candles built from the hourly ones. Conditions: `>`, `<`, `crossesAbove`, `crossesBelow`,
+  nested in `all` and `any` (at most 3 deep, 6 comparisons a side). Stops: a share of the price or ATR times a
+  multiple. Funding, open interest, cross-coin rank and basis are refused until a later stage wires their data.
+- **Validation.** `validateStrategySpec(spec, market)` refuses unknown fields and features, a short on Spot, a
+  missing stop, and a feature that needs more candles than the fixed `lookback`.
+- **Meaning.** At each decision (every candle close, or each Sunday's daily close with `decideEvery: "week"`)
+  the conditions give the side wanted until the next one. Every hour the compiled strategy closes a position
+  on the wrong side and opens one, with its stop, when flat; `entryWindowHours` limits entries to the first
+  hours after a decision.
+- **Same window everywhere.** The features always see the `lookback` candles that end at the decision, so a
+  decision is the same whenever it is computed. Tests check this, and that candles after a decision never
+  change it.
+- **One idea, one form.** `canonicalSpec` sorts keys and the parts of `all` and `any`; its hash will
+  de-duplicate generated ideas.
+- **Trusted because checked.** `compileStrategy` gives the engine's `Strategy`. Written as a spec, study 12's
+  strategy reproduces its stored result exactly (+$1,049.68 and 1,413 trades at double costs; signal-only
+  +$1,022.02): `npx tsx apps/worker/src/research/check-compiler.ts`, which needs study 8's cache.
 
 ## Files
 

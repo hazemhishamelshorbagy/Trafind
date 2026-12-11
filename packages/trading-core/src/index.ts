@@ -29,6 +29,8 @@ export * from "./research/study-spec.js";
 export * from "./research/statistics.js";
 export * from "./research/behaviour.js";
 export * from "./research/decision.js";
+export * from "./research/features.js";
+export * from "./research/strategy-spec.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/positioning.strategy.js";

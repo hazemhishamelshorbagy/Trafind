@@ -11,7 +11,7 @@ import { DEFAULT_PASS_RULES, type Behaviour, type Candle, type Strategy, type St
 import { seenMonths } from "../../research/data-ledger.js";
 import { auditResults, readDecisions } from "../../research/research-records.js";
 import { prepareLock, type GitAccess } from "../study-lock.js";
-import { checkCandles, dailyReturns, FUTURES_COSTS, runGroups, runStudy, type BehaviourStudy, type StrategyStudy } from "../study-runner.js";
+import { checkCandles, dailyReturns, FUTURES_COSTS, runGroups, runStudy, SPOT_COSTS, type BehaviourStudy, type StrategyStudy } from "../study-runner.js";
 import type { Market } from "../study-tools.js";
 
 const HOUR = 3_600_000;
@@ -175,5 +175,30 @@ describe("runGroups", () => {
     const joined = runGroups([[market("A", 72, start)], [market("A", 72, start + 3 * DAY)]], () => always, config);
     expect(joined.dailyReturns).toEqual([...first.dailyReturns, ...second.dailyReturns]);
     expect(joined.profit).toBeCloseTo(first.profit + second.profit, 6);
+  });
+});
+
+describe("Spot studies", () => {
+  const start = Date.UTC(2027, 0, 1);
+  const coin = (): Market => {
+    const hourly = candles(72, HOUR, 0.001, start);
+    return { symbol: "A", candles: hourly, warmupCandles: 0, hourly, fundingRates: new Map(hourly.map(({ openTime }) => [openTime.getTime(), 0.01])), rules: null };
+  };
+  const enter = (action: "BUY" | "SELL"): Strategy => ({
+    name: action, minimumCandles: 1, lookbackCandles: 1,
+    analyze: (history, position = "FLAT") => {
+      const close = history[history.length - 1].close;
+      return position === "FLAT" ? { action, reason: "test", stopLoss: action === "BUY" ? close * 0.5 : close * 1.5 } : { action: "HOLD", reason: "test" };
+    },
+  });
+
+  test("pay the Spot fee, no funding, and never short", () => {
+    const spot = runGroups([[coin()]], () => enter("BUY"), SPOT_COSTS.normal, "SPOT");
+    const futures = runGroups([[coin()]], () => enter("BUY"), SPOT_COSTS.normal, "USD_M_FUTURES");
+    // The same fills; only the Futures run pays the 1% funding the coin's map holds.
+    expect(spot.profit).toBeGreaterThan(futures.profit);
+    expect(runGroups([[coin()]], () => enter("SELL"), SPOT_COSTS.normal, "SPOT").trades).toEqual([]);
+    expect(SPOT_COSTS.normal.feeRate).toBe(0.001);
+    expect(SPOT_COSTS.double.feeRate).toBe(0.002);
   });
 });

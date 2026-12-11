@@ -3,7 +3,7 @@
  * Why: The scene and the rooms share one set of cached requests.
  */
 import { useQuery, type UseQueryResult } from "@tanstack/react-query";
-import { getBacktests, getDataStatus, getHealth, getMarketReport, getNews } from "@/lib/client";
+import { getBacktests, getCarryReport, getDataStatus, getHealth, getMarketReport, getNews } from "@/lib/client";
 import { briefTeam } from "@/lib/team";
 import { usePaperAccounts } from "./use-paper-accounts";
 
@@ -28,6 +28,10 @@ export function useMarketReport() {
     queryFn: getMarketReport,
     refetchInterval: ONE_MINUTE,
   });
+}
+
+export function useCarryReport() {
+  return useQuery({ queryKey: ["carry"], queryFn: getCarryReport, refetchInterval: ONE_MINUTE });
 }
 
 export function useNews() {
@@ -56,6 +60,7 @@ export function useTeamBriefings() {
   const backtests = useBacktests();
   const market = useMarketReport();
   const news = useNews();
+  const carry = useCarryReport();
 
   return briefTeam({
     apiOnline,
@@ -64,6 +69,7 @@ export function useTeamBriefings() {
     backtests: settled(backtests),
     market: settled(market),
     news: settled(news),
-    now: Math.max(market.dataUpdatedAt, news.dataUpdatedAt),
+    carry: settled(carry),
+    now: Math.max(market.dataUpdatedAt, news.dataUpdatedAt, carry.dataUpdatedAt),
   });
 }

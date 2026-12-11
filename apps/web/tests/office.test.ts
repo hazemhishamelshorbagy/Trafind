@@ -9,7 +9,7 @@ import { formatMoneyChange, formatPercent } from "../src/lib/format";
 import { handleDashboardBffRequest } from "../src/lib/server/dashboard-bff-core";
 import { briefTeam, EXPECTED_SERIES, newsForCoin, type OfficeFacts } from "../src/lib/team";
 import { thinCurve } from "../src/lib/thin-curve";
-import type { CoinReport, DataStatus, MarketReport, News, PaperAccount, TrustLevel } from "../src/lib/types";
+import type { CarryReport, CoinCarry, CoinReport, DataStatus, MarketReport, News, PaperAccount, TrustLevel } from "../src/lib/types";
 
 function dataStatus(change: Partial<DataStatus["series"][number]> = {}): DataStatus {
   const series = EXPECTED_SERIES.map((expected) => ({
@@ -71,6 +71,24 @@ const news: News = {
   ].map((headline) => ({ ...headline, url: "https://example.com", copies: 1, trust: { level: "unconfirmed", reason: "", supporters: [] } })),
 };
 
+function coinCarry(symbol: string, afterCosts: number, change: Partial<CoinCarry> = {}): CoinCarry {
+  return {
+    symbol,
+    lastFunding: { time: "2026-01-05T08:00:00.000Z", rate: 0.0001 },
+    intervalHours: 8,
+    periods: [
+      { days: 7, events: 21, positiveShare: 1, funding: 0.0021, afterCosts: -0.0015, complete: true },
+      { days: 30, events: 90, positiveShare: 0.9, funding: afterCosts * 2 + 0.005, afterCosts, complete: true },
+    ],
+    basis: { openTime: "2026-01-05T10:00:00.000Z", spot: 100, futures: 100.05, gap: 0.0005 },
+    ...change,
+  };
+}
+
+function carry(...coins: CoinCarry[]): CarryReport {
+  return { checkedAt: "2026-01-05T12:00:00.000Z", coins };
+}
+
 const facts: OfficeFacts = {
   apiOnline: true,
   data: dataStatus(),
@@ -78,10 +96,29 @@ const facts: OfficeFacts = {
   backtests: [],
   market: market(),
   news,
+  carry: carry(coinCarry("SOLUSDT", 0.004), coinCarry("BTCUSDT", 0.001)),
   now: NOW,
 };
 
 describe("briefTeam", () => {
+  test("the arbitrage watcher names the best full month after costs and calls it the past", () => {
+    const cara = briefTeam(facts).arbitrage;
+    expect(cara).toMatchObject({ mood: "good", headline: "SOL +0.40% in 30 days" });
+    expect(cara.detail).toContain("+1.30% of funding");
+    expect(cara.detail).toContain("not a promise");
+  });
+
+  test("the arbitrage watcher says when costs win, history is short, or funding stopped", () => {
+    const losing = briefTeam({ ...facts, carry: carry(coinCarry("SOLUSDT", -0.001)) }).arbitrage;
+    expect(losing).toMatchObject({ mood: "good", headline: "Costs win" });
+    const short = coinCarry("SOLUSDT", 0.01);
+    short.periods[1] = { ...short.periods[1], complete: false };
+    expect(briefTeam({ ...facts, carry: carry(short) }).arbitrage.headline).toBe("Collecting history");
+    expect(briefTeam({ ...facts, now: NOW + 6 * 3_600_000 }).arbitrage.mood).toBe("warning");
+    const none = coinCarry("SOLUSDT", 0, { lastFunding: null });
+    expect(briefTeam({ ...facts, carry: carry(none) }).arbitrage.headline).toBe("No funding yet");
+  });
+
   test("reports good news only when every chart is there", () => {
     expect(briefTeam(facts).data).toMatchObject({ mood: "good", headline: "Data complete" });
     expect(briefTeam({ ...facts, data: dataStatus({ missingCandles: 4 }) }).data.mood).toBe("busy");
@@ -119,10 +156,11 @@ describe("briefTeam", () => {
       backtests: null,
       market: null,
       news: null,
+      carry: null,
       now: NOW,
     });
     expect(team.systems.mood).toBe("alert");
-    for (const id of ["data", "news", "markets", "research", "trading", "futures", "risk", "finance"] as const) {
+    for (const id of ["data", "news", "markets", "research", "trading", "futures", "arbitrage", "risk", "finance"] as const) {
       expect(team[id].mood).toBe("away");
     }
   });
@@ -275,6 +313,7 @@ describe("dashboard proxy", () => {
       await send("paper-trading/accounts", "POST", { name: "A", symbol: "BTCUSDT", marketType: "spot" }),
       await send("market/data-status"),
       await send("market/report"),
+      await send("market/carry"),
       await send("news"),
       await send("backtests?limit=20"),
       await send("backtests/a3785a19-8efc-4c7f-99a6-6489a5c1a745"),
@@ -283,6 +322,7 @@ describe("dashboard proxy", () => {
       "/api/paper-trading/accounts",
       "/api/market/data-status",
       "/api/market/report",
+      "/api/market/carry",
       "/api/news",
       "/api/backtests?limit=20",
       "/api/backtests/a3785a19-8efc-4c7f-99a6-6489a5c1a745",

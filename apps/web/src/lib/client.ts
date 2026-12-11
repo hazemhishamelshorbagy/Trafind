@@ -5,12 +5,13 @@ import type {
   BacktestSummary,
   Candle,
   CandleQuery,
+  CarryReport,
   DataStatus,
   ForwardTestPortfolio,
   HealthResponse,
   MarketReport,
-  News,
   NewPaperAccount,
+  News,
   PaperAccount,
   PaperAccountDetail,
   RecentPaperTrade,
@@ -210,6 +211,11 @@ export async function getMarketCandles(
 
 export async function getMarketReport(): Promise<MarketReport> {
   const response = await request<ApiResponse<MarketReport>>("/market/report");
+  return response.data;
+}
+
+export async function getCarryReport(): Promise<CarryReport> {
+  const response = await request<ApiResponse<CarryReport>>("/market/carry");
   return response.data;
 }
 

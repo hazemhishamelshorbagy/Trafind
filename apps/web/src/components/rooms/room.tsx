@@ -9,6 +9,7 @@ import { useTeamBriefings } from "@/hooks/use-office";
 import { getTeamMember, TEAM, type TeamMemberId } from "@/lib/team";
 import { MoodLabel } from "../office/mood-label";
 import { RobotPortrait } from "../office/robot";
+import { ArbitrageRoom } from "./arbitrage-room";
 import { DataRoom } from "./data-room";
 import { FinanceRoom } from "./finance-room";
 import { MarketRoom } from "./market-room";
@@ -25,6 +26,7 @@ const ROOMS: Record<TeamMemberId, React.ComponentType> = {
   research: ResearchRoom,
   trading: SpotRoom,
   futures: FuturesRoom,
+  arbitrage: ArbitrageRoom,
   risk: RiskRoom,
   finance: FinanceRoom,
   systems: SystemsRoom,

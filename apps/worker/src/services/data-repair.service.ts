@@ -8,6 +8,7 @@ import {
 } from "../types/market.types.js";
 import { checkDatabaseCandleQuality } from "./data-quality.service.js";
 import { collectAndSaveHistoricalData } from "./historical-data.service.js";
+import { log } from "../observability/index.js";
 
 
 interface RepairParams {
@@ -25,7 +26,8 @@ export async function repairMissingCandles({
   startTime,
   endTime
 }: RepairParams) {
-  console.log("Starting data repair...");
+  const fields = { symbol, interval, marketType };
+  log.debug("Starting data repair", fields);
 
   // Step 1: Detect missing candles.
   const qualityResult = await checkDatabaseCandleQuality({
@@ -39,7 +41,7 @@ export async function repairMissingCandles({
   const missingCandles = qualityResult.missingCandles;
 
   if (missingCandles.length === 0) {
-    console.log("No missing candles found.");
+    log.debug("No missing candles found", fields);
 
     return {
       repaired: 0,
@@ -47,7 +49,8 @@ export async function repairMissingCandles({
     };
   }
 
-console.log("Missing candles detected:", {
+log.info("Missing candles detected", {
+  ...fields,
   count: missingCandles.length,
   first: missingCandles[0],
   last: missingCandles[missingCandles.length - 1]
@@ -73,7 +76,8 @@ console.log("Missing candles detected:", {
 
   const remaining = verificationResult.missingCandles.length;
 
-  console.log("Data repair completed:", {
+  log.info("Data repair completed", {
+    ...fields,
     recovered: recoveryResult.totalSaved,
     remaining
   });

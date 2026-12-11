@@ -407,7 +407,10 @@ export const ModelName = {
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
   PaperTrade: 'PaperTrade',
-  PaperEquitySnapshot: 'PaperEquitySnapshot'
+  PaperEquitySnapshot: 'PaperEquitySnapshot',
+  Portfolio: 'Portfolio',
+  FuturesContract: 'FuturesContract',
+  FuturesUniverse: 'FuturesUniverse'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -423,7 +426,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1241,6 +1244,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    Portfolio: {
+      payload: Prisma.$PortfolioPayload<ExtArgs>
+      fields: Prisma.PortfolioFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PortfolioFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PortfolioFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>
+        }
+        findFirst: {
+          args: Prisma.PortfolioFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PortfolioFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>
+        }
+        findMany: {
+          args: Prisma.PortfolioFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>[]
+        }
+        create: {
+          args: Prisma.PortfolioCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>
+        }
+        createMany: {
+          args: Prisma.PortfolioCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PortfolioCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>[]
+        }
+        delete: {
+          args: Prisma.PortfolioDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>
+        }
+        update: {
+          args: Prisma.PortfolioUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>
+        }
+        deleteMany: {
+          args: Prisma.PortfolioDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PortfolioUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PortfolioUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>[]
+        }
+        upsert: {
+          args: Prisma.PortfolioUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PortfolioPayload>
+        }
+        aggregate: {
+          args: Prisma.PortfolioAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePortfolio>
+        }
+        groupBy: {
+          args: Prisma.PortfolioGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PortfolioGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PortfolioCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PortfolioCountAggregateOutputType> | number
+        }
+      }
+    }
+    FuturesContract: {
+      payload: Prisma.$FuturesContractPayload<ExtArgs>
+      fields: Prisma.FuturesContractFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FuturesContractFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FuturesContractFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>
+        }
+        findFirst: {
+          args: Prisma.FuturesContractFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FuturesContractFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>
+        }
+        findMany: {
+          args: Prisma.FuturesContractFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>[]
+        }
+        create: {
+          args: Prisma.FuturesContractCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>
+        }
+        createMany: {
+          args: Prisma.FuturesContractCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FuturesContractCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>[]
+        }
+        delete: {
+          args: Prisma.FuturesContractDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>
+        }
+        update: {
+          args: Prisma.FuturesContractUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>
+        }
+        deleteMany: {
+          args: Prisma.FuturesContractDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FuturesContractUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FuturesContractUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>[]
+        }
+        upsert: {
+          args: Prisma.FuturesContractUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesContractPayload>
+        }
+        aggregate: {
+          args: Prisma.FuturesContractAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFuturesContract>
+        }
+        groupBy: {
+          args: Prisma.FuturesContractGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FuturesContractGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FuturesContractCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FuturesContractCountAggregateOutputType> | number
+        }
+      }
+    }
+    FuturesUniverse: {
+      payload: Prisma.$FuturesUniversePayload<ExtArgs>
+      fields: Prisma.FuturesUniverseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.FuturesUniverseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.FuturesUniverseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>
+        }
+        findFirst: {
+          args: Prisma.FuturesUniverseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.FuturesUniverseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>
+        }
+        findMany: {
+          args: Prisma.FuturesUniverseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>[]
+        }
+        create: {
+          args: Prisma.FuturesUniverseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>
+        }
+        createMany: {
+          args: Prisma.FuturesUniverseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.FuturesUniverseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>[]
+        }
+        delete: {
+          args: Prisma.FuturesUniverseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>
+        }
+        update: {
+          args: Prisma.FuturesUniverseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>
+        }
+        deleteMany: {
+          args: Prisma.FuturesUniverseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.FuturesUniverseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.FuturesUniverseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>[]
+        }
+        upsert: {
+          args: Prisma.FuturesUniverseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$FuturesUniversePayload>
+        }
+        aggregate: {
+          args: Prisma.FuturesUniverseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateFuturesUniverse>
+        }
+        groupBy: {
+          args: Prisma.FuturesUniverseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FuturesUniverseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.FuturesUniverseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.FuturesUniverseCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -1446,6 +1671,7 @@ export const PaperAccountScalarFieldEnum = {
   pendingStopLoss: 'pendingStopLoss',
   pendingSignalOpenTime: 'pendingSignalOpenTime',
   lastProcessedOpenTime: 'lastProcessedOpenTime',
+  portfolioId: 'portfolioId',
   leverage: 'leverage',
   feeRate: 'feeRate',
   slippageRate: 'slippageRate',
@@ -1487,6 +1713,45 @@ export const PaperEquitySnapshotScalarFieldEnum = {
 } as const
 
 export type PaperEquitySnapshotScalarFieldEnum = (typeof PaperEquitySnapshotScalarFieldEnum)[keyof typeof PaperEquitySnapshotScalarFieldEnum]
+
+
+export const PortfolioScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  idea: 'idea',
+  status: 'status',
+  capitalPerCoin: 'capitalPerCoin',
+  startsAt: 'startsAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PortfolioScalarFieldEnum = (typeof PortfolioScalarFieldEnum)[keyof typeof PortfolioScalarFieldEnum]
+
+
+export const FuturesContractScalarFieldEnum = {
+  symbol: 'symbol',
+  underlyingType: 'underlyingType',
+  underlyingSubTypes: 'underlyingSubTypes',
+  onboardAt: 'onboardAt',
+  status: 'status',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type FuturesContractScalarFieldEnum = (typeof FuturesContractScalarFieldEnum)[keyof typeof FuturesContractScalarFieldEnum]
+
+
+export const FuturesUniverseScalarFieldEnum = {
+  id: 'id',
+  chosenAt: 'chosenAt',
+  rank: 'rank',
+  symbol: 'symbol',
+  medianVolume: 'medianVolume',
+  createdAt: 'createdAt'
+} as const
+
+export type FuturesUniverseScalarFieldEnum = (typeof FuturesUniverseScalarFieldEnum)[keyof typeof FuturesUniverseScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -1795,6 +2060,20 @@ export type ListEnumPaperTradeActionFieldRefInput<$PrismaModel> = FieldRefInputT
 
 
 /**
+ * Reference to a field of type 'PortfolioIdea'
+ */
+export type EnumPortfolioIdeaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PortfolioIdea'>
+    
+
+
+/**
+ * Reference to a field of type 'PortfolioIdea[]'
+ */
+export type ListEnumPortfolioIdeaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PortfolioIdea[]'>
+    
+
+
+/**
  * Reference to a field of type 'Float'
  */
 export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
@@ -1969,6 +2248,9 @@ export type GlobalOmitConfig = {
   paperAccount?: Prisma.PaperAccountOmit
   paperTrade?: Prisma.PaperTradeOmit
   paperEquitySnapshot?: Prisma.PaperEquitySnapshotOmit
+  portfolio?: Prisma.PortfolioOmit
+  futuresContract?: Prisma.FuturesContractOmit
+  futuresUniverse?: Prisma.FuturesUniverseOmit
 }
 
 /* Types for Logging */

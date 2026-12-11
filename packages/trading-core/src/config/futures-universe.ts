@@ -41,13 +41,17 @@ const median = (values: number[]) => {
   return (sorted[(sorted.length - 1) >> 1] + sorted[sorted.length >> 1]) / 2;
 };
 
-/** The contracts with the highest median daily volume over the last 30 days; ties go alphabetically. */
-export function chooseLongShortUniverse(candidates: readonly UniverseCandidate[]): string[] {
+export interface ChosenCoin {
+  symbol: string;
+  medianVolume: number;
+}
+
+/** The contracts with the highest median daily volume over the last 30 days, best first; ties go alphabetically. */
+export function chooseLongShortUniverse(candidates: readonly UniverseCandidate[]): ChosenCoin[] {
   const { size, volumeDays, minimumDays } = LONG_SHORT_UNIVERSE;
   return candidates
     .filter(({ tradingDays, dailyVolumes }) => tradingDays >= minimumDays && dailyVolumes.length >= volumeDays)
-    .map(({ symbol, dailyVolumes }) => ({ symbol, volume: median(dailyVolumes.slice(-volumeDays)) }))
-    .sort((left, right) => right.volume - left.volume || left.symbol.localeCompare(right.symbol))
-    .slice(0, size)
-    .map(({ symbol }) => symbol);
+    .map(({ symbol, dailyVolumes }) => ({ symbol, medianVolume: median(dailyVolumes.slice(-volumeDays)) }))
+    .sort((left, right) => right.medianVolume - left.medianVolume || left.symbol.localeCompare(right.symbol))
+    .slice(0, size);
 }

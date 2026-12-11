@@ -351,7 +351,8 @@ model Portfolio {
   @@map("portfolios")
 }
 
-/// Every USDT perpetual Binance lists, as its exchange information last showed it.
+/// Every USDT perpetual of contract type PERPETUAL, as Binance's exchange information last showed it.
+/// Share, fund, metal and currency contracts (TRADIFI_PERPETUAL) are not stored.
 model FuturesContract {
   symbol             String   @id @db.VarChar(20)
   /// Binance's label: COIN, EQUITY, COMMODITY, INDEX and so on.

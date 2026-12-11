@@ -14,7 +14,8 @@ import type * as Prisma from "../internal/prismaNamespace.js"
 
 /**
  * Model FuturesContract
- * Every USDT perpetual Binance lists, as its exchange information last showed it.
+ * Every USDT perpetual of contract type PERPETUAL, as Binance's exchange information last showed it.
+ * Share, fund, metal and currency contracts (TRADIFI_PERPETUAL) are not stored.
  */
 export type FuturesContractModel = runtime.Types.Result.DefaultSelection<Prisma.$FuturesContractPayload>
 

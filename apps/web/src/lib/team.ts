@@ -5,6 +5,7 @@
  */
 import type {
   BacktestSummary,
+  CarryReport,
   CandleSeriesStatus,
   DataStatus,
   Headline,
@@ -23,6 +24,7 @@ export type TeamMemberId =
   | "research"
   | "trading"
   | "futures"
+  | "arbitrage"
   | "risk"
   | "finance"
   | "systems";
@@ -83,6 +85,13 @@ export const TEAM: readonly TeamMember[] = [
     market: "Futures",
   },
   {
+    id: "arbitrage",
+    name: "Cara",
+    role: "Arbitrage watcher",
+    duty: "Watches the funding Futures traders pay each other and the gap between Spot and Futures prices. She only watches: she never trades.",
+    color: "#4a5bd4",
+  },
+  {
     id: "risk",
     name: "Rhea",
     role: "Risk officer",
@@ -127,6 +136,7 @@ export interface OfficeFacts {
   backtests: BacktestSummary[] | null | undefined;
   market: MarketReport | null | undefined;
   news: News | null | undefined;
+  carry: CarryReport | null | undefined;
   /** Current time in milliseconds, to notice reports that are too old. */
   now: number;
 }
@@ -404,6 +414,58 @@ function briefTrading(accounts: PaperAccount[], market: PaperAccount["marketType
       };
 }
 
+/** Funding is paid at most every 8 hours, so an older event means collection stopped. */
+const OLD_FUNDING = 9 * HOUR;
+
+/** The coin whose last 30 days would have left the most after costs, among full histories. */
+export function bestCarry(carry: CarryReport) {
+  return carry.coins
+    .flatMap(({ symbol, periods }) => {
+      const month = periods.find(({ days }) => days === 30);
+      return month?.complete ? { symbol, month } : [];
+    })
+    .sort((a, b) => b.month.afterCosts - a.month.afterCosts)[0];
+}
+
+function briefCarry(carry: CarryReport, now: number): Briefing {
+  const withFunding = carry.coins.filter(({ lastFunding }) => lastFunding !== null);
+  if (withFunding.length === 0) {
+    return {
+      mood: "busy",
+      headline: "No funding yet",
+      detail: "No funding payment is stored yet. The worker collects them from Binance.",
+    };
+  }
+  if (withFunding.some(({ lastFunding }) => now - Date.parse(lastFunding!.time) > OLD_FUNDING)) {
+    return {
+      mood: "warning",
+      headline: "Funding is old",
+      detail: "My newest funding payment is over nine hours old. The worker may be off.",
+    };
+  }
+  const best = bestCarry(carry);
+  if (!best) {
+    return {
+      mood: "busy",
+      headline: "Collecting history",
+      detail: "I need 30 days of funding payments before I can count a month.",
+    };
+  }
+  const name = coinName(best.symbol);
+  if (best.month.afterCosts <= 0) {
+    return {
+      mood: "good",
+      headline: "Costs win",
+      detail: `In the last 30 days no coin's funding paid for opening and closing both sides. The best was ${name}, ${formatPercent(best.month.afterCosts * 100, 2)} after costs.`,
+    };
+  }
+  return {
+    mood: "good",
+    headline: `${name} ${formatPercent(best.month.afterCosts * 100, 2)} in 30 days`,
+    detail: `Holding ${name} in Spot and selling the same amount in Futures would have collected ${formatPercent(best.month.funding * 100, 2)} of funding in the last 30 days, ${formatPercent(best.month.afterCosts * 100, 2)} on all the money after costs. That is the past, not a promise.`,
+  };
+}
+
 /** How much of its tightest limit an account has used, from 0 to 1 and beyond. */
 export function riskUsage(account: PaperAccount): number {
   const { risk } = account;
@@ -518,6 +580,7 @@ export function briefTeam(facts: OfficeFacts): Record<TeamMemberId, Briefing> {
     research: when(facts.backtests, briefResearch),
     trading: when(facts.accounts, (accounts) => briefTrading(accounts, "spot")),
     futures: when(facts.accounts, (accounts) => briefTrading(accounts, "usdm")),
+    arbitrage: when(facts.carry, (carry) => briefCarry(carry, facts.now)),
     risk: when(facts.accounts, briefRisk),
     finance: when(facts.accounts, briefFinance),
     systems: briefSystems(facts),

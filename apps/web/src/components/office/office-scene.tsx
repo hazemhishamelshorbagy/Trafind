@@ -12,7 +12,9 @@ import { Box, Panel, project, shade, toPath, UNIT } from "./iso";
 import { Robot, WalkingRobot } from "./robot";
 import { DESKS, type Spot, type WalkerPosition } from "./walking";
 
-const FLOOR = 13;
+/** Along the back wall (x) and the left wall (y). */
+const WIDTH = 17;
+const DEPTH = 13;
 const WALL = 3.3;
 const WOOD = "#d79a5b";
 const DESK = "#e6b577";
@@ -81,14 +83,14 @@ function RoofSign() {
 
 function FloorBoards() {
   const seams: string[] = [];
-  for (let row = 0; row < FLOOR; row += 0.65) {
+  for (let row = 0; row < DEPTH; row += 0.65) {
     const [x1, y1] = project([0, row, 0]);
-    const [x2, y2] = project([FLOOR, row, 0]);
+    const [x2, y2] = project([WIDTH, row, 0]);
     seams.push(`M${x1} ${y1}L${x2} ${y2}`);
     // Stagger the board ends so the floor reads as planks.
-    for (let x = ((row * 7.3) % 3) + 0.6; x < FLOOR; x += 3.1) {
+    for (let x = ((row * 7.3) % 3) + 0.6; x < WIDTH; x += 3.1) {
       const [a, b] = project([x, row, 0]);
-      const [c, d] = project([x, Math.min(row + 0.65, FLOOR), 0]);
+      const [c, d] = project([x, Math.min(row + 0.65, DEPTH), 0]);
       seams.push(`M${a} ${b}L${c} ${d}`);
     }
   }
@@ -194,28 +196,29 @@ function Room() {
   return (
     <g>
       <path
-        d={toPath([[-0.25, -0.25, -0.5], [FLOOR, -0.25, -0.5], [FLOOR, FLOOR, -0.5], [-0.25, FLOOR, -0.5]])}
+        d={toPath([[-0.25, -0.25, -0.5], [WIDTH, -0.25, -0.5], [WIDTH, DEPTH, -0.5], [-0.25, DEPTH, -0.5]])}
         transform="translate(26 22)"
         className="scene-shadow"
       />
-      <Box at={[-0.25, -0.25, -0.45]} size={[FLOOR + 0.25, FLOOR + 0.25, 0.45]} color="#a5602f" />
-      <Panel plane="floor" from={[0, 0]} to={[FLOOR, FLOOR]} fill={WOOD} />
+      <Box at={[-0.25, -0.25, -0.45]} size={[WIDTH + 0.25, DEPTH + 0.25, 0.45]} color="#a5602f" />
+      <Panel plane="floor" from={[0, 0]} to={[WIDTH, DEPTH]} fill={WOOD} />
       <FloorBoards />
 
-      <Panel plane="left" from={[0, 0]} to={[FLOOR, WALL]} className="scene-wall-left" />
-      <Panel plane="right" from={[0, 0]} to={[FLOOR, WALL]} className="scene-wall-right" />
-      <Panel plane="left" from={[0, 0]} to={[FLOOR, 0.22]} fill="#e2dccd" />
-      <Panel plane="right" from={[0, 0]} to={[FLOOR, 0.22]} fill="#d4cdbd" />
+      <Panel plane="left" from={[0, 0]} to={[DEPTH, WALL]} className="scene-wall-left" />
+      <Panel plane="right" from={[0, 0]} to={[WIDTH, WALL]} className="scene-wall-right" />
+      <Panel plane="left" from={[0, 0]} to={[DEPTH, 0.22]} fill="#e2dccd" />
+      <Panel plane="right" from={[0, 0]} to={[WIDTH, 0.22]} fill="#d4cdbd" />
       <path
-        d={toPath([[-0.25, -0.25, WALL], [FLOOR, -0.25, WALL], [FLOOR, 0, WALL], [0, 0, WALL], [0, FLOOR, WALL], [-0.25, FLOOR, WALL]])}
+        d={toPath([[-0.25, -0.25, WALL], [WIDTH, -0.25, WALL], [WIDTH, 0, WALL], [0, 0, WALL], [0, DEPTH, WALL], [-0.25, DEPTH, WALL]])}
         fill="#ffffff"
       />
-      <path d={toPath([[-0.25, FLOOR, 0], [0, FLOOR, 0], [0, FLOOR, WALL], [-0.25, FLOOR, WALL]])} fill="#d9d4c7" />
-      <path d={toPath([[FLOOR, -0.25, 0], [FLOOR, 0, 0], [FLOOR, 0, WALL], [FLOOR, -0.25, WALL]])} fill="#c3bdae" />
+      <path d={toPath([[-0.25, DEPTH, 0], [0, DEPTH, 0], [0, DEPTH, WALL], [-0.25, DEPTH, WALL]])} fill="#d9d4c7" />
+      <path d={toPath([[WIDTH, -0.25, 0], [WIDTH, 0, 0], [WIDTH, 0, WALL], [WIDTH, -0.25, WALL]])} fill="#c3bdae" />
 
       <Window plane="left" from={3.2} to={5.1} />
       <Window plane="left" from={8.3} to={10.2} />
       <Window plane="right" from={2.9} to={4.7} />
+      <Window plane="right" from={13.4} to={15.3} />
       <WallSign />
       <RoofSign />
       <WallChart />
@@ -227,7 +230,9 @@ function Room() {
       <ServerRack x={0.15} y={1.15} />
       <Plant x={0.75} y={4.5} scale={0.9} />
       <Plant x={8.65} y={0.75} scale={0.9} />
-      <Plant x={12.4} y={0.8} scale={1.1} />
+      <Plant x={12.6} y={0.75} scale={0.9} />
+      <Plant x={16.4} y={0.8} scale={1.1} />
+      <Plant x={16.3} y={12.3} scale={1.1} />
       <Plant x={0.8} y={12.3} scale={1.1} />
     </g>
   );
@@ -372,7 +377,7 @@ export function OfficeScene({
       ));
 
   return (
-    <svg className="office-scene" viewBox="-520 -150 1040 690" role="group" aria-label="Trafind office">
+    <svg className="office-scene" viewBox="-520 -150 1200 775" role="group" aria-label="Trafind office">
       <StaticRoom />
       {/* Walkers change layers; the links never move, so they keep the focus. */}
       {LAYERS.map(({ depth, member }, index) => (

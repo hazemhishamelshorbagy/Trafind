@@ -1094,3 +1094,79 @@ half-year until 2026). Against BTC they lost 64% to 90% for listings from 2023 t
   measured 50 contracts held for a month; study 8's 20 contracts held for a week still earned in the
   June 2025 block, so the two do not measure the same thing.
 - Nothing here proves the change will last. The last block (from June 2026) is calmer on every measure.
+
+## Forward test 1: two ideas on months nobody has seen (rules fixed 2026-12-11)
+
+Every month from 2021 to November 2026 has now been used by a study or by measurement 1, so no new test on
+them can be trusted. These two ideas are tested only on the weeks after the live account starts. Both are
+run by a live paper portfolio for Felix (Futures), and the decision uses a replay of the same weeks from
+Binance's archive with the same code. Nothing here uses real money.
+
+### When
+
+- **Start:** the first Monday 00:00 UTC on or after the day the live portfolio account runs, and no earlier
+  than 14 December 2026. The date is added here in its own commit when it starts.
+- **End:** 26 weeks later. Nothing is changed in between. A monthly progress report is shown, and never
+  used to decide.
+
+### Idea A: buy the strongest, sell the weakest, each week
+
+Study 8's candidate A with one change, decided from study 8's lesson before any of these weeks exist.
+
+- **Coins:** the 20 USDT perpetual contracts with the highest median daily USDT volume over the 30 days
+  before the start, chosen again after 13 weeks. Each needs 90 days of trading. Left out, as in study 8:
+  currency-linked and wrapped coins, leveraged tokens, and contracts Binance labels as following anything
+  but a coin.
+- **Each Sunday's daily close (UTC):** rank them by `close / close 21 days earlier − 1`. Buy the 4 highest
+  and sell the 4 lowest. Fills are at Monday's first hourly open, on hourly candles, with every funding event.
+- **Each coin has its own account of 1,000 USDT at 1x isolated margin.** A position uses the whole account.
+  The capital is 8 places of 1,000 USDT: 8,000.
+- **Emergency stop:** 50% from the Sunday close.
+- **The change:** once a coin's price has reached that stop level since the Sunday close, it stays out until
+  the next ranking. The strategy decides this from prices alone, so the replay and the live account agree.
+- A coin that moves to the other side is closed at the open and reopened an hour later.
+
+### Idea B: sell new contracts
+
+Measurement 1 found that new contracts fell more than half within 180 days in most half-years. Seen on
+past data, so only new weeks can test it.
+
+- **Which:** every USDT perpetual coin contract whose first UTC day of trading is on or after the start,
+  with the same exclusions as idea A.
+- **Entry:** sell at the first hourly open after its first full UTC day (the day after its listing day).
+- **Each has its own account of 1,000 USDT at 1x isolated margin.** At most 20 open at once; a later one
+  is skipped and the count is reported.
+- **Emergency stop:** 80% above the close before entry, below where a 1x short is liquidated. No re-entry.
+- **Exit:** 90 days after entry, or at the last close if the contract stops.
+- Positions opened in the first 13 weeks are judged, because their 90 days end within the test. Later ones
+  run, and are reported only.
+
+### Costs and checks
+
+- The live account uses the normal Futures costs: 0.05% fee and 0.05% slippage per fill, and every funding
+  event. The decision uses the archive replay at double costs.
+- **The live account and the replay must agree:** the same positions, opened at the same hours. If they do
+  not, the difference is explained and the replay decides.
+
+### Pass rules, separately for each idea, at double costs
+
+Idea A:
+
+1. The 26 weeks make a profit.
+2. Its worst drawdown is below 25%.
+3. Its daily returns move little with Bitcoin's: a correlation between −0.3 and 0.3.
+4. No week loses more than 15% of the capital.
+5. At least 60 positions opened.
+6. At most 20% of 10,000 resamples of the weekly results make no profit.
+
+Idea B:
+
+7. The average position makes a profit.
+8. At least 20 positions opened in the first 13 weeks.
+9. It still makes a profit without its best position.
+10. At most 25% of the positions hit the emergency stop.
+11. At most 20% of 10,000 resamples of the positions' results make no profit.
+
+**Passed:** all of an idea's rules; it then trades on paper for another 26 weeks before any step toward real
+money. **Failed:** a loss at double costs (rule 1 or 7). **Unclear:** anything else, including too few
+positions.

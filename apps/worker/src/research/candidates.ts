@@ -55,7 +55,7 @@ export const CANDIDATES: readonly Candidate[] = [
   { study: "9", name: "Futures grid as the user traded it", verdict: "REJECTED" },
   ...each("10", "REJECTED", ["Reversal daily", "Reversal weekly"]),
   ...each("11", "CLOSED", ["Funding carry always open, 20 coins", "Funding carry when it pays, 20 coins"]),
-  { study: "12", name: "Own trend 30 days, weekly", verdict: "NOT_RUN" },
+  { study: "12", name: "Own trend 30 days, weekly", verdict: "REJECTED" },
   ...each("FT1", "RUNNING", ["Idea A: strong minus weak, out after a stop", "Idea B: sell new contracts"]),
 ];
 

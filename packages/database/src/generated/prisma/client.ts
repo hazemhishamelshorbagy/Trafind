@@ -95,6 +95,11 @@ export type PaperAccount = Prisma.PaperAccountModel
  */
 export type PaperTrade = Prisma.PaperTradeModel
 /**
+ * Model PaperSkippedOrder
+ * A due order the engine did not place, and why (SkipCode in trading-core). For people only.
+ */
+export type PaperSkippedOrder = Prisma.PaperSkippedOrderModel
+/**
  * Model PaperEquitySnapshot
  * 
  */

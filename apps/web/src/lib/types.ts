@@ -309,7 +309,22 @@ export interface NewPaperAccount {
 }
 
 /** A forward-test portfolio's progress. It never decides: the archive replay does. */
+/** A due order the engine did not place. `code` is trading-core's SkipCode, or the worker's
+ * PAUSED and NO_STRATEGY. */
+export interface SkippedOrder {
+  id: string;
+  accountName: string;
+  symbol: string;
+  marketType: "spot" | "usdm";
+  candleOpenTime: string;
+  action: "buy" | "sell";
+  code: string;
+  signalReason: string | null;
+  signalOpenTime: string | null;
+}
+
 export interface ForwardTestPortfolio {
+  id: string;
   name: string;
   idea: "WEEKLY_LONG_SHORT" | "NEW_LISTING_SHORT";
   status: "active" | "paused" | "stopped";

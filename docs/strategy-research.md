@@ -1556,3 +1556,22 @@ Spot, Futures and funding:
 - Reported where they apply: sample size, frequency, mean and median return, the spread of returns,
   volatility, worst move against (MAE) and best move for (MFE) over the horizon, time to recover, and the
   result before and after costs.
+
+### Result (run 2026-12-11)
+
+**Strong evidence: none of the 15.** Full report: "Trafind: market behaviour and edge discovery (measurement 2)".
+
+| Test | Before costs: development, then validation (p) | After double costs (dev / val) | Verdict |
+| --- | --- | --- | --- |
+| M1 30-day sign, next week | +2.39% (0.0012), +0.95% (0.063) a week | +2.06% / +0.81% | Weak: every year 2020–2026 and all 5 coins positive, shrinking from 4.4% to 0.6% a week |
+| V1 and V2 reversal after a 2-sigma day | −2.91% (0.0005) and −1.74% (0.003) in development | negative | Rejected: moves after large up days continued (post hoc, untested) |
+| M3 winners minus losers, top 50 | +0.13% (0.88), +3.31% (0.011) | −0.34% / +2.88% | No evidence by the rules: only from 2024, no funding in the data |
+| M2, M4, M5, V3, C1, C2, R1 | not significant | negative or not applicable | No evidence |
+| A1 Futures vs Spot gap | 4 of 94,920 coin-hours above 0.5% | — | No evidence |
+| A2, A3 funding persistence | sign repeats 83–84%; gap persists (p < 1e-7) | carry closed by studies 5 and 11; price risk dominates the gap | Insufficient (fewer than 100 independent dates) |
+| M6 exhaustion | 2 and 15 events | — | Insufficient |
+
+Volatility clusters (this month's predicts next month's: correlation 0.62 and 0.37), but R1's binary test did not
+pass. Correlation with Bitcoin rose for every coin (SOL 0.42 in 2021, 0.88 in 2026). Proposed next: M1 on the
+point-in-time 50 most traded perpetuals with real funding, as study 12 with its own rules. Its history run can
+only reject it, and a pass needs new weeks.

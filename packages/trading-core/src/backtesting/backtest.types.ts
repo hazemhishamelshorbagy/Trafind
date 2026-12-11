@@ -13,6 +13,24 @@ export interface TradingSignal {
   stopLoss?: number;
   /** Spot only, with action HOLD: asks for a position size instead of a whole entry or exit. */
   target?: PositionTarget;
+  /** Futures grid accounts only, with action HOLD: a grid to start at the next open if none runs. */
+  grid?: GridPlan;
+}
+
+/**
+ * A grid of resting orders between `lower` and `upper`. Each of the `steps` equal steps
+ * holds the same quantity. A long grid holds the steps above `reference` from the start and
+ * buys the ones below as the price falls; a short grid mirrors it.
+ */
+export interface GridPlan {
+  side: "LONG" | "SHORT";
+  /** The price the grid is measured from; the steps above (long) or below (short) start held. */
+  reference: number;
+  lower: number;
+  upper: number;
+  steps: number;
+  /** Beyond the losing edge: below `lower` for a long grid, above `upper` for a short one. */
+  stopLoss: number;
 }
 
 /** A long position as a share of equity, reached at the next candle's open. */

@@ -1,0 +1,35 @@
+{
+ "study": "12",
+ "period": {
+  "start": "2021-01-01",
+  "end": "2026-12-10"
+ },
+ "decision": "INCONCLUSIVE",
+ "candidates": {
+  "Own trend 30 days, weekly": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05"
+   ],
+   "evidence": {
+    "sample": 1413,
+    "netDouble": 1049.6795957927534,
+    "signalNetDouble": 1022.0169708129615,
+    "deflatedSharpe": 0.22707065229715945,
+    "holmP": 0.11627936014576878,
+    "noProfitShare": 0.0511,
+    "neighbours": [
+     242.0250875671045,
+     711.7074635482895
+    ],
+    "withoutBestFive": 579.5809859284203,
+    "dataComplete": true
+   }
+  }
+ },
+ "dataIssues": [],
+ "family": "MOMENTUM",
+ "kind": "EXPLORATORY",
+ "specSha256": "58ef86d445e1c08d56be967d3e50607e5d60e21b0eed4342145239fbdb8f1bf6"
+}

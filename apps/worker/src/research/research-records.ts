@@ -27,6 +27,13 @@ export interface DecisionRow {
 
 const studies = (root: string) => (existsSync(root) ? readdirSync(root).filter((name) => existsSync(join(root, name, "lock.json"))) : []);
 
+/** "development 2021-01-01 to 2026-12-10": the name from the file, the dates from the record. */
+function periodLabel(file: string, period: unknown): string {
+  const name = file.slice("decision-".length, -".json".length);
+  const dates = period as { start?: string; end?: string } | null;
+  return dates && typeof dates === "object" && dates.start ? `${name} ${dates.start} to ${dates.end}` : name;
+}
+
 export function readDecisions(resultsRoot: string): DecisionRow[] {
   const rows: DecisionRow[] = [];
   for (const study of studies(resultsRoot)) {
@@ -34,7 +41,7 @@ export function readDecisions(resultsRoot: string): DecisionRow[] {
       const record = JSON.parse(readFileSync(join(resultsRoot, study, file), "utf8")) as StudyOutcome & { family: string; kind: string };
       for (const [candidate, { decision, evidence }] of Object.entries(record.candidates)) {
         rows.push({
-          study, period: record.period, family: record.family, kind: record.kind, candidate, decision,
+          study, period: periodLabel(file, record.period as unknown), family: record.family, kind: record.kind, candidate, decision,
           sample: evidence.sample, netDouble: evidence.netDouble, signalNetDouble: evidence.signalNetDouble,
           deflatedSharpe: evidence.deflatedSharpe, holmP: evidence.holmP, noProfitShare: evidence.noProfitShare,
         });

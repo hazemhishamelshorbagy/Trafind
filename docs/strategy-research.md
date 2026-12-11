@@ -1654,3 +1654,46 @@ Also reported, not judged: each block apart, longs and shorts apart, and the cos
 **Known limits.** Positions still open at a block's end are valued at the last close without an exit fee. Twenty
 coins per block, not the fifty measurement 2 suggested: the larger list would need new downloads, and twenty is
 what studies 8 and 10 judged.
+
+### Result (run 2026-12-11, once, after rules commit 8078b29)
+
+**The lead is rejected: no forward test.** The pipeline's decision is INCONCLUSIVE (the cap for exploratory
+work), and the candidate fails two of the seven rules, so by this study's rules it does not earn a forward test.
+
+| Rule (double costs, 2021-01-01 to 2026-12-10) | Result | Pass |
+| --- | --- | --- |
+| Net profit, account run / signal-only run | +$1,050 / +$1,022 | yes |
+| Deflated Sharpe ratio, 57 candidates | 0.23 (needs 0.95) | **no** |
+| Holm p-value | 0.116 (needs 0.05) | **no** |
+| Bootstrap resamples without a profit | 5.1% (at most 20%) | yes |
+| Neighbours 21 and 35 days | +$242, +$712 | yes |
+| Without the five best trades | +$580 | yes |
+| Trades | 1,413 (at least 300) | yes |
+
+The profit is small for the money at work: about $20,000 of accounts per block (20 coins at $1,000) and a daily
+Sharpe ratio of 0.034 (about 0.65 a year). Most of it came from 2021:
+
+| Block | Longs | Shorts | Total |
+| --- | --- | --- | --- |
+| 2021 | +716 | +15 | +731 |
+| 2022 | −199 | +273 | +73 |
+| 2023 | +258 | −87 | +171 |
+| 2024 to 12-10 | +108 | −81 | +27 |
+| 2024-12-10 | −72 | +66 | −5 |
+| 2025-06-10 | −61 | +17 | −44 |
+| 2025-12-10 | −45 | +88 | +43 |
+| 2026-06-10 | −8 | +61 | +53 |
+
+(Closed trades only, at double costs; positions open at a block's end are left out.) Since 2024-12-10 the four
+blocks together made about $47 on $20,000: the same shrinking measurement 2 saw on five coins. Profit factor 1.45,
+win rate 42%; longs +$698 and shorts +$351 overall.
+
+**Independent check.** A separate calculation from the same daily closes, without the engine (each Sunday, the
+sign of the 30-day return times the next week's return, 2% of $1,000 a coin, no fees or funding), gives +$1,342
+in all, with 2021 the largest block (+$741) and every block from 2024-12-10 small. The engine gives +$1,145 to
++$1,187 at no fees; the gap is hourly entries, the two-hour change of side, funding and compounding. Same sign,
+same scale, same pattern.
+
+**What it means.** The trend effect on these coins is real enough to show a profit, but too weak to tell from luck
+once 57 tried candidates are counted, and almost all of it is from 2021. Nothing here trades. Candidate register:
+REJECTED.

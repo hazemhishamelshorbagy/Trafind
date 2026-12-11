@@ -2,6 +2,7 @@
  * What: Runs study 8 of docs/strategy-research.md: each week, buy the strongest Futures
  * coins and sell the weakest.
  * Why: The rules were fixed before the run. History and results go to a local folder.
+ * Study 10 (reversal-study.ts) reuses its data and code.
  *
  *   npx tsx src/backtesting/long-short-study.ts universe   coins before each block
  *   npx tsx src/backtesting/long-short-study.ts download   hourly candles, funding, gaps
@@ -9,13 +10,15 @@
  *   npx tsx src/backtesting/long-short-study.ts report
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
+import { resolve } from "node:path";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import {
   aggregateCandles,
   calculateMean,
   calculateVolatility,
   createWeeklyLongShortStrategy,
   defaultBacktestConfig,
+  getHoldDays,
   rankWeeklyLongShort,
   runBacktestEngine,
   TAKER_FEE_RATES,
@@ -37,8 +40,8 @@ export const BLOCK_STARTS = [
   "2024-12-10", "2025-06-10", "2025-12-10", "2026-06-10",
 ];
 const BLOCK_END = "2026-12-10";
-const PERIODS = { long: [0, 1, 2, 3], short: [4, 5, 6, 7] } as const;
-type PeriodName = keyof typeof PERIODS;
+export const PERIODS = { long: [0, 1, 2, 3], short: [4, 5, 6, 7] } as const;
+export type PeriodName = keyof typeof PERIODS;
 const UNIVERSE_SIZE = 20;
 const VOLUME_DAYS = 30;
 const LISTED_DAYS = 90;
@@ -46,7 +49,7 @@ const LISTED_DAYS = 90;
 const HISTORY_DAYS = 35;
 /** A pair ends at its first gap longer than this. */
 const MAX_GAP_HOURS = 72;
-const CAPITAL = 1_000;
+export const CAPITAL = 1_000;
 /** Dollar-linked coins, gold, wrapped coins, leveraged tokens and index contracts follow something else. */
 const LEFT_OUT = new Set([
   "USDC", "BUSD", "TUSD", "USDP", "PAX", "DAI", "FDUSD", "USDS", "USDSB", "SUSD", "UST", "USDE", "PYUSD",
@@ -145,7 +148,7 @@ const historyRange = (block: number) => ({
   end: blockRange(block).end,
 });
 
-interface Coin {
+export interface Coin {
   symbol: string;
   hourly: Candle[];
   daily: Candle[];
@@ -158,7 +161,7 @@ interface Coin {
  * missing or have no volume. Binance keeps publishing flat candles for a stopped contract
  * (TON from 23 June 2026), and has given a stopped symbol to a new coin.
  */
-function loadCoin(symbol: string, block: number): Coin {
+export function loadCoin(symbol: string, block: number): Coin {
   const range = historyRange(block);
   const { candles } = loadHistoryCandles(symbol, "USD_M_FUTURES", "1h", range);
   let cut: number | undefined;
@@ -178,7 +181,7 @@ function loadCoin(symbol: string, block: number): Coin {
   return { symbol, hourly, daily: hourly.length ? aggregateCandles(hourly, "1d") : [], funding: rates, missingFunding: missingFunding.length };
 }
 
-function readUniverse(): Record<string, string[]> {
+export function readUniverse(): Record<string, string[]> {
   return JSON.parse(readFileSync(`${CACHE}universe.json`, "utf8")) as Record<string, string[]>;
 }
 
@@ -203,7 +206,7 @@ async function download() {
   }
 }
 
-const costs = (times: 0 | 1 | 2): BacktestConfig => ({
+export const costs = (times: 0 | 1 | 2): BacktestConfig => ({
   ...defaultBacktestConfig,
   initialCapital: CAPITAL,
   feeRate: TAKER_FEE_RATES.USD_M_FUTURES * times,
@@ -215,7 +218,7 @@ const costs = (times: 0 | 1 | 2): BacktestConfig => ({
 });
 
 const total = (values: number[]) => values.reduce((sum, value) => sum + value, 0);
-const dayEnds = (block: number) => {
+export const dayEnds = (block: number) => {
   const { start, end } = blockRange(block);
   const days: number[] = [];
   for (let day = start; day < end; day += DAY_MS) {
@@ -224,14 +227,14 @@ const dayEnds = (block: number) => {
   return days;
 };
 
-interface Block {
+export interface Block {
   coins: { symbol: string; result: BacktestResult | null }[];
   /** Portfolio value at each day's close, from the block's first day. */
   curve: number[];
   held: number[];
 }
 
-function runBlock(block: number, coins: Coin[], settings: WeeklyLongShortSettings, config: BacktestConfig, outAfterStop = false): Block {
+export function runBlock(block: number, coins: Coin[], settings: WeeklyLongShortSettings, config: BacktestConfig, outAfterStop = false): Block {
   const { start, end } = blockRange(block);
   const capital = 2 * settings.hold * CAPITAL;
   const sides = rankWeeklyLongShort(new Map(coins.map(({ symbol, daily }) => [symbol, daily])), settings);
@@ -244,7 +247,11 @@ function runBlock(block: number, coins: Coin[], settings: WeeklyLongShortSetting
           ? null
           : runBacktestEngine({
               candles: used,
-              strategy: createWeeklyLongShortStrategy(coin.symbol, sides, { outAfterStop }),
+              strategy: createWeeklyLongShortStrategy(coin.symbol, sides, {
+                outAfterStop,
+                holdDays: getHoldDays(settings),
+                reversal: settings.reversal,
+              }),
               config,
               futures: { fundingRates: coin.funding },
             }),
@@ -265,7 +272,7 @@ function runBlock(block: number, coins: Coin[], settings: WeeklyLongShortSetting
 }
 
 /** Daily closes of an equal holding of the block's coins, for comparison only. */
-function hold(coins: Coin[], block: number): number[] {
+export function hold(coins: Coin[], block: number): number[] {
   const days = dayEnds(block);
   const lines = coins.map(({ daily }) => new Map(daily.map(({ closeTime, close }) => [closeTime.getTime(), close])));
   const firsts = lines.map((line) => days.map((day) => line.get(day)).find((value) => value !== undefined));
@@ -281,7 +288,7 @@ function hold(coins: Coin[], block: number): number[] {
   });
 }
 
-const toReturns = (equity: number[]) => equity.slice(1).map((value, index) => value / equity[index] - 1);
+export const toReturns = (equity: number[]) => equity.slice(1).map((value, index) => value / equity[index] - 1);
 function getSharpe(returns: number[]) {
   const deviation = calculateVolatility(returns);
   return deviation === 0 ? 0 : (calculateMean(returns) / deviation) * Math.sqrt(365);
@@ -290,7 +297,7 @@ function getDrawdown(equity: number[]) {
   let peak = equity[0];
   return equity.reduce((worst, value) => Math.max(worst, 1 - value / (peak = Math.max(peak, value))), 0);
 }
-function correlation(left: number[], right: number[]) {
+export function correlation(left: number[], right: number[]) {
   const a = calculateMean(left);
   const b = calculateMean(right);
   let up = 0;
@@ -311,7 +318,7 @@ const toWeeks = (equity: number[]) => {
   return weeks;
 };
 
-function summarize(blocks: Block[], holding: number[][], bitcoin: number[][], capital: number, withDetail: boolean) {
+export function summarize(blocks: Block[], holding: number[][], bitcoin: number[][], capital: number, withDetail: boolean) {
   const equity = blocks.map(({ curve }) => curve);
   const trades = blocks.flatMap(({ coins }) => coins.flatMap(({ symbol, result }) => (result?.trades ?? []).map((trade) => ({ symbol, ...trade }))));
   const byCoin = new Map<string, number>();
@@ -353,7 +360,7 @@ function summarize(blocks: Block[], holding: number[][], bitcoin: number[][], ca
       : undefined,
   };
 }
-type Summary = ReturnType<typeof summarize>;
+export type Summary = ReturnType<typeof summarize>;
 
 export const CANDIDATES: Record<string, WeeklyLongShortSettings> = {
   A: WEEKLY_LONG_SHORT,
@@ -482,7 +489,9 @@ function mechanics() {
   }
 }
 
-const [command] = process.argv.slice(2);
+// Only when run as a script, so study 10 can import it.
+const isScript = process.argv[1] !== undefined && pathToFileURL(resolve(process.argv[1])).href.toLowerCase() === import.meta.url.toLowerCase();
+const [command] = isScript ? process.argv.slice(2) : [];
 if (command === "mechanics") {
   mechanics();
 } else if (command === "universe") {

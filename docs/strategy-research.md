@@ -1699,3 +1699,40 @@ same scale, same pattern.
 **What it means.** The trend effect on these coins is real enough to show a profit, but too weak to tell from luck
 once 57 tried candidates are counted, and almost all of it is from 2021. Nothing here trades. Candidate register:
 REJECTED.
+
+## Discovery batch b1: EMA trend on 4h candles, 12 generated hypotheses (rules fixed 2026-12-12)
+
+The first batch of Quinn's Strategy Discovery (`apps/worker/src/research/batches/b1.json`, run as study `d-b1`
+by `pnpm study d-b1`). It asks whether holding the side of a fast EMA against a slow one, on 4h candles, long or
+short, pays on Futures coins chosen without hindsight. Studies 1 and 3 tried EMA crosses on five large coins
+only; this is the first test on the point-in-time list.
+
+**Hypotheses.** Template `ema-trend-4h` over a grid, 12 points, each its own registered hypothesis:
+
+- `fast` 10, 20, 30 and `slow` 60, 120 candles of 4h;
+- stop at 2 or 3 times the 14-candle ATR on 4h candles, taken at the decision;
+- long while EMA(fast) is above EMA(slow) at a 4h close, short while below; one signal never closes and
+  reverses, so a change of side takes two hours.
+
+Each point's neighbours are the points one grid step away on one axis (3 or 4 each). The batch is
+exploratory: the best a point can get is a lead.
+
+**Data and accounts.** Study 8's 20 most traded USDT perpetuals before each of its 8 blocks (2021-01-01 to
+2026-12-10), each coin with its own 1,000 USDT account, fresh each block, trading on 1h candles with every
+funding payment; up to 35 days of history before a block for the EMAs. Features always see 2 × `slow` 4h
+candles ending at the decision, so a point with `slow` 120 needs 40 days and stays flat for its block's first
+5 days or so.
+
+**Rules (study 12's, unchanged).** Costs: none, normal (0.05% fee, 0.05% slippage) and double. A point is
+rejected unless every one of these holds at double costs; a point that meets them all is a lead:
+
+- net profit above 0 in the account and in the signal-only run;
+- at least 300 trades;
+- deflated Sharpe ratio at least 0.95, counted over every registered candidate (69 with this batch);
+- Holm-adjusted p-value at most 0.05 over the batch's 12 points;
+- at most 20% of block-bootstrap resamples without profit;
+- every neighbour profitable;
+- still profitable without its five best trades.
+
+A lead earns nothing but a confirmatory study with its own rules commit, on data nobody has seen, and then a
+forward test. The batch is run once; its file is never edited after.

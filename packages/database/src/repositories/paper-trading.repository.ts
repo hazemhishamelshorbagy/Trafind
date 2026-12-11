@@ -37,8 +37,10 @@ export function createPaperAccount(input: CreatePaperAccountInput) {
   });
 }
 
+/** Accounts people opened; a portfolio's accounts are read with their portfolio. */
 export function listPaperAccounts() {
   return prisma.paperAccount.findMany({
+    where: { portfolioId: null },
     orderBy: { createdAt: "desc" }
   });
 }

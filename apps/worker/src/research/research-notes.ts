@@ -100,6 +100,23 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     basedOn: ["common-risk-factors-2019", "weekly-momentum-result-2026"],
   },
   {
+    slug: "market-change-2026",
+    kind: "LESSON",
+    title: "What changed in crypto from December 2024: measured, not guessed",
+    titleAr: "إيه اللي اتغير في الكريبتو من ديسمبر 2024: بالقياس مش بالتخمين",
+    summary:
+      "On 671 Binance Futures contracts: small coins have lagged Bitcoin since 2022, and from December 2024 Bitcoin stopped rising, so the median of the 50 most traded lost 45% to 54% a half-year. New contracts rose to about 20 a month in 2025 and most fell over half within 180 days. Volume moved to ETH (16% to 25%), not to small coins. Median funding fell from 40% a year in 2021 to about 2% in 2026. From June 2025 to June 2026 past winners did 15% to 17% worse than past losers the next month.",
+    summaryAr:
+      "على 671 عقد Futures في Binance: العملات الصغيرة متأخرة عن البيتكوين من 2022، ومن ديسمبر 2024 البيتكوين نفسه وقف، فالعملة المتوسطة من أكتر 50 تداولًا خسرت 45% لـ 54% كل نص سنة. العقود الجديدة وصلت حوالي 20 في الشهر في 2025، وأغلبها وقع أكتر من النص خلال 180 يوم. حجم التداول راح للإيثيريوم (من 16% لـ 25%) مش للعملات الصغيرة. متوسط الـ funding نزل من 40% في السنة في 2021 لحوالي 2% في 2026. ومن يونيو 2025 ليونيو 2026 العملات اللي كانت قوية عملت أسوأ من الضعيفة بـ 15% لـ 17% في الشهر اللي بعده.",
+    limits:
+      "Binance Futures only; Bitcoin's share is of its volume, not of market value. Today's meme labels miss stopped contracts. Two years are few, and the block from June 2026 is calmer on every measure.",
+    limitsAr:
+      "Binance Futures بس؛ ونصيب البيتكوين هنا من حجم التداول مش من قيمة السوق. تصنيف الـ meme النهارده بيفوّت العقود اللي اتقفلت. وسنتين فترة قليلة، والفترة من يونيو 2026 أهدى في كل المقاييس.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["weekly-momentum-result-2026", "long-short-result-2026", "funding-carry-result-2026"],
+  },
+  {
     slug: "own-trend-beats-ranking",
     kind: "LESSON",
     title: "A coin's own trend is better supported than ranking coins",

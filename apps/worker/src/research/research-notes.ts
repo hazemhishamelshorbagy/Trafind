@@ -53,6 +53,21 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     basedOn: ["crypto-carry-bis-2023", "perpetual-futures-2024"],
   },
   {
+    slug: "carry-universe-result-2026",
+    kind: "LESSON",
+    title: "Study 11: smaller coins' funding did not pay for a two-sided position either",
+    titleAr: "الدراسة الحادية عشر: funding العملات الأصغر برضه ما غطّاش مركز بجهتين",
+    summary:
+      "Study 5's calculation on study 8's twenty coins per half-year, from December 2024 to December 2026: always open earned 0.4% a year on the capital, opening only when funding was high 3.9%, almost all of it interest on cash. Even perfect hindsight never opened a position. In 2021 always open earned 18.7%.",
+    summaryAr:
+      "حسبة الدراسة 5 على الـ 20 عملة بتوع الدراسة 8 في كل نص سنة، من ديسمبر 2024 لديسمبر 2026: الفتح على طول كسب 0.4% في السنة على رأس المال، والفتح وقت الـ funding العالي بس 3.9%، تقريبًا كلها فايدة الكاش. وحتى لو عارفين المستقبل، ما كانش هيفتح ولا مركز. في 2021 الفتح على طول كان بيكسب 18.7%.",
+    limits: "A calculation that flatters the idea: price gaps between the two sides, liquidation and rebalancing are left out. Coins without a Spot market were left out.",
+    limitsAr: "حسبة بتجامل الفكرة: من غير فرق السعر بين الجهتين والتصفية وإعادة الموازنة. والعملات اللي ملهاش Spot اتشالت.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["funding-carry-result-2026", "carry-shrank"],
+  },
+  {
     slug: "five-strategies-result-2026",
     kind: "LESSON",
     title: "Study 6: five specified strategies all lost after costs",
@@ -374,11 +389,11 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
       "Closed by study 5: funding from December 2024 to December 2026 did not beat cash. The idea was to hold equal amounts on both sides, so the price direction hardly matters, and only while funding is high enough to pay the costs. Why it might have earned: traders who want leverage pay for it. It would have been a different source of profit from trends.",
     summaryAr:
       "اتقفلت في الدراسة الخامسة: الـ funding من ديسمبر 2024 لديسمبر 2026 ما كانش أحسن من الكاش. الفكرة كانت نمسك نفس الكمية في الجهتين، فاتجاه السعر تقريبًا ما يفرقش، وبس لما الـ funding يكفي التكلفة. ليه كان ممكن تكسب: اللي عايز رافعة مالية بيدفع تمنها. وده مصدر ربح مختلف عن الاتجاه.",
-    limits: "Only our five coins were checked. It could be looked at again if funding returns to levels like 2021.",
-    limitsAr: "راجعنا عملاتنا الخمسة بس. وممكن نبص عليها تاني لو الـ funding رجع لمستويات زي 2021.",
+    limits: "Checked on our five coins (study 5) and on twenty smaller ones (study 11). It could be looked at again if funding returns to levels like 2021.",
+    limitsAr: "اتراجعت على عملاتنا الخمسة (الدراسة 5) وعلى 20 عملة أصغر (الدراسة 11). وممكن نبص عليها تاني لو الـ funding رجع لمستويات زي 2021.",
     evidence: "GOOD",
     reading: "OWN_WORK",
-    basedOn: ["crypto-carry-bis-2023", "perpetual-futures-2024", "carry-shrank", "funding-carry-result-2026"],
+    basedOn: ["crypto-carry-bis-2023", "perpetual-futures-2024", "carry-shrank", "funding-carry-result-2026", "carry-universe-result-2026"],
   },
   {
     slug: "idea-strongest-coins",

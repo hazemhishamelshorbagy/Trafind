@@ -225,6 +225,36 @@ function resolveUpstreamRequest(
     }
   }
 
+  if (method === "GET" && segments.join("/") === "paper-trading/skipped") {
+    const query = getAllowedQuery(requestUrl, ["limit"]);
+    const limit = query?.get("limit") ?? null;
+    if (
+      !query ||
+      requestUrl.hash ||
+      (limit !== null && (!/^\d+$/.test(limit) || Number(limit) < 1 || Number(limit) > 100))
+    ) {
+      return { invalid: true };
+    }
+    return { pathname: "/api/paper-trading/skipped", method: "GET", query };
+  }
+
+  if (method === "POST" && segments.join("/") === "paper-trading/pause-all") {
+    return requestUrl.search || requestUrl.hash
+      ? { invalid: true }
+      : { pathname: "/api/paper-trading/pause-all", method: "POST" };
+  }
+
+  if (
+    method === "PATCH" &&
+    segments.length === 3 &&
+    segments[0] === "paper-trading" &&
+    segments[1] === "portfolios"
+  ) {
+    return requestUrl.search || requestUrl.hash || !ACCOUNT_ID_PATTERN.test(segments[2])
+      ? { invalid: true }
+      : { pathname: `/api/paper-trading/portfolios/${encodeURIComponent(segments[2])}`, method: "PATCH" };
+  }
+
   if (
     method === "POST" &&
     segments.length === 4 &&

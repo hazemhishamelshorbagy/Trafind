@@ -592,6 +592,23 @@ export type EnumPaperTradeActionWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPaperTradeActionFilter<$PrismaModel>
 }
 
+export type EnumPaperSignalActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaperSignalAction | Prisma.EnumPaperSignalActionFieldRefInput<$PrismaModel>
+  in?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaperSignalActionFilter<$PrismaModel> | $Enums.PaperSignalAction
+}
+
+export type EnumPaperSignalActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaperSignalAction | Prisma.EnumPaperSignalActionFieldRefInput<$PrismaModel>
+  in?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaperSignalActionWithAggregatesFilter<$PrismaModel> | $Enums.PaperSignalAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPaperSignalActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPaperSignalActionFilter<$PrismaModel>
+}
+
 export type EnumPortfolioIdeaFilter<$PrismaModel = never> = {
   equals?: $Enums.PortfolioIdea | Prisma.EnumPortfolioIdeaFieldRefInput<$PrismaModel>
   in?: $Enums.PortfolioIdea[] | Prisma.ListEnumPortfolioIdeaFieldRefInput<$PrismaModel>
@@ -1167,6 +1184,23 @@ export type NestedEnumPaperTradeActionWithAggregatesFilter<$PrismaModel = never>
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPaperTradeActionFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPaperTradeActionFilter<$PrismaModel>
+}
+
+export type NestedEnumPaperSignalActionFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaperSignalAction | Prisma.EnumPaperSignalActionFieldRefInput<$PrismaModel>
+  in?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaperSignalActionFilter<$PrismaModel> | $Enums.PaperSignalAction
+}
+
+export type NestedEnumPaperSignalActionWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.PaperSignalAction | Prisma.EnumPaperSignalActionFieldRefInput<$PrismaModel>
+  in?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  notIn?: $Enums.PaperSignalAction[] | Prisma.ListEnumPaperSignalActionFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumPaperSignalActionWithAggregatesFilter<$PrismaModel> | $Enums.PaperSignalAction
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumPaperSignalActionFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumPaperSignalActionFilter<$PrismaModel>
 }
 
 export type NestedEnumPortfolioIdeaFilter<$PrismaModel = never> = {

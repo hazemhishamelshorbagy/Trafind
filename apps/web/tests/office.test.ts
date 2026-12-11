@@ -7,7 +7,7 @@ import { niceTicks } from "../src/components/charts/time-chart";
 import { availablePeriods, BACKTEST_INTERVALS, backtestRange } from "../src/lib/backtest-range";
 import { formatMoneyChange, formatPercent } from "../src/lib/format";
 import { handleDashboardBffRequest } from "../src/lib/server/dashboard-bff-core";
-import { briefTeam, EXPECTED_SERIES, newsForCoin, type OfficeFacts } from "../src/lib/team";
+import { briefTeam, describeSkip, EXPECTED_SERIES, newsForCoin, type OfficeFacts } from "../src/lib/team";
 import { thinCurve } from "../src/lib/thin-curve";
 import type { CarryReport, CoinCarry, CoinReport, DataStatus, MarketReport, News, PaperAccount, TrustLevel } from "../src/lib/types";
 
@@ -338,8 +338,36 @@ describe("dashboard proxy", () => {
       await send("backtests/not-an-id"),
       await send("market/data-status?symbol=X"),
       await send("news?limit=9"),
+      await send("paper-trading/skipped?limit=500"),
+      await send("paper-trading/pause-all?now=1", "POST"),
+      await send("paper-trading/pause-all", "POST", { all: true }),
+      await send("paper-trading/portfolios/not-an-id", "PATCH", { status: "paused" }),
+      await send("paper-trading/portfolios/a3785a19-8efc-4c7f-99a6-6489a5c1a745", "PATCH", { status: "stopped" }),
     ]) {
       expect(attempt).toEqual({ status: 400, calls: [] });
     }
   });
+
+  test("forwards Rhea's safety requests", async () => {
+    const id = "a3785a19-8efc-4c7f-99a6-6489a5c1a745";
+    expect((await send("paper-trading/skipped?limit=30")).calls[0].url).toBe(
+      "http://localhost:4000/api/paper-trading/skipped?limit=30",
+    );
+    expect((await send("paper-trading/pause-all", "POST")).calls).toEqual([
+      { url: "http://localhost:4000/api/paper-trading/pause-all", body: undefined },
+    ]);
+    expect((await send(`paper-trading/portfolios/${id}`, "PATCH", { status: "active" })).calls).toEqual([
+      { url: `http://localhost:4000/api/paper-trading/portfolios/${id}`, body: JSON.stringify({ status: "active" }) },
+    ]);
+  });
+});
+
+test("every skip reason the engine and worker give has words", () => {
+  for (const code of [
+    "PAUSED", "NO_STRATEGY", "RISK_LOCK", "NO_STOP", "STOP_PASSED", "DRAWDOWN_LIMIT",
+    "DAILY_LOSS_LIMIT", "BELOW_MIN_QUANTITY", "BELOW_MIN_NOTIONAL", "NO_SIZE",
+  ]) {
+    expect(describeSkip(code)).not.toBe(code);
+  }
+  expect(describeSkip("SOMETHING_NEW")).toBe("SOMETHING_NEW");
 });

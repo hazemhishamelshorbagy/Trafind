@@ -148,12 +148,37 @@ export interface PaperStrategyDecision {
   stopLoss: number | null;
 }
 
+/**
+ * Why a due order was not placed. ACTIONS_OFF means the account was paused or its data was
+ * not ready; the caller knows which.
+ */
+export type SkipCode =
+  | "ACTIONS_OFF"
+  | "RISK_LOCK"
+  | "NO_STOP"
+  | "STOP_PASSED"
+  | "DRAWDOWN_LIMIT"
+  | "DAILY_LOSS_LIMIT"
+  | EntryRejection
+  | "NO_SIZE";
+
+export interface SkippedOrder {
+  action: "BUY" | "SELL";
+  code: SkipCode;
+  /** The strategy's reason for the order. */
+  signalReason: string | null;
+  /** The candle whose close gave the signal. */
+  signalOpenTime: Date | null;
+}
+
 export interface PaperCandleResult {
   account: Omit<PaperAccountState, "id">;
   trades: PaperTradeDraft[];
   decision: PaperStrategyDecision;
   /** Set when an entry was due but the exchange's order rules would refuse it. */
   rejectedEntry: EntryRejection | null;
+  /** A due entry or exit that was not placed, and why. Never changes a fill. */
+  skippedOrder: SkippedOrder | null;
   /** Give it to the next candle's call. Not stored, so only backtests pass it on. */
   timing: TradeTiming;
   /** Grid accounts only. */
@@ -750,6 +775,7 @@ export function processPaperCandle(
 
   const next = { ...account };
   let rejectedEntry: EntryRejection | null = null;
+  let skipCode: SkipCode | null = null;
   let gridEvent: GridEvent | undefined;
   // Round the stop first, so the position is sized for the stop really used.
   // Rounding goes away from the entry: down for a long, up for a short.
@@ -874,7 +900,9 @@ export function processPaperCandle(
         ({ quantity, rejection: rejectedEntry } = fitEntryQuantity(quantity, lowestPrice, rules));
       }
 
-      if (quantity > 0 && Number.isFinite(quantity)) {
+      if (!(quantity > 0 && Number.isFinite(quantity))) {
+        skipCode = rejectedEntry ?? "NO_SIZE";
+      } else {
         const notional = executionPrice * quantity;
         const fee = notional * next.feeRate;
 
@@ -903,8 +931,45 @@ export function processPaperCandle(
           next.pendingReason ?? "Strategy entry"
         );
       }
+    } else {
+      skipCode =
+        !(riskPerUnit > 0 && equityAtEntry > 0)
+          ? "NO_SIZE"
+          : entryRiskMetrics.currentDrawdownRatio >= risk.maxDrawdown
+            ? "DRAWDOWN_LIMIT"
+            : "DAILY_LOSS_LIMIT";
     }
+  } else if (
+    next.pendingAction !== null &&
+    (next.pendingAction === "BUY" || next.marketType === "USD_M_FUTURES") &&
+    allowStrategyActions &&
+    next.assetQuantity === 0
+  ) {
+    // The entry above refused one of its gates.
+    skipCode = next.maxDrawdownLocked
+      ? "RISK_LOCK"
+      : entryStopLoss === null || !(entryStopLoss > 0)
+        ? "NO_STOP"
+        : "STOP_PASSED";
+  } else if (
+    !allowStrategyActions &&
+    !next.gridAccount &&
+    next.pendingAction !== null &&
+    (next.assetQuantity === 0
+      ? next.pendingAction === "BUY" || next.marketType === "USD_M_FUTURES"
+      : (next.pendingAction === "SELL") === next.assetQuantity > 0)
+  ) {
+    skipCode = "ACTIONS_OFF";
   }
+  const skippedOrder: SkippedOrder | null =
+    skipCode !== null && next.pendingAction !== null
+      ? {
+          action: next.pendingAction,
+          code: skipCode,
+          signalReason: next.pendingReason,
+          signalOpenTime: next.pendingSignalOpenTime,
+        }
+      : null;
 
   next.pendingAction = null;
   next.pendingReason = null;
@@ -993,6 +1058,7 @@ export function processPaperCandle(
     stopLoss: signal.stopLoss ?? null
   },
   rejectedEntry,
+  skippedOrder,
   timing,
   ...(gridEvent ? { grid: gridEvent } : {}),
 };
@@ -1082,6 +1148,7 @@ export function closePaperPosition(
     trades,
     decision: { action: "HOLD", reason, stopLoss: null },
     rejectedEntry: null,
+    skippedOrder: null,
     timing: { lastExitTime: candle.openTime },
   };
 }

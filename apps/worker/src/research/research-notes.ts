@@ -83,6 +83,23 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     basedOn: ["common-risk-factors-2019", "five-strategies-result-2026"],
   },
   {
+    slug: "long-short-result-2026",
+    kind: "LESSON",
+    title: "Study 8: buying strong and selling weak coins earned in both periods, but unevenly",
+    titleAr: "الدراسة التامنة: شراء القوي وبيع الضعيف كسب في الفترتين، بس مش بثبات",
+    summary:
+      "Every Sunday, buying the 4 strongest and selling the 4 weakest of 20 Futures coins made 56% on the capital from 2021 to 2024 and 12% from December 2024 to December 2026, at double costs, while holding lost 119% in the second period. It moved little with Bitcoin. But two of four neighbouring settings lost, and a quarter of resampled histories made nothing. The bought and sold sides took turns, and funding paid 29% in the recent years.",
+    summaryAr:
+      "كل يوم حد، شراء أقوى 4 وبيع أضعف 4 من 20 عملة Futures كسب 56% على رأس المال من 2021 لـ 2024 و12% من ديسمبر 2024 لديسمبر 2026 بضعف التكلفة، والاحتفاظ بالعملات خسر 119% في الفترة التانية. وكانت حركتها قليلة الارتباط بالبيتكوين. لكن 2 من 4 إعدادات قريبة خسروا، وربع التواريخ المعاد سحبها ما كسبتش. جهة الشراء وجهة البيع كانوا بيتبادلوا المكسب، والـ funding دفع 29% في السنين الأخيرة.",
+    limits:
+      "Verdict unclear, so not traded. A 50% emergency stop with re-entry an hour later lost much, which was seen only after the run. 20 coins by volume, one engine account per coin; a separate check matched every position.",
+    limitsAr:
+      "الحكم غير واضح، فمش هنتداول بيها. وقف الطوارئ 50% مع الرجوع بعد ساعة خسّر كتير، وده اتشاف بعد التشغيل بس. 20 عملة بحجم التداول، وحساب لكل عملة؛ ومراجعة منفصلة طابقت كل مركز.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+    basedOn: ["common-risk-factors-2019", "weekly-momentum-result-2026"],
+  },
+  {
     slug: "own-trend-beats-ranking",
     kind: "LESSON",
     title: "A coin's own trend is better supported than ranking coins",
@@ -253,8 +270,8 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
       "Failed study 7: every Sunday, hold the 4 strongest of 20 Spot coins while they rise. It made 318% from 2021 to 2024 but lost 52% from December 2024 to December 2026 at double costs, and 30% even without costs. A calmer version lost 24%. Why it might have earned: attention may move slowly from coin to coin.",
     summaryAr:
       "فشلت في الدراسة السابعة: كل يوم حد نمسك أقوى 4 من 20 عملة Spot طول ما هي طالعة. كسبت 318% من 2021 لـ 2024، لكن خسرت 52% من ديسمبر 2024 لديسمبر 2026 بضعف التكلفة، و30% حتى من غير تكلفة. والنسخة الأهدى خسرت 24%. ليه كان ممكن تكسب: اهتمام الناس ممكن يتنقل ببطء من عملة للتانية.",
-    limits: "Long only, so it mostly follows the market. A version that also sells the weakest coins was not tested.",
-    limitsAr: "شراء بس، فهي ماشية مع السوق في الأغلب. نسخة بتبيع الأضعف كمان ما اتختبرتش.",
+    limits: "Long only, so it mostly follows the market. Study 8 tested a version that also sells the weakest coins (idea-long-short-momentum).",
+    limitsAr: "شراء بس، فهي ماشية مع السوق في الأغلب. الدراسة التامنة اختبرت نسخة بتبيع الأضعف كمان (idea-long-short-momentum).",
     evidence: "GOOD",
     reading: "OWN_WORK",
     basedOn: [
@@ -264,6 +281,24 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
       "trend-factor-revisited-2026",
       "weekly-momentum-result-2026",
     ],
+  },
+  {
+    slug: "idea-long-short-momentum",
+    kind: "IDEA",
+    ideaStatus: "POSTPONED",
+    title: "3b. Buy the strongest coins and sell the weakest on Futures",
+    titleAr: "3b. شراء أقوى العملات وبيع أضعفها في Futures",
+    summary:
+      "Study 8 was unclear: every Sunday, buy the 4 strongest and sell the 4 weakest of 20 Futures coins by their 21-day return. It earned 56% from 2021 to 2024 and 12% in the two years after, at double costs, and moved little with Bitcoin, but too unevenly to pass. Why it may earn: a fall of the whole market moves both sides, so what is left is the gap between strong and weak coins, and weak coins often have buyers who pay funding.",
+    summaryAr:
+      "الدراسة التامنة كانت غير واضحة: كل يوم حد نشتري أقوى 4 ونبيع أضعف 4 من 20 عملة Futures حسب عائد آخر 21 يوم. كسبت 56% من 2021 لـ 2024 و12% في السنتين اللي بعدهم بضعف التكلفة، وحركتها قليلة الارتباط بالبيتكوين، بس مش بثبات يكفي للنجاح. ليه ممكن تكسب: لو السوق كله نزل الجهتين بيتأثروا، فاللي بيفضل هو الفرق بين القوي والضعيف، والعملات الضعيفة غالبًا ليها مشترين بيدفعوا funding.",
+    limits:
+      "Neighbouring settings and resampled histories failed. A new test needs rules fixed first, perhaps a stop that waits a week before reopening, and months after 10 December 2026.",
+    limitsAr:
+      "الإعدادات القريبة والتواريخ المعاد سحبها فشلوا. أي اختبار جديد محتاج قواعد متثبتة الأول، يمكن بوقف ما يرجعش يفتح غير بعد أسبوع، وشهور بعد 10 ديسمبر 2026.",
+    evidence: "MIXED",
+    reading: "OWN_WORK",
+    basedOn: ["common-risk-factors-2019", "momentum-crashes-2025", "long-short-result-2026"],
   },
   {
     slug: "idea-time-of-day",

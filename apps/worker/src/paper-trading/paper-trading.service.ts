@@ -477,6 +477,17 @@ const committed = await commitPaperCandle({
     realizedPnl: finalAccount.realizedPnl,
     unrealizedPnl,
   },
+  skippedOrder: result.skippedOrder && {
+    accountId: account.id,
+    candleOpenTime: candle.openTime,
+    action: result.skippedOrder.action,
+    // Strategy orders are off when the account or its portfolio is paused, or the strategy is missing.
+    code: result.skippedOrder.code !== "ACTIONS_OFF"
+      ? result.skippedOrder.code
+      : strategy === riskOnlyStrategy ? "NO_STRATEGY" : "PAUSED",
+    signalReason: result.skippedOrder.signalReason?.slice(0, 200) ?? null,
+    signalOpenTime: result.skippedOrder.signalOpenTime,
+  },
 });
     // Another worker may have processed this candle,
     // or the account may have been paused.

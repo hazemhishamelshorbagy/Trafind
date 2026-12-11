@@ -32,6 +32,7 @@ export function serializePortfolio(portfolio: StoredPortfolio, now: Date) {
   const running = accounts.filter(({ status }) => status === "ACTIVE");
   return {
     ...progress,
+    id: portfolio.id,
     status: portfolio.status.toLowerCase(),
     /** The newest hour every running account has handled. */
     processedThrough: running.length

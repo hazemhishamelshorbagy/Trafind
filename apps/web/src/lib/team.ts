@@ -415,6 +415,24 @@ function briefTrading(accounts: PaperAccount[], market: PaperAccount["marketType
 }
 
 /** Funding is paid at most every 8 hours, so an older event means collection stopped. */
+/** Why an order was not placed, in words. Unknown codes are shown as they are. */
+const SKIP_REASONS: Record<string, string> = {
+  PAUSED: "The account or its portfolio was paused",
+  NO_STRATEGY: "Its strategy could not be loaded",
+  RISK_LOCK: "Locked after a large loss",
+  NO_STOP: "The signal had no stop-loss",
+  STOP_PASSED: "The price opened past the stop-loss",
+  DRAWDOWN_LIMIT: "Too far below its highest value",
+  DAILY_LOSS_LIMIT: "Today's loss limit was reached",
+  BELOW_MIN_QUANTITY: "Smaller than Binance's smallest amount",
+  BELOW_MIN_NOTIONAL: "Smaller than Binance's smallest order value",
+  NO_SIZE: "No money left to size it",
+};
+
+export function describeSkip(code: string): string {
+  return SKIP_REASONS[code] ?? code;
+}
+
 const OLD_FUNDING = 9 * HOUR;
 
 /** The coin whose last 30 days would have left the most after costs, among full histories. */

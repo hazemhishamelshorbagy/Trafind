@@ -255,6 +255,20 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
     reading: "OWN_WORK",
   },
   {
+    slug: "reversal-result-2026",
+    kind: "LESSON",
+    title: "Study 10: buying the coins that fell most lost, daily and weekly",
+    titleAr: "الدراسة العاشرة: شرا العملات اللي نزلت أكتر خسر، يومي وأسبوعي",
+    summary:
+      "Buy the 4 of 20 Futures coins that fell most against the others and sell the 4 that rose most. Daily, it made 137.7% before costs in 2021 to 2024 but lost 279.3% of the capital at double costs, because about 2,300 positions a year cost more than the reversal paid. From December 2024 both versions lost even before costs. Weekly lost 41.6% and 90.0% at double costs.",
+    summaryAr:
+      "نشتري 4 من 20 عملة Futures نزلت أكتر من الباقي، ونبيع 4 طلعت أكتر. النسخة اليومية كسبت 137.7% قبل التكاليف من 2021 لـ 2024، لكن خسرت 279.3% من رأس المال بضعف التكلفة، لأن حوالي 2,300 صفقة في السنة كلفت أكتر من اللي الرجوع جابه. ومن ديسمبر 2024 النسختين خسروا حتى قبل التكاليف. والأسبوعية خسرت 41.6% و90.0% بضعف التكلفة.",
+    limits: "Equal weights on the 4 farthest coins, not the book's weights on all of them, and market orders only. These months were seen by earlier studies.",
+    limitsAr: "أوزان متساوية لأبعد 4 عملات مش أوزان الكتاب على كل العملات، وأوامر سوق بس. والشهور دي الدراسات اللي فاتت شافتها.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+  },
+  {
     slug: "reversion-tail-risk",
     kind: "LESSON",
     title: "Buying more as the price falls wins often and loses big",
@@ -449,7 +463,7 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
   {
     slug: "idea-cross-sectional-reversal",
     kind: "IDEA",
-    ideaStatus: "PROPOSED",
+    ideaStatus: "FAILED",
     title: "6. Buy the coins that fell most against the others, sell those that rose most",
     titleAr: "6. نشتري العملات اللي نزلت أكتر من الباقي ونبيع اللي طلعت أكتر",
     summary:
@@ -462,7 +476,7 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
       "الـ 13.7% في السنة اللي في الكتاب كانت على أسهم أمريكية من 2007 لـ 2011 من غير تكاليف. وإعادة توزيع كل العملات كل يوم تكلفتها عالية بتكلفتنا 0.10% لكل جهة، فممكن النسخة الأسبوعية بس هي اللي تعيش. وشهور 2021 لـ 2026 الدراسات من 4 لـ 8 استخدمتها، فلو نجحت هتفضل محتاجة اختبار أمامي.",
     evidence: "WEAK",
     reading: "MAIN_PARTS",
-    basedOn: ["chan-algorithmic-trading-2013", "costs-decide", "long-short-result-2026", "measure-before-backtest"],
+    basedOn: ["chan-algorithmic-trading-2013", "costs-decide", "long-short-result-2026", "measure-before-backtest", "reversal-result-2026"],
   },
   {
     slug: "idea-ema-cross",

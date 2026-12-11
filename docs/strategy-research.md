@@ -1187,3 +1187,101 @@ Idea B:
 **Passed:** all of an idea's rules; it then trades on paper for another 26 weeks before any step toward real
 money. **Failed:** a loss at double costs (rule 1 or 7). **Unclear:** anything else, including too few
 positions.
+
+## Study 9: a Futures grid, as the user traded it (rules fixed 2026-12-11)
+
+The user traded Binance's Futures grid bot on SOLUSDT and BNBUSDT at 3x, choosing long or short from the
+trend they saw, with a range of about ±8% (for example 72 to 85) and a stop just outside it (70). These
+rules turn that into a fixed method. Every month from 2021 to November 2026 has been seen, so history can
+only **reject** the idea here; only a later forward test, with rules added in their own commit, can pass it.
+
+### The grid
+
+- **Coins:** SOLUSDT and BNBUSDT, USDⓈ-M Futures, each in its own account of 1,000 USDT, isolated margin.
+- **Leverage:** 1x and 3x, run side by side. The decision uses 1x; 3x is reported.
+- **When a grid starts:** at the first UTC day close (the 1-minute candle that ends the day) with no grid
+  running. Orders start at the next minute's open.
+- **Side:** long when that daily close is above the average of the last 50 daily closes (including it),
+  otherwise short.
+- **Range:** 8% below and 8% above that close, in 20 equal steps (21 price levels, a step of 0.8% of the
+  close).
+- **Size:** each step holds `equity × leverage / (20 × close)` coins, fixed for the grid's life.
+  *Corrected 2026-12-11, before any run:* with that size a short grid's margin outgrows its cash
+  in the top steps, so they could never fill. Each step holds instead `0.99 × equity × leverage /
+  (sum of the prices where the 20 steps open)` coins: the close for the steps held from the start,
+  and each other step's own level. A full grid then uses the equity as margin, keeping 1% for fees.
+  An order the cash still cannot pay waits.
+- **Start:** a long grid buys at market the 10 steps above the close and rests a buy at each level below
+  and a sell at each level above. A short grid sells the 10 steps below at market and mirrors the rest.
+- **Each fill** rests the opposite order one level away: a buy at a level rests a sell one level up, and a
+  sell rests a buy one level down.
+- **Stop:** 2.8% beyond the losing edge of the range (below for a long, above for a short), as the user's
+  70 under 72. It closes the whole position at market and ends the grid.
+- **Range left on the winning side:** when a 1-minute close is beyond the winning edge, the grid ends and
+  closes anything left at the next open.
+- **After a grid ends,** the next starts at the next daily close, with a new side and range.
+
+### Fills, on 1-minute candles
+
+- A resting order fills at its own price only when the price **passes through** it (a buy needs a low
+  below it, a sell a high above it), never on a touch.
+- An order rested by a fill can fill only from the next minute.
+- Within one minute the order of the high and the low is unknown, so the adverse side comes first: if the
+  stop is reached, the orders on the way to it fill, then the stop, and nothing on the other side does.
+- A stop that the open has already passed fills at the open, as everywhere else.
+- **Costs, normal:** resting orders pay Binance's regular USDⓈ-M maker fee, 0.02%, plus 0.05% slippage;
+  market orders (start, stop, end) pay the 0.05% taker fee plus 0.05% slippage. **Double** doubles both.
+  Every funding event is paid on the position held.
+- Liquidation uses isolated margin, the position's average price and Binance's lowest maintenance margin
+  rate, as for every Futures account. A liquidation ends the grid.
+- The fills are part of the shared engine (`processPaperCandle`), so the backtest and a later paper account
+  use one code path.
+
+### The historical check (run once)
+
+- **Period:** 10 December 2024 to 10 December 2026, Binance's archived 1-minute Futures candles and every
+  funding event; the 50-day average uses the days before.
+- **Rejected:** the two coins together lose money at double costs with 1x.
+- Otherwise it may go to a forward test, whose rules and start are added here in their own commit before
+  it runs. Reported for both coins and both leverages, at normal and double costs: profit, worst drawdown,
+  grids and how each ended (stop, winning edge, liquidation), the share of time inside the range, fees
+  against grid profit, and how holding each coin did.
+
+### Pass rules of the later forward test, fixed now
+
+At double costs with 1x, over 26 weeks on both coins together:
+
+1. A profit.
+2. Worst drawdown below 25%.
+3. At least 15 grids ended.
+4. A profit without the best grid.
+5. At most 20% of 10,000 resamples of the grids' results make no profit.
+6. No 3x account liquidated.
+
+**Passed:** all six; then 26 more weeks on paper before any step toward real money. **Failed:** a loss
+(rule 1). **Unclear:** anything else.
+
+### Result of the historical check (run once, 2026-12-11): REJECTED
+
+1-minute Futures candles from 10 December 2024 to 10 December 2026, no missing minute or funding event.
+Profit on 1,000 USDT per account:
+
+| Coin | Costs | 1x | worst drawdown | 3x | worst drawdown |
+| --- | --- | --- | --- | --- | --- |
+| SOLUSDT | normal | −49.6% | 57.1% | −95.2% | 97.0% |
+| SOLUSDT | double | −72.4% | 75.5% | −99.2% | 99.5% |
+| BNBUSDT | normal | −35.7% | 49.6% | −84.2% | 92.2% |
+| BNBUSDT | double | −52.0% | 60.1% | −93.5% | 96.2% |
+
+- **Decision:** both coins together at double costs with 1x lost 1,243.6 USDT of 2,000 (worst drawdown
+  67.2%), so the grid is rejected and gets no forward test. Holding the coins lost 71.2% (SOL) and 33.5% (BNB).
+- **Grids:** SOL 112 (37 long, 75 short): 65 ended on the winning edge, 46 at the stop, 1 at the end. BNB 60
+  (33 long, 27 short): 35, 24 and 1. None was liquidated, even at 3x; 3x lost through stops that were three
+  times as large.
+- **Why it lost:** at 1x and normal costs a winning grid made about 25 USDT on average, and a stopped one lost
+  about 46 to 50. More than half the grids won, but not enough to pay for the stops. The price was inside the
+  range 90% (SOL) and 95% (BNB) of the time; the money was lost in the other 5 to 10%.
+- **Costs** were not the main cause: fees were 137 USDT for SOL and 69 for BNB at normal costs and 1x, against
+  losses of 496 and 357. Without its best grid, every run lost more.
+- These months were seen before, so this can reject the method, not prove anything else. Other ranges, steps
+  or stops chosen after seeing this result would be fitted to it.

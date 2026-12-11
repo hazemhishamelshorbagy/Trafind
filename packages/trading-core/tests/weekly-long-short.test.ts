@@ -9,6 +9,7 @@ import type { Candle } from "../src/backtesting/backtest.types.js";
 import { getAvailableStrategies } from "../src/strategies/strategy-registry.js";
 import {
   createWeeklyLongShortStrategy,
+  getHoldDays,
   rankWeeklyLongShort,
   WEEKLY_LONG_SHORT,
 } from "../src/strategies/weekly-long-short.strategy.js";
@@ -92,5 +93,48 @@ describe("weekly long-short strategy", () => {
 
   test("is not offered to paper accounts", () => {
     expect(getAvailableStrategies()).not.toContain("Weekly long-short");
+  });
+});
+
+describe("study 10: reversal and daily ranking", () => {
+  test("reversal buys the four weakest and sells the four strongest", () => {
+    const sides = rankWeeklyLongShort(coins, { ...WEEKLY_LONG_SHORT, lookback: 7, reversal: true });
+    const first = [...sides.keys()][0];
+    // Day 7 is the first with 7 days of history; the first Sunday after it closes day 13.
+    expect(first).toBe(START + 14 * DAY - 1);
+    expect(Object.fromEntries(sides.get(first)!)).toEqual({
+      A: "SHORT", B: "SHORT", C: "SHORT", D: "SHORT", G: "LONG", H: "LONG", I: "LONG", J: "LONG",
+    });
+  });
+
+  test("a daily ranking happens at every daily close with enough history", () => {
+    const settings = { ...WEEKLY_LONG_SHORT, lookback: 1, reversal: true, daily: true };
+    const times = [...rankWeeklyLongShort(coins, settings).keys()];
+    expect(times[0]).toBe(START + 2 * DAY - 1);
+    expect(times).toHaveLength(59);
+    expect(times.slice(1).every((time, index) => time - times[index] === DAY)).toBe(true);
+    expect(getHoldDays(settings)).toBe(1);
+    expect(getHoldDays(WEEKLY_LONG_SHORT)).toBe(7);
+  });
+
+  test("the trend filter is refused with the reversal", () => {
+    expect(() => rankWeeklyLongShort(coins, { ...WEEKLY_LONG_SHORT, reversal: true, onlyWithTrend: true })).toThrow();
+  });
+
+  test("a daily ranking's side lasts one day, then the position closes", () => {
+    const close = START + 2 * DAY - 1;
+    const sides = new Map([[close, new Map([["J", "LONG" as const]])]]);
+    const hourly = toCandles(Array.from({ length: 5 * 24 }, () => 100), HOUR);
+    const result = runBacktestEngine({
+      candles: hourly,
+      strategy: createWeeklyLongShortStrategy("J", sides, { holdDays: 1, reversal: true }),
+      config: { ...defaultBacktestConfig, feeRate: 0, slippageRate: 0, riskPerTrade: 1, maxDailyLoss: 1, maxDrawdown: 1 },
+      futures: { fundingRates: new Map(Array.from({ length: 15 }, (_, event) => [START + event * 8 * HOUR, 0] as [number, number])) },
+    });
+    expect(result.trades).toHaveLength(1);
+    const [trade] = result.trades;
+    expect(trade.side).toBe("LONG");
+    expect(trade.entryTime.getTime()).toBe(close + 1);
+    expect(trade.exitTime.getTime()).toBe(close + 1 + DAY);
   });
 });

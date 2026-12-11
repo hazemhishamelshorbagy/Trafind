@@ -238,7 +238,96 @@ const LESSONS: readonly SaveResearchNoteInput[] = [
       "خبرة كاتب واحد بره الكريبتو. والمحرك بتاعنا لسه بيطلب وقف خسارة مع كل دخول، لأن العملة ممكن ما ترجعش أبدًا. فأي فكرة رجوع للمتوسط محتاجة وقف أمان بعيد مع حد زمني، ومحتاجة اختبار.",
     evidence: "MIXED",
     reading: "MAIN_PARTS",
-    basedOn: ["chan-stop-loss-2007", "chan-momentum-2011"],
+    basedOn: ["chan-stop-loss-2007", "chan-momentum-2011", "chan-algorithmic-trading-2013"],
+  },
+  {
+    slug: "grid-result-2026",
+    kind: "LESSON",
+    title: "Study 9: the Futures grid lost on SOL and BNB, more with 3x",
+    titleAr: "الدراسة التاسعة: الـ grid في Futures خسر على SOL وBNB، وخسر أكتر بـ 3x",
+    summary:
+      "A long or short grid of ±8% in 20 steps, its side from the 50-day average and its stop 2.8% beyond the range, on 1-minute candles from 10 December 2024 to 10 December 2026. At 1x and normal costs SOL lost 49.6% and BNB 35.7%; at 3x they lost 95.2% and 84.2%. The price stayed in the range 90% to 95% of the time and most grids ended at the winning edge, but a winning grid made about 25 USDT and a stopped one lost about 46 to 50.",
+    summaryAr:
+      "Grid شراء أو بيع بنطاق ±8% في 20 درجة، اتجاهه من متوسط 50 يوم، ووقفه 2.8% بره النطاق، على شموع الدقيقة من 10 ديسمبر 2024 لـ 10 ديسمبر 2026. بـ 1x وتكلفة عادية SOL خسرت 49.6% وBNB خسرت 35.7%. وبـ 3x خسروا 95.2% و84.2%. السعر فضل جوه النطاق من 90% لـ 95% من الوقت، ومعظم الـ grids خلصت من ناحية المكسب، لكن الـ grid الكسبان جاب حوالي 25 USDT، واللي ضرب فيه الوقف خسر حوالي 46 لـ 50.",
+    limits: "Two coins in two falling years, and one way of placing the range. These months may not be used to retune it.",
+    limitsAr: "عملتين في سنتين السوق فيهم نازل، وطريقة واحدة لتحديد النطاق. وما ينفعش نستخدم الشهور دي عشان نعدّله.",
+    evidence: "GOOD",
+    reading: "OWN_WORK",
+  },
+  {
+    slug: "reversion-tail-risk",
+    kind: "LESSON",
+    title: "Buying more as the price falls wins often and loses big",
+    titleAr: "الشرا كل ما السعر ينزل بيكسب كتير مرات وبيخسر خسارة كبيرة",
+    summary:
+      "A grid buys more at each step down, which is averaging in. The book shows that in sample, averaging in never beats putting everything in at one level, and that a steady run of small mean reversion wins tempts traders into more leverage just before the rare large loss. That is what study 9 showed: frequent small wins, then a stop holding the biggest position at the worst average price, made worse by 3x.",
+    summaryAr:
+      "الـ grid بيشتري أكتر مع كل درجة نزول، وده اسمه التعزيز. الكتاب بيوضح إن على البيانات المعروفة التعزيز عمره ما بيغلب إنك تدخل بكل الفلوس عند مستوى واحد. وإن سلسلة المكاسب الصغيرة الثابتة في الرجوع للمتوسط بتغري المتداول يزوّد الرافعة قبل الخسارة الكبيرة النادرة على طول. وده بالظبط اللي الدراسة التاسعة وريته: مكاسب صغيرة كتير، وبعدين وقف وإنت ماسك أكبر مركز بأسوأ متوسط سعر، والـ 3x كبّرت الخسارة.",
+    limits: "The book's proof assumes the chance of a further fall stays the same; it says averaging in may still help when volatility changes. One grid study is not proof for every grid.",
+    limitsAr: "إثبات الكتاب بيفترض إن احتمال النزول أكتر ثابت، وهو نفسه بيقول التعزيز ممكن يفيد لما التذبذب يتغير. ودراسة grid واحدة مش دليل على كل الـ grids.",
+    evidence: "MIXED",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-algorithmic-trading-2013", "grid-result-2026", "exit-fits-entry"],
+  },
+  {
+    slug: "measure-before-backtest",
+    kind: "LESSON",
+    title: "Measure whether prices revert before building a reversal strategy",
+    titleAr: "نقيس الأسعار بترجع ولا لأ قبل ما نبني استراتيجية رجوع",
+    summary:
+      "Tests of mean reversion (ADF, Hurst exponent, variance ratio) and the half-life of a gap use every candle, so they are more certain than a backtest with a few dozen trades. The half-life also sets the lookback of a reversal rule, so it needs no tuning. A positive or near-zero result means no reversal strategy is worth trying.",
+    summaryAr:
+      "اختبارات الرجوع للمتوسط (ADF وHurst وvariance ratio) ونص عمر الفرق بتستخدم كل شمعة، فهي أوثق من backtest فيه كام عشرة صفقة. ونص العمر كمان بيحدد فترة الحساب لقاعدة الرجوع، فمش محتاجة تظبيط. ولو النتيجة موجبة أو قريبة من الصفر، يبقى مفيش استراتيجية رجوع تستاهل التجربة.",
+    limits: "A price can pass the test and then stop reverting, as the book's gold miners did in 2008. The book's examples are not crypto.",
+    limitsAr: "السعر ممكن ينجح في الاختبار وبعدين يبطّل يرجع، زي أسهم مناجم الدهب في الكتاب سنة 2008. وأمثلة الكتاب مش من الكريبتو.",
+    evidence: "GOOD",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-algorithmic-trading-2013"],
+  },
+  {
+    slug: "momentum-and-reversion-together",
+    kind: "LESSON",
+    title: "Momentum fails for years after crises; pairing it with reversal helps",
+    titleAr: "الزخم بيفشل سنين بعد الأزمات، ودمجه مع الرجوع للمتوسط بيساعد",
+    summary:
+      "Trend and ranking strategies on futures and stocks lost for years after 2008, mostly when the weakest assets bounced back together. Momentum has a natural stop and survives shocks; mean reversion earns steadily but can lose a lot at once. The book finds that holding both gives a better return for the risk than either alone.",
+    summaryAr:
+      "استراتيجيات الاتجاه والترتيب على الـ futures والأسهم خسرت سنين بعد 2008، غالبًا لما أضعف الأصول رجعت طلعت مع بعض. الزخم ليه وقف طبيعي وبيستحمل الصدمات، والرجوع للمتوسط بيكسب بثبات بس ممكن يخسر كتير مرة واحدة. والكتاب لقى إن مسك الاتنين مع بعض بيدي عائد مقابل الخطر أحسن من أي واحد لوحده.",
+    limits: "We have no reversal strategy that passed yet, so there is nothing to pair with Felix's momentum. Study 8 showed its two sides taking turns, which is related but not the same.",
+    limitsAr: "لسه ما عندناش استراتيجية رجوع نجحت، فمفيش حاجة نجمعها مع زخم Felix. والدراسة التامنة وريت إن الجهتين بيبدّلوا الأدوار، وده قريب من الفكرة بس مش هي.",
+    evidence: "MIXED",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-algorithmic-trading-2013", "momentum-crashes-2025", "long-short-result-2026"],
+  },
+  {
+    slug: "funding-like-roll-return",
+    kind: "LESSON",
+    title: "Funding plays the part of the book's roll return",
+    titleAr: "الـ funding بيلعب دور الـ roll return اللي في الكتاب",
+    summary:
+      "In the book, a futures return is the spot return plus a roll return whose sign lasts for months, and that lasting sign is the main cause of futures momentum. A perpetual has no expiry, but funding moves money between buyers and sellers in a similar way. The book's cross-sectional version buys contracts with a positive roll and sells those with a negative one.",
+    summaryAr:
+      "في الكتاب، عائد الـ futures هو عائد السعر نفسه زائد roll return إشارته بتفضل ثابتة شهور، والثبات ده هو السبب الأساسي لزخم الـ futures. الـ perpetual ما لوش تاريخ انتهاء، لكن الـ funding بينقل فلوس بين المشترين والبايعين بطريقة شبيهة. والنسخة اللي بتقارن العقود في الكتاب بتشتري العقود اللي الـ roll بتاعها موجب وتبيع اللي سالب.",
+    limits: "The comparison is ours, not the book's. Study 5 found funding no longer pays for a two-sided position, and trading against extreme funding failed in study 2.",
+    limitsAr: "المقارنة دي مننا مش من الكتاب. والدراسة الخامسة لقت إن الـ funding ما بقاش بيغطي مركز بجهتين، والتداول عكس الـ funding المتطرف فشل في الدراسة التانية.",
+    evidence: "WEAK",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-algorithmic-trading-2013", "funding-carry-result-2026", "carry-shrank"],
+  },
+  {
+    slug: "leverage-from-evidence",
+    kind: "LESSON",
+    title: "Leverage comes from measured returns, and half of Kelly is the ceiling",
+    titleAr: "الرافعة بتتحدد من العوائد المقاسة، ونص Kelly هو السقف",
+    summary:
+      "The Kelly leverage is the average excess return divided by its variance. Overestimating it leads to ruin, underestimating only slows growth, so traders use half of it as an upper bound. Fixed leverage means selling into losses. A drawdown limit can be kept by trading only a separate share of the account (CPPI). A strategy with no proven edge has a Kelly leverage of zero.",
+    summaryAr:
+      "رافعة Kelly هي متوسط العائد الزيادة مقسوم على تباينه. لو قدّرتها أكبر من الحقيقة بتوصل للإفلاس، ولو أقل بس النمو بيبطأ، فالمتداولين بيستخدموا نصها كحد أقصى. والرافعة الثابتة معناها إنك تبيع وإنت خسران. وحد التراجع ممكن يتحقق لو اتداولت بجزء منفصل من الحساب بس (CPPI). والاستراتيجية اللي مفيش ميزة مثبتة ليها رافعة Kelly بتاعتها صفر.",
+    limits: "It assumes future returns look like past ones, which they often do not. Crypto returns have fat tails, so the book suggests simulation over the simple formula.",
+    limitsAr: "ده بيفترض إن العوائد الجاية شبه اللي فاتت، وده كتير مش بيحصل. وعوائد الكريبتو فيها قفزات كبيرة، فالكتاب بيقترح محاكاة بدل المعادلة البسيطة.",
+    evidence: "GOOD",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-algorithmic-trading-2013", "grid-result-2026"],
   },
 ];
 
@@ -343,12 +432,37 @@ const IDEAS: readonly SaveResearchNoteInput[] = [
     summaryAr:
       "لما عملتين بيتحركوا مع بعض يبعدوا عن بعض، نشتري الأرخص ونبيع التانية في Futures، ونقفل لما الفرق يقل أو الوقت يطول. ليه ممكن تكسب: أمر كبير مفاجئ ممكن يبعّد عملة عن التانية لفترة قصيرة. وده مصدر ربح مختلف عن الاتجاه.",
     limits:
-      "The evidence points to fast trading, where costs hurt most, and the best published result leaned on payments for limit orders. Two coins can also stay apart for good. Our engine cannot yet hold two linked positions.",
+      "The evidence points to fast trading, where costs hurt most, and the best published result leaned on payments for limit orders. Two coins can also stay apart for good. In the book, pairs of single stocks mostly fell apart on new data while baskets held, and coins behave more like single companies than like baskets. Our engine cannot yet hold two linked positions.",
     limitsAr:
-      "الدليل بيشاور على تداول سريع، وده أكتر مكان التكلفة بتوجع فيه، وأحسن نتيجة منشورة اعتمدت على مكافآت أوامر Limit. وكمان العملتين ممكن يفضلوا بعيد عن بعض للأبد. والمحرك بتاعنا لسه ما بيقدرش يمسك مركزين مربوطين ببعض.",
+      "الدليل بيشاور على تداول سريع، وده أكتر مكان التكلفة بتوجع فيه، وأحسن نتيجة منشورة اعتمدت على مكافآت أوامر Limit. وكمان العملتين ممكن يفضلوا بعيد عن بعض للأبد. وفي الكتاب، أزواج الأسهم المنفردة غالبًا اتفكت على البيانات الجديدة والسلال صمدت، والعملات شبه الشركات المنفردة أكتر من السلال. والمحرك بتاعنا لسه ما بيقدرش يمسك مركزين مربوطين ببعض.",
     evidence: "WEAK",
     reading: "MAIN_PARTS",
-    basedOn: ["crypto-pairs-bitmex-2021", "crypto-pairs-2020", "chan-book-review-2013", "exit-fits-entry", "costs-decide"],
+    basedOn: [
+      "crypto-pairs-bitmex-2021",
+      "crypto-pairs-2020",
+      "chan-book-review-2013",
+      "chan-algorithmic-trading-2013",
+      "exit-fits-entry",
+      "costs-decide",
+    ],
+  },
+  {
+    slug: "idea-cross-sectional-reversal",
+    kind: "IDEA",
+    ideaStatus: "PROPOSED",
+    title: "6. Buy the coins that fell most against the others, sell those that rose most",
+    titleAr: "6. نشتري العملات اللي نزلت أكتر من الباقي ونبيع اللي طلعت أكتر",
+    summary:
+      "The book's simplest reversal rule: each day, every coin gets a share of the money in proportion to how far its return was below the average of the group, bought if below and sold if above, so the two sides are equal. Why it may earn: a coin pushed away by one large buyer or seller tends to drift back once the pressure stops. It is the short-term mirror of study 8, which followed 21-day strength.",
+    summaryAr:
+      "أبسط قاعدة رجوع في الكتاب: كل يوم كل عملة بتاخد جزء من الفلوس على قد ما عائدها كان تحت متوسط المجموعة، نشتريها لو تحت ونبيعها لو فوق، والجهتين متساويين. ليه ممكن تكسب: العملة اللي اتزقت بعيد بسبب مشتري أو بايع كبير بتميل ترجع لما الضغط يخلص. وهي عكس الدراسة التامنة على المدى القصير، اللي كانت بتمشي ورا قوة آخر 21 يوم.",
+    limits:
+      "The book's 13.7% a year was US stocks in 2007 to 2011 without costs. Rebalancing every coin every day costs a lot at our 0.10% a side, so a weekly version may be the only one that lives. The 2021 to 2026 months were used by studies 4 to 8, so a pass would still need a forward test.",
+    limitsAr:
+      "الـ 13.7% في السنة اللي في الكتاب كانت على أسهم أمريكية من 2007 لـ 2011 من غير تكاليف. وإعادة توزيع كل العملات كل يوم تكلفتها عالية بتكلفتنا 0.10% لكل جهة، فممكن النسخة الأسبوعية بس هي اللي تعيش. وشهور 2021 لـ 2026 الدراسات من 4 لـ 8 استخدمتها، فلو نجحت هتفضل محتاجة اختبار أمامي.",
+    evidence: "WEAK",
+    reading: "MAIN_PARTS",
+    basedOn: ["chan-algorithmic-trading-2013", "costs-decide", "long-short-result-2026", "measure-before-backtest"],
   },
   {
     slug: "idea-ema-cross",

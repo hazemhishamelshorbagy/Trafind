@@ -208,19 +208,19 @@ export const RESEARCH_SOURCES: readonly SaveResearchNoteInput[] = [
   {
     slug: "chan-algorithmic-trading-2013",
     kind: "SOURCE",
-    title: "Algorithmic Trading: Winning Strategies and Their Rationale (book, chapter 1)",
-    titleAr: "كتاب Algorithmic Trading لإرنست تشان (الفصل الأول)",
+    title: "Algorithmic Trading: Winning Strategies and Their Rationale (book)",
+    titleAr: "كتاب Algorithmic Trading لإرنست تشان",
     authors: "Ernest P. Chan",
     year: 2013,
     url: "https://catalogimages.wiley.com/images/db/pdf/9781118460146.excerpt.pdf",
     summary:
-      "How backtests mislead: future data, too many settings, missing delisted assets, and prices nobody could trade at. Changing a strategy after a failed unseen test turns that data into training data. Use few, simple rules, the same program for testing and live trading, and a fair comparison with holding. Most traders would be happy if live trading kept more than half of the tested Sharpe ratio.",
+      "Chapter 1: how backtests mislead (future data, too many settings, missing delisted assets, untradable prices), and why a failed unseen test may not be retuned. Chapters 2 to 5: most single prices are not mean reverting, but some combinations are; tests that use every bar (ADF, Hurst, variance ratio, half-life) say more than one backtest, and the half-life sets the lookback without tuning. Single stock pairs mostly fell apart out of sample; baskets held better. A simple daily long-short rule that buys each stock's fall against the average made 13.7% a year in 2007 to 2011 before costs. Averaging into a falling position is never best in sample. Futures return is spot return plus roll return. Chapters 6 and 7: momentum comes from roll returns, slow news, forced fund trades, and triggered stops; it stops working for years after a crisis. Chapter 8: Kelly leverage is an upper bound, half of it is common; a fixed drawdown limit can be kept with a separate trading sub-account (CPPI); a stop fits momentum, and for mean reversion it should sit beyond the worst tested loss.",
     summaryAr:
-      "إزاي الاختبار على الماضي بيخدع: بيانات من المستقبل، وإعدادات كتير، وأصول اتشالت من السوق ومش موجودة في البيانات، وأسعار محدش كان يقدر ينفذ عليها. ولو عدّلت الاستراتيجية بعد ما فشلت على بيانات مخفية، البيانات دي ما بقتش مخفية. الحل: قواعد قليلة وبسيطة، ونفس البرنامج للاختبار والتداول الحقيقي، ومقارنة عادلة بالاحتفاظ. ومعظم المتداولين هيفرحوا لو التداول الحقيقي جاب أكتر من نص Sharpe بتاع الاختبار.",
+      "الفصل الأول: الاختبار على الماضي بيخدع إزاي (بيانات من المستقبل، إعدادات كتير، أصول اتشالت، أسعار ما كانش ينفع ننفذ عليها)، وليه ما ينفعش نعدّل بعد ما اختبار مخفي يفشل. الفصول من 2 لـ 5: معظم الأسعار لوحدها مش بترجع لمتوسطها، لكن فيه خلطات بترجع. والاختبارات اللي بتستخدم كل شمعة (ADF وHurst وvariance ratio ونص العمر) بتقول أكتر من backtest واحد، ونص العمر بيحدد فترة الحساب من غير تظبيط. أزواج الأسهم المنفردة غالبًا اتفكت على بيانات جديدة، والسلال صمدت أكتر. وقاعدة بسيطة كل يوم بتشتري السهم اللي نزل أكتر من المتوسط وتبيع اللي طلع كسبت 13.7% في السنة من 2007 لـ 2011 قبل التكاليف. والتعزيز على مركز خسران عمره ما بيبقى الأحسن على البيانات المعروفة. وعائد الـ futures هو عائد السعر نفسه زائد عائد الـ roll. الفصلين 6 و7: الزخم جاي من الـ roll، والأخبار البطيئة، وبيع وشرا الصناديق الإجباري، وضرب أوامر الوقف، وبيقف عن الشغل سنين بعد الأزمات. الفصل 8: رافعة Kelly حد أقصى، والناس بتستخدم نصها. وحد ثابت للتراجع ممكن يتحقق بحساب فرعي منفصل للتداول (CPPI). والوقف مناسب للزخم، أما للرجوع للمتوسط فيتحط أبعد من أسوأ خسارة ظهرت في الاختبار.",
     limits:
-      "Only chapter 1 was read, from the publisher's free sample. Chapters 2 to 8, with the strategies and risk management, were not. The book is about stocks, currencies, and ordinary futures, and is older than today's crypto market.",
+      "Read in full from a copy the user provided. The book is about US stocks, ETFs, currencies, and ordinary futures up to 2012, before today's crypto market. The author says most of its backtests leave out costs, some pick settings with hindsight, and the stock tests use lists that miss delisted companies. Its figures are illustrations, not results we can expect.",
     limitsAr:
-      "قريت الفصل الأول بس، من العينة المجانية الرسمية للناشر. الفصول من 2 لـ 8، وفيها الاستراتيجيات وإدارة المخاطر، ما اتقرتش. والكتاب عن الأسهم والعملات العادية والـ futures التقليدية، وأقدم من سوق الكريبتو الحالي.",
+      "اتقرا كامل من نسخة بعتها المستخدم. الكتاب عن الأسهم الأمريكية والـ ETFs والعملات والـ futures العادية لحد 2012، قبل سوق الكريبتو الحالي. والكاتب نفسه بيقول إن معظم الاختبارات فيه من غير تكاليف، وبعضها إعداداته متختارة بعد ما النتيجة اتعرفت، واختبارات الأسهم ناقصها الشركات اللي اتشالت. أرقامه أمثلة للشرح، مش نتايج نتوقعها.",
     evidence: "GOOD",
     reading: "MAIN_PARTS",
   },

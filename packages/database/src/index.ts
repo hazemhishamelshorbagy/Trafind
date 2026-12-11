@@ -69,7 +69,17 @@ export {
 export {
   saveFuturesUniverse,
   findLatestFuturesUniverse,
+  findFuturesUniverseAt,
   type FuturesUniverseEntry
 } from "./repositories/futures-universe.repository.js";
-export { PaperAccountStatus } from "./generated/prisma/enums.js";
+export {
+  createPortfolio,
+  findPortfoliosToRun,
+  findPortfolioAccounts,
+  createPortfolioAccount,
+  findOpenPortfolioSymbols,
+  type CreatePortfolioInput,
+  type CreatePortfolioAccountInput
+} from "./repositories/portfolio.repository.js";
+export { PaperAccountStatus, PortfolioIdea } from "./generated/prisma/enums.js";
 export { prisma } from "./client.js";

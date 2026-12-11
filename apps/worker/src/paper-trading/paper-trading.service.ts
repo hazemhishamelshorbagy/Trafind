@@ -31,6 +31,7 @@ import type { CandleReadiness } from "../services/data-readiness.service.js";
 
 import {
   DEFAULT_PAPER_RISK_CONFIG,
+  type PaperRiskConfig,
   type PaperAccountState,
   type PaperTradeDraft,
   processPaperCandle,
@@ -39,7 +40,7 @@ import {
 const ONE_HOUR_MS = 60 * 60 * 1000;
 const inFlightPaperTradingRuns = new Set<string>();
 
-type PaperAccountRecord = Awaited<
+export type PaperAccountRecord = Awaited<
   ReturnType<typeof findPaperAccountsToProcess>
 >[number];
 
@@ -315,11 +316,16 @@ async function findAlertProfit(
   }
 }
 
-async function processAccount(
+/**
+ * Processes an account's unprocessed hourly candles in order and commits each one. Portfolios
+ * call it too, with their own strategy and risk settings, so every account shares one path.
+ */
+export async function processAccount(
   account: PaperAccountRecord,
   strategy: Strategy,
   interval: CandleIntervalName,
   allowStrategyActions: boolean,
+  risk: Readonly<PaperRiskConfig> = DEFAULT_PAPER_RISK_CONFIG,
 ): Promise<void> {
   const requiredCandles = getRequiredHourlyCandles(strategy, interval);
 
@@ -438,7 +444,7 @@ async function processAccount(
       step.strategy,
       fundingRate,
       allowStrategyActions,
-      DEFAULT_PAPER_RISK_CONFIG,
+      risk,
       symbolRules,
     );
 

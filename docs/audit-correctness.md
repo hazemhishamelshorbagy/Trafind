@@ -203,6 +203,12 @@ const riskPerUnit =
 
 Risk-per-trade is enforced as a **pre-entry check only** (quantity derived from risk). There is no intra-trade position-size reduction if the stop widens; the stop is fixed at entry.
 
+Forward-test portfolios (2026-12-11, `apps/worker/src/paper-trading/portfolio-runner.service.ts`) pass
+`FORWARD_TEST_RISK` (`riskPerTrade = 1`, `maxDailyLoss = 1`, `maxDrawdown = 1`, from
+`packages/trading-core/src/paper/forward-test.ts`) to the same `processAccount` and so to `processPaperCandle`.
+A position therefore uses the whole 1,000 USDT account (capped by cash and costs as above) and only its stop
+closes it early, as in study 8's replay. Every other paper account still uses `DEFAULT_PAPER_RISK_CONFIG`.
+
 ## 8. Train/Test Split or Walk-Forward Logic
 
 **NO.** No train/test split, cross-validation, walk-forward, or out-of-sample logic exists anywhere in the codebase.

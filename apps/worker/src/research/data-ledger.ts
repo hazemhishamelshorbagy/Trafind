@@ -37,6 +37,7 @@ export const DATA_LEDGER: readonly LedgerEntry[] = [
   { study: "10", market: FUT, scope: "20 most traded, point in time", period: { start: "2021-01-01", end: "2026-12-10" }, use: "DEVELOPMENT" },
   { study: "11", market: FUT, scope: "20 smaller coins", period: { start: "2021-01-01", end: "2026-12-10" }, use: "DEVELOPMENT" },
   { study: "11", market: "SPOT", scope: "20 smaller coins", period: { start: "2024-12-10", end: "2026-12-10" }, use: "DEVELOPMENT" },
+  { study: "12", market: FUT, scope: "20 most traded, point in time (study 8's list)", period: { start: "2021-01-01", end: "2026-12-10" }, use: "DEVELOPMENT" },
   { study: "M1", market: FUT, scope: "671 contracts", period: { start: "2021-01-01", end: "2026-12-01" }, use: "MEASUREMENT" },
   { study: "M2", market: FUT, scope: "P5 hourly and the 50 most traded", period: { start: "2020-09-15", end: "2026-12-01" }, use: "MEASUREMENT" },
   { study: "M2", market: "SPOT", scope: P5, period: { start: "2024-10-01", end: "2026-12-01" }, use: "MEASUREMENT" },

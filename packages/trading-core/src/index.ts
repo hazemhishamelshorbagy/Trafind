@@ -37,6 +37,7 @@ export * from "./strategies/relative-momentum.strategy.js";
 export * from "./strategies/strategy-registry.js";
 export * from "./strategies/weekly-momentum.strategy.js";
 export * from "./strategies/weekly-long-short.strategy.js";
+export * from "./strategies/time-series-momentum.js";
 export * from "./strategies/new-listing-short.strategy.js";
 export * from "./config/futures-universe.js";
 export * from "./strategies/trend-ensemble.strategy.js";

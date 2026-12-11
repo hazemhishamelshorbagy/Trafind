@@ -15,6 +15,8 @@ import {
   describeReturns,
   holmAdjust,
   measureBehaviour,
+  runBacktestEngine,
+  nullSharpeSpread,
   signalOnly,
   summarizeBehaviour,
   summarizeSample,
@@ -36,7 +38,7 @@ import { isRegistered, trialCount } from "../research/candidates.js";
 import { seenMonths, type LedgerEntry } from "../research/data-ledger.js";
 import { saveStudyResults, type StudyRun } from "./study-results.js";
 import { prepareLock, saveLock, sha256, type GitAccess } from "./study-lock.js";
-import { DOUBLE, NORMAL, runAll, type Market } from "./study-tools.js";
+import { DOUBLE, NORMAL, type Market } from "./study-tools.js";
 
 interface StudyBase {
   spec: StudySpec;
@@ -46,7 +48,11 @@ interface StudyBase {
 
 export interface StrategyStudy<M extends Market = Market> extends StudyBase {
   type: "strategy";
-  load(period: StudyPeriod): Promise<M[]>;
+  /**
+   * The coins, each with its own account. Give groups (blocks) when the coins change during the
+   * period; each group's accounts start fresh, and its results are added to the others'.
+   */
+  load(period: StudyPeriod): Promise<M[] | M[][]>;
   /** Every candidate and neighbour, by name. */
   strategies: Record<string, (market: M) => Strategy>;
   /** Defaults to Futures costs with no, normal and double fees and slippage. */
@@ -122,6 +128,45 @@ export function dailyReturns(times: readonly Date[], equity: readonly number[]):
   return closes.slice(1).map((value, index) => value / closes[index] - 1);
 }
 
+/**
+ * Runs each coin's account through the trading engine and adds the accounts of a group up by
+ * time. A coin whose candles end early (a stopped contract) keeps its last equity.
+ */
+export function runGroups(groups: readonly Market[][], strategy: (market: Market) => Strategy, config: BacktestConfig) {
+  const trades: StudyRun["trades"] = [];
+  const returns: number[] = [];
+  let profit = 0;
+  for (const markets of groups) {
+    const curves = markets.map((market) => {
+      const result = runBacktestEngine({
+        candles: market.candles,
+        warmupCandles: market.warmupCandles,
+        strategy: strategy(market),
+        config,
+        rules: market.rules,
+        futures: { fundingRates: market.fundingRates, executionCandles: market.hourly },
+      });
+      for (const trade of result.trades) {
+        trades.push({
+          pnl: trade.pnl, side: trade.side, symbol: market.symbol,
+          entryTime: trade.entryTime.toISOString(), exitTime: trade.exitTime.toISOString(),
+        });
+      }
+      return new Map(result.equityCurve.map(({ time, equity }) => [time.getTime(), equity]));
+    });
+    const times = [...new Set(curves.flatMap((curve) => [...curve.keys()]))].sort((a, b) => a - b);
+    const last = curves.map(() => config.initialCapital);
+    const combined = times.map((time) =>
+      curves.reduce((sum, curve, index) => sum + (last[index] = curve.get(time) ?? last[index]), 0),
+    );
+    if (combined.length) {
+      profit += combined[combined.length - 1] - markets.length * config.initialCapital;
+      returns.push(...dailyReturns(times.map((time) => new Date(time)), [markets.length * config.initialCapital, ...combined].slice(1)));
+    }
+  }
+  return { trades, dailyReturns: returns, profit };
+}
+
 function studyDecision(decisions: CandidateDecision[]): StudyDecision {
   if (decisions.some(({ decision }) => decision === "ACCEPT")) return "ACCEPT";
   if (decisions.every(({ decision }) => decision === "REJECT")) return "REJECT";
@@ -182,8 +227,9 @@ async function runStrategies(
   cacheDirectory: string,
 ): Promise<StudyOutcome> {
   const { spec } = definition;
-  const markets = await definition.load(period);
-  const dataIssues = markets.flatMap((market) => checkCandles(market.symbol, market.candles.slice(market.warmupCandles)));
+  const loaded = await definition.load(period);
+  const groups = (loaded.length && Array.isArray(loaded[0]) ? loaded : [loaded]) as Market[][];
+  const dataIssues = groups.flat().flatMap((market) => checkCandles(market.symbol, market.candles.slice(market.warmupCandles)));
   const costs = definition.costs ?? FUTURES_COSTS;
   const runs: StudyRun[] = [];
   const profit: Record<string, number> = {};
@@ -191,24 +237,8 @@ async function runStrategies(
     for (const level of ["none", "normal", "double"] as const) {
       for (const kind of ["account", "signal"] as const) {
         const config = kind === "signal" ? signalOnly(costs[level]) : costs[level];
-        const result = runAll(markets, definition.strategies[name], config);
-        const times = result.results[0].equityCurve.map(({ time }) => time);
-        runs.push({
-          candidate: name,
-          period: periodName,
-          costs: level,
-          run: kind,
-          trades: result.results.flatMap((one, index) =>
-            one.trades.map((trade) => ({
-              pnl: trade.pnl,
-              side: trade.side,
-              symbol: markets[index].symbol,
-              entryTime: trade.entryTime.toISOString(),
-              exitTime: trade.exitTime.toISOString(),
-            })),
-          ),
-          dailyReturns: dailyReturns(times, result.equity),
-        });
+        const result = runGroups(groups, definition.strategies[name], config);
+        runs.push({ candidate: name, period: periodName, costs: level, run: kind, trades: result.trades, dailyReturns: result.dailyReturns });
         profit[`${name}/${level}/${kind}`] = result.profit;
       }
     }
@@ -272,9 +302,11 @@ async function runBehaviours(
       return [];
     }
   });
-  const spread = sharpes.length > 1
+  const observed = sharpes.length > 1
     ? Math.sqrt(sharpes.reduce((a, s) => a + (s - total(sharpes) / sharpes.length) ** 2, 0) / (sharpes.length - 1))
     : 0;
+  const days = spec.candidates.map((name) => daily(name).length).sort((x, y) => x - y)[spec.candidates.length >> 1];
+  const spread = Math.max(observed, days >= 2 ? nullSharpeSpread(days) : 0);
   const holm = holmAdjust(spec.candidates.map((name) => summaries[name].netDouble.p));
   const candidates: StudyOutcome["candidates"] = {};
   spec.candidates.forEach((name, index) => {

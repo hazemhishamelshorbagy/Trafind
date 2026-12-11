@@ -11,7 +11,7 @@ import { DEFAULT_PASS_RULES, type Behaviour, type Candle, type Strategy, type St
 import { seenMonths } from "../../research/data-ledger.js";
 import { auditResults, readDecisions } from "../../research/research-records.js";
 import { prepareLock, type GitAccess } from "../study-lock.js";
-import { checkCandles, dailyReturns, runStudy, type BehaviourStudy, type StrategyStudy } from "../study-runner.js";
+import { checkCandles, dailyReturns, FUTURES_COSTS, runGroups, runStudy, type BehaviourStudy, type StrategyStudy } from "../study-runner.js";
 import type { Market } from "../study-tools.js";
 
 const HOUR = 3_600_000;
@@ -143,5 +143,37 @@ describe("helpers", () => {
     const bad = candles(3, DAY, 0);
     bad[1] = { ...bad[1], high: bad[1].low / 2 };
     expect(checkCandles("X", bad)[0]).toContain("impossible prices");
+  });
+});
+
+describe("runGroups", () => {
+  const always: Strategy = {
+    name: "always long", minimumCandles: 1, lookbackCandles: 1,
+    analyze: (history, position = "FLAT") =>
+      position === "FLAT" ? { action: "BUY", reason: "test", stopLoss: history[history.length - 1].close * 0.5 } : { action: "HOLD", reason: "test" },
+  };
+  const market = (symbol: string, count: number, start: number): Market => {
+    const hourly = candles(count, HOUR, 0.001, start);
+    return { symbol, candles: hourly, warmupCandles: 0, hourly, fundingRates: new Map(hourly.map(({ openTime }) => [openTime.getTime(), 0])), rules: null };
+  };
+
+  test("adds a group's accounts by time and keeps a stopped coin's last equity", () => {
+    const start = Date.UTC(2027, 0, 1);
+    const config = { ...FUTURES_COSTS.none };
+    const both = runGroups([[market("A", 72, start), market("B", 30, start)]], () => always, config);
+    const alone = runGroups([[market("A", 72, start)]], () => always, config);
+    const short = runGroups([[market("B", 30, start)]], () => always, config);
+    expect(both.profit).toBeCloseTo(alone.profit + short.profit, 6);
+    expect(both.trades.map(({ symbol }) => symbol).sort()).toEqual(["A", "B"]);
+  });
+
+  test("runs each group fresh and joins their daily returns", () => {
+    const start = Date.UTC(2027, 0, 1);
+    const config = { ...FUTURES_COSTS.none };
+    const first = runGroups([[market("A", 72, start)]], () => always, config);
+    const second = runGroups([[market("A", 72, start + 3 * DAY)]], () => always, config);
+    const joined = runGroups([[market("A", 72, start)], [market("A", 72, start + 3 * DAY)]], () => always, config);
+    expect(joined.dailyReturns).toEqual([...first.dailyReturns, ...second.dailyReturns]);
+    expect(joined.profit).toBeCloseTo(first.profit + second.profit, 6);
   });
 });

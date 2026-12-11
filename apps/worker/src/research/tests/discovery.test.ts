@@ -13,6 +13,7 @@ import { batchStudyId, batchVerdicts, hypothesisId, readBatches, type StrategyBa
 import { batchCandidates, CANDIDATES, HAND_CANDIDATES, trialCount } from "../candidates.js";
 import { batchSpec, batchStudy, MAX_BATCH, planBatch } from "../discovery.js";
 import { DATA_LEDGER } from "../data-ledger.js";
+import { batchRecord, isLead, LEAD_REASON } from "../discovery-records.js";
 import { STUDIES } from "../studies/index.js";
 
 const plan = (over: Partial<Parameters<typeof planBatch>[0]> = {}) =>
@@ -125,4 +126,40 @@ test("a batch becomes an exploratory study of its hypotheses, each judged agains
   expect(Object.keys(study.strategies)).toEqual(spec.candidates);
   expect(study.neighboursOf!(batch.hypotheses[0].id)).toEqual(batch.hypotheses[0].neighbours);
   expect(study.strategies[batch.hypotheses[0].id]({} as never).name).toBe(batch.hypotheses[0].label);
+});
+
+describe("the office's copy", () => {
+  test("joins a batch with its lock, decision and report, and marks leads", () => {
+    const batch = plan();
+    const results = join(root, "results");
+    expect(batchRecord(batch, results)).toMatchObject({ id: "d-b1", runStatus: "NOT_RUN", runAt: null, trialsCounted: null });
+    const [lead, rejected] = batch.hypotheses;
+    const evidence = { sample: 400, netDouble: 120, signalNetDouble: 90, deflatedSharpe: 0.97, holmP: 0.01, noProfitShare: 0.02, neighbours: [5], withoutBestFive: 30, dataComplete: true };
+    mkdirSync(join(results, "d-b1"), { recursive: true });
+    writeFileSync(join(results, "d-b1", "lock.json"), JSON.stringify({ runs: [{ period: "development", at: "2026-12-12T10:00:00.000Z", commit: "abc" }] }));
+    writeFileSync(join(results, "d-b1", "report-development.json"), JSON.stringify({ trials: 61 }));
+    writeFileSync(join(results, "d-b1", "decision-development.json"), JSON.stringify({ candidates: {
+      [lead.id]: { decision: "INCONCLUSIVE", reasons: [LEAD_REASON], evidence },
+      [rejected.id]: { decision: "REJECT", reasons: ["net at double costs -3 not above 0"], evidence: { ...evidence, netDouble: -3 } },
+    } }));
+    const record = batchRecord(batch, results);
+    expect(record).toMatchObject({ runStatus: "FINISHED", trialsCounted: 61, runAt: new Date("2026-12-12T10:00:00.000Z"), runError: null });
+    expect(record.trials).toHaveLength(batch.hypotheses.length);
+    const [first, second] = record.trials;
+    expect(first).toMatchObject({ verdict: "UNCLEAR", netDouble: 120, deflatedSharpe: 0.97 });
+    expect(isLead(first)).toBe(true);
+    expect(second).toMatchObject({ verdict: "REJECTED", netDouble: -3 });
+    expect(isLead(second)).toBe(false);
+    expect(isLead({ verdict: "UNCLEAR", reasons: ["Holm p above 0.05"] })).toBe(false);
+  });
+
+  test("a failed run shows its error, its trials stay", () => {
+    const batch = plan();
+    const results = join(root, "results");
+    mkdirSync(join(results, "d-b1"), { recursive: true });
+    writeFileSync(join(results, "d-b1", "failure-development.json"), JSON.stringify({ error: "out of memory" }));
+    const record = batchRecord(batch, results);
+    expect(record).toMatchObject({ runStatus: "FAILED", runError: "out of memory" });
+    expect(record.trials.every(({ verdict }) => verdict === "FAILED")).toBe(true);
+  });
 });

@@ -403,6 +403,8 @@ export const ModelName = {
   OpenInterest: 'OpenInterest',
   NewsItem: 'NewsItem',
   ResearchNote: 'ResearchNote',
+  ResearchBatch: 'ResearchBatch',
+  ResearchTrial: 'ResearchTrial',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -427,7 +429,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperSkippedOrder" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "researchBatch" | "researchTrial" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperSkippedOrder" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -872,6 +874,154 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         count: {
           args: Prisma.ResearchNoteCountArgs<ExtArgs>
           result: runtime.Types.Utils.Optional<Prisma.ResearchNoteCountAggregateOutputType> | number
+        }
+      }
+    }
+    ResearchBatch: {
+      payload: Prisma.$ResearchBatchPayload<ExtArgs>
+      fields: Prisma.ResearchBatchFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ResearchBatchFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ResearchBatchFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>
+        }
+        findFirst: {
+          args: Prisma.ResearchBatchFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ResearchBatchFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>
+        }
+        findMany: {
+          args: Prisma.ResearchBatchFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>[]
+        }
+        create: {
+          args: Prisma.ResearchBatchCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>
+        }
+        createMany: {
+          args: Prisma.ResearchBatchCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ResearchBatchCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>[]
+        }
+        delete: {
+          args: Prisma.ResearchBatchDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>
+        }
+        update: {
+          args: Prisma.ResearchBatchUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>
+        }
+        deleteMany: {
+          args: Prisma.ResearchBatchDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ResearchBatchUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ResearchBatchUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>[]
+        }
+        upsert: {
+          args: Prisma.ResearchBatchUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchBatchPayload>
+        }
+        aggregate: {
+          args: Prisma.ResearchBatchAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateResearchBatch>
+        }
+        groupBy: {
+          args: Prisma.ResearchBatchGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResearchBatchGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ResearchBatchCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResearchBatchCountAggregateOutputType> | number
+        }
+      }
+    }
+    ResearchTrial: {
+      payload: Prisma.$ResearchTrialPayload<ExtArgs>
+      fields: Prisma.ResearchTrialFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ResearchTrialFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ResearchTrialFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>
+        }
+        findFirst: {
+          args: Prisma.ResearchTrialFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ResearchTrialFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>
+        }
+        findMany: {
+          args: Prisma.ResearchTrialFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>[]
+        }
+        create: {
+          args: Prisma.ResearchTrialCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>
+        }
+        createMany: {
+          args: Prisma.ResearchTrialCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ResearchTrialCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>[]
+        }
+        delete: {
+          args: Prisma.ResearchTrialDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>
+        }
+        update: {
+          args: Prisma.ResearchTrialUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>
+        }
+        deleteMany: {
+          args: Prisma.ResearchTrialDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ResearchTrialUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ResearchTrialUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>[]
+        }
+        upsert: {
+          args: Prisma.ResearchTrialUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ResearchTrialPayload>
+        }
+        aggregate: {
+          args: Prisma.ResearchTrialAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateResearchTrial>
+        }
+        groupBy: {
+          args: Prisma.ResearchTrialGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResearchTrialGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ResearchTrialCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ResearchTrialCountAggregateOutputType> | number
         }
       }
     }
@@ -1681,6 +1831,51 @@ export const ResearchNoteScalarFieldEnum = {
 export type ResearchNoteScalarFieldEnum = (typeof ResearchNoteScalarFieldEnum)[keyof typeof ResearchNoteScalarFieldEnum]
 
 
+export const ResearchBatchScalarFieldEnum = {
+  id: 'id',
+  origin: 'origin',
+  template: 'template',
+  axes: 'axes',
+  plannedOn: 'plannedOn',
+  market: 'market',
+  family: 'family',
+  idea: 'idea',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  runStatus: 'runStatus',
+  runAt: 'runAt',
+  runError: 'runError',
+  trialsCounted: 'trialsCounted',
+  refused: 'refused',
+  duplicates: 'duplicates',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResearchBatchScalarFieldEnum = (typeof ResearchBatchScalarFieldEnum)[keyof typeof ResearchBatchScalarFieldEnum]
+
+
+export const ResearchTrialScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  label: 'label',
+  spec: 'spec',
+  neighbours: 'neighbours',
+  verdict: 'verdict',
+  reasons: 'reasons',
+  sample: 'sample',
+  netDouble: 'netDouble',
+  signalNetDouble: 'signalNetDouble',
+  deflatedSharpe: 'deflatedSharpe',
+  holmP: 'holmP',
+  noProfitShare: 'noProfitShare',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResearchTrialScalarFieldEnum = (typeof ResearchTrialScalarFieldEnum)[keyof typeof ResearchTrialScalarFieldEnum]
+
+
 export const SymbolRulesScalarFieldEnum = {
   id: 'id',
   symbol: 'symbol',
@@ -2086,6 +2281,20 @@ export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$Prisma
 
 
 /**
+ * Reference to a field of type 'Float'
+ */
+export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
+    
+
+
+/**
+ * Reference to a field of type 'Float[]'
+ */
+export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
+    
+
+
+/**
  * Reference to a field of type 'PaperAccountStatus'
  */
 export type EnumPaperAccountStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PaperAccountStatus'>
@@ -2159,20 +2368,6 @@ export type EnumPortfolioIdeaFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
  * Reference to a field of type 'PortfolioIdea[]'
  */
 export type ListEnumPortfolioIdeaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PortfolioIdea[]'>
-    
-
-
-/**
- * Reference to a field of type 'Float'
- */
-export type FloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float'>
-    
-
-
-/**
- * Reference to a field of type 'Float[]'
- */
-export type ListFloatFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Float[]'>
     
 
 /**
@@ -2332,6 +2527,8 @@ export type GlobalOmitConfig = {
   openInterest?: Prisma.OpenInterestOmit
   newsItem?: Prisma.NewsItemOmit
   researchNote?: Prisma.ResearchNoteOmit
+  researchBatch?: Prisma.ResearchBatchOmit
+  researchTrial?: Prisma.ResearchTrialOmit
   symbolRules?: Prisma.SymbolRulesOmit
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit

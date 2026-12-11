@@ -27,6 +27,12 @@ export {
   type SaveResearchNoteInput
 } from "./repositories/research-note.repository.js";
 export {
+  saveResearchBatches,
+  findResearchBatches,
+  type SaveResearchBatchInput,
+  type SaveResearchTrialInput
+} from "./repositories/research-discovery.repository.js";
+export {
   findLatestFuturesIndexCandle,
   findOpenInterestByTimeRange,
   findRecentOpenInterest,

@@ -10,6 +10,7 @@ import { STRATEGY_TEMPLATES } from "@trafind/trading-core";
 import { batchStudyId, batchVerdicts, readBatches } from "./batch-files.js";
 import { trialCount } from "./candidates.js";
 import { planBatch } from "./discovery.js";
+import { batchRecord, isLead } from "./discovery-records.js";
 import { BATCHES_DIR, RESULTS_ROOT } from "./paths.js";
 
 const [command, id, template, axes] = process.argv.slice(2);
@@ -31,6 +32,9 @@ try {
       const counts: Record<string, number> = {};
       for (const verdict of Object.values(batchVerdicts(batch, RESULTS_ROOT))) counts[verdict] = (counts[verdict] ?? 0) + 1;
       console.log(`${batchStudyId(batch)} ${batch.generator.template} (${batch.plannedOn}): ${Object.entries(counts).map(([verdict, count]) => `${count} ${verdict}`).join(", ")}`);
+      for (const trial of batchRecord(batch, RESULTS_ROOT).trials.filter(isLead)) {
+        console.log(`  lead ${trial.id} ${trial.label}: needs a confirmatory study on unseen data before any forward test`);
+      }
     }
     console.log(`Trials counted: ${trialCount()}.`);
   } else {

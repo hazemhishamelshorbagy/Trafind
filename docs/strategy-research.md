@@ -1156,6 +1156,14 @@ past data, so only new weeks can test it.
   event. The decision uses the archive replay at double costs.
 - **The live account and the replay must agree:** the same positions, opened at the same hours. If they do
   not, the difference is explained and the replay decides.
+- **How (added 2026-12-11, before the start; no rule changed):** `pnpm forward-test:replay` replays both
+  ideas from Binance's archive with the shared rules (`forward-test.ts`, `forward-test-replay.ts`) and the
+  engine, at normal and double costs. It uses the stored choices of coins, compares the live accounts'
+  orders with the replay's at normal costs (coin, hour and side), and applies the pass rules below at double
+  costs. Before the end it prints progress only. It reports every hour or 8-hour funding event the archive
+  lacks: a missing hour is left out of the ranking as live, a missing 8-hour funding event counts as zero.
+  The limit of 20 counts the positions held or waiting at the new contract's entry hour, as the live
+  runner does when it creates the account. A trial on past weeks (`--trial <Monday>`) checks mechanics only.
 
 ### Pass rules, separately for each idea, at double costs
 

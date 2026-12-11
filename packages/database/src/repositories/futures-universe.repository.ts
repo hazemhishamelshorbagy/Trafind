@@ -36,3 +36,9 @@ export async function findLatestFuturesUniverse(at: Date = new Date()) {
   });
   return { chosenAt: latest.chosenAt, symbols: rows.map(({ symbol }) => symbol) };
 }
+
+/** The choice made exactly at `chosenAt`, best first; empty when none was made. */
+export async function findFuturesUniverseAt(chosenAt: Date) {
+  const rows = await prisma.futuresUniverse.findMany({ where: { chosenAt }, orderBy: { rank: "asc" } });
+  return rows.map(({ symbol }) => symbol);
+}

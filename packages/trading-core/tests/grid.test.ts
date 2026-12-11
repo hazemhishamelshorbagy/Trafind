@@ -64,7 +64,7 @@ function account(plan: GridPlan, leverage = 1): PaperAccountState {
 }
 
 /** Runs the candles in order and returns every result. */
-function run(state: PaperAccountState, candles: Candle[], funding: (Candle) => number | undefined = () => undefined) {
+function run(state: PaperAccountState, candles: Candle[], funding: (candle: Candle) => number | undefined = () => undefined) {
   const results = [];
   for (const candle of candles) {
     const result = processPaperCandle(state, [], candle, hold, funding(candle), true, NO_LIMITS);

@@ -1260,3 +1260,28 @@ At double costs with 1x, over 26 weeks on both coins together:
 
 **Passed:** all six; then 26 more weeks on paper before any step toward real money. **Failed:** a loss
 (rule 1). **Unclear:** anything else.
+
+### Result of the historical check (run once, 2026-12-11): REJECTED
+
+1-minute Futures candles from 10 December 2024 to 10 December 2026, no missing minute or funding event.
+Profit on 1,000 USDT per account:
+
+| Coin | Costs | 1x | worst drawdown | 3x | worst drawdown |
+| --- | --- | --- | --- | --- | --- |
+| SOLUSDT | normal | −49.6% | 57.1% | −95.2% | 97.0% |
+| SOLUSDT | double | −72.4% | 75.5% | −99.2% | 99.5% |
+| BNBUSDT | normal | −35.7% | 49.6% | −84.2% | 92.2% |
+| BNBUSDT | double | −52.0% | 60.1% | −93.5% | 96.2% |
+
+- **Decision:** both coins together at double costs with 1x lost 1,243.6 USDT of 2,000 (worst drawdown
+  67.2%), so the grid is rejected and gets no forward test. Holding the coins lost 71.2% (SOL) and 33.5% (BNB).
+- **Grids:** SOL 112 (37 long, 75 short): 65 ended on the winning edge, 46 at the stop, 1 at the end. BNB 60
+  (33 long, 27 short): 35, 24 and 1. None was liquidated, even at 3x; 3x lost through stops that were three
+  times as large.
+- **Why it lost:** at 1x and normal costs a winning grid made about 25 USDT on average, and a stopped one lost
+  about 46 to 50. More than half the grids won, but not enough to pay for the stops. The price was inside the
+  range 90% (SOL) and 95% (BNB) of the time; the money was lost in the other 5 to 10%.
+- **Costs** were not the main cause: fees were 137 USDT for SOL and 69 for BNB at normal costs and 1x, against
+  losses of 496 and 357. Without its best grid, every run lost more.
+- These months were seen before, so this can reject the method, not prove anything else. Other ranges, steps
+  or stops chosen after seeing this result would be fitted to it.

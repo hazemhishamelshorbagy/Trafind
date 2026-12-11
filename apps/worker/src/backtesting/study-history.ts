@@ -171,8 +171,14 @@ export async function downloadFunding(symbol: string, range: HistoryRange): Prom
   }
   const archived = months.length ? Date.parse(`${months[months.length - 1]}-01`) + MONTH_MS : range.start;
   const rest = new Date(Math.min(archived, range.end)).toISOString().slice(0, 7);
-  for (const [time, rate] of await getBinanceFundingRates(symbol, new Date(Date.parse(`${rest}-01`)), new Date(range.end - 1))) {
-    rates.set(time, rate);
+  // Binance has no archive file for some months (TON in 2026); the API has them.
+  const absent = months.filter((_, index) => texts[index] === null).map((month) => ({ from: Date.parse(`${month}-01`), to: Date.parse(`${month}-01`) + MONTH_MS }));
+  for (const { from, to } of [...absent, { from: Date.parse(`${rest}-01`), to: range.end }]) {
+    for (const [time, rate] of await getBinanceFundingRates(symbol, new Date(Math.max(from, range.start)), new Date(Math.min(to, range.end) - 1))) {
+      if (time >= range.start && time < range.end) {
+        rates.set(time, rate);
+      }
+    }
   }
   mkdirSync(CACHE, { recursive: true });
   writeFileSync(file, JSON.stringify([...rates].sort((left, right) => left[0] - right[0])));

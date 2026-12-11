@@ -6,8 +6,9 @@
  * own scripts.
  */
 import type { StudyDefinition } from "../../backtesting/study-runner.js";
+import { STUDY_12 } from "./study-12.js";
 
-export const STUDIES: readonly StudyDefinition[] = [];
+export const STUDIES: readonly StudyDefinition[] = [STUDY_12 as StudyDefinition];
 
 export function findStudy(id: string, studies: readonly StudyDefinition[] = STUDIES): StudyDefinition {
   const study = studies.find(({ spec }) => spec.id === id);

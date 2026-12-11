@@ -11,6 +11,7 @@ import { join } from "node:path";
 import {
   deflatedSharpe,
   describeReturns,
+  nullSharpeSpread,
   summarizeTradesBySide,
   type SharpeSample,
   type TradeOutcome,
@@ -68,20 +69,27 @@ export function reportRun(run: StudyRun, trials: number, sharpeStd: number): Stu
   };
 }
 
-/** Spread of the daily Sharpe ratios of a study's candidates, for deflatedSharpe. */
+/**
+ * Spread of the daily Sharpe ratios for deflatedSharpe: of the double-cost account runs given,
+ * and never below what luck alone gives (nullSharpeSpread), so a study with one candidate is
+ * still deflated for every candidate ever tried.
+ */
 export function sharpeSpread(runs: readonly StudyRun[]): number {
-  const sharpes = runs.flatMap(({ dailyReturns }) => {
+  const judged = runs.filter(({ costs, run }) => costs === "double" && run === "account");
+  const sharpes = judged.flatMap(({ dailyReturns }) => {
     try {
       return [describeReturns(dailyReturns).sharpe];
     } catch {
       return [];
     }
   });
+  const lengths = judged.map(({ dailyReturns }) => dailyReturns.length).sort((x, y) => x - y);
+  const floor = lengths.length && lengths[lengths.length >> 1] >= 2 ? nullSharpeSpread(lengths[lengths.length >> 1]) : 0;
   if (sharpes.length < 2) {
-    return 0;
+    return floor;
   }
   const mean = sharpes.reduce((sum, value) => sum + value, 0) / sharpes.length;
-  return Math.sqrt(sharpes.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (sharpes.length - 1));
+  return Math.max(floor, Math.sqrt(sharpes.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (sharpes.length - 1)));
 }
 
 export interface SaveStudyOptions {

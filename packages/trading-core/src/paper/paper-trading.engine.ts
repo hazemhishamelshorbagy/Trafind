@@ -4,7 +4,7 @@
  * stops, risk-limit exits, funding, and liquidation. Paper trading calls it
  * per candle and the backtest replays it over history, so both always agree.
  */
-import type { Candle, PositionSide, PositionTarget, Strategy, TradeTiming } from "../backtesting/backtest.types.js";
+import type { Candle, GridPlan, PositionSide, PositionTarget, Strategy, TradeTiming } from "../backtesting/backtest.types.js";
 import {
   calculatePaperRiskMetrics,
   calculatePaperUnrealizedPnl,
@@ -25,6 +25,15 @@ import {
 const MINIMUM_MAINTENANCE_MARGIN_RATE = 0.005;
 export const LIQUIDATION_REASON = "Estimated 0.5% maintenance-margin liquidation";
 export const STOP_LOSS_REASON = "ATR stop-loss triggered";
+export const GRID_START_REASON = "Grid start";
+export const GRID_BUY_REASON = "Grid buy";
+export const GRID_SELL_REASON = "Grid sell";
+export const GRID_STOP_REASON = "Grid stop-loss";
+export const GRID_EDGE_REASON = "Grid range left on the winning side";
+/** Grid accounts are backtest-only and may use up to this leverage. */
+export const MAX_GRID_LEVERAGE = 3;
+/** Share of equity a full grid holds as margin; the rest pays fees. */
+const GRID_EQUITY_USED = 0.99;
 
 type RiskLimitReason =
   | typeof DAILY_LOSS_LIMIT_REASON
@@ -89,10 +98,37 @@ export interface PaperAccountState {
   pendingSignalOpenTime: Date | null;
   /** Share of equity to hold from the next open. Not stored, so only backtests use it. */
   pendingExposure?: number;
+  /** Runs grids instead of single positions. Not stored, so only backtests use it. */
+  gridAccount?: boolean;
+  /** Fee of resting grid orders; market orders pay `feeRate`. */
+  makerFeeRate?: number;
+  /** A grid to start at the next open. */
+  pendingGrid?: GridPlan;
+  grid?: GridState;
   lastProcessedOpenTime: Date | null;
   leverage: number;
   feeRate: number;
   slippageRate: number;
+}
+
+export interface GridState {
+  side: GridPlan["side"];
+  levels: number[];
+  stepQuantity: number;
+  /** Per step: whether its quantity is held, so its closing order rests at the far level. */
+  held: boolean[];
+  /** Per step: open time from which its resting order may fill. */
+  activeFrom: number[];
+  stopLoss: number;
+  /** Set when a close left the range on the winning side; the grid closes at the next open. */
+  ending: boolean;
+}
+
+/** What happened to the account's grid during one candle. */
+export interface GridEvent {
+  started?: GridPlan;
+  /** The reason the grid ended, if it did. */
+  ended?: string;
 }
 
 export interface PaperTradeDraft {
@@ -120,6 +156,8 @@ export interface PaperCandleResult {
   rejectedEntry: EntryRejection | null;
   /** Give it to the next candle's call. Not stored, so only backtests pass it on. */
   timing: TradeTiming;
+  /** Grid accounts only. */
+  grid?: GridEvent;
 }
 
 /** When the position was opened, or the last one closed, after this candle's fills. */
@@ -322,6 +360,7 @@ function closePosition(
   reason: string,
   risk: PaperRiskConfig,
   quantity = Math.abs(next.assetQuantity),
+  feeRate = next.feeRate,
 ) {
   if (next.assetQuantity === 0 || next.averageEntryPrice === null) {
     return;
@@ -331,14 +370,18 @@ function closePosition(
   const executionPrice =
     expectedPrice * (isLong ? 1 - next.slippageRate : 1 + next.slippageRate);
   const closedQuantity = isLong ? quantity : -quantity;
-  const fee = executionPrice * quantity * next.feeRate;
+  const fee = executionPrice * quantity * feeRate;
   const grossPnl = (executionPrice - next.averageEntryPrice) * closedQuantity;
 
   if (next.marketType === "SPOT") {
     next.cash += executionPrice * quantity - fee;
   } else {
-    next.cash += next.isolatedMargin + grossPnl - fee;
-    next.isolatedMargin = 0;
+    // A partial close frees the margin of the part closed.
+    const released = quantity === Math.abs(next.assetQuantity)
+      ? next.isolatedMargin
+      : next.isolatedMargin * quantity / Math.abs(next.assetQuantity);
+    next.cash += released + grossPnl - fee;
+    next.isolatedMargin -= released;
   }
 
   const realizedPnl = grossPnl - fee;
@@ -444,6 +487,194 @@ function moveToExposure(
   return null;
 }
 
+function validateGridAccount(account: PaperAccountState): void {
+  if (
+    account.marketType !== "USD_M_FUTURES" ||
+    !Number.isInteger(account.leverage) ||
+    account.leverage < 1 ||
+    account.leverage > MAX_GRID_LEVERAGE ||
+    !(account.makerFeeRate !== undefined && account.makerFeeRate >= 0 && account.makerFeeRate < 1)
+  ) {
+    throw new Error("Grid accounts are Futures accounts with 1x to 3x leverage and a maker fee");
+  }
+}
+
+function validateGridPlan({ side, reference, lower, upper, steps, stopLoss }: GridPlan): void {
+  if (
+    !Number.isInteger(steps) ||
+    steps < 2 ||
+    !(lower > 0 && lower < reference && reference < upper) ||
+    !(side === "LONG" ? stopLoss > 0 && stopLoss < lower : stopLoss > upper) ||
+    ![reference, lower, upper, stopLoss].every(Number.isFinite)
+  ) {
+    throw new Error("Invalid grid");
+  }
+}
+
+/** Opens or adds to a Futures position at `price`, worsened by slippage. False if the cash is short. */
+function addToPosition(
+  next: PaperAccountState,
+  trades: PaperTradeDraft[],
+  candle: Candle,
+  side: 1 | -1,
+  quantity: number,
+  price: number,
+  feeRate: number,
+  reason: string,
+): boolean {
+  const executionPrice = price * (1 + side * next.slippageRate);
+  const notional = executionPrice * quantity;
+  const margin = notional / next.leverage;
+  const fee = notional * feeRate;
+  if (!(quantity > 0) || margin + fee > next.cash) {
+    return false;
+  }
+  const held = Math.abs(next.assetQuantity);
+  next.cash -= margin + fee;
+  next.isolatedMargin += margin;
+  next.averageEntryPrice = ((next.averageEntryPrice ?? 0) * held + notional) / (held + quantity);
+  next.assetQuantity += side * quantity;
+  next.realizedPnl -= fee;
+  recordTrade(trades, next.id, candle, side === 1 ? "BUY" : "SELL", executionPrice, quantity, fee, 0, -fee, reason);
+  return true;
+}
+
+function startGrid(next: PaperAccountState, trades: PaperTradeDraft[], candle: Candle, plan: GridPlan): void {
+  const { side, reference, lower, upper, steps, stopLoss } = plan;
+  const levels = Array.from({ length: steps + 1 }, (_, index) => lower + ((upper - lower) * index) / steps);
+  // A long grid starts holding the steps above the reference, a short grid those below.
+  const held = levels.slice(0, steps).map((low, index) =>
+    side === "LONG" ? low >= reference : levels[index + 1] <= reference,
+  );
+  // Sized so a full grid uses the equity as margin, less 1% kept for fees.
+  const openingPrices = held.reduce(
+    (sum, isHeld, index) => sum + (isHeld ? reference : side === "LONG" ? levels[index] : levels[index + 1]),
+    0,
+  );
+  const stepQuantity = (GRID_EQUITY_USED * markEquity(next, candle.open) * next.leverage) / openingPrices;
+  const count = held.filter(Boolean).length;
+  next.grid = {
+    side,
+    levels,
+    stepQuantity,
+    held,
+    activeFrom: held.map(() => candle.openTime.getTime()),
+    stopLoss,
+    ending: false,
+  };
+  next.stopLossPrice = stopLoss;
+  if (!addToPosition(next, trades, candle, side === "LONG" ? 1 : -1, count * stepQuantity, candle.open, next.feeRate, GRID_START_REASON)) {
+    next.grid.held = held.map(() => false);
+  }
+}
+
+function endGrid(next: PaperAccountState): void {
+  delete next.grid;
+  next.stopLossPrice = null;
+}
+
+/**
+ * One candle of the account's grid. A resting order fills at its own price when the price
+ * passes through it. The order of the high and the low is unknown, so the price is assumed
+ * to move against the grid first: orders on that side fill from the nearest, and a stop or
+ * liquidation met on the way ends the grid before anything on the other side fills.
+ */
+function stepGrid(
+  next: PaperAccountState,
+  trades: PaperTradeDraft[],
+  candle: Candle,
+  risk: PaperRiskConfig,
+  allowStrategyActions: boolean,
+): GridEvent | undefined {
+  let event: GridEvent | undefined;
+  if (next.pendingGrid && !next.grid && allowStrategyActions) {
+    startGrid(next, trades, candle, next.pendingGrid);
+    event = { started: next.pendingGrid };
+  }
+  delete next.pendingGrid;
+  if (!next.grid) {
+    return event;
+  }
+
+  const grid: GridState = { ...next.grid, held: [...next.grid.held], activeFrom: [...next.grid.activeFrom] };
+  next.grid = grid;
+  const end = (reason: string, price: number, feeRate = next.feeRate) => {
+    closePosition(next, trades, candle, price, reason, risk, Math.abs(next.assetQuantity), feeRate);
+    endGrid(next);
+    return { ...event, ended: reason };
+  };
+  if (grid.ending) {
+    return end(GRID_EDGE_REASON, candle.open);
+  }
+
+  const now = candle.openTime.getTime();
+  const nextMinute = candle.closeTime.getTime() + 1;
+  const makerFee = next.makerFeeRate ?? next.feeRate;
+  const isLong = grid.side === "LONG";
+  const side = isLong ? 1 : -1;
+  const { levels, stepQuantity } = grid;
+  const steps = grid.held.length;
+  const active = (index: number) => grid.activeFrom[index] <= now;
+  // An order passes through only if the price goes beyond it, not on a touch.
+  const passedAgainst = (price: number) => (isLong ? candle.low < price : candle.high > price);
+  const passedFor = (price: number) => (isLong ? candle.high > price : candle.low < price);
+  const reachedAgainst = (price: number) => (isLong ? candle.low <= price : candle.high >= price);
+  const nearer = (left: number, right: number) => (isLong ? left >= right : left <= right);
+
+  // Against the grid: a long grid buys the free steps below, a short grid sells those above.
+  const opening = [...Array(steps).keys()]
+    .filter((index) => !grid.held[index] && active(index))
+    .map((index) => ({ index, price: isLong ? levels[index] : levels[index + 1] }))
+    .filter(({ price }) => passedAgainst(price))
+    .sort((left, right) => (isLong ? right.price - left.price : left.price - right.price));
+
+  for (let order = 0; ; order++) {
+    const liquidation = liquidationPrice(next);
+    const exits = [
+      ...(liquidation !== null ? [{ price: liquidation, reason: LIQUIDATION_REASON }] : []),
+      { price: grid.stopLoss, reason: GRID_STOP_REASON },
+    ].filter(({ price }) => reachedAgainst(price));
+    // The nearest exit first; the sort is stable, so liquidation wins a tie.
+    const exit = exits.sort((left, right) => (isLong ? right.price - left.price : left.price - right.price))[0];
+    const fill = opening[order];
+    if (exit && next.assetQuantity !== 0 && (!fill || nearer(exit.price, fill.price))) {
+      const gapped = exit.reason === GRID_STOP_REASON && (isLong ? candle.open < exit.price : candle.open > exit.price);
+      return end(exit.reason, gapped ? candle.open : exit.price);
+    }
+    if (!fill) {
+      if (exit) {
+        // A stop met with nothing held still ends the grid.
+        endGrid(next);
+        return { ...event, ended: exit.reason };
+      }
+      break;
+    }
+    if (addToPosition(next, trades, candle, side, stepQuantity, fill.price, makerFee, isLong ? GRID_BUY_REASON : GRID_SELL_REASON)) {
+      grid.held[fill.index] = true;
+      grid.activeFrom[fill.index] = nextMinute;
+    }
+  }
+
+  // With the grid: a long grid sells its held steps above, a short grid buys back those below.
+  const closing = [...Array(steps).keys()]
+    .filter((index) => grid.held[index] && active(index))
+    .map((index) => ({ index, price: isLong ? levels[index + 1] : levels[index] }))
+    .filter(({ price }) => passedFor(price))
+    .sort((left, right) => (isLong ? left.price - right.price : right.price - left.price));
+  for (const { index, price } of closing) {
+    const last = grid.held.filter(Boolean).length === 1;
+    const quantity = last ? Math.abs(next.assetQuantity) : Math.min(stepQuantity, Math.abs(next.assetQuantity));
+    closePosition(next, trades, candle, price, isLong ? GRID_SELL_REASON : GRID_BUY_REASON, risk, quantity, makerFee);
+    grid.held[index] = false;
+    grid.activeFrom[index] = nextMinute;
+  }
+
+  if (isLong ? candle.close > levels[steps] : candle.close < levels[0]) {
+    grid.ending = true;
+  }
+  return event;
+}
+
 function validateCandle(candle: Candle): void {
   if (
     !Number.isFinite(candle.open) ||
@@ -496,7 +727,9 @@ export function processPaperCandle(
   /** From the previous candle's result, for strategies that count candles. */
   previousTiming: TradeTiming = {},
 ): PaperCandleResult {
-  if (
+  if (account.gridAccount) {
+    validateGridAccount(account);
+  } else if (
     account.marketType === "USD_M_FUTURES" &&
     account.leverage !== 1
   ) {
@@ -517,6 +750,7 @@ export function processPaperCandle(
 
   const next = { ...account };
   let rejectedEntry: EntryRejection | null = null;
+  let gridEvent: GridEvent | undefined;
   // Round the stop first, so the position is sized for the stop really used.
   // Rounding goes away from the entry: down for a long, up for a short.
   const roundStop = next.pendingAction === "SELL" ? ceilToStep : floorToStep;
@@ -567,7 +801,9 @@ export function processPaperCandle(
       ? getRiskLimitReason(next, candle.open, risk)
       : null;
 
-  if (
+  if (next.gridAccount) {
+    gridEvent = stepGrid(next, trades, candle, risk, allowStrategyActions);
+  } else if (
     next.assetQuantity < 0 &&
     openingLiquidationPrice !== null &&
     candle.open >= openingLiquidationPrice
@@ -677,7 +913,7 @@ export function processPaperCandle(
   delete next.pendingExposure;
 
   const postCostRiskReason =
-    next.assetQuantity !== 0
+    next.assetQuantity !== 0 && !next.gridAccount
       ? getRiskLimitReason(next, candle.open, risk)
       : null;
   if (postCostRiskReason !== null) {
@@ -691,7 +927,8 @@ export function processPaperCandle(
     );
   }
 
-  const intrabarExit = findIntrabarExit(next, candle, risk);
+  // A grid's stop and liquidation are checked between its fills, in stepGrid.
+  const intrabarExit = next.gridAccount ? null : findIntrabarExit(next, candle, risk);
   if (intrabarExit !== null) {
     closePosition(next, trades, candle, intrabarExit.referencePrice, intrabarExit.reason, risk);
   }
@@ -704,7 +941,15 @@ export function processPaperCandle(
         timing,
       )
     : { action: "HOLD" as const, reason: "Account paused" };
-  if (signal.target) {
+  if (signal.grid) {
+    if (!next.gridAccount) {
+      throw new Error("Only grid accounts can run grids");
+    }
+    validateGridPlan(signal.grid);
+    if (!next.grid) {
+      next.pendingGrid = signal.grid;
+    }
+  } else if (signal.target) {
     validateTarget(signal.target, next.marketType);
     if (needsResize(next, candle.close, signal.target)) {
       next.pendingExposure = signal.target.exposure;
@@ -749,6 +994,7 @@ export function processPaperCandle(
   },
   rejectedEntry,
   timing,
+  ...(gridEvent ? { grid: gridEvent } : {}),
 };
 }
 
@@ -761,6 +1007,8 @@ export interface NewPaperAccountInput {
   leverage?: number;
   /** Open time of the first candle; sets the starting UTC day. */
   startTime: Date;
+  /** A backtest-only Futures account that runs grids. */
+  grid?: { makerFeeRate: number };
 }
 
 /** A flat, unlocked account, matching how a new paper account starts. */
@@ -799,6 +1047,7 @@ export function createPaperAccountState(input: NewPaperAccountInput): PaperAccou
     leverage: input.leverage ?? 1,
     feeRate: input.feeRate,
     slippageRate: input.slippageRate,
+    ...(input.grid ? { gridAccount: true, makerFeeRate: input.grid.makerFeeRate } : {}),
   };
 }
 

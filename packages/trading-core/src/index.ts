@@ -35,6 +35,7 @@ export * from "./strategies/new-listing-short.strategy.js";
 export * from "./config/futures-universe.js";
 export * from "./strategies/trend-ensemble.strategy.js";
 export * from "./strategies/trend-following.strategy.js";
+export * from "./strategies/grid.strategy.js";
 
 export * from "./paper/risk-metrics.js";
 export * from "./paper/signal-candles.js";

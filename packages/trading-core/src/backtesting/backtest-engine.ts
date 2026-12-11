@@ -38,6 +38,22 @@ export interface FuturesReplay {
    * inside those. The strategy still decides only when its own candle closes.
    */
   executionCandles?: Candle[];
+  /** Runs grids, with this leverage (1 to 3) and fee for resting orders. */
+  grid?: { leverage: number; makerFeeRate: number };
+}
+
+/** One grid from its start to its end. */
+export interface GridRun {
+  side: "LONG" | "SHORT";
+  lower: number;
+  upper: number;
+  startedAt: Date;
+  endedAt: Date;
+  /** The engine's reason, or the end of the backtest. */
+  endReason: string;
+  /** Equity at the close before the grid started, and at the close of its last candle. */
+  equityBefore: number;
+  equityAfter: number;
 }
 
 interface BacktestEngineInput {
@@ -107,6 +123,8 @@ export interface BacktestResult {
   rejectedEntries: number;
   /** When the drawdown limit ended trading for the rest of the test, or null. */
   riskLockedAt: Date | null;
+  /** Grid backtests only. */
+  grids?: GridRun[];
 }
 
 export function backtestRiskConfig(config: BacktestConfig): PaperRiskConfig {
@@ -252,6 +270,7 @@ export function runBacktestEngine({
     feeRate: config.feeRate,
     slippageRate: config.slippageRate,
     startTime: candles[warmupCandles].openTime,
+    ...(futures?.grid ? { leverage: futures.grid.leverage, grid: { makerFeeRate: futures.grid.makerFeeRate } } : {}),
   });
 
   const equityCurve: EquityPoint[] = [
@@ -261,6 +280,8 @@ export function runBacktestEngine({
   let rejectedEntries = 0;
   let riskLockedAt: Date | null = null;
 
+  const grids: GridRun[] = [];
+  let running: Omit<GridRun, "endedAt" | "endReason" | "equityAfter"> | null = null;
   let signalIndex = warmupCandles;
   let timing: TradeTiming = {};
 
@@ -280,6 +301,14 @@ export function runBacktestEngine({
       timing,
     );
     timing = result.timing;
+    if (result.grid?.started) {
+      const { side, lower, upper } = result.grid.started;
+      running = { side, lower, upper, startedAt: candle.openTime, equityBefore: state.equity };
+    }
+    if (result.grid?.ended && running) {
+      grids.push({ ...running, endedAt: candle.openTime, endReason: result.grid.ended, equityAfter: result.account.equity });
+      running = null;
+    }
     if (closesSignalCandle) {
       signalIndex++;
     }
@@ -303,6 +332,9 @@ export function runBacktestEngine({
     fills.push(...result.trades);
     equityCurve[equityCurve.length - 1].equity = state.equity;
   }
+  if (running) {
+    grids.push({ ...running, endedAt: lastCandle.closeTime, endReason: END_OF_BACKTEST_REASON, equityAfter: state.equity });
+  }
 
   const trades = toClosedTrades(fills, lastCandle);
 
@@ -322,5 +354,6 @@ export function runBacktestEngine({
     fills,
     rejectedEntries,
     riskLockedAt,
+    ...(futures?.grid ? { grids } : {}),
   };
 }

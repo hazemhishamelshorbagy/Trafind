@@ -1206,6 +1206,11 @@ only **reject** the idea here; only a later forward test, with rules added in th
 - **Range:** 8% below and 8% above that close, in 20 equal steps (21 price levels, a step of 0.8% of the
   close).
 - **Size:** each step holds `equity × leverage / (20 × close)` coins, fixed for the grid's life.
+  *Corrected 2026-12-11, before any run:* with that size a short grid's margin outgrows its cash
+  in the top steps, so they could never fill. Each step holds instead `0.99 × equity × leverage /
+  (sum of the prices where the 20 steps open)` coins: the close for the steps held from the start,
+  and each other step's own level. A full grid then uses the equity as margin, keeping 1% for fees.
+  An order the cash still cannot pay waits.
 - **Start:** a long grid buys at market the 10 steps above the close and rests a buy at each level below
   and a sell at each level above. A short grid sells the 10 steps below at market and mirrors the rest.
 - **Each fill** rests the opposite order one level away: a buy at a level rests a sell one level up, and a

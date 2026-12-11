@@ -1106,6 +1106,11 @@ Binance's archive with the same code. Nothing here uses real money.
 
 - **Start:** the first Monday 00:00 UTC on or after the day the live portfolio account runs, and no earlier
   than 14 December 2026. The date is added here in its own commit when it starts.
+- **Fixed on 2026-12-11:** the live portfolios Felix A (idea A) and Felix B (idea B) were created that day,
+  so the test starts on **Monday 14 December 2026, 00:00 UTC** and ends on **Monday 14 June 2027, 00:00 UTC**.
+  The coins of idea A are chosen at the start and on 15 March 2027. Positions of idea B opened before
+  15 March 2027 are judged. Idea B was kept unchanged although Binance listed only one new coin perpetual
+  in the 95 days before (CTUSDT): the user chose this knowing it will likely be unclear for too few positions.
 - **End:** 26 weeks later. Nothing is changed in between. A monthly progress report is shown, and never
   used to decide.
 

@@ -1736,3 +1736,41 @@ rejected unless every one of these holds at double costs; a point that meets the
 
 A lead earns nothing but a confirmatory study with its own rules commit, on data nobody has seen, and then a
 forward test. The batch is run once; its file is never edited after.
+
+### Result (run 2026-12-12, once, after rules commit e150613)
+
+**No lead.** 3 of 12 points are rejected (a loss at double costs) and 9 are not proven: every one fails the
+deflated Sharpe ratio (at most 0.10 against 0.95, over 69 candidates) and Holm (adjusted p 1.000 for all).
+`pnpm study d-b1`; files in `apps/worker/research-results/d-b1`.
+
+| fast / slow, ATR stop | Trades | Account, double costs | Signal only | Deflated Sharpe | No-profit resamples | Without best 5 |
+| --- | --- | --- | --- | --- | --- | --- |
+| 10 / 60, 2x | 4,335 | +120 | +3,654 | 0.01 | 48% | −1,331 |
+| 10 / 60, 3x | 5,400 | +1,375 | +3,724 | 0.03 | 30% | +71 |
+| 10 / 120, 2x | 3,532 | +507 | +8,346 | 0.02 | 42% | −820 |
+| 10 / 120, 3x | 3,893 | +2,699 | +6,612 | 0.09 | 15% | +1,282 |
+| 20 / 60, 2x | 3,759 | −1,563 (rejected) | +4,523 | 0.00 | 66% | −2,758 |
+| 20 / 60, 3x | 4,534 | +1,502 | +4,266 | 0.04 | 28% | +132 |
+| 20 / 120, 2x | 3,104 | −149 (rejected) | +7,575 | 0.01 | 52% | −1,285 |
+| 20 / 120, 3x | 3,400 | +2,891 | +6,545 | 0.10 | 14% | +1,447 |
+| 30 / 60, 2x | 3,563 | −1,070 (rejected) | +5,039 | 0.00 | 62% | −2,229 |
+| 30 / 60, 3x | 3,907 | +1,987 | +4,607 | 0.06 | 21% | +376 |
+| 30 / 120, 2x | 2,839 | +347 | +7,085 | 0.01 | 45% | −869 |
+| 30 / 120, 3x | 3,000 | +2,304 | +6,049 | 0.07 | 19% | +872 |
+
+What it shows, none of it a lead:
+
+- **Small against the capital.** The best point made +2,891 on about 160 accounts of 1,000 USDT over six years,
+  about 1.8% in all.
+- **Mostly 2021 to 2023.** Every point made money in 2021 and lost in 2024 in the account run. From 2024-12-10
+  on, the 2x-stop points with `slow` 60 lost 1,661 to 2,276; the four best (3x stop, or `slow` 120) made at most
+  +894.
+- **The account's limits cost more than they saved.** The signal-only run, without the 3% daily and 10% drawdown
+  limits, made +3,654 to +8,346 on every point; the account run locked many accounts early. This is not a
+  reason to loosen the limits: signal-only results have the same statistical weakness, and a later study that
+  changed the limits would need its own rules first.
+- **Wider stops did better on every pair** (3x against 2x ATR), and `slow` 120 better than 60 since December
+  2024. Both are observations on data now used, not settings to choose.
+
+Batch b1's twelve hypotheses stay registered (69 candidates in all) and this period of Futures history is
+used for EMA trend on 4h.

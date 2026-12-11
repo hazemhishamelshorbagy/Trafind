@@ -11,3 +11,6 @@ export const RESULTS_ROOT = join(REPO_ROOT, "apps/worker/research-results");
 /** Not committed: trades and events, too large; their hashes are in the reports. */
 export const CACHE_ROOT = join(REPO_ROOT, "apps/worker/.study-cache");
 export const REGISTER_FILE = "apps/worker/src/research/candidates.ts";
+/** Committed: batches of generated hypotheses, each registered before it runs. */
+export const BATCHES_DIR = join(REPO_ROOT, "apps/worker/src/research/batches");
+export const BATCHES_PATH = "apps/worker/src/research/batches";

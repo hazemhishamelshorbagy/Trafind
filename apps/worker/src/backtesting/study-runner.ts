@@ -19,6 +19,7 @@ import {
   nullSharpeSpread,
   signalOnly,
   summarizeBehaviour,
+  TAKER_FEE_RATES,
   summarizeSample,
   validateStudySpec,
   type BacktestConfig,
@@ -33,6 +34,7 @@ import {
   type StudyDecision,
   type StudyPeriod,
   type StudySpec,
+  type ResearchMarket,
 } from "@trafind/trading-core";
 import { isRegistered, trialCount } from "../research/candidates.js";
 import { seenMonths, type LedgerEntry } from "../research/data-ledger.js";
@@ -55,8 +57,13 @@ export interface StrategyStudy<M extends Market = Market> extends StudyBase {
   load(period: StudyPeriod): Promise<M[] | M[][]>;
   /** Every candidate and neighbour, by name. */
   strategies: Record<string, (market: M) => Strategy>;
-  /** Defaults to Futures costs with no, normal and double fees and slippage. */
+  /** Defaults to the costs of the spec's market with no, normal and double fees and slippage. */
   costs?: Record<CostLevel, BacktestConfig>;
+  /**
+   * A candidate's own neighbours, themselves candidates (a grid point's points one step away).
+   * Omitted, every candidate is judged against the spec's neighbours.
+   */
+  neighboursOf?: (candidate: string) => string[];
 }
 
 export interface BehaviourStudy extends StudyBase {
@@ -93,6 +100,14 @@ export interface StudyOutcome {
 }
 
 const DAY = 86_400_000;
+const SPOT_NORMAL: BacktestConfig = { ...NORMAL, feeRate: TAKER_FEE_RATES.SPOT };
+/** Spot: the Spot taker fee, the same slippage; no funding. */
+export const SPOT_COSTS: Record<CostLevel, BacktestConfig> = {
+  none: { ...SPOT_NORMAL, feeRate: 0, slippageRate: 0 },
+  normal: SPOT_NORMAL,
+  double: { ...SPOT_NORMAL, feeRate: SPOT_NORMAL.feeRate * 2, slippageRate: SPOT_NORMAL.slippageRate * 2 },
+};
+
 export const FUTURES_COSTS: Record<CostLevel, BacktestConfig> = {
   none: { ...NORMAL, feeRate: 0, slippageRate: 0 },
   normal: NORMAL,
@@ -132,23 +147,30 @@ export function dailyReturns(times: readonly Date[], equity: readonly number[]):
  * Runs each coin's account through the trading engine and adds the accounts of a group up by
  * time. A coin whose candles end early (a stopped contract) keeps its last equity.
  */
-export function runGroups(groups: readonly Market[][], strategy: (market: Market) => Strategy, config: BacktestConfig) {
+export function runGroups(
+  groups: readonly Market[][],
+  strategy: (market: Market) => Strategy,
+  config: BacktestConfig,
+  market: ResearchMarket = "USD_M_FUTURES",
+) {
+  const spotOnly = market === "SPOT";
   const trades: StudyRun["trades"] = [];
   const returns: number[] = [];
   let profit = 0;
   for (const markets of groups) {
-    const curves = markets.map((market) => {
+    const curves = markets.map((coin) => {
       const result = runBacktestEngine({
-        candles: market.candles,
-        warmupCandles: market.warmupCandles,
-        strategy: strategy(market),
+        candles: coin.candles,
+        warmupCandles: coin.warmupCandles,
+        strategy: strategy(coin),
         config,
-        rules: market.rules,
-        futures: { fundingRates: market.fundingRates, executionCandles: market.hourly },
+        rules: coin.rules,
+        // Spot: no funding, the traded candles are the strategy's own, and a short is never opened.
+        ...(spotOnly ? {} : { futures: { fundingRates: coin.fundingRates, executionCandles: coin.hourly } }),
       });
       for (const trade of result.trades) {
         trades.push({
-          pnl: trade.pnl, side: trade.side, symbol: market.symbol,
+          pnl: trade.pnl, side: trade.side, symbol: coin.symbol,
           entryTime: trade.entryTime.toISOString(), exitTime: trade.exitTime.toISOString(),
         });
       }
@@ -182,6 +204,15 @@ function checkDefinition(definition: StudyDefinition, options: RunStudyOptions) 
   if (names.length !== expected.length || expected.some((name) => !names.includes(name))) {
     throw new Error(`The study must define exactly its candidates and neighbours: ${expected.join(", ")}`);
   }
+  if (definition.type === "strategy" && definition.neighboursOf) {
+    for (const name of spec.candidates) {
+      const own = definition.neighboursOf(name);
+      // No neighbour would pass the neighbour rule without a test.
+      if (!own.length || own.some((neighbour) => neighbour === name || !names.includes(neighbour))) {
+        throw new Error(`${name} needs at least one neighbour among the study's strategies`);
+      }
+    }
+  }
   const missing = spec.candidates.filter((name) => !isRegistered(spec.id, name));
   if (missing.length) throw new Error(`Register these candidates in research/candidates.ts first: ${missing.join(", ")}`);
   const period = spec.periods[options.period];
@@ -207,9 +238,21 @@ export async function runStudy(definition: StudyDefinition, options: RunStudyOpt
     git: options.git,
     repoRoot: options.repoRoot,
   });
-  const outcome = definition.type === "strategy"
-    ? await runStrategies(definition, period, options.period, resultsDirectory, cacheDirectory)
-    : await runBehaviours(definition, period, options.period, resultsDirectory, cacheDirectory);
+  let outcome: StudyOutcome;
+  try {
+    outcome = definition.type === "strategy"
+      ? await runStrategies(definition, period, options.period, resultsDirectory, cacheDirectory)
+      : await runBehaviours(definition, period, options.period, resultsDirectory, cacheDirectory);
+  } catch (error) {
+    // A run that fails is kept too: its attempt in the lock, its error beside it. Its
+    // candidates stay registered and counted.
+    saveLock(resultsDirectory, lock);
+    writeFileSync(
+      join(resultsDirectory, `failure-${options.period}.json`),
+      JSON.stringify({ study: spec.id, period: options.period, specSha256: lock.specSha256, at: lock.runs.at(-1)!.at, error: error instanceof Error ? error.message : String(error) }, null, 1),
+    );
+    throw error;
+  }
   saveLock(resultsDirectory, lock);
   mkdirSync(resultsDirectory, { recursive: true });
   writeFileSync(
@@ -230,14 +273,14 @@ async function runStrategies(
   const loaded = await definition.load(period);
   const groups = (loaded.length && Array.isArray(loaded[0]) ? loaded : [loaded]) as Market[][];
   const dataIssues = groups.flat().flatMap((market) => checkCandles(market.symbol, market.candles.slice(market.warmupCandles)));
-  const costs = definition.costs ?? FUTURES_COSTS;
+  const costs = definition.costs ?? (spec.market === "SPOT" ? SPOT_COSTS : FUTURES_COSTS);
   const runs: StudyRun[] = [];
   const profit: Record<string, number> = {};
   for (const name of [...spec.candidates, ...spec.neighbours]) {
     for (const level of ["none", "normal", "double"] as const) {
       for (const kind of ["account", "signal"] as const) {
         const config = kind === "signal" ? signalOnly(costs[level]) : costs[level];
-        const result = runGroups(groups, definition.strategies[name], config);
+        const result = runGroups(groups, definition.strategies[name], config, spec.market);
         runs.push({ candidate: name, period: periodName, costs: level, run: kind, trades: result.trades, dailyReturns: result.dailyReturns });
         profit[`${name}/${level}/${kind}`] = result.profit;
       }
@@ -262,7 +305,7 @@ async function runStrategies(
       deflatedSharpe: account.deflatedSharpe,
       holmP: holm[index],
       noProfitShare: blockBootstrap(run(name).dailyReturns).noProfitShare,
-      neighbours: spec.neighbours.map((neighbour) => profit[`${neighbour}/double/account`]),
+      neighbours: (definition.neighboursOf?.(name) ?? spec.neighbours).map((neighbour) => profit[`${neighbour}/double/account`]),
       withoutBestFive: account.metrics.all.withoutBestFive,
       dataComplete: dataIssues.length === 0,
     };

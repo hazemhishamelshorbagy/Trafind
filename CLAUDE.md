@@ -73,6 +73,9 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **One research pipeline.** New studies are a `StudySpec` plus a definition in
   `apps/worker/src/research/studies`, run by `pnpm study <id>`, with their data in
   `research/data-ledger.ts`. Commit `apps/worker/research-results`; see `docs/research-framework.md`.
+- **Generated ideas are data.** Discovery hypotheses are `StrategySpec`s in a committed batch file
+  (`pnpm discover plan`), registered and counted from that commit, run by `pnpm study d-<batch>`, and
+  never edited after. Never run generated code; a lead needs a confirmatory study before a forward test.
 - **Paper accounts always trade on 1h candles.** A longer `interval` only sets when the
   strategy decides. Use `selectStrategyStep` for this in backtests, paper, and live.
 - Timeframe names and lengths live only in `trading-core`

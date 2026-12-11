@@ -1651,7 +1651,9 @@ block.)
 
 Also reported, not judged: each block apart, longs and shorts apart, and the cost of funding.
 
-**Known limits.** Positions still open at a block's end are valued at the last close without an exit fee. Twenty
+**Known limits.** (Corrected 2026-12-11, after the run: positions still open at a block's end are closed at its last
+close by the engine, with the exit fee and slippage, as every backtest does. The rules first said no exit fee;
+the result is unchanged, because the engine did this all along.) Twenty
 coins per block, not the fifty measurement 2 suggested: the larger list would need new downloads, and twenty is
 what studies 8 and 10 judged.
 

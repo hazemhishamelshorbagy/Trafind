@@ -1081,10 +1081,6 @@ export type NullableEnumPaperSignalActionFieldUpdateOperationsInput = {
   set?: $Enums.PaperSignalAction | null
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type PaperAccountCreateNestedOneWithoutTradesInput = {
   create?: Prisma.XOR<Prisma.PaperAccountCreateWithoutTradesInput, Prisma.PaperAccountUncheckedCreateWithoutTradesInput>
   connectOrCreate?: Prisma.PaperAccountCreateOrConnectWithoutTradesInput

@@ -14,6 +14,7 @@ import {
 import {
   findFuturesContracts,
   findLatestFuturesUniverse,
+  findOpenPortfolioSymbols,
   saveFuturesContracts,
   saveFuturesUniverse,
 } from "@trafind/database";
@@ -48,6 +49,8 @@ export interface PortfolioDataDependencies {
   findContracts: () => Promise<StoredContract[]>;
   findUniverse: (at: Date) => Promise<{ chosenAt: Date | null; symbols: string[] }>;
   saveUniverse: (chosenAt: Date, entries: { symbol: string; medianVolume: string }[]) => Promise<number>;
+  /** Coins of portfolio accounts still holding or waiting to fill a position. */
+  findOpenSymbols: () => Promise<string[]>;
   /** USDT volume of each full UTC day in [start, end), oldest first. */
   fetchDailyVolumes: (symbol: string, start: number, end: number) => Promise<number[]>;
   collect: typeof collectAndSaveHistoricalData;
@@ -73,7 +76,7 @@ export interface PortfolioDataReport {
   missing: { symbol: string; interval: BinanceInterval; remaining: number }[];
 }
 
-async function readDailyVolumes(symbol: string, start: number, end: number): Promise<number[]> {
+export async function readDailyVolumes(symbol: string, start: number, end: number): Promise<number[]> {
   const klines = await getKlines({
     symbol,
     interval: "1d",
@@ -107,6 +110,45 @@ export function recentListings(contracts: StoredContract[], now: Date): string[]
     .map(({ symbol }) => symbol);
 }
 
+/** The coins with the highest median volume over the 30 full days before `chosenAt`. */
+export async function chooseAndSaveUniverse(
+  deps: Pick<PortfolioDataDependencies, "fetchDailyVolumes" | "saveUniverse">,
+  contracts: StoredContract[],
+  chosenAt: Date,
+): Promise<string[]> {
+  const end = chosenAt.getTime();
+  const start = end - LONG_SHORT_UNIVERSE.volumeDays * DAY_MS;
+  const eligible = contracts.filter(
+    ({ symbol, underlyingType, onboardAt, status }) =>
+      isCoinContract(symbol, underlyingType) &&
+      status === "TRADING" &&
+      end - onboardAt.getTime() >= LONG_SHORT_UNIVERSE.minimumDays * DAY_MS,
+  );
+  const candidates: UniverseCandidate[] = [];
+  for (let index = 0; index < eligible.length; index += VOLUME_FETCH_CONCURRENCY) {
+    const batch = eligible.slice(index, index + VOLUME_FETCH_CONCURRENCY);
+    // One failure fails the whole choice: a choice made without a coin would be wrong.
+    candidates.push(
+      ...(await Promise.all(
+        batch.map(async ({ symbol, onboardAt }) => ({
+          symbol,
+          dailyVolumes: await deps.fetchDailyVolumes(symbol, start, end),
+          tradingDays: Math.floor((end - onboardAt.getTime()) / DAY_MS),
+        })),
+      )),
+    );
+  }
+  const chosen = chooseLongShortUniverse(candidates);
+  if (chosen.length < LONG_SHORT_UNIVERSE.size) {
+    throw new Error(`Only ${chosen.length} coins could be chosen`);
+  }
+  await deps.saveUniverse(
+    chosenAt,
+    chosen.map(({ symbol, medianVolume }) => ({ symbol, medianVolume: String(medianVolume) })),
+  );
+  return chosen.map(({ symbol }) => symbol);
+}
+
 export function createPortfolioDataSync(overrides: Partial<PortfolioDataDependencies> = {}) {
   const syncFundingRates = createFundingRateSync();
   const syncSymbolRules = createSymbolRulesSync();
@@ -117,6 +159,7 @@ export function createPortfolioDataSync(overrides: Partial<PortfolioDataDependen
     findUniverse: findLatestFuturesUniverse,
     saveUniverse: saveFuturesUniverse,
     fetchDailyVolumes: readDailyVolumes,
+    findOpenSymbols: findOpenPortfolioSymbols,
     collect: collectAndSaveHistoricalData,
     repair: repairMissingCandles,
     syncFunding: syncFundingRates,
@@ -126,41 +169,6 @@ export function createPortfolioDataSync(overrides: Partial<PortfolioDataDependen
   };
   let contractsCheckedHour: number | null = null;
   const doneAt = new Map<string, number>();
-
-  /** The coins with the highest median volume over the 30 full days before `chosenAt`. */
-  async function chooseUniverse(contracts: StoredContract[], chosenAt: Date) {
-    const end = chosenAt.getTime();
-    const start = end - LONG_SHORT_UNIVERSE.volumeDays * DAY_MS;
-    const eligible = contracts.filter(
-      ({ symbol, underlyingType, onboardAt, status }) =>
-        isCoinContract(symbol, underlyingType) &&
-        status === "TRADING" &&
-        end - onboardAt.getTime() >= LONG_SHORT_UNIVERSE.minimumDays * DAY_MS,
-    );
-    const candidates: UniverseCandidate[] = [];
-    for (let index = 0; index < eligible.length; index += VOLUME_FETCH_CONCURRENCY) {
-      const batch = eligible.slice(index, index + VOLUME_FETCH_CONCURRENCY);
-      // One failure fails the whole choice: a choice made without a coin would be wrong.
-      candidates.push(
-        ...(await Promise.all(
-          batch.map(async ({ symbol, onboardAt }) => ({
-            symbol,
-            dailyVolumes: await deps.fetchDailyVolumes(symbol, start, end),
-            tradingDays: Math.floor((end - onboardAt.getTime()) / DAY_MS),
-          })),
-        )),
-      );
-    }
-    const chosen = chooseLongShortUniverse(candidates);
-    if (chosen.length < LONG_SHORT_UNIVERSE.size) {
-      throw new Error(`Only ${chosen.length} coins could be chosen`);
-    }
-    await deps.saveUniverse(
-      chosenAt,
-      chosen.map(({ symbol, medianVolume }) => ({ symbol, medianVolume: String(medianVolume) })),
-    );
-    return chosen.map(({ symbol }) => symbol);
-  }
 
   /** Runs `step` once per period (hour or day) for a key, and records failures. */
   async function once(key: string, period: number, step: () => Promise<void>) {
@@ -195,12 +203,12 @@ export function createPortfolioDataSync(overrides: Partial<PortfolioDataDependen
     if (universe.length === 0) {
       // Until the test fixes its own choice, the latest Monday's lets history build up.
       const chosenAt = mondayBefore(now);
-      universe = await chooseUniverse(contracts, chosenAt);
+      universe = await chooseAndSaveUniverse(deps, contracts, chosenAt);
       report.universeChosenAt = chosenAt;
     }
 
     report.universe = universe;
-    const wanted = [...new Set([...universe, ...recentListings(contracts, now)])];
+    const wanted = [...new Set([...universe, ...(await deps.findOpenSymbols()), ...recentListings(contracts, now)])];
     report.symbols = wanted.slice(0, MAX_PORTFOLIO_SYMBOLS);
     report.dropped = wanted.slice(MAX_PORTFOLIO_SYMBOLS);
     const onboard = new Map(contracts.map(({ symbol, onboardAt }) => [symbol, onboardAt.getTime()]));

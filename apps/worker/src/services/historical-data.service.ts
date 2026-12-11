@@ -3,6 +3,7 @@
  * Why: Bridges external kline data to the PostgreSQL candle repository with resumable batches.
  */
 import { collectHistoricalKlines } from "../collectors/historical-data.collector.js";
+import { log } from "../observability/index.js";
 
 import { mapBinanceKline } from "../mappers/binance.mapper.js";
 import { BinanceInterval } from "../types/market.types.js";
@@ -78,7 +79,10 @@ const effectiveStartTime = resumeFromLatest
 
     totalSaved += saved;
 
-    console.log({
+    log.debug("Candles saved", {
+      symbol,
+      interval,
+      marketType,
       received: batch.length,
       valid: validCandles.length,
       saved,

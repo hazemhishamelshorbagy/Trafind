@@ -70,7 +70,9 @@ export function findPaperAccountsToProcess(
         }
       ],
       ...(marketType ? { marketType } : {}),
-      ...(symbol ? { symbol } : {})
+      ...(symbol ? { symbol } : {}),
+      // A portfolio runs its own accounts.
+      portfolioId: null
     },
     orderBy: { createdAt: "asc" }
   });

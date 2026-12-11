@@ -118,7 +118,7 @@ describe("choosing the coins", () => {
     const days = (volume: number, count = 120) => Array.from({ length: count }, (_, day) => (day < count - 30 ? 1e12 : volume));
     const candidates = Array.from({ length: 25 }, (_, index) => ({ symbol: `C${String(index).padStart(2, "0")}USDT`, dailyVolumes: days(index), tradingDays: 120 }));
     candidates.push({ symbol: "NEWUSDT", dailyVolumes: days(1e9, 40), tradingDays: 40 });
-    const chosen = chooseLongShortUniverse(candidates);
+    const chosen = chooseLongShortUniverse(candidates).map(({ symbol }) => symbol);
     expect(chosen).toHaveLength(20);
     expect(chosen[0]).toBe("C24USDT");
     expect(chosen).not.toContain("NEWUSDT");

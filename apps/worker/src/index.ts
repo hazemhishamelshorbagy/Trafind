@@ -23,6 +23,7 @@ import { createBacktestHistorySync } from "./services/backtest-history.service.j
 import { createFundingRateSync } from "./services/funding-rate.service.js";
 import { createFuturesDataSync } from "./services/futures-data.service.js";
 import { createNewsSync } from "./services/news.service.js";
+import { createPortfolioDataSync } from "./services/portfolio-data.service.js";
 import { createSymbolRulesSync } from "./services/symbol-rules.service.js";
 import {
   CANDLE_COLLECTIONS,
@@ -56,6 +57,7 @@ const syncFundingRates = createFundingRateSync();
 const syncFuturesData = createFuturesDataSync({ shouldStop: () => isShuttingDown });
 const syncNews = createNewsSync(SYMBOLS, { shouldStop: () => isShuttingDown });
 const syncSymbolRules = createSymbolRulesSync();
+const syncPortfolioData = createPortfolioDataSync();
 const schedulerStops: (() => Promise<void>)[] = [];
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
@@ -386,6 +388,45 @@ async function runFuturesDataTasks(): Promise<void> {
   }
 }
 
+/**
+ * Forward test 1's coins and new listings. Separate from TRADING_SYMBOLS, so a failure
+ * here never touches the existing paper accounts.
+ */
+async function runPortfolioDataTasks(): Promise<void> {
+  const report = await syncPortfolioData();
+
+  if (report.newContracts.length > 0) {
+    log.info("New Futures contracts seen", { symbols: report.newContracts });
+  }
+  if (report.universeChosenAt) {
+    log.info("Forward test coins chosen", { chosenAt: report.universeChosenAt, symbols: report.universe });
+  }
+  if (report.dropped.length > 0) {
+    await alerter.send({
+      key: "portfolio-data-too-many",
+      severity: "warning",
+      title: "Too many Futures contracts to follow; some are left out",
+      details: { dropped: report.dropped },
+    });
+  }
+  for (const { symbol, step, error } of report.failures) {
+    await alerter.send({
+      key: `portfolio-data-failed:${symbol}:${step}`,
+      severity: "warning",
+      title: `${symbol} forward test data (${step}) failed; existing accounts are not affected`,
+      details: { symbol, step, error },
+    });
+  }
+  for (const { symbol, interval, remaining } of report.missing) {
+    await alerter.send({
+      key: `portfolio-data-missing:${symbol}:${interval}`,
+      severity: "warning",
+      title: `${symbol} ${interval} Futures candles are missing after repair`,
+      details: { symbol, interval, remaining },
+    });
+  }
+}
+
 /** Headlines are for people to read; trading never waits for them. */
 async function runNewsTasks(): Promise<void> {
   for (const { source, saved, error } of await syncNews()) {
@@ -450,6 +491,19 @@ async function startWorker(): Promise<void> {
         key: "futures-data-cycle-failed",
         severity: "warning",
         title: "Futures data cycle failed; trading is not affected",
+        details: { error },
+      }),
+  }));
+
+  schedulerStops.push(startDataRepairScheduler({
+    intervalMs: FIVE_MINUTES,
+    task: runPortfolioDataTasks,
+    logger: log.child({ component: "portfolio-data-scheduler" }),
+    onError: (error) =>
+      alerter.send({
+        key: "portfolio-data-cycle-failed",
+        severity: "warning",
+        title: "Forward test data cycle failed; existing accounts are not affected",
         details: { error },
       }),
   }));

@@ -114,3 +114,11 @@ export const ResearchIdeaStatus = {
 } as const
 
 export type ResearchIdeaStatus = (typeof ResearchIdeaStatus)[keyof typeof ResearchIdeaStatus]
+
+
+export const PortfolioIdea = {
+  WEEKLY_LONG_SHORT: 'WEEKLY_LONG_SHORT',
+  NEW_LISTING_SHORT: 'NEW_LISTING_SHORT'
+} as const
+
+export type PortfolioIdea = (typeof PortfolioIdea)[keyof typeof PortfolioIdea]

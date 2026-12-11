@@ -87,6 +87,38 @@ code. This is what generated ideas (a grid now, AI later) will be: never code.
   strategy reproduces its stored result exactly (+$1,049.68 and 1,413 trades at double costs; signal-only
   +$1,022.02): `npx tsx apps/worker/src/research/check-compiler.ts`, which needs study 8's cache.
 
+## Strategy discovery (Quinn, stage B)
+
+Generated hypotheses go through the same pipeline as hand-written ones. Nothing new decides, sizes,
+fills or charges a trade.
+
+1. **Plan.** `pnpm discover plan <batch> <template> '<axes json>'` expands a template
+   (`trading-core/src/research/strategy-grid.ts`: `own-trend-weekly`, `ema-trend-4h`, `rsi-reversion-4h`)
+   over a grid into `apps/worker/src/research/batches/<batch>.json`. Each grid point is one hypothesis:
+   - its id is `g-` and 12 hex digits of the SHA-256 of its market and `canonicalSpec`, so one idea has
+     one id;
+   - a point already registered by an earlier batch is listed under `duplicates` and not registered again;
+   - a point that fails `validateStrategySpec` is listed under `refused`, with reasons, and never runs;
+   - each point names its neighbours (one grid step away on one axis); one without any is refused;
+   - at most 40 a batch, Futures only for now, on study 8's point-in-time blocks (`research/universe.ts`).
+2. **Register.** Commit the batch file. From that commit every hypothesis in it is in `candidates.ts`
+   (`batchCandidates`) and the data ledger, so the deflated Sharpe of every later study counts it, whatever
+   becomes of it.
+3. **Run.** `pnpm study d-<batch>`. The batch is an exploratory `StudySpec` whose spec file is the batch
+   file, so the lock refuses an edited batch. Each hypothesis is compiled (`compileStrategy`) and run by
+   `runGroups` at three cost levels, as an account and signal-only; Holm is taken over the batch, the
+   deflated Sharpe over every registered candidate, and each hypothesis is judged against its own
+   neighbours (`neighboursOf`). Rules: study 12's.
+4. **Keep.** Results are saved like any study's. A run that throws keeps its attempt in `lock.json` and its
+   error in `failure-<period>.json`; its hypotheses show as `FAILED` and stay counted.
+5. **Show.** `pnpm research:sync` copies batches and trials into `research_batches` and `research_trials`
+   (never deleting); Quinn's room shows them through `GET /api/research/discovery`. `pnpm discover list`
+   prints the same in the terminal.
+
+A **lead** is a hypothesis whose only reason is that its batch was exploratory. It is not an acceptance:
+it needs a confirmatory study with its own rules commit on data nobody has seen, and only then a forward
+test. Nothing in the office plans, runs or approves a batch.
+
 ## Files
 
 | Where | What | Committed |
@@ -95,6 +127,8 @@ code. This is what generated ideas (a grid now, AI later) will be: never code.
 | `research-results/<id>/decision-<period>.json` | Decision, reasons and evidence of each candidate | Yes |
 | `research-results/<id>/report-<period>.json` | Standard metrics of every run, hash of the trade or event file | Yes |
 | `.study-cache/<id>/trades-<period>.json`, `events-<period>.json` | Every trade or event | No (too large); hash in the report |
+| `research-results/<id>/failure-<period>.json` | The error of a run that failed | Yes |
+| `src/research/batches/<batch>.json` | A discovery batch: its generator, hypotheses, refused points and duplicates | Yes, before its run |
 
 - `pnpm research:compare` prints every candidate's decision.
 - `pnpm research:audit` checks that:
@@ -106,5 +140,8 @@ code. This is what generated ideas (a grid now, AI later) will be: never code.
 
 - **Pair strategies** (Spot long with Futures short) need a two-account runner, which is not built yet.
 - **Arbitrage beyond hourly closes** needs order-book data the project does not have.
+- **Discovery** runs Futures batches only: Spot needs its own point-in-time coin list and cache. Its features
+  are price-only (no funding, open interest, cross-coin rank or basis yet), and its only generator is a grid;
+  an AI generator would write batch files through the same checks. Behaviour discovery (Lina) is not built.
 - **History is already seen:** every Binance USDⓈ-M month to November 2026 is in the ledger, so confirmatory
   Futures work is forward by construction.

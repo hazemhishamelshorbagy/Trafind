@@ -42,6 +42,7 @@ export * from "./paper/symbol-rules.js";
 export * from "./paper/paper-trading.engine.js";
 export * from "./paper/forward-test.js";
 export * from "./paper/forward-test-replay.js";
+export * from "./paper/forward-test-progress.js";
 
 export * from "./config/candle-intervals.js";
 export * from "./config/trading-symbols.js";

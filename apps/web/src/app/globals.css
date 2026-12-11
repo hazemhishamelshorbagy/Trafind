@@ -492,6 +492,19 @@ select {
   font-size: 15px;
 }
 
+.forward-test + .forward-test {
+  padding-top: 18px;
+  border-top: 1px solid var(--line);
+}
+
+.forward-test > * + * {
+  margin-top: 10px;
+}
+
+.forward-test h3 {
+  font-size: 17px;
+}
+
 .panel-actions {
   display: flex;
   flex-wrap: wrap;

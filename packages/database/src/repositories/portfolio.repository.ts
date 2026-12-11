@@ -91,3 +91,25 @@ export function findPortfolioOrders(portfolioId: string, before: Date) {
     orderBy: { candleOpenTime: "asc" }
   });
 }
+
+/** Portfolios with a start, oldest first, each with its accounts. */
+export function listPortfoliosWithAccounts() {
+  return prisma.portfolio.findMany({
+    where: { startsAt: { not: null } },
+    orderBy: { createdAt: "asc" },
+    include: {
+      accounts: {
+        orderBy: { symbol: "asc" },
+        select: {
+          symbol: true,
+          status: true,
+          initialCapital: true,
+          equity: true,
+          assetQuantity: true,
+          pendingAction: true,
+          lastProcessedOpenTime: true
+        }
+      }
+    }
+  });
+}

@@ -9,6 +9,7 @@ import { createPaperAccount, DashboardApiError, updatePaperAccountStatus } from 
 import { formatLocalTime, formatMoney, formatMoneyChange, formatPercent, formatPrice, formatQuantity } from "@/lib/format";
 import { coinName } from "@/lib/team";
 import type { PaperAccount } from "@/lib/types";
+import { ForwardTestPanel } from "./forward-test-panel";
 import { Choice, Figures, Loaded, Panel } from "./parts";
 import { RecentTrades } from "./recent-trades";
 
@@ -200,6 +201,7 @@ function TradingRoom({ market }: { market: "spot" | "usdm" }) {
 
   return (
     <>
+      {market === "usdm" && <ForwardTestPanel />}
       <Loaded query={accounts}>
         {(data) => {
           const mine = data.filter((account) => account.marketType === market);

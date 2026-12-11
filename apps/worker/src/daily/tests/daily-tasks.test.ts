@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, test } from "vitest";
 import type { Alert } from "../../observability/index.js";
 import { createLogger } from "../../observability/logger.js";
 import { buildCheckIn, describeWait, lastBlockEnd, readCheckInHours, type CheckInAccount } from "../check-in.js";
+import type { ForwardTestProgress } from "@trafind/trading-core";
 import { buildDailyReport, type ReportAccount } from "../daily-report.js";
 import { createDailyTasks, readReportHour, type DailyTasksOptions } from "../daily-tasks.js";
 
@@ -44,6 +45,27 @@ describe("buildDailyReport", () => {
     expect(text([], { file: "f", bytes: 1, savedAt: at(18, 8) })).toContain("the last one is old");
   });
 
+  test("adds forward test 1's progress, one line per idea", () => {
+    const progress = (fields: Partial<ForwardTestProgress>): ForwardTestProgress => ({
+      name: "Felix A", idea: "WEEKLY_LONG_SHORT", startsAt: new Date(Date.UTC(2026, 11, 14)), endsAt: new Date(Date.UTC(2027, 5, 14)),
+      week: 3, ended: false, capital: 8000, profit: 120.5, long: ["A", "B", "C", "D"], short: ["E", "F", "G", "H"],
+      waiting: [], skipped: [], accounts: 20, ...fields,
+    });
+    const message = buildDailyReport({
+      now, reportHour: 9, accounts: [], backup: undefined,
+      portfolios: [
+        progress({}),
+        progress({ name: "Felix B", idea: "NEW_LISTING_SHORT", capital: 3000, profit: -40, long: [], short: ["X", "Y"], accounts: 4, skipped: ["Z"] }),
+        progress({ name: "Felix C", week: 0 }),
+      ],
+    }).message!;
+    expect(message).toContain("Forward test 1 (progress only; the archive replay decides at the end)");
+    expect(message).toContain("Felix A, week 3 of 26: +120.50 USDT (+1.5% of 8000), 4 bought, 4 sold");
+    expect(message).toContain("Felix B, week 3 of 26: -40.00 USDT on 3 contracts, 2 open, 1 skipped");
+    expect(message).toContain("Felix C: starts 2026-12-14 00:00 UTC");
+    expect(text([])).not.toContain("Forward test");
+  });
+
   test("stays within the chat limit with many accounts", () => {
     const many = Array.from({ length: 40 }, () =>
       account(now, { name: "N".repeat(60), assetQuantity: 123.4567, averageEntryPrice: 12345.67, stopLossPrice: 12000.12 }));
@@ -70,6 +92,7 @@ describe("createDailyTasks", () => {
       now: () => state.now,
       statePath: join(directory, "state", "last"),
       loadAccounts: async (now) => [account(now)],
+      loadPortfolios: async () => [],
       ...options,
     });
     return { state, create };
@@ -196,6 +219,7 @@ describe("the traders' check-in", () => {
         statePath: join(directory, "report"),
         checkInStatePath: join(directory, "check-in"),
         loadAccounts: async () => [],
+        loadPortfolios: async () => [],
         loadCheckIns: async (now) => [checkIn(now, { lastProcessedOpenTime: new Date(lastProcessed(now).getTime() - HOUR) })],
       });
       return { state, create };

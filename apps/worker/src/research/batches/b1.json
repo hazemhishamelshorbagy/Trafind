@@ -1,0 +1,617 @@
+{
+ "id": "b1",
+ "origin": "grid",
+ "generator": {
+  "template": "ema-trend-4h",
+  "axes": {
+   "fast": [
+    10,
+    20,
+    30
+   ],
+   "slow": [
+    60,
+    120
+   ],
+   "atrMultiple": [
+    2,
+    3
+   ]
+  }
+ },
+ "plannedOn": "2026-12-11",
+ "market": "USD_M_FUTURES",
+ "family": "TREND",
+ "idea": "Hold the side of a fast EMA against a slow one on 4h candles.",
+ "universe": "study 8: 20 most traded USDT perpetuals before each block, point in time",
+ "period": {
+  "start": "2021-01-01",
+  "end": "2026-12-10"
+ },
+ "warmupDays": 35,
+ "sampleMin": 300,
+ "hypotheses": [
+  {
+   "id": "g-a32ac99df6b2",
+   "label": "ema-trend-4h fast=10 slow=60 atrMultiple=2",
+   "values": {
+    "fast": 10,
+    "slow": 60,
+    "atrMultiple": 2
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 120,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 2
+     }
+    }
+   },
+   "neighbours": [
+    "g-61fecf12e0b9",
+    "g-900b9f69d6b6",
+    "g-ab0232e2be39"
+   ]
+  },
+  {
+   "id": "g-ab0232e2be39",
+   "label": "ema-trend-4h fast=10 slow=60 atrMultiple=3",
+   "values": {
+    "fast": 10,
+    "slow": 60,
+    "atrMultiple": 3
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 120,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 3
+     }
+    }
+   },
+   "neighbours": [
+    "g-f3528b23df26",
+    "g-c7a605a312d5",
+    "g-a32ac99df6b2"
+   ]
+  },
+  {
+   "id": "g-900b9f69d6b6",
+   "label": "ema-trend-4h fast=10 slow=120 atrMultiple=2",
+   "values": {
+    "fast": 10,
+    "slow": 120,
+    "atrMultiple": 2
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 240,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 2
+     }
+    }
+   },
+   "neighbours": [
+    "g-a850611b8a8f",
+    "g-a32ac99df6b2",
+    "g-c7a605a312d5"
+   ]
+  },
+  {
+   "id": "g-c7a605a312d5",
+   "label": "ema-trend-4h fast=10 slow=120 atrMultiple=3",
+   "values": {
+    "fast": 10,
+    "slow": 120,
+    "atrMultiple": 3
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 240,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 10
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 3
+     }
+    }
+   },
+   "neighbours": [
+    "g-237fdb1e6f03",
+    "g-ab0232e2be39",
+    "g-900b9f69d6b6"
+   ]
+  },
+  {
+   "id": "g-61fecf12e0b9",
+   "label": "ema-trend-4h fast=20 slow=60 atrMultiple=2",
+   "values": {
+    "fast": 20,
+    "slow": 60,
+    "atrMultiple": 2
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 120,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 2
+     }
+    }
+   },
+   "neighbours": [
+    "g-a32ac99df6b2",
+    "g-fc03ff712bf9",
+    "g-a850611b8a8f",
+    "g-f3528b23df26"
+   ]
+  },
+  {
+   "id": "g-f3528b23df26",
+   "label": "ema-trend-4h fast=20 slow=60 atrMultiple=3",
+   "values": {
+    "fast": 20,
+    "slow": 60,
+    "atrMultiple": 3
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 120,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 3
+     }
+    }
+   },
+   "neighbours": [
+    "g-ab0232e2be39",
+    "g-d60c54b4b50a",
+    "g-237fdb1e6f03",
+    "g-61fecf12e0b9"
+   ]
+  },
+  {
+   "id": "g-a850611b8a8f",
+   "label": "ema-trend-4h fast=20 slow=120 atrMultiple=2",
+   "values": {
+    "fast": 20,
+    "slow": 120,
+    "atrMultiple": 2
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 240,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 2
+     }
+    }
+   },
+   "neighbours": [
+    "g-900b9f69d6b6",
+    "g-aa6261df7725",
+    "g-61fecf12e0b9",
+    "g-237fdb1e6f03"
+   ]
+  },
+  {
+   "id": "g-237fdb1e6f03",
+   "label": "ema-trend-4h fast=20 slow=120 atrMultiple=3",
+   "values": {
+    "fast": 20,
+    "slow": 120,
+    "atrMultiple": 3
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 240,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 20
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 3
+     }
+    }
+   },
+   "neighbours": [
+    "g-c7a605a312d5",
+    "g-ffd97b6e3715",
+    "g-f3528b23df26",
+    "g-a850611b8a8f"
+   ]
+  },
+  {
+   "id": "g-fc03ff712bf9",
+   "label": "ema-trend-4h fast=30 slow=60 atrMultiple=2",
+   "values": {
+    "fast": 30,
+    "slow": 60,
+    "atrMultiple": 2
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 120,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 2
+     }
+    }
+   },
+   "neighbours": [
+    "g-61fecf12e0b9",
+    "g-aa6261df7725",
+    "g-d60c54b4b50a"
+   ]
+  },
+  {
+   "id": "g-d60c54b4b50a",
+   "label": "ema-trend-4h fast=30 slow=60 atrMultiple=3",
+   "values": {
+    "fast": 30,
+    "slow": 60,
+    "atrMultiple": 3
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 120,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 60
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 3
+     }
+    }
+   },
+   "neighbours": [
+    "g-f3528b23df26",
+    "g-ffd97b6e3715",
+    "g-fc03ff712bf9"
+   ]
+  },
+  {
+   "id": "g-aa6261df7725",
+   "label": "ema-trend-4h fast=30 slow=120 atrMultiple=2",
+   "values": {
+    "fast": 30,
+    "slow": 120,
+    "atrMultiple": 2
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 240,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 2
+     }
+    }
+   },
+   "neighbours": [
+    "g-a850611b8a8f",
+    "g-fc03ff712bf9",
+    "g-ffd97b6e3715"
+   ]
+  },
+  {
+   "id": "g-ffd97b6e3715",
+   "label": "ema-trend-4h fast=30 slow=120 atrMultiple=3",
+   "values": {
+    "fast": 30,
+    "slow": 120,
+    "atrMultiple": 3
+   },
+   "spec": {
+    "version": 1,
+    "candles": "4h",
+    "decideEvery": "candle",
+    "lookback": 240,
+    "long": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": ">",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "short": {
+     "left": {
+      "f": "ema",
+      "period": 30
+     },
+     "op": "<",
+     "right": {
+      "f": "ema",
+      "period": 120
+     }
+    },
+    "stop": {
+     "atr": {
+      "period": 14,
+      "multiple": 3
+     }
+    }
+   },
+   "neighbours": [
+    "g-237fdb1e6f03",
+    "g-d60c54b4b50a",
+    "g-aa6261df7725"
+   ]
+  }
+ ],
+ "refused": [],
+ "duplicates": []
+}

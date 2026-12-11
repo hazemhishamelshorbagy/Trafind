@@ -3,6 +3,7 @@
  * Why: Trades can be days apart, so silence alone does not show that Trafind is
  * running. A message at a known time does. Kept pure: it only states stored facts.
  */
+import type { ForwardTestProgress } from "@trafind/trading-core";
 import type { Alert } from "../observability/index.js";
 import { toLocalDate } from "./local-date.js";
 import type { StoredBackup } from "./database-backup.js";
@@ -34,6 +35,8 @@ export interface DailyReportInput {
   accounts: readonly ReportAccount[];
   /** Undefined when backups are off, null when there is none yet. */
   backup: StoredBackup | null | undefined;
+  /** Forward-test portfolios, shown apart from the accounts people opened. */
+  portfolios?: readonly ForwardTestProgress[];
 }
 
 const price = (value: number) => String(Number(value.toPrecision(7)));
@@ -72,6 +75,25 @@ export function describeAccount(account: ReportAccount, now: Date): string {
   ].join(", ");
 }
 
+/** One line per portfolio: stored progress, which never decides. */
+export function describePortfolio(portfolio: ForwardTestProgress): string {
+  if (portfolio.week === 0) {
+    return `${portfolio.name}: starts ${portfolio.startsAt.toISOString().slice(0, 10)} 00:00 UTC`;
+  }
+  const when = portfolio.ended ? "finished" : `week ${portfolio.week} of 26`;
+  if (portfolio.idea === "NEW_LISTING_SHORT") {
+    const sold = portfolio.accounts - portfolio.skipped.length;
+    return sold === 0
+      ? `${portfolio.name}, ${when}: no new contract sold yet`
+      : `${portfolio.name}, ${when}: ${signed(portfolio.profit, 2)} USDT on ${sold} contracts, ${portfolio.short.length} open` +
+          (portfolio.skipped.length ? `, ${portfolio.skipped.length} skipped` : "");
+  }
+  return (
+    `${portfolio.name}, ${when}: ${signed(portfolio.profit, 2)} USDT (${signed((portfolio.profit / portfolio.capital) * 100, 1)}% of ${portfolio.capital}), ` +
+    `${portfolio.long.length} bought, ${portfolio.short.length} sold`
+  );
+}
+
 function describeBackup(backup: StoredBackup | null | undefined, now: Date): string {
   if (backup === undefined) {
     return "Backup: turned off";
@@ -83,7 +105,7 @@ function describeBackup(backup: StoredBackup | null | undefined, now: Date): str
   return `Backup: ${old ? "⚠️ the last one is old" : "saved"} (${toLocalDate(backup.savedAt)}, ${(backup.bytes / 1024 ** 2).toFixed(0)} MB)`;
 }
 
-export function buildDailyReport({ now, reportHour, accounts, backup }: DailyReportInput): Alert {
+export function buildDailyReport({ now, reportHour, accounts, backup, portfolios }: DailyReportInput): Alert {
   const equity = accounts.reduce((sum, account) => sum + account.equity, 0);
   const capital = accounts.reduce((sum, account) => sum + account.initialCapital, 0);
   const hidden = accounts.length - MAX_LISTED_ACCOUNTS;
@@ -100,6 +122,9 @@ export function buildDailyReport({ now, reportHour, accounts, backup }: DailyRep
       ...(accounts.length === 0
         ? ["No practice accounts."]
         : ["", `Together: ${equity.toFixed(2)} of ${capital.toFixed(2)} USDT (${signed((equity / capital - 1) * 100, 1)}%)`]),
+      ...(portfolios?.length
+        ? ["", "🧪 Forward test 1 (progress only; the archive replay decides at the end)", ...portfolios.map(describePortfolio), ""]
+        : []),
       describeBackup(backup, now),
       "",
       `Next report: tomorrow after ${String(reportHour).padStart(2, "0")}:00. If it doesn't come, check that Trafind is running.`,

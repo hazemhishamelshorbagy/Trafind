@@ -6,6 +6,7 @@ import type {
   Candle,
   CandleQuery,
   DataStatus,
+  ForwardTestPortfolio,
   HealthResponse,
   MarketReport,
   News,
@@ -136,6 +137,11 @@ export async function getPaperAccounts(): Promise<PaperAccount[]> {
     "/paper-trading/accounts"
   );
 
+  return response.data;
+}
+
+export async function getForwardTestPortfolios(): Promise<ForwardTestPortfolio[]> {
+  const response = await request<ApiResponse<ForwardTestPortfolio[]>>("/paper-trading/portfolios");
   return response.data;
 }
 

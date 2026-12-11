@@ -79,6 +79,7 @@ export {
   createPortfolioAccount,
   findOpenPortfolioSymbols,
   findPortfolioOrders,
+  listPortfoliosWithAccounts,
   type CreatePortfolioInput,
   type CreatePortfolioAccountInput
 } from "./repositories/portfolio.repository.js";

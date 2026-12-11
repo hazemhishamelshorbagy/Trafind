@@ -61,7 +61,10 @@ export const ModelName = {
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
   PaperTrade: 'PaperTrade',
-  PaperEquitySnapshot: 'PaperEquitySnapshot'
+  PaperEquitySnapshot: 'PaperEquitySnapshot',
+  Portfolio: 'Portfolio',
+  FuturesContract: 'FuturesContract',
+  FuturesUniverse: 'FuturesUniverse'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -246,6 +249,7 @@ export const PaperAccountScalarFieldEnum = {
   pendingStopLoss: 'pendingStopLoss',
   pendingSignalOpenTime: 'pendingSignalOpenTime',
   lastProcessedOpenTime: 'lastProcessedOpenTime',
+  portfolioId: 'portfolioId',
   leverage: 'leverage',
   feeRate: 'feeRate',
   slippageRate: 'slippageRate',
@@ -287,6 +291,45 @@ export const PaperEquitySnapshotScalarFieldEnum = {
 } as const
 
 export type PaperEquitySnapshotScalarFieldEnum = (typeof PaperEquitySnapshotScalarFieldEnum)[keyof typeof PaperEquitySnapshotScalarFieldEnum]
+
+
+export const PortfolioScalarFieldEnum = {
+  id: 'id',
+  name: 'name',
+  idea: 'idea',
+  status: 'status',
+  capitalPerCoin: 'capitalPerCoin',
+  startsAt: 'startsAt',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type PortfolioScalarFieldEnum = (typeof PortfolioScalarFieldEnum)[keyof typeof PortfolioScalarFieldEnum]
+
+
+export const FuturesContractScalarFieldEnum = {
+  symbol: 'symbol',
+  underlyingType: 'underlyingType',
+  underlyingSubTypes: 'underlyingSubTypes',
+  onboardAt: 'onboardAt',
+  status: 'status',
+  firstSeenAt: 'firstSeenAt',
+  lastSeenAt: 'lastSeenAt'
+} as const
+
+export type FuturesContractScalarFieldEnum = (typeof FuturesContractScalarFieldEnum)[keyof typeof FuturesContractScalarFieldEnum]
+
+
+export const FuturesUniverseScalarFieldEnum = {
+  id: 'id',
+  chosenAt: 'chosenAt',
+  rank: 'rank',
+  symbol: 'symbol',
+  medianVolume: 'medianVolume',
+  createdAt: 'createdAt'
+} as const
+
+export type FuturesUniverseScalarFieldEnum = (typeof FuturesUniverseScalarFieldEnum)[keyof typeof FuturesUniverseScalarFieldEnum]
 
 
 export const SortOrder = {

@@ -275,6 +275,9 @@ model PaperAccount {
   pendingStopLoss       Decimal?              @db.Decimal(30, 12)
   pendingSignalOpenTime DateTime?             @db.Timestamptz(3)
   lastProcessedOpenTime DateTime?             @db.Timestamptz(3)
+  /// Set for the accounts of a portfolio, which the single-symbol paper cycle never processes.
+  portfolioId           String?               @db.Uuid
+  portfolio             Portfolio?            @relation(fields: [portfolioId], references: [id], onDelete: Restrict)
   leverage              Int                   @default(1)
   feeRate               Decimal               @default(0.001) @db.Decimal(10, 8)
   slippageRate          Decimal               @default(0.0005) @db.Decimal(10, 8)
@@ -284,6 +287,7 @@ model PaperAccount {
   paperEquitySnapshots  PaperEquitySnapshot[]
 
   @@index([status, marketType, symbol])
+  @@index([portfolioId])
   @@map("paper_accounts")
 }
 
@@ -323,4 +327,59 @@ model PaperEquitySnapshot {
   @@unique([accountId, candleOpenTime])
   @@index([accountId, candleOpenTime(sort: Desc)])
   @@map("paper_equity_snapshots")
+}
+
+/// The ideas of forward test 1 (docs/strategy-research.md).
+enum PortfolioIdea {
+  WEEKLY_LONG_SHORT
+  NEW_LISTING_SHORT
+}
+
+/// A paper portfolio: one Futures paper account per coin, all run by one idea.
+model Portfolio {
+  id             String             @id @default(uuid()) @db.Uuid
+  name           String             @unique @db.VarChar(60)
+  idea           PortfolioIdea
+  status         PaperAccountStatus @default(ACTIVE)
+  capitalPerCoin Decimal            @db.Decimal(30, 12)
+  /// The first Monday 00:00 UTC of the test; null until it is fixed.
+  startsAt       DateTime?          @db.Timestamptz(3)
+  createdAt      DateTime           @default(now()) @db.Timestamptz(3)
+  updatedAt      DateTime           @updatedAt @db.Timestamptz(3)
+  accounts       PaperAccount[]
+
+  @@map("portfolios")
+}
+
+/// Every USDT perpetual of contract type PERPETUAL, as Binance's exchange information last showed it.
+/// Share, fund, metal and currency contracts (TRADIFI_PERPETUAL) are not stored.
+model FuturesContract {
+  symbol             String   @id @db.VarChar(20)
+  /// Binance's label: COIN, EQUITY, COMMODITY, INDEX and so on.
+  underlyingType     String   @db.VarChar(20)
+  underlyingSubTypes String[] @db.VarChar(40)
+  /// When Binance says trading opened.
+  onboardAt          DateTime @db.Timestamptz(3)
+  /// TRADING, SETTLING, PENDING_TRADING, CLOSE and so on.
+  status             String   @db.VarChar(20)
+  /// When the worker first saw it: a later onboardAt cannot be used before this.
+  firstSeenAt        DateTime @default(now()) @db.Timestamptz(3)
+  lastSeenAt         DateTime @db.Timestamptz(3)
+
+  @@index([onboardAt(sort: Desc)])
+  @@map("futures_contracts")
+}
+
+/// The coins chosen for the weekly long-short idea, by median daily volume before chosenAt.
+model FuturesUniverse {
+  id           Int      @id @default(autoincrement())
+  chosenAt     DateTime @db.Timestamptz(3)
+  rank         Int
+  symbol       String   @db.VarChar(20)
+  medianVolume Decimal  @db.Decimal(30, 12)
+  createdAt    DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([chosenAt, rank])
+  @@unique([chosenAt, symbol])
+  @@map("futures_universe")
 }

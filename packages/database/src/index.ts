@@ -61,5 +61,15 @@ export {
   findPaperEquityAt,
     listRecentPaperTrades
 } from "./repositories/paper-trading.repository.js";
+export {
+  saveFuturesContracts,
+  findFuturesContracts,
+  type SaveFuturesContractInput
+} from "./repositories/futures-contract.repository.js";
+export {
+  saveFuturesUniverse,
+  findLatestFuturesUniverse,
+  type FuturesUniverseEntry
+} from "./repositories/futures-universe.repository.js";
 export { PaperAccountStatus } from "./generated/prisma/enums.js";
 export { prisma } from "./client.js";

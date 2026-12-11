@@ -89,6 +89,7 @@ export type PaperAccountMinAggregateOutputType = {
   pendingStopLoss: runtime.Decimal | null
   pendingSignalOpenTime: Date | null
   lastProcessedOpenTime: Date | null
+  portfolioId: string | null
   leverage: number | null
   feeRate: runtime.Decimal | null
   slippageRate: runtime.Decimal | null
@@ -123,6 +124,7 @@ export type PaperAccountMaxAggregateOutputType = {
   pendingStopLoss: runtime.Decimal | null
   pendingSignalOpenTime: Date | null
   lastProcessedOpenTime: Date | null
+  portfolioId: string | null
   leverage: number | null
   feeRate: runtime.Decimal | null
   slippageRate: runtime.Decimal | null
@@ -157,6 +159,7 @@ export type PaperAccountCountAggregateOutputType = {
   pendingStopLoss: number
   pendingSignalOpenTime: number
   lastProcessedOpenTime: number
+  portfolioId: number
   leverage: number
   feeRate: number
   slippageRate: number
@@ -229,6 +232,7 @@ export type PaperAccountMinAggregateInputType = {
   pendingStopLoss?: true
   pendingSignalOpenTime?: true
   lastProcessedOpenTime?: true
+  portfolioId?: true
   leverage?: true
   feeRate?: true
   slippageRate?: true
@@ -263,6 +267,7 @@ export type PaperAccountMaxAggregateInputType = {
   pendingStopLoss?: true
   pendingSignalOpenTime?: true
   lastProcessedOpenTime?: true
+  portfolioId?: true
   leverage?: true
   feeRate?: true
   slippageRate?: true
@@ -297,6 +302,7 @@ export type PaperAccountCountAggregateInputType = {
   pendingStopLoss?: true
   pendingSignalOpenTime?: true
   lastProcessedOpenTime?: true
+  portfolioId?: true
   leverage?: true
   feeRate?: true
   slippageRate?: true
@@ -418,6 +424,7 @@ export type PaperAccountGroupByOutputType = {
   pendingStopLoss: runtime.Decimal | null
   pendingSignalOpenTime: Date | null
   lastProcessedOpenTime: Date | null
+  portfolioId: string | null
   leverage: number
   feeRate: runtime.Decimal
   slippageRate: runtime.Decimal
@@ -475,11 +482,13 @@ export type PaperAccountWhereInput = {
   pendingStopLoss?: Prisma.DecimalNullableFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Prisma.DateTimeNullableFilter<"PaperAccount"> | Date | string | null
   lastProcessedOpenTime?: Prisma.DateTimeNullableFilter<"PaperAccount"> | Date | string | null
+  portfolioId?: Prisma.UuidNullableFilter<"PaperAccount"> | string | null
   leverage?: Prisma.IntFilter<"PaperAccount"> | number
   feeRate?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"PaperAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PaperAccount"> | Date | string
+  portfolio?: Prisma.XOR<Prisma.PortfolioNullableScalarRelationFilter, Prisma.PortfolioWhereInput> | null
   trades?: Prisma.PaperTradeListRelationFilter
   paperEquitySnapshots?: Prisma.PaperEquitySnapshotListRelationFilter
 }
@@ -511,11 +520,13 @@ export type PaperAccountOrderByWithRelationInput = {
   pendingStopLoss?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingSignalOpenTime?: Prisma.SortOrderInput | Prisma.SortOrder
   lastProcessedOpenTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  portfolioId?: Prisma.SortOrderInput | Prisma.SortOrder
   leverage?: Prisma.SortOrder
   feeRate?: Prisma.SortOrder
   slippageRate?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
+  portfolio?: Prisma.PortfolioOrderByWithRelationInput
   trades?: Prisma.PaperTradeOrderByRelationAggregateInput
   paperEquitySnapshots?: Prisma.PaperEquitySnapshotOrderByRelationAggregateInput
 }
@@ -550,11 +561,13 @@ export type PaperAccountWhereUniqueInput = Prisma.AtLeast<{
   pendingStopLoss?: Prisma.DecimalNullableFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Prisma.DateTimeNullableFilter<"PaperAccount"> | Date | string | null
   lastProcessedOpenTime?: Prisma.DateTimeNullableFilter<"PaperAccount"> | Date | string | null
+  portfolioId?: Prisma.UuidNullableFilter<"PaperAccount"> | string | null
   leverage?: Prisma.IntFilter<"PaperAccount"> | number
   feeRate?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFilter<"PaperAccount"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"PaperAccount"> | Date | string
+  portfolio?: Prisma.XOR<Prisma.PortfolioNullableScalarRelationFilter, Prisma.PortfolioWhereInput> | null
   trades?: Prisma.PaperTradeListRelationFilter
   paperEquitySnapshots?: Prisma.PaperEquitySnapshotListRelationFilter
 }, "id" | "name">
@@ -586,6 +599,7 @@ export type PaperAccountOrderByWithAggregationInput = {
   pendingStopLoss?: Prisma.SortOrderInput | Prisma.SortOrder
   pendingSignalOpenTime?: Prisma.SortOrderInput | Prisma.SortOrder
   lastProcessedOpenTime?: Prisma.SortOrderInput | Prisma.SortOrder
+  portfolioId?: Prisma.SortOrderInput | Prisma.SortOrder
   leverage?: Prisma.SortOrder
   feeRate?: Prisma.SortOrder
   slippageRate?: Prisma.SortOrder
@@ -628,6 +642,7 @@ export type PaperAccountScalarWhereWithAggregatesInput = {
   pendingStopLoss?: Prisma.DecimalNullableWithAggregatesFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Prisma.DateTimeNullableWithAggregatesFilter<"PaperAccount"> | Date | string | null
   lastProcessedOpenTime?: Prisma.DateTimeNullableWithAggregatesFilter<"PaperAccount"> | Date | string | null
+  portfolioId?: Prisma.UuidNullableWithAggregatesFilter<"PaperAccount"> | string | null
   leverage?: Prisma.IntWithAggregatesFilter<"PaperAccount"> | number
   feeRate?: Prisma.DecimalWithAggregatesFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: Prisma.DecimalWithAggregatesFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -667,6 +682,7 @@ export type PaperAccountCreateInput = {
   slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  portfolio?: Prisma.PortfolioCreateNestedOneWithoutAccountsInput
   trades?: Prisma.PaperTradeCreateNestedManyWithoutAccountInput
   paperEquitySnapshots?: Prisma.PaperEquitySnapshotCreateNestedManyWithoutAccountInput
 }
@@ -698,6 +714,7 @@ export type PaperAccountUncheckedCreateInput = {
   pendingStopLoss?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Date | string | null
   lastProcessedOpenTime?: Date | string | null
+  portfolioId?: string | null
   leverage?: number
   feeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -739,6 +756,7 @@ export type PaperAccountUpdateInput = {
   slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolio?: Prisma.PortfolioUpdateOneWithoutAccountsNestedInput
   trades?: Prisma.PaperTradeUpdateManyWithoutAccountNestedInput
   paperEquitySnapshots?: Prisma.PaperEquitySnapshotUpdateManyWithoutAccountNestedInput
 }
@@ -770,6 +788,7 @@ export type PaperAccountUncheckedUpdateInput = {
   pendingStopLoss?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProcessedOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  portfolioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leverage?: Prisma.IntFieldUpdateOperationsInput | number
   feeRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -806,6 +825,7 @@ export type PaperAccountCreateManyInput = {
   pendingStopLoss?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Date | string | null
   lastProcessedOpenTime?: Date | string | null
+  portfolioId?: string | null
   leverage?: number
   feeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -874,6 +894,7 @@ export type PaperAccountUncheckedUpdateManyInput = {
   pendingStopLoss?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProcessedOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  portfolioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leverage?: Prisma.IntFieldUpdateOperationsInput | number
   feeRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -908,6 +929,7 @@ export type PaperAccountCountOrderByAggregateInput = {
   pendingStopLoss?: Prisma.SortOrder
   pendingSignalOpenTime?: Prisma.SortOrder
   lastProcessedOpenTime?: Prisma.SortOrder
+  portfolioId?: Prisma.SortOrder
   leverage?: Prisma.SortOrder
   feeRate?: Prisma.SortOrder
   slippageRate?: Prisma.SortOrder
@@ -960,6 +982,7 @@ export type PaperAccountMaxOrderByAggregateInput = {
   pendingStopLoss?: Prisma.SortOrder
   pendingSignalOpenTime?: Prisma.SortOrder
   lastProcessedOpenTime?: Prisma.SortOrder
+  portfolioId?: Prisma.SortOrder
   leverage?: Prisma.SortOrder
   feeRate?: Prisma.SortOrder
   slippageRate?: Prisma.SortOrder
@@ -994,6 +1017,7 @@ export type PaperAccountMinOrderByAggregateInput = {
   pendingStopLoss?: Prisma.SortOrder
   pendingSignalOpenTime?: Prisma.SortOrder
   lastProcessedOpenTime?: Prisma.SortOrder
+  portfolioId?: Prisma.SortOrder
   leverage?: Prisma.SortOrder
   feeRate?: Prisma.SortOrder
   slippageRate?: Prisma.SortOrder
@@ -1022,6 +1046,16 @@ export type PaperAccountSumOrderByAggregateInput = {
 export type PaperAccountScalarRelationFilter = {
   is?: Prisma.PaperAccountWhereInput
   isNot?: Prisma.PaperAccountWhereInput
+}
+
+export type PaperAccountListRelationFilter = {
+  every?: Prisma.PaperAccountWhereInput
+  some?: Prisma.PaperAccountWhereInput
+  none?: Prisma.PaperAccountWhereInput
+}
+
+export type PaperAccountOrderByRelationAggregateInput = {
+  _count?: Prisma.SortOrder
 }
 
 export type EnumPaperAccountStatusFieldUpdateOperationsInput = {
@@ -1072,6 +1106,48 @@ export type PaperAccountUpdateOneRequiredWithoutPaperEquitySnapshotsNestedInput 
   update?: Prisma.XOR<Prisma.XOR<Prisma.PaperAccountUpdateToOneWithWhereWithoutPaperEquitySnapshotsInput, Prisma.PaperAccountUpdateWithoutPaperEquitySnapshotsInput>, Prisma.PaperAccountUncheckedUpdateWithoutPaperEquitySnapshotsInput>
 }
 
+export type PaperAccountCreateNestedManyWithoutPortfolioInput = {
+  create?: Prisma.XOR<Prisma.PaperAccountCreateWithoutPortfolioInput, Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput> | Prisma.PaperAccountCreateWithoutPortfolioInput[] | Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput[]
+  connectOrCreate?: Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput | Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput[]
+  createMany?: Prisma.PaperAccountCreateManyPortfolioInputEnvelope
+  connect?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+}
+
+export type PaperAccountUncheckedCreateNestedManyWithoutPortfolioInput = {
+  create?: Prisma.XOR<Prisma.PaperAccountCreateWithoutPortfolioInput, Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput> | Prisma.PaperAccountCreateWithoutPortfolioInput[] | Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput[]
+  connectOrCreate?: Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput | Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput[]
+  createMany?: Prisma.PaperAccountCreateManyPortfolioInputEnvelope
+  connect?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+}
+
+export type PaperAccountUpdateManyWithoutPortfolioNestedInput = {
+  create?: Prisma.XOR<Prisma.PaperAccountCreateWithoutPortfolioInput, Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput> | Prisma.PaperAccountCreateWithoutPortfolioInput[] | Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput[]
+  connectOrCreate?: Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput | Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput[]
+  upsert?: Prisma.PaperAccountUpsertWithWhereUniqueWithoutPortfolioInput | Prisma.PaperAccountUpsertWithWhereUniqueWithoutPortfolioInput[]
+  createMany?: Prisma.PaperAccountCreateManyPortfolioInputEnvelope
+  set?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  disconnect?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  delete?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  connect?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  update?: Prisma.PaperAccountUpdateWithWhereUniqueWithoutPortfolioInput | Prisma.PaperAccountUpdateWithWhereUniqueWithoutPortfolioInput[]
+  updateMany?: Prisma.PaperAccountUpdateManyWithWhereWithoutPortfolioInput | Prisma.PaperAccountUpdateManyWithWhereWithoutPortfolioInput[]
+  deleteMany?: Prisma.PaperAccountScalarWhereInput | Prisma.PaperAccountScalarWhereInput[]
+}
+
+export type PaperAccountUncheckedUpdateManyWithoutPortfolioNestedInput = {
+  create?: Prisma.XOR<Prisma.PaperAccountCreateWithoutPortfolioInput, Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput> | Prisma.PaperAccountCreateWithoutPortfolioInput[] | Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput[]
+  connectOrCreate?: Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput | Prisma.PaperAccountCreateOrConnectWithoutPortfolioInput[]
+  upsert?: Prisma.PaperAccountUpsertWithWhereUniqueWithoutPortfolioInput | Prisma.PaperAccountUpsertWithWhereUniqueWithoutPortfolioInput[]
+  createMany?: Prisma.PaperAccountCreateManyPortfolioInputEnvelope
+  set?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  disconnect?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  delete?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  connect?: Prisma.PaperAccountWhereUniqueInput | Prisma.PaperAccountWhereUniqueInput[]
+  update?: Prisma.PaperAccountUpdateWithWhereUniqueWithoutPortfolioInput | Prisma.PaperAccountUpdateWithWhereUniqueWithoutPortfolioInput[]
+  updateMany?: Prisma.PaperAccountUpdateManyWithWhereWithoutPortfolioInput | Prisma.PaperAccountUpdateManyWithWhereWithoutPortfolioInput[]
+  deleteMany?: Prisma.PaperAccountScalarWhereInput | Prisma.PaperAccountScalarWhereInput[]
+}
+
 export type PaperAccountCreateWithoutTradesInput = {
   id?: string
   name: string
@@ -1104,6 +1180,7 @@ export type PaperAccountCreateWithoutTradesInput = {
   slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  portfolio?: Prisma.PortfolioCreateNestedOneWithoutAccountsInput
   paperEquitySnapshots?: Prisma.PaperEquitySnapshotCreateNestedManyWithoutAccountInput
 }
 
@@ -1134,6 +1211,7 @@ export type PaperAccountUncheckedCreateWithoutTradesInput = {
   pendingStopLoss?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Date | string | null
   lastProcessedOpenTime?: Date | string | null
+  portfolioId?: string | null
   leverage?: number
   feeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1190,6 +1268,7 @@ export type PaperAccountUpdateWithoutTradesInput = {
   slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolio?: Prisma.PortfolioUpdateOneWithoutAccountsNestedInput
   paperEquitySnapshots?: Prisma.PaperEquitySnapshotUpdateManyWithoutAccountNestedInput
 }
 
@@ -1220,6 +1299,7 @@ export type PaperAccountUncheckedUpdateWithoutTradesInput = {
   pendingStopLoss?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
   lastProcessedOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  portfolioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   leverage?: Prisma.IntFieldUpdateOperationsInput | number
   feeRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1260,6 +1340,7 @@ export type PaperAccountCreateWithoutPaperEquitySnapshotsInput = {
   slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Date | string
   updatedAt?: Date | string
+  portfolio?: Prisma.PortfolioCreateNestedOneWithoutAccountsInput
   trades?: Prisma.PaperTradeCreateNestedManyWithoutAccountInput
 }
 
@@ -1290,6 +1371,7 @@ export type PaperAccountUncheckedCreateWithoutPaperEquitySnapshotsInput = {
   pendingStopLoss?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
   pendingSignalOpenTime?: Date | string | null
   lastProcessedOpenTime?: Date | string | null
+  portfolioId?: string | null
   leverage?: number
   feeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
   slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1346,10 +1428,253 @@ export type PaperAccountUpdateWithoutPaperEquitySnapshotsInput = {
   slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  portfolio?: Prisma.PortfolioUpdateOneWithoutAccountsNestedInput
   trades?: Prisma.PaperTradeUpdateManyWithoutAccountNestedInput
 }
 
 export type PaperAccountUncheckedUpdateWithoutPaperEquitySnapshotsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.StringFieldUpdateOperationsInput | string
+  marketType?: Prisma.EnumMarketTypeFieldUpdateOperationsInput | $Enums.MarketType
+  interval?: Prisma.EnumCandleIntervalFieldUpdateOperationsInput | $Enums.CandleInterval
+  strategyName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaperAccountStatusFieldUpdateOperationsInput | $Enums.PaperAccountStatus
+  maxDrawdownLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  marginMode?: Prisma.NullableEnumPaperMarginModeFieldUpdateOperationsInput | $Enums.PaperMarginMode | null
+  initialCapital?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cash?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  assetQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageEntryPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  stopLossPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isolatedMargin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  realizedPnl?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  equity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastMarkPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  peakEquity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dailyStartingEquity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentDay?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingAction?: Prisma.NullableEnumPaperSignalActionFieldUpdateOperationsInput | $Enums.PaperSignalAction | null
+  pendingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingStopLoss?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  pendingSignalOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProcessedOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  portfolioId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  leverage?: Prisma.IntFieldUpdateOperationsInput | number
+  feeRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  trades?: Prisma.PaperTradeUncheckedUpdateManyWithoutAccountNestedInput
+}
+
+export type PaperAccountCreateWithoutPortfolioInput = {
+  id?: string
+  name: string
+  symbol?: string
+  marketType: $Enums.MarketType
+  interval?: $Enums.CandleInterval
+  strategyName?: string
+  status?: $Enums.PaperAccountStatus
+  maxDrawdownLocked?: boolean
+  marginMode?: $Enums.PaperMarginMode | null
+  initialCapital: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cash: runtime.Decimal | runtime.DecimalJsLike | number | string
+  assetQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageEntryPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  stopLossPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isolatedMargin?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  realizedPnl?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  equity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastMarkPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  peakEquity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dailyStartingEquity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentDay: string
+  pendingAction?: $Enums.PaperSignalAction | null
+  pendingReason?: string | null
+  pendingStopLoss?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  pendingSignalOpenTime?: Date | string | null
+  lastProcessedOpenTime?: Date | string | null
+  leverage?: number
+  feeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  trades?: Prisma.PaperTradeCreateNestedManyWithoutAccountInput
+  paperEquitySnapshots?: Prisma.PaperEquitySnapshotCreateNestedManyWithoutAccountInput
+}
+
+export type PaperAccountUncheckedCreateWithoutPortfolioInput = {
+  id?: string
+  name: string
+  symbol?: string
+  marketType: $Enums.MarketType
+  interval?: $Enums.CandleInterval
+  strategyName?: string
+  status?: $Enums.PaperAccountStatus
+  maxDrawdownLocked?: boolean
+  marginMode?: $Enums.PaperMarginMode | null
+  initialCapital: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cash: runtime.Decimal | runtime.DecimalJsLike | number | string
+  assetQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageEntryPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  stopLossPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isolatedMargin?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  realizedPnl?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  equity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastMarkPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  peakEquity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dailyStartingEquity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentDay: string
+  pendingAction?: $Enums.PaperSignalAction | null
+  pendingReason?: string | null
+  pendingStopLoss?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  pendingSignalOpenTime?: Date | string | null
+  lastProcessedOpenTime?: Date | string | null
+  leverage?: number
+  feeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  trades?: Prisma.PaperTradeUncheckedCreateNestedManyWithoutAccountInput
+  paperEquitySnapshots?: Prisma.PaperEquitySnapshotUncheckedCreateNestedManyWithoutAccountInput
+}
+
+export type PaperAccountCreateOrConnectWithoutPortfolioInput = {
+  where: Prisma.PaperAccountWhereUniqueInput
+  create: Prisma.XOR<Prisma.PaperAccountCreateWithoutPortfolioInput, Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput>
+}
+
+export type PaperAccountCreateManyPortfolioInputEnvelope = {
+  data: Prisma.PaperAccountCreateManyPortfolioInput | Prisma.PaperAccountCreateManyPortfolioInput[]
+  skipDuplicates?: boolean
+}
+
+export type PaperAccountUpsertWithWhereUniqueWithoutPortfolioInput = {
+  where: Prisma.PaperAccountWhereUniqueInput
+  update: Prisma.XOR<Prisma.PaperAccountUpdateWithoutPortfolioInput, Prisma.PaperAccountUncheckedUpdateWithoutPortfolioInput>
+  create: Prisma.XOR<Prisma.PaperAccountCreateWithoutPortfolioInput, Prisma.PaperAccountUncheckedCreateWithoutPortfolioInput>
+}
+
+export type PaperAccountUpdateWithWhereUniqueWithoutPortfolioInput = {
+  where: Prisma.PaperAccountWhereUniqueInput
+  data: Prisma.XOR<Prisma.PaperAccountUpdateWithoutPortfolioInput, Prisma.PaperAccountUncheckedUpdateWithoutPortfolioInput>
+}
+
+export type PaperAccountUpdateManyWithWhereWithoutPortfolioInput = {
+  where: Prisma.PaperAccountScalarWhereInput
+  data: Prisma.XOR<Prisma.PaperAccountUpdateManyMutationInput, Prisma.PaperAccountUncheckedUpdateManyWithoutPortfolioInput>
+}
+
+export type PaperAccountScalarWhereInput = {
+  AND?: Prisma.PaperAccountScalarWhereInput | Prisma.PaperAccountScalarWhereInput[]
+  OR?: Prisma.PaperAccountScalarWhereInput[]
+  NOT?: Prisma.PaperAccountScalarWhereInput | Prisma.PaperAccountScalarWhereInput[]
+  id?: Prisma.UuidFilter<"PaperAccount"> | string
+  name?: Prisma.StringFilter<"PaperAccount"> | string
+  symbol?: Prisma.StringFilter<"PaperAccount"> | string
+  marketType?: Prisma.EnumMarketTypeFilter<"PaperAccount"> | $Enums.MarketType
+  interval?: Prisma.EnumCandleIntervalFilter<"PaperAccount"> | $Enums.CandleInterval
+  strategyName?: Prisma.StringFilter<"PaperAccount"> | string
+  status?: Prisma.EnumPaperAccountStatusFilter<"PaperAccount"> | $Enums.PaperAccountStatus
+  maxDrawdownLocked?: Prisma.BoolFilter<"PaperAccount"> | boolean
+  marginMode?: Prisma.EnumPaperMarginModeNullableFilter<"PaperAccount"> | $Enums.PaperMarginMode | null
+  initialCapital?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cash?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  assetQuantity?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageEntryPrice?: Prisma.DecimalNullableFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  stopLossPrice?: Prisma.DecimalNullableFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isolatedMargin?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  realizedPnl?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  equity?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastMarkPrice?: Prisma.DecimalNullableFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  peakEquity?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dailyStartingEquity?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentDay?: Prisma.StringFilter<"PaperAccount"> | string
+  pendingAction?: Prisma.EnumPaperSignalActionNullableFilter<"PaperAccount"> | $Enums.PaperSignalAction | null
+  pendingReason?: Prisma.StringNullableFilter<"PaperAccount"> | string | null
+  pendingStopLoss?: Prisma.DecimalNullableFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  pendingSignalOpenTime?: Prisma.DateTimeNullableFilter<"PaperAccount"> | Date | string | null
+  lastProcessedOpenTime?: Prisma.DateTimeNullableFilter<"PaperAccount"> | Date | string | null
+  portfolioId?: Prisma.UuidNullableFilter<"PaperAccount"> | string | null
+  leverage?: Prisma.IntFilter<"PaperAccount"> | number
+  feeRate?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  slippageRate?: Prisma.DecimalFilter<"PaperAccount"> | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFilter<"PaperAccount"> | Date | string
+  updatedAt?: Prisma.DateTimeFilter<"PaperAccount"> | Date | string
+}
+
+export type PaperAccountCreateManyPortfolioInput = {
+  id?: string
+  name: string
+  symbol?: string
+  marketType: $Enums.MarketType
+  interval?: $Enums.CandleInterval
+  strategyName?: string
+  status?: $Enums.PaperAccountStatus
+  maxDrawdownLocked?: boolean
+  marginMode?: $Enums.PaperMarginMode | null
+  initialCapital: runtime.Decimal | runtime.DecimalJsLike | number | string
+  cash: runtime.Decimal | runtime.DecimalJsLike | number | string
+  assetQuantity?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageEntryPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  stopLossPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isolatedMargin?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  realizedPnl?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  equity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastMarkPrice?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  peakEquity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  dailyStartingEquity: runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentDay: string
+  pendingAction?: $Enums.PaperSignalAction | null
+  pendingReason?: string | null
+  pendingStopLoss?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  pendingSignalOpenTime?: Date | string | null
+  lastProcessedOpenTime?: Date | string | null
+  leverage?: number
+  feeRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  slippageRate?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type PaperAccountUpdateWithoutPortfolioInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.StringFieldUpdateOperationsInput | string
+  marketType?: Prisma.EnumMarketTypeFieldUpdateOperationsInput | $Enums.MarketType
+  interval?: Prisma.EnumCandleIntervalFieldUpdateOperationsInput | $Enums.CandleInterval
+  strategyName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaperAccountStatusFieldUpdateOperationsInput | $Enums.PaperAccountStatus
+  maxDrawdownLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  marginMode?: Prisma.NullableEnumPaperMarginModeFieldUpdateOperationsInput | $Enums.PaperMarginMode | null
+  initialCapital?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cash?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  assetQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageEntryPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  stopLossPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isolatedMargin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  realizedPnl?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  equity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastMarkPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  peakEquity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dailyStartingEquity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentDay?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingAction?: Prisma.NullableEnumPaperSignalActionFieldUpdateOperationsInput | $Enums.PaperSignalAction | null
+  pendingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingStopLoss?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  pendingSignalOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProcessedOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leverage?: Prisma.IntFieldUpdateOperationsInput | number
+  feeRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  trades?: Prisma.PaperTradeUpdateManyWithoutAccountNestedInput
+  paperEquitySnapshots?: Prisma.PaperEquitySnapshotUpdateManyWithoutAccountNestedInput
+}
+
+export type PaperAccountUncheckedUpdateWithoutPortfolioInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   name?: Prisma.StringFieldUpdateOperationsInput | string
   symbol?: Prisma.StringFieldUpdateOperationsInput | string
@@ -1382,6 +1707,41 @@ export type PaperAccountUncheckedUpdateWithoutPaperEquitySnapshotsInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   trades?: Prisma.PaperTradeUncheckedUpdateManyWithoutAccountNestedInput
+  paperEquitySnapshots?: Prisma.PaperEquitySnapshotUncheckedUpdateManyWithoutAccountNestedInput
+}
+
+export type PaperAccountUncheckedUpdateManyWithoutPortfolioInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  symbol?: Prisma.StringFieldUpdateOperationsInput | string
+  marketType?: Prisma.EnumMarketTypeFieldUpdateOperationsInput | $Enums.MarketType
+  interval?: Prisma.EnumCandleIntervalFieldUpdateOperationsInput | $Enums.CandleInterval
+  strategyName?: Prisma.StringFieldUpdateOperationsInput | string
+  status?: Prisma.EnumPaperAccountStatusFieldUpdateOperationsInput | $Enums.PaperAccountStatus
+  maxDrawdownLocked?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  marginMode?: Prisma.NullableEnumPaperMarginModeFieldUpdateOperationsInput | $Enums.PaperMarginMode | null
+  initialCapital?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  cash?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  assetQuantity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  averageEntryPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  stopLossPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  isolatedMargin?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  realizedPnl?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  equity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  lastMarkPrice?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  peakEquity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  dailyStartingEquity?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  currentDay?: Prisma.StringFieldUpdateOperationsInput | string
+  pendingAction?: Prisma.NullableEnumPaperSignalActionFieldUpdateOperationsInput | $Enums.PaperSignalAction | null
+  pendingReason?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pendingStopLoss?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  pendingSignalOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  lastProcessedOpenTime?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  leverage?: Prisma.IntFieldUpdateOperationsInput | number
+  feeRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  slippageRate?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
 
@@ -1451,11 +1811,13 @@ export type PaperAccountSelect<ExtArgs extends runtime.Types.Extensions.Internal
   pendingStopLoss?: boolean
   pendingSignalOpenTime?: boolean
   lastProcessedOpenTime?: boolean
+  portfolioId?: boolean
   leverage?: boolean
   feeRate?: boolean
   slippageRate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  portfolio?: boolean | Prisma.PaperAccount$portfolioArgs<ExtArgs>
   trades?: boolean | Prisma.PaperAccount$tradesArgs<ExtArgs>
   paperEquitySnapshots?: boolean | Prisma.PaperAccount$paperEquitySnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.PaperAccountCountOutputTypeDefaultArgs<ExtArgs>
@@ -1488,11 +1850,13 @@ export type PaperAccountSelectCreateManyAndReturn<ExtArgs extends runtime.Types.
   pendingStopLoss?: boolean
   pendingSignalOpenTime?: boolean
   lastProcessedOpenTime?: boolean
+  portfolioId?: boolean
   leverage?: boolean
   feeRate?: boolean
   slippageRate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  portfolio?: boolean | Prisma.PaperAccount$portfolioArgs<ExtArgs>
 }, ExtArgs["result"]["paperAccount"]>
 
 export type PaperAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -1522,11 +1886,13 @@ export type PaperAccountSelectUpdateManyAndReturn<ExtArgs extends runtime.Types.
   pendingStopLoss?: boolean
   pendingSignalOpenTime?: boolean
   lastProcessedOpenTime?: boolean
+  portfolioId?: boolean
   leverage?: boolean
   feeRate?: boolean
   slippageRate?: boolean
   createdAt?: boolean
   updatedAt?: boolean
+  portfolio?: boolean | Prisma.PaperAccount$portfolioArgs<ExtArgs>
 }, ExtArgs["result"]["paperAccount"]>
 
 export type PaperAccountSelectScalar = {
@@ -1556,6 +1922,7 @@ export type PaperAccountSelectScalar = {
   pendingStopLoss?: boolean
   pendingSignalOpenTime?: boolean
   lastProcessedOpenTime?: boolean
+  portfolioId?: boolean
   leverage?: boolean
   feeRate?: boolean
   slippageRate?: boolean
@@ -1563,18 +1930,24 @@ export type PaperAccountSelectScalar = {
   updatedAt?: boolean
 }
 
-export type PaperAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "symbol" | "marketType" | "interval" | "strategyName" | "status" | "maxDrawdownLocked" | "marginMode" | "initialCapital" | "cash" | "assetQuantity" | "averageEntryPrice" | "stopLossPrice" | "isolatedMargin" | "realizedPnl" | "equity" | "lastMarkPrice" | "peakEquity" | "dailyStartingEquity" | "currentDay" | "pendingAction" | "pendingReason" | "pendingStopLoss" | "pendingSignalOpenTime" | "lastProcessedOpenTime" | "leverage" | "feeRate" | "slippageRate" | "createdAt" | "updatedAt", ExtArgs["result"]["paperAccount"]>
+export type PaperAccountOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "name" | "symbol" | "marketType" | "interval" | "strategyName" | "status" | "maxDrawdownLocked" | "marginMode" | "initialCapital" | "cash" | "assetQuantity" | "averageEntryPrice" | "stopLossPrice" | "isolatedMargin" | "realizedPnl" | "equity" | "lastMarkPrice" | "peakEquity" | "dailyStartingEquity" | "currentDay" | "pendingAction" | "pendingReason" | "pendingStopLoss" | "pendingSignalOpenTime" | "lastProcessedOpenTime" | "portfolioId" | "leverage" | "feeRate" | "slippageRate" | "createdAt" | "updatedAt", ExtArgs["result"]["paperAccount"]>
 export type PaperAccountInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  portfolio?: boolean | Prisma.PaperAccount$portfolioArgs<ExtArgs>
   trades?: boolean | Prisma.PaperAccount$tradesArgs<ExtArgs>
   paperEquitySnapshots?: boolean | Prisma.PaperAccount$paperEquitySnapshotsArgs<ExtArgs>
   _count?: boolean | Prisma.PaperAccountCountOutputTypeDefaultArgs<ExtArgs>
 }
-export type PaperAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
-export type PaperAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
+export type PaperAccountIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  portfolio?: boolean | Prisma.PaperAccount$portfolioArgs<ExtArgs>
+}
+export type PaperAccountIncludeUpdateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  portfolio?: boolean | Prisma.PaperAccount$portfolioArgs<ExtArgs>
+}
 
 export type $PaperAccountPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   name: "PaperAccount"
   objects: {
+    portfolio: Prisma.$PortfolioPayload<ExtArgs> | null
     trades: Prisma.$PaperTradePayload<ExtArgs>[]
     paperEquitySnapshots: Prisma.$PaperEquitySnapshotPayload<ExtArgs>[]
   }
@@ -1605,6 +1978,10 @@ export type $PaperAccountPayload<ExtArgs extends runtime.Types.Extensions.Intern
     pendingStopLoss: runtime.Decimal | null
     pendingSignalOpenTime: Date | null
     lastProcessedOpenTime: Date | null
+    /**
+     * Set for the accounts of a portfolio, which the single-symbol paper cycle never processes.
+     */
+    portfolioId: string | null
     leverage: number
     feeRate: runtime.Decimal
     slippageRate: runtime.Decimal
@@ -2004,6 +2381,7 @@ readonly fields: PaperAccountFieldRefs;
  */
 export interface Prisma__PaperAccountClient<T, Null = never, ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs, GlobalOmitOptions = {}> extends Prisma.PrismaPromise<T> {
   readonly [Symbol.toStringTag]: "PrismaPromise"
+  portfolio<T extends Prisma.PaperAccount$portfolioArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaperAccount$portfolioArgs<ExtArgs>>): Prisma.Prisma__PortfolioClient<runtime.Types.Result.GetResult<Prisma.$PortfolioPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
   trades<T extends Prisma.PaperAccount$tradesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaperAccount$tradesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaperTradePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   paperEquitySnapshots<T extends Prisma.PaperAccount$paperEquitySnapshotsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PaperAccount$paperEquitySnapshotsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaperEquitySnapshotPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
@@ -2061,6 +2439,7 @@ export interface PaperAccountFieldRefs {
   readonly pendingStopLoss: Prisma.FieldRef<"PaperAccount", 'Decimal'>
   readonly pendingSignalOpenTime: Prisma.FieldRef<"PaperAccount", 'DateTime'>
   readonly lastProcessedOpenTime: Prisma.FieldRef<"PaperAccount", 'DateTime'>
+  readonly portfolioId: Prisma.FieldRef<"PaperAccount", 'String'>
   readonly leverage: Prisma.FieldRef<"PaperAccount", 'Int'>
   readonly feeRate: Prisma.FieldRef<"PaperAccount", 'Decimal'>
   readonly slippageRate: Prisma.FieldRef<"PaperAccount", 'Decimal'>
@@ -2320,6 +2699,10 @@ export type PaperAccountCreateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    */
   data: Prisma.PaperAccountCreateManyInput | Prisma.PaperAccountCreateManyInput[]
   skipDuplicates?: boolean
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaperAccountIncludeCreateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2390,6 +2773,10 @@ export type PaperAccountUpdateManyAndReturnArgs<ExtArgs extends runtime.Types.Ex
    * Limit how many PaperAccounts to update.
    */
   limit?: number
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaperAccountIncludeUpdateManyAndReturn<ExtArgs> | null
 }
 
 /**
@@ -2456,6 +2843,25 @@ export type PaperAccountDeleteManyArgs<ExtArgs extends runtime.Types.Extensions.
    * Limit how many PaperAccounts to delete.
    */
   limit?: number
+}
+
+/**
+ * PaperAccount.portfolio
+ */
+export type PaperAccount$portfolioArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Portfolio
+   */
+  select?: Prisma.PortfolioSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Portfolio
+   */
+  omit?: Prisma.PortfolioOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PortfolioInclude<ExtArgs> | null
+  where?: Prisma.PortfolioWhereInput
 }
 
 /**

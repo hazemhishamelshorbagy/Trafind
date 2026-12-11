@@ -123,3 +123,67 @@ export async function fetchBinanceSymbolRules(
   }
   return parseSymbolRules(entry, marketType);
 }
+
+/** One USDT perpetual from Futures exchange information. */
+export interface FuturesContractInfo {
+  symbol: string;
+  underlyingType: string;
+  underlyingSubTypes: string[];
+  onboardAt: Date;
+  status: string;
+}
+
+/**
+ * Keeps the USDT perpetuals of a Futures exchangeInfo response and skips malformed entries.
+ * Share, fund, metal and currency contracts have their own type, TRADIFI_PERPETUAL, and are left out.
+ */
+export function parseFuturesContracts(data: unknown): FuturesContractInfo[] {
+  const symbols = (data as { symbols?: unknown } | null)?.symbols;
+  if (!Array.isArray(symbols)) {
+    throw new Error("Binance Futures exchange info has no symbol list");
+  }
+  return symbols.flatMap((entry: Record<string, unknown>) => {
+    const { symbol, contractType, quoteAsset, underlyingType, underlyingSubType, onboardDate, status } = entry ?? {};
+    if (
+      typeof symbol !== "string" ||
+      contractType !== "PERPETUAL" ||
+      quoteAsset !== "USDT" ||
+      typeof onboardDate !== "number" ||
+      !Number.isFinite(onboardDate) ||
+      typeof status !== "string"
+    ) {
+      return [];
+    }
+    return [{
+      symbol,
+      underlyingType: typeof underlyingType === "string" ? underlyingType : "UNKNOWN",
+      underlyingSubTypes: Array.isArray(underlyingSubType)
+        ? underlyingSubType.filter((item): item is string => typeof item === "string")
+        : [],
+      onboardAt: new Date(onboardDate),
+      status,
+    }];
+  });
+}
+
+/** Every USDT perpetual Binance Futures lists now, whatever its status. */
+export async function fetchFuturesContracts(): Promise<FuturesContractInfo[]> {
+  const data = await retry(
+    async () => {
+      const response = await fetch("https://fapi.binance.com/fapi/v1/exchangeInfo", {
+        signal: AbortSignal.timeout(REQUEST_TIMEOUT)
+      });
+      if (!response.ok) {
+        throw new BinanceExchangeInfoError(response.status, response.statusText);
+      }
+      return response.json();
+    },
+    {
+      shouldRetry: (error) =>
+        !(error instanceof BinanceExchangeInfoError) ||
+        error.status === 429 ||
+        error.status >= 500
+    }
+  );
+  return parseFuturesContracts(data);
+}

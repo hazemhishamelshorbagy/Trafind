@@ -106,6 +106,38 @@ export async function setPaperAccountStatus(
   return result.count === 1;
 }
 
+/**
+ * Pauses every running paper account and portfolio at once. Positions stay open and their
+ * stops and risk exits keep running; only new strategy orders stop.
+ */
+export async function pauseAllPaperTrading() {
+  return prisma.$transaction(async (transaction) => {
+    const accounts = await transaction.paperAccount.updateMany({
+      where: { status: PaperAccountStatus.ACTIVE, portfolioId: null },
+      data: { status: PaperAccountStatus.PAUSED }
+    });
+    const portfolios = await transaction.portfolio.updateMany({
+      where: { status: PaperAccountStatus.ACTIVE },
+      data: { status: PaperAccountStatus.PAUSED }
+    });
+    return { accounts: accounts.count, portfolios: portfolios.count };
+  });
+}
+
+export async function setPortfolioStatus(id: string, status: PaperAccountStatus) {
+  const result = await prisma.portfolio.updateMany({ where: { id }, data: { status } });
+  return result.count === 1;
+}
+
+/** The newest skipped orders, with their account's name and symbol. */
+export async function listRecentSkippedOrders(limit: number) {
+  return prisma.paperSkippedOrder.findMany({
+    orderBy: [{ candleOpenTime: "desc" }, { createdAt: "desc" }],
+    take: limit,
+    include: { account: { select: { name: true, symbol: true, marketType: true } } }
+  });
+}
+
 export async function rearmPaperAccountRisk(id: string) {
   return prisma.$transaction(async (transaction) => {
     const account = await transaction.paperAccount.findFirst({
@@ -153,6 +185,7 @@ export async function commitPaperCandle(
     accountUpdate: Prisma.PaperAccountUpdateManyMutationInput;
     trades: Prisma.PaperTradeCreateManyInput[];
     equitySnapshot: Prisma.PaperEquitySnapshotUncheckedCreateInput;
+    skippedOrder?: Prisma.PaperSkippedOrderCreateManyInput | null;
   }
 ) {
   return prisma.$transaction(async (transaction) => {
@@ -182,6 +215,12 @@ export async function commitPaperCandle(
     await transaction.paperEquitySnapshot.create({
       data: input.equitySnapshot
     });
+
+    if (input.skippedOrder) {
+      await transaction.paperSkippedOrder.create({
+        data: input.skippedOrder
+      });
+    }
 
     return true;
   });

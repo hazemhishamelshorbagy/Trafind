@@ -285,6 +285,7 @@ model PaperAccount {
   updatedAt             DateTime              @updatedAt @db.Timestamptz(3)
   trades                PaperTrade[]
   paperEquitySnapshots  PaperEquitySnapshot[]
+  skippedOrders         PaperSkippedOrder[]
 
   @@index([status, marketType, symbol])
   @@index([portfolioId])
@@ -308,6 +309,23 @@ model PaperTrade {
   @@unique([accountId, candleOpenTime, action])
   @@index([accountId, createdAt(sort: Desc)])
   @@map("paper_trades")
+}
+
+/// A due order the engine did not place, and why (SkipCode in trading-core). For people only.
+model PaperSkippedOrder {
+  id             String            @id @default(uuid()) @db.Uuid
+  accountId      String            @db.Uuid
+  candleOpenTime DateTime          @db.Timestamptz(3)
+  action         PaperSignalAction
+  code           String            @db.VarChar(30)
+  signalReason   String?           @db.VarChar(200)
+  signalOpenTime DateTime?         @db.Timestamptz(3)
+  createdAt      DateTime          @default(now()) @db.Timestamptz(3)
+  account        PaperAccount      @relation(fields: [accountId], references: [id], onDelete: Cascade)
+
+  @@unique([accountId, candleOpenTime])
+  @@index([candleOpenTime(sort: Desc)])
+  @@map("paper_skipped_orders")
 }
 
 model PaperEquitySnapshot {

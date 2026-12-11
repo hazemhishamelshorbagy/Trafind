@@ -2,6 +2,7 @@ import { test } from "vitest";
 import assert from "node:assert/strict";
 import {
   commitPaperCandle,
+  pauseAllPaperTrading,
   prisma,
   rearmPaperAccountRisk
 } from "@trafind/database";
@@ -149,6 +150,32 @@ test("paper-trading candle commits are atomic and risk locks persist", async () 
     "snapshot"
   ]);
   
+  // A skipped order is saved in the same transaction, after the snapshot.
+  const skippedDelegate = prisma.paperSkippedOrder;
+  const originalSkippedCreate = skippedDelegate.create;
+  let savedSkip: unknown;
+  Object.defineProperty(skippedDelegate, "create", {
+    configurable: true,
+    value: async (args: Parameters<typeof skippedDelegate.create>[0]) => {
+      stagedWrites.push("skipped");
+      savedSkip = args.data;
+      return {};
+    }
+  });
+  const skippedOrder = {
+    accountId,
+    candleOpenTime,
+    action: "BUY" as const,
+    code: "RISK_LOCK",
+    signalReason: "Breakout",
+    signalOpenTime: null
+  };
+  committedWrites.length = 0;
+  assert.equal(await commitPaperCandle({ ...commitInput, skippedOrder }), true);
+  assert.deepEqual(committedWrites, ["account", "trades", "snapshot", "skipped"]);
+  assert.deepEqual(savedSkip, skippedOrder);
+  Object.defineProperty(skippedDelegate, "create", { configurable: true, value: originalSkippedCreate });
+
   rearmAccount = {
     equity: 875,
     lastProcessedOpenTime: candleOpenTime
@@ -188,4 +215,44 @@ test("paper-trading candle commits are atomic and risk locks persist", async () 
     value: originalSnapshotCreate
   });
   console.log("Paper trading persistence tests passed.");
+});
+
+test("pausing everything pauses running accounts outside portfolios and every portfolio", async () => {
+  const wheres: Record<string, unknown> = {};
+  const accounts = prisma.paperAccount;
+  const portfolios = prisma.portfolio;
+  const originals = {
+    transaction: prisma.$transaction,
+    accounts: accounts.updateMany,
+    portfolios: portfolios.updateMany
+  };
+  Object.defineProperty(prisma, "$transaction", {
+    configurable: true,
+    value: (callback: (transaction: typeof prisma) => Promise<unknown>) => callback(prisma)
+  });
+  Object.defineProperty(accounts, "updateMany", {
+    configurable: true,
+    value: async (args: Parameters<typeof accounts.updateMany>[0]) => {
+      wheres.accounts = { where: args.where, data: args.data };
+      return { count: 3 };
+    }
+  });
+  Object.defineProperty(portfolios, "updateMany", {
+    configurable: true,
+    value: async (args: Parameters<typeof portfolios.updateMany>[0]) => {
+      wheres.portfolios = { where: args.where, data: args.data };
+      return { count: 1 };
+    }
+  });
+  try {
+    assert.deepEqual(await pauseAllPaperTrading(), { accounts: 3, portfolios: 1 });
+    assert.deepEqual(wheres, {
+      accounts: { where: { status: "ACTIVE", portfolioId: null }, data: { status: "PAUSED" } },
+      portfolios: { where: { status: "ACTIVE" }, data: { status: "PAUSED" } }
+    });
+  } finally {
+    Object.defineProperty(prisma, "$transaction", { configurable: true, value: originals.transaction });
+    Object.defineProperty(accounts, "updateMany", { configurable: true, value: originals.accounts });
+    Object.defineProperty(portfolios, "updateMany", { configurable: true, value: originals.portfolios });
+  }
 });

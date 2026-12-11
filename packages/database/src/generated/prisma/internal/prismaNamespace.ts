@@ -407,6 +407,7 @@ export const ModelName = {
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
   PaperTrade: 'PaperTrade',
+  PaperSkippedOrder: 'PaperSkippedOrder',
   PaperEquitySnapshot: 'PaperEquitySnapshot',
   Portfolio: 'Portfolio',
   FuturesContract: 'FuturesContract',
@@ -426,7 +427,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperSkippedOrder" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1170,6 +1171,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    PaperSkippedOrder: {
+      payload: Prisma.$PaperSkippedOrderPayload<ExtArgs>
+      fields: Prisma.PaperSkippedOrderFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.PaperSkippedOrderFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.PaperSkippedOrderFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>
+        }
+        findFirst: {
+          args: Prisma.PaperSkippedOrderFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.PaperSkippedOrderFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>
+        }
+        findMany: {
+          args: Prisma.PaperSkippedOrderFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>[]
+        }
+        create: {
+          args: Prisma.PaperSkippedOrderCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>
+        }
+        createMany: {
+          args: Prisma.PaperSkippedOrderCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.PaperSkippedOrderCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>[]
+        }
+        delete: {
+          args: Prisma.PaperSkippedOrderDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>
+        }
+        update: {
+          args: Prisma.PaperSkippedOrderUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>
+        }
+        deleteMany: {
+          args: Prisma.PaperSkippedOrderDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.PaperSkippedOrderUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.PaperSkippedOrderUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>[]
+        }
+        upsert: {
+          args: Prisma.PaperSkippedOrderUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$PaperSkippedOrderPayload>
+        }
+        aggregate: {
+          args: Prisma.PaperSkippedOrderAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregatePaperSkippedOrder>
+        }
+        groupBy: {
+          args: Prisma.PaperSkippedOrderGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaperSkippedOrderGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.PaperSkippedOrderCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.PaperSkippedOrderCountAggregateOutputType> | number
+        }
+      }
+    }
     PaperEquitySnapshot: {
       payload: Prisma.$PaperEquitySnapshotPayload<ExtArgs>
       fields: Prisma.PaperEquitySnapshotFieldRefs
@@ -1697,6 +1772,20 @@ export const PaperTradeScalarFieldEnum = {
 } as const
 
 export type PaperTradeScalarFieldEnum = (typeof PaperTradeScalarFieldEnum)[keyof typeof PaperTradeScalarFieldEnum]
+
+
+export const PaperSkippedOrderScalarFieldEnum = {
+  id: 'id',
+  accountId: 'accountId',
+  candleOpenTime: 'candleOpenTime',
+  action: 'action',
+  code: 'code',
+  signalReason: 'signalReason',
+  signalOpenTime: 'signalOpenTime',
+  createdAt: 'createdAt'
+} as const
+
+export type PaperSkippedOrderScalarFieldEnum = (typeof PaperSkippedOrderScalarFieldEnum)[keyof typeof PaperSkippedOrderScalarFieldEnum]
 
 
 export const PaperEquitySnapshotScalarFieldEnum = {
@@ -2247,6 +2336,7 @@ export type GlobalOmitConfig = {
   backtestRun?: Prisma.BacktestRunOmit
   paperAccount?: Prisma.PaperAccountOmit
   paperTrade?: Prisma.PaperTradeOmit
+  paperSkippedOrder?: Prisma.PaperSkippedOrderOmit
   paperEquitySnapshot?: Prisma.PaperEquitySnapshotOmit
   portfolio?: Prisma.PortfolioOmit
   futuresContract?: Prisma.FuturesContractOmit

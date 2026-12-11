@@ -15,6 +15,7 @@ import type {
   PaperAccount,
   PaperAccountDetail,
   RecentPaperTrade,
+  SkippedOrder,
 } from "./types";
 
 export class DashboardApiError extends Error {
@@ -169,6 +170,26 @@ export async function updatePaperAccountStatus(
   );
 
   return response.data;
+}
+
+export async function getSkippedOrders(limit = 30): Promise<SkippedOrder[]> {
+  const response = await request<ApiResponse<SkippedOrder[]>>(`/paper-trading/skipped?limit=${limit}`);
+  return response.data;
+}
+
+export async function pauseAllPaperTrading(): Promise<{ accounts: number; portfolios: number }> {
+  const response = await request<ApiResponse<{ accounts: number; portfolios: number }>>(
+    "/paper-trading/pause-all",
+    { method: "POST" },
+  );
+  return response.data;
+}
+
+export async function updatePortfolioStatus(id: string, status: "active" | "paused"): Promise<void> {
+  await request<ApiResponse<unknown>>(`/paper-trading/portfolios/${encodeURIComponent(id)}`, {
+    method: "PATCH",
+    body: JSON.stringify({ status }),
+  });
 }
 
 export async function rearmPaperAccountRiskLock(

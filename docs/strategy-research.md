@@ -1477,3 +1477,26 @@ Neither A nor B meets rules 1 and 2. Yearly return on the capital, normal costs,
 **What follows:** no two-sided engine is built. Funding carry is closed on the large and the smaller
 coins alike. It could be looked at again only if funding returns to levels like 2021, which Cara's room
 shows as it happens.
+
+## Rules for every study from study 12 (fixed 2026-12-11)
+
+An investigation on 2026-12-11 found no calculation error in studies 1 to 11, but three ways their results were
+hard to read: no trade lists for studies 1 to 6, the account's limits mixed into the signal's result, and about
+56 candidates tried with no bar that rises with that number. From study 12 on, these hold in addition to each
+study's own rules. Past studies and forward test 1 are not changed.
+
+1. **Every trade is kept.** A study saves its results with `saveStudyResults`
+   (`apps/worker/src/backtesting/study-results.ts`): every trade of every candidate, period and cost level (none,
+   normal, double), and one standard set of metrics (`summarizeTrades`): trades, win rate, profit factor, average win
+   and loss, payoff, expectancy, the result without the best five trades, and longs and shorts apart.
+2. **The signal is reported apart from the account.** Each candidate runs twice: as the account (3% daily limit and
+   the 10% drawdown lock) and signal-only (`signalOnly`, both limits off, the same costs and risk per trade). A pass
+   needs a profit at double costs in **both** runs over the deciding period. Profit only with the limits is unclear:
+   the limits cut losses, they don't make an edge.
+3. **Every candidate is counted.** The rules commit adds the study's candidates, neighbours excepted, to
+   `apps/worker/src/research/candidates.ts`; results cannot be saved for one that is missing. A pass also needs a
+   **deflated Sharpe ratio of at least 0.95** (`deflatedSharpe`, Bailey and López de Prado 2014). It is taken on the
+   daily returns of the account run at double costs over the deciding period. It counts every registered candidate
+   (56 before study 12), and the spread of the study's own candidates' Sharpe ratios.
+4. **The sample is sized first.** Each study's rules name the least number of trades it needs to be judged.
+   Fewer means unclear, not passed.

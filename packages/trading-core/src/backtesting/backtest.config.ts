@@ -28,3 +28,12 @@ export const defaultBacktestConfig: BacktestConfig = {
   maxDailyLoss: 0.03,
   maxDrawdown: 0.10
 };
+
+/**
+ * The same costs and risk per trade with the daily loss limit and the drawdown lock turned off
+ * (a limit of 100%). Studies report it beside the account run, so the signal is judged apart
+ * from the account's limits (docs/strategy-research.md, "Rules for every study").
+ */
+export function signalOnly(config: BacktestConfig): BacktestConfig {
+  return { ...config, maxDailyLoss: 1, maxDrawdown: 1 };
+}

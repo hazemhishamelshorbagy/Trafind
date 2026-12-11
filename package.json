@@ -21,6 +21,7 @@
     "forward-test:replay": "turbo run build --filter=@trafind/database --filter=@trafind/trading-core && tsx apps/worker/src/paper-trading/forward-test-replay.ts",
     "research": "turbo run build --filter=@trafind/database && tsx apps/worker/src/research/save-research-notes.ts",
     "study": "turbo run build --filter=@trafind/database --filter=@trafind/trading-core && tsx apps/worker/src/research/run-study.ts",
+    "discover": "turbo run build --filter=@trafind/trading-core && tsx apps/worker/src/research/discover.ts",
     "research:compare": "tsx apps/worker/src/research/research-report.ts compare",
     "research:audit": "tsx apps/worker/src/research/research-report.ts audit",
     "build": "turbo run build",

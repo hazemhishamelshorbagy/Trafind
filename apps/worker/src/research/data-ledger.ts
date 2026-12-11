@@ -5,6 +5,8 @@
  * entry in the same commit as a new study's rules (docs/strategy-research.md).
  */
 import { monthsOf, type ResearchMarket, type StudyPeriod } from "@trafind/trading-core";
+import { batchStudyId, readBatches } from "./batch-files.js";
+import { BATCHES_DIR } from "./paths.js";
 
 export type DataUse = "DEVELOPMENT" | "HIDDEN" | "MEASUREMENT" | "FORWARD";
 
@@ -21,7 +23,7 @@ export interface LedgerEntry {
 const FUT = "USD_M_FUTURES" as const;
 const P5 = "BTC, ETH, SOL, XRP, BNB";
 
-export const DATA_LEDGER: readonly LedgerEntry[] = [
+const HAND_LEDGER: readonly LedgerEntry[] = [
   { study: "1", market: FUT, scope: P5, period: { start: "2024-10-14", end: "2026-06-10" }, use: "DEVELOPMENT" },
   { study: "1", market: FUT, scope: P5, period: { start: "2026-06-10", end: "2026-12-10" }, use: "HIDDEN" },
   { study: "2", market: FUT, scope: P5, period: { start: "2024-12-21", end: "2026-06-10" }, use: "DEVELOPMENT" },
@@ -42,6 +44,14 @@ export const DATA_LEDGER: readonly LedgerEntry[] = [
   { study: "M2", market: FUT, scope: "P5 hourly and the 50 most traded", period: { start: "2020-09-15", end: "2026-12-01" }, use: "MEASUREMENT" },
   { study: "M2", market: "SPOT", scope: P5, period: { start: "2024-10-01", end: "2026-12-01" }, use: "MEASUREMENT" },
   { study: "FT1", market: FUT, scope: "20 most traded and new contracts", period: { start: "2026-12-14", end: "2027-06-14" }, use: "FORWARD" },
+];
+
+/** Each committed discovery batch uses its period of development data from the day it is committed. */
+export const DATA_LEDGER: readonly LedgerEntry[] = [
+  ...HAND_LEDGER,
+  ...readBatches(BATCHES_DIR).map((batch): LedgerEntry => ({
+    study: batchStudyId(batch), market: batch.market, scope: batch.universe, period: batch.period, use: "DEVELOPMENT",
+  })),
 ];
 
 /** Months of a market already used by other studies, with who used them. */

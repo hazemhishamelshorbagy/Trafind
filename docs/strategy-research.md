@@ -1285,3 +1285,82 @@ Profit on 1,000 USDT per account:
   losses of 496 and 357. Without its best grid, every run lost more.
 - These months were seen before, so this can reject the method, not prove anything else. Other ranges, steps
   or stops chosen after seeing this result would be fitted to it.
+
+## Study 10: buy the coins that fell most, sell those that rose most (rules fixed 2026-12-11)
+
+Chan's *Algorithmic Trading* (chapter 4) shows the simplest cross-sectional reversal rule: each day buy
+the stocks that did worst against the average and sell those that did best. Study 8 did the opposite over
+21 days. This study asks whether coins revert over one day or one week. Every month here was seen by
+studies 4 to 8, though never with this signal, so a pass leads only to a forward test, never to money.
+
+### Data
+
+Study 8's data, unchanged: its 20 coins chosen again before each block, its hourly USDⓈ-M candles and
+funding, its rule that ends a contract at its first stretch of more than 72 hours without trading, and its
+two periods: **long term** 2021-01-01 to 2024-12-10 in four blocks, **short term** 2024-12-10 to
+2026-12-10 in four half-years.
+
+### Strategy
+
+- **Score:** a coin's return over the last `lookback` days, `close / close lookback days earlier − 1`,
+  on UTC daily closes made from hourly candles. A ranking needs at least twice as many scored coins as
+  places on a side.
+- **Reversal:** buy the 4 coins with the **lowest** score and sell the 4 with the **highest**. Ties go
+  to the alphabetical order. Both sides always, whatever the market did.
+- **Candidate A, daily:** ranked at every daily close with a 1-day score; positions held one day.
+- **Candidate B, weekly:** ranked at each Sunday's daily close with a 7-day score; positions held one
+  week.
+- Orders fill at the first hourly open after the ranking. A coin that stays on its side keeps its
+  position; a coin that leaves its group is closed. A coin that moves from one side to the other is
+  closed and reopened an hour later, because one signal never closes and reverses. A ranking missing for
+  lack of coins leaves no positions until the next one.
+- **Difference from the book:** the book gives every stock a weight proportional to its distance from
+  the average. Here the 4 farthest on each side get equal weight, because each coin trades in its own
+  engine account with its whole equity, as in study 8.
+- **How it is run:** as study 8. Each coin has its own account of 1,000 USDT, 1x isolated margin, a
+  position uses the whole account, and the portfolio's capital is 8,000 USDT (6,000 and 10,000 for 3
+  and 5 coins a side). Every fill and funding payment is in `processPaperCandle`.
+- **Emergency stop:** 50% from the entry price, because the engine opens nothing without a stop. A
+  stopped coin is reopened at the next hour while it stays in its group, as in study 8.
+- Costs per fill: 0.05% slippage and the 0.05% Futures taker fee (normal); double costs double both.
+  Funding is always paid. Pass rules use double costs.
+
+The candidates are **A and B: 2**.
+
+### Neighbours
+
+- A: a 2-day and a 3-day score (still ranked daily), and 3 and 5 coins a side.
+- B: a 5-day and a 10-day score (still ranked each Sunday), and 3 and 5 coins a side.
+
+### Pass rules
+
+Study 8's thirteen rules, unchanged, for each candidate:
+
+Long term, all of them, at double costs:
+
+1. The portfolio makes a profit.
+2. Its daily Sharpe ratio is at least 0.5.
+3. It makes a profit in at least 3 of the 4 blocks.
+4. Its daily returns move little with Bitcoin's: a correlation between −0.3 and 0.3.
+5. Its worst drawdown inside a block is below 40%.
+6. No week loses more than 25% of the capital.
+7. It still makes a profit without the coin that earned the most.
+8. Every neighbour makes a profit.
+9. At most 5% of 10,000 resamples of the weekly results make no profit.
+10. At least 100 positions opened.
+
+Short term, all of them:
+
+11. The portfolio makes a profit.
+12. Its daily Sharpe ratio is above zero.
+13. At most 20% of the resamples make no profit.
+
+**Passed:** all thirteen; the next step is a forward test with rules added here in their own commit,
+never real money directly. **Rejected:** a loss at double costs over the long or the short term.
+**Unclear:** anything else. Both periods are run once, and nothing is changed afterwards.
+
+### Reported, but not used to decide
+
+Normal costs, no costs, the costs paid, the profit of the long and the short side, funding, emergency
+stops, each block, the best and worst coins, holding the 20 coins and Bitcoin alone, the worst weeks,
+and the correlation of each candidate's daily returns with study 8's candidate A.

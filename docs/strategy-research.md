@@ -999,3 +999,44 @@ week before reopening, with its rules fixed first.
 **What follows:** not traded, and no paper account. It is the first idea here that did not simply follow
 the market, so it stays open (`idea-long-short-momentum`). A new study would need new rules, fixed
 before its run, and months after 10 December 2026 that no study has seen.
+
+## Measurement 1: what changed in crypto from December 2024 (measures fixed 2026-12-11)
+
+Not a strategy: nothing here trades or is passed or rejected. Studies 4 to 8 all did much worse from
+December 2024 to December 2026 than in 2021 to 2024. This measures how the market changed, instead of
+guessing. The measures and periods were written down before any data was downloaded.
+
+### Data
+
+- Every USDT perpetual contract in Binance's public Futures archive, including stopped ones: daily candles
+  (close and USDT volume) and funding events, from January 2021 to November 2026.
+- Left out, as in study 8: currency-linked and wrapped coins, leveraged tokens, and contracts Binance
+  labels as following shares, metals, oil or indexes.
+- Periods: each month, and the eight blocks of studies 6 to 8 (2021, 2022, 2023, 2024 to 10 December, then
+  half-years from 10 December 2024). Blocks are compared as 2021–2024 against December 2024 onwards.
+
+### Measures
+
+1. **New contracts:** contracts whose first daily candle falls in each month, and contracts trading at
+   each month's end.
+2. **Where the volume goes:** each month's share of all USDT volume in BTC, in ETH, in the next 18
+   contracts by volume, and in everything else. Also the share of contracts Binance labels "Meme" today;
+   stopped meme contracts are missed, so this share is a floor.
+3. **Funding:** each month's sum of funding rates, times 12 to give a yearly rate, for BTC, ETH, and the
+   median of that month's 20 contracts with most volume. A missing event counts as nothing.
+4. **What a new contract does after listing:** for every contract listed from January 2021 to May 2026,
+   the return from the close of its first full day to 30, 90 and 180 days later, alone and minus BTC's
+   return over the same days. Reported as the median and the share down more than 50% at 180 days, by
+   the half-year of listing. A contract that stopped earlier counts at its last close.
+5. **Does strength last:** at each month's start, among the 50 contracts with most volume in the month
+   before, the next month's return of the 10 that rose most over the past 21 days minus that of the 10
+   that rose least. Averaged by block.
+6. **Small coins against Bitcoin:** in each block, the share of the 50 contracts with most volume before
+   it that rose more than BTC during it.
+
+### Known limits
+
+- Only Binance Futures; its volume is not the whole market, and Bitcoin's share here is a share of this
+  volume, not of market value.
+- Today's labels are used for past contracts.
+- Two years are few. A result describes these years; it does not prove a lasting change.

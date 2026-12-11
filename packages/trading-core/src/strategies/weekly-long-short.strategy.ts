@@ -77,12 +77,28 @@ export function rankWeeklyLongShort(
   return result;
 }
 
+export interface WeeklyLongShortOptions {
+  /**
+   * Forward test 1: a coin whose emergency stop was hit stays out until the next ranking.
+   * Study 8 ran without it.
+   */
+  outAfterStop?: boolean;
+}
+
+const HOUR_MS = 3_600_000;
+/** Hours after a ranking in which a coin may enter, with forward test 1's rule. */
+const ENTRY_HOURS = 2;
+
 /**
  * Runs on hourly candles. Between Sundays it keeps the side of the last ranking; a week
  * without a ranking, or a coin left out, means no position. A change of side takes two
  * hours, because one signal never closes and reverses.
  */
-export function createWeeklyLongShortStrategy(coin: string, sides: WeeklySides): Strategy {
+export function createWeeklyLongShortStrategy(
+  coin: string,
+  sides: WeeklySides,
+  { outAfterStop = false }: WeeklyLongShortOptions = {},
+): Strategy {
   const times = [...sides.keys()].sort((left, right) => left - right);
   const wantedAt = (time: number): PositionSide => {
     let low = 0;
@@ -102,6 +118,7 @@ export function createWeeklyLongShortStrategy(coin: string, sides: WeeklySides):
     }
     return sides.get(times[found])!.get(coin) ?? "FLAT";
   };
+  const rankedAt = (time: number) => times.filter((ranked) => ranked <= time).at(-1);
 
   return {
     name: "Weekly long-short",
@@ -115,6 +132,11 @@ export function createWeeklyLongShortStrategy(coin: string, sides: WeeklySides):
       }
       if (position !== "FLAT") {
         return { action: position === "LONG" ? "SELL" : "BUY", reason: "Left its group" };
+      }
+      // Entries come only in the first two hours after a ranking (the second after a change of
+      // side). Flat later in the week while still in its group means a stop: it stays out.
+      if (outAfterStop && closeTime.getTime() - (rankedAt(closeTime.getTime()) ?? 0) > ENTRY_HOURS * HOUR_MS) {
+        return { action: "HOLD", reason: "Stopped this week" };
       }
       return wanted === "LONG"
         ? { action: "BUY", reason: "Among the strongest", stopLoss: close * (1 - EMERGENCY_STOP_SHARE) }

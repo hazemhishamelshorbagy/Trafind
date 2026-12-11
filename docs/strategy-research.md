@@ -1122,8 +1122,12 @@ Study 8's candidate A with one change, decided from study 8's lesson before any 
 - **Each coin has its own account of 1,000 USDT at 1x isolated margin.** A position uses the whole account.
   The capital is 8 places of 1,000 USDT: 8,000.
 - **Emergency stop:** 50% from the Sunday close.
-- **The change:** once a coin's price has reached that stop level since the Sunday close, it stays out until
-  the next ranking. The strategy decides this from prices alone, so the replay and the live account agree.
+- **The change:** a coin whose stop was hit stays out until the next ranking. Clarified on 2026-12-11, before
+  any of the test's weeks existed: a coin may enter only in the first two hours after a ranking (the second
+  after a change of side), so being out later in the week means its stop was hit. The first wording measured
+  the stop from the current Sunday, which differs from the entry's stop for a coin held several weeks.
+  The rule uses time alone, so the replay and the live account agree. On study 8's blocks (mechanics only,
+  never judged): 1,169 positions and 0 reopened in the week of their stop, against 1,210 and 34 without it.
 - A coin that moves to the other side is closed at the open and reopened an hour later.
 
 ### Idea B: sell new contracts

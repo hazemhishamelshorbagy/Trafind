@@ -25,10 +25,16 @@ export interface HistoryRange {
   end: number;
 }
 
-const candleFile = (symbol: string, market: BinanceMarketType, interval: string, { start }: HistoryRange) =>
-  `${CACHE}${symbol}-${market}-${interval}-${new Date(start).toISOString().slice(0, 10)}.json`;
-const fundingFile = (symbol: string, { start }: HistoryRange) =>
-  `${CACHE}${symbol}-funding-${new Date(start).toISOString().slice(0, 10)}.json`;
+/**
+ * Studies name files by the range's first day. Another folder names them by both ends, because
+ * forward test 1's history grows and an older file must not stand in for a longer range.
+ */
+const rangeName = ({ start, end }: HistoryRange, folder?: string) =>
+  folder ? `${new Date(start).toISOString().slice(0, 13)}-${new Date(end).toISOString().slice(0, 13)}` : new Date(start).toISOString().slice(0, 10);
+const candleFile = (symbol: string, market: BinanceMarketType, interval: string, range: HistoryRange, folder?: string) =>
+  `${folder ?? CACHE}${symbol}-${market}-${interval}-${rangeName(range, folder)}.json`;
+const fundingFile = (symbol: string, range: HistoryRange, folder?: string) =>
+  `${folder ?? CACHE}${symbol}-funding-${rangeName(range, folder)}.json`;
 
 const ARCHIVE = "https://data.binance.vision/data";
 const MONTH_MS = 31 * 86_400_000;
@@ -104,8 +110,9 @@ export async function downloadCandles(
   market: BinanceMarketType,
   interval: CandleIntervalName,
   range: HistoryRange,
+  cache?: string,
 ): Promise<void> {
-  const file = candleFile(symbol, market, interval, range);
+  const file = candleFile(symbol, market, interval, range, cache);
   if (existsSync(file)) {
     return;
   }
@@ -147,13 +154,13 @@ export async function downloadCandles(
     }
   }
   rows.sort((left, right) => left[0] - right[0]);
-  mkdirSync(CACHE, { recursive: true });
+  mkdirSync(cache ?? CACHE, { recursive: true });
   writeFileSync(file, JSON.stringify(rows.filter((row, index) => index === 0 || row[0] !== rows[index - 1][0])));
 }
 
 /** Monthly archive files, and the API for the days after the last one. */
-export async function downloadFunding(symbol: string, range: HistoryRange): Promise<void> {
-  const file = fundingFile(symbol, range);
+export async function downloadFunding(symbol: string, range: HistoryRange, folder?: string): Promise<void> {
+  const file = fundingFile(symbol, range, folder);
   if (existsSync(file)) {
     return;
   }
@@ -180,7 +187,7 @@ export async function downloadFunding(symbol: string, range: HistoryRange): Prom
       }
     }
   }
-  mkdirSync(CACHE, { recursive: true });
+  mkdirSync(folder ?? CACHE, { recursive: true });
   writeFileSync(file, JSON.stringify([...rates].sort((left, right) => left[0] - right[0])));
 }
 
@@ -193,8 +200,9 @@ export function loadHistoryCandles(
   market: BinanceMarketType,
   interval: CandleIntervalName,
   range: HistoryRange,
+  folder?: string,
 ): { candles: Candle[]; missing: number[] } {
-  const rows = JSON.parse(readFileSync(candleFile(symbol, market, interval, range), "utf8")) as Row[];
+  const rows = JSON.parse(readFileSync(candleFile(symbol, market, interval, range, folder), "utf8")) as Row[];
   return fillMissingCandles(rows, intervalDurationMs(interval));
 }
 
@@ -226,8 +234,8 @@ export function fillMissingCandles(rows: Row[], ms: number): { candles: Candle[]
 }
 
 /** Every funding event. A missing 8-hour event between the first and last candle counts as zero. */
-export function loadHistoryFunding(symbol: string, range: HistoryRange, candles: Candle[]) {
-  const rates = new Map(JSON.parse(readFileSync(fundingFile(symbol, range), "utf8")) as [number, number][]);
+export function loadHistoryFunding(symbol: string, range: HistoryRange, candles: Candle[], folder?: string) {
+  const rates = new Map(JSON.parse(readFileSync(fundingFile(symbol, range, folder), "utf8")) as [number, number][]);
   const missing: number[] = [];
   for (const { openTime } of candles) {
     if (isFundingTime(openTime) && !rates.has(openTime.getTime())) {

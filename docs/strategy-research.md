@@ -1477,3 +1477,82 @@ Neither A nor B meets rules 1 and 2. Yearly return on the capital, normal costs,
 **What follows:** no two-sided engine is built. Funding carry is closed on the large and the smaller
 coins alike. It could be looked at again only if funding returns to levels like 2021, which Cara's room
 shows as it happens.
+
+## Measurement 2: market behaviour, before any new strategy (rules fixed 2026-12-11)
+
+A measurement, not a study: nothing here is a trading candidate, and no result here may trade. A behaviour
+found here becomes a candidate only through a later study with its own rules. Every month from 2021 to
+November 2026 has already been seen by studies 1 to 11 or measurement 1, so **neither period below is
+unseen**; the validation period only checks that a behaviour did not belong to one era. The script stays
+outside the repository; this section and the report record what it did.
+
+### Data (inventory on 2026-12-11)
+
+- **P5:** the five large coins (BTC, ETH, SOL, XRP, BNB), USDⓈ-M Futures hourly OHLCV from 15 September 2020
+  (Binance archive in `.study-cache`) to 30 September 2024, then the database's hourly candles to
+  30 November 2026. Daily candles are built from hours (UTC). Funding: archive to November 2024, then the
+  database. Survivorship: five coins large today (as studies 1 to 3).
+- **PX:** daily close and USDT volume of 671 USDⓈ-M perpetuals from November 2020 to November 2026,
+  delisted contracts included (measurement 1's archive). Each month, the 50 with the highest median daily
+  volume over the 30 days before it, with 90 days of history. Closes only: no high or low, no funding per day.
+- **Spot and Futures together:** hourly Spot and Futures candles, mark price and premium index candles,
+  for the five coins only, from 1 October 2024. Funding for 22 contracts from October 2024.
+- **Missing:** order books, bid and ask, trades, latency, and depth. Nothing here can show whether a price
+  difference could have been traded at the prices seen.
+
+### Periods and costs
+
+- **Development:** 2021-01-01 to 2023-12-31. **Validation:** 2024-01-01 to 2026-11-30. Each year also
+  reported apart.
+- **Costs per round trip:** Futures 0.2% normal, 0.4% double; Spot 0.3% normal, 0.6% double; a Spot and
+  Futures pair 0.5% normal, 1.0% double. P5 Futures holdings also pay their real funding.
+- **No lookahead:** every signal uses closes up to its own candle and is measured from the next open (P5)
+  or the next close (PX). Thresholds that need history (quantiles, medians) use only the past.
+
+### Hypotheses (15 primary tests)
+
+Regimes, P5 daily. Trend: |30-day return| above its 30-day volatility (σ·√30). High volatility: 30-day
+volatility above its own median to date. Frequency, run length, transitions and each year are described.
+- **R1:** the volatility regime at a day's close predicts the next 30 days' volatility better than chance.
+
+Momentum:
+- **M1** (P5): the sign of the 30-day return predicts the next 7 days (Sunday to Sunday).
+- **M2** (P5): the sign of a day's return predicts the next day's.
+- **M3** (PX): the top tenth by 21-day return beats the bottom tenth over the next 7 days.
+- **M4** (P5): a close above the 20-day high is followed by a higher 5-day return than other days.
+- **M5** (P5): such a breakout on volume above 1.5 times the 20-day median does better than one without.
+- **M6** (P5): a 30-day return in the top 5% of the coin's past is followed by a lower 7-day return
+  (exhaustion).
+
+Mean reversion:
+- **V1** (P5): a day whose return is beyond 2 standard deviations of the 30 days before reverses over the
+  next 1, 3 and 5 days (bought after a fall, sold after a rise). The 3-day horizon is primary.
+- **V2** (PX): the same on the 50 most traded coins.
+- **V3** (P5): an hour beyond 3 standard deviations of the 168 hours before reverses over the next 6 hours.
+
+Cross-asset:
+- **C1** (P5): Bitcoin's hourly return leads the others' next hour.
+- **C2** (P5): a day where a coin moves more than 2 standard deviations apart from Bitcoin (after its beta)
+  is followed by the gap closing over the next 3 days.
+
+Spot, Futures and funding:
+- **A1:** the hourly gap between Futures and Spot closes exceeds a pair's round-trip cost often enough
+  to matter (in more than 1% of hours).
+- **A2:** the sign of the funding rate persists: the last 30 days' funding predicts the next 30 days'.
+- **A3:** the funding gap between the contracts with the highest and lowest funding persists for 30 days.
+
+### Statistics and verdicts
+
+- Events of one coin closer together than their horizon are dropped after the first. Events on the same
+  day are averaged first, so each day counts once. The t statistic is taken on those daily values.
+  Weekly tests use non-overlapping weeks.
+- **Bonferroni:** 15 tests, so significance needs p < 0.0033 (two-sided).
+- **Strong evidence:** significant in development, the same sign with p < 0.05 in validation, a profit after
+  **double** costs in both periods, the same sign in at least 4 of 5 coins (or both halves of the PX
+  coins), and at least 100 independent observations per period.
+- **Weak evidence:** significant before costs in at least one period, but failing any other strong rule.
+- **No evidence:** not significant before costs in either period.
+- **Insufficient data:** fewer than 100 observations in a period, or data needed is missing.
+- Reported where they apply: sample size, frequency, mean and median return, the spread of returns,
+  volatility, worst move against (MAE) and best move for (MFE) over the horizon, time to recover, and the
+  result before and after costs.

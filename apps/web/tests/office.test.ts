@@ -315,6 +315,7 @@ describe("dashboard proxy", () => {
       await send("market/report"),
       await send("market/carry"),
       await send("news"),
+      await send("research/discovery"),
       await send("backtests?limit=20"),
       await send("backtests/a3785a19-8efc-4c7f-99a6-6489a5c1a745"),
     ];
@@ -324,6 +325,7 @@ describe("dashboard proxy", () => {
       "/api/market/report",
       "/api/market/carry",
       "/api/news",
+      "/api/research/discovery",
       "/api/backtests?limit=20",
       "/api/backtests/a3785a19-8efc-4c7f-99a6-6489a5c1a745",
     ]);

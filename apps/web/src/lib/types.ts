@@ -344,3 +344,44 @@ export interface ForwardTestPortfolio {
   processedThrough: string | null;
   coins: { symbol: string; status: string; side: "long" | "short" | "none"; waiting: boolean; profit: number }[];
 }
+
+/** One generated hypothesis of Quinn's Strategy Discovery and what became of it. */
+export interface DiscoveryTrial {
+  id: string;
+  label: string;
+  spec: unknown;
+  neighbours: string[];
+  verdict: "NOT_RUN" | "FAILED" | "REJECTED" | "UNCLEAR" | "PASSED";
+  reasons: string[];
+  sample: number | null;
+  netDouble: number | null;
+  signalNetDouble: number | null;
+  deflatedSharpe: number | null;
+  holmP: number | null;
+  noProfitShare: number | null;
+}
+
+export interface DiscoveryBatch {
+  id: string;
+  origin: string;
+  template: string;
+  axes: Record<string, number[]>;
+  plannedOn: string;
+  market: "SPOT" | "USD_M_FUTURES";
+  family: string;
+  idea: string;
+  periodStart: string;
+  periodEnd: string;
+  runStatus: "NOT_RUN" | "FINISHED" | "FAILED";
+  runAt: string | null;
+  runError: string | null;
+  trialsCounted: number | null;
+  refused: { label: string; problems: string[] }[];
+  duplicates: number;
+  syncedAt: string;
+  trials: DiscoveryTrial[];
+}
+
+export interface Discovery {
+  batches: DiscoveryBatch[];
+}

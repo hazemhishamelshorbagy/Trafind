@@ -109,3 +109,16 @@ export function deflatedSharpe(sample: SharpeSample, trials: number, sharpeStd: 
   }
   return normalCdf(((sharpe - benchmark) * Math.sqrt(observations - 1)) / Math.sqrt(spread));
 }
+
+/**
+ * The spread of Sharpe ratios that luck alone gives over `observations` returns: about
+ * 1/sqrt(observations). A study with one candidate (or near-identical ones) has no spread of its
+ * own, which would make the deflated Sharpe ratio no stricter than a plain test, so the spread
+ * used is at least this.
+ */
+export function nullSharpeSpread(observations: number): number {
+  if (!(observations >= 2)) {
+    throw new Error("At least two observations are required");
+  }
+  return 1 / Math.sqrt(observations);
+}

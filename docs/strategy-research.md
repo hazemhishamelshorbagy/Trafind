@@ -1602,3 +1602,98 @@ Volatility clusters (this month's predicts next month's: correlation 0.62 and 0.
 pass. Correlation with Bitcoin rose for every coin (SOL 0.42 in 2021, 0.88 in 2026). Proposed next: M1 on the
 point-in-time 50 most traded perpetuals with real funding, as study 12 with its own rules. Its history run can
 only reject it, and a pass needs new weeks.
+
+## Study 12: each coin's own 30-day trend, held a week (rules fixed 2026-12-11)
+
+The first study through the shared pipeline (`pnpm study 12`, `apps/worker/src/research/studies/study-12.ts`).
+Measurement 2's best lead was 30-day time-series momentum: positive in every year from 2020 and in all five coins
+it measured, but on coins chosen because they are large today, and shrinking from 4.4% to 0.56% a week. This study
+asks whether it survives coins chosen without hindsight and the real engine.
+
+**Kind: exploratory.** Every month of Futures history up to 2026-12-10 has been used by earlier studies or
+measurements (the data ledger), so no confirmatory test on history is possible. The runner caps the decision at
+INCONCLUSIVE. What this study decides is whether the lead earns a forward test:
+
+- **Rejected as a lead** if the candidate fails any rule below.
+- **Earns a forward test** if it meets every rule. That forward test gets its own rules commit before it starts, on
+  months after 2026-12-14, and is the only way this idea can be accepted.
+
+**Coins.** Study 8's point-in-time list: before each of 8 blocks (2021, 2022, 2023, 2024-01-01 to 2024-12-10, then
+half-years to 2026-12-10), the 20 USDT perpetuals with the highest 30-day volume, delisted contracts included,
+stablecoins, gold, wrapped and index contracts left out. Same cached hourly candles and funding as study 8; a
+contract ends at its first stretch of more than 72 hours without trading. Each block's accounts start fresh at
+$1,000 a coin, and blocks are joined in order.
+
+**Signal.** At each Sunday's daily close (UTC), each coin of the block whose close 30 days earlier exists gets a
+side: long if its close is higher than 30 days ago, short if lower, none if equal (`rankTimeSeriesMomentum`). The
+side holds for 7 days; a ranking from before the block's eve is not used. Trades go through the engine on hourly
+candles with the weekly long-short strategy (study 8): entry at the next hour's open, a change of side takes two
+hours, a distant 50% emergency stop because the engine opens nothing without one. Fees, slippage and every real
+funding event are charged.
+
+**Account.** The pipeline's default Futures account: 1% risk per trade with the 50% stop (about 2% of equity a
+position), the 3% daily loss limit and the 10% drawdown lock; and signal-only (`signalOnly`) beside it. Costs: none,
+normal (taker fee and slippage), double.
+
+**Candidate and neighbours.** One candidate, `Own trend 30 days, weekly` (registered: 57 candidates in all).
+Neighbours, never chosen: 21 and 35 days. (45 days would need more history than the cached 35 days before each
+block.)
+
+**Pass rules (the pipeline's defaults)**, over 2021-01-01 to 2026-12-10 at double costs:
+1. Net profit above 0 in the account run **and** the signal-only run.
+2. Deflated Sharpe ratio of the account run's daily returns at least 0.95, counting 57 candidates. The spread of
+   Sharpe ratios used is at least 1/√(days), what luck alone gives, because one candidate has no spread of its own.
+3. Holm-adjusted p-value of the daily returns at most 0.05 (one candidate, so the plain one-sided p-value).
+4. At most 20% of block-bootstrap resamples (blocks of 20 days, 10,000 resamples) without a profit.
+5. Both neighbours profitable at double costs.
+6. Still profitable without the five best trades.
+7. At least 300 trades; fewer means unclear.
+
+Also reported, not judged: each block apart, longs and shorts apart, and the cost of funding.
+
+**Known limits.** Positions still open at a block's end are valued at the last close without an exit fee. Twenty
+coins per block, not the fifty measurement 2 suggested: the larger list would need new downloads, and twenty is
+what studies 8 and 10 judged.
+
+### Result (run 2026-12-11, once, after rules commit 8078b29)
+
+**The lead is rejected: no forward test.** The pipeline's decision is INCONCLUSIVE (the cap for exploratory
+work), and the candidate fails two of the seven rules, so by this study's rules it does not earn a forward test.
+
+| Rule (double costs, 2021-01-01 to 2026-12-10) | Result | Pass |
+| --- | --- | --- |
+| Net profit, account run / signal-only run | +$1,050 / +$1,022 | yes |
+| Deflated Sharpe ratio, 57 candidates | 0.23 (needs 0.95) | **no** |
+| Holm p-value | 0.116 (needs 0.05) | **no** |
+| Bootstrap resamples without a profit | 5.1% (at most 20%) | yes |
+| Neighbours 21 and 35 days | +$242, +$712 | yes |
+| Without the five best trades | +$580 | yes |
+| Trades | 1,413 (at least 300) | yes |
+
+The profit is small for the money at work: about $20,000 of accounts per block (20 coins at $1,000) and a daily
+Sharpe ratio of 0.034 (about 0.65 a year). Most of it came from 2021:
+
+| Block | Longs | Shorts | Total |
+| --- | --- | --- | --- |
+| 2021 | +716 | +15 | +731 |
+| 2022 | −199 | +273 | +73 |
+| 2023 | +258 | −87 | +171 |
+| 2024 to 12-10 | +108 | −81 | +27 |
+| 2024-12-10 | −72 | +66 | −5 |
+| 2025-06-10 | −61 | +17 | −44 |
+| 2025-12-10 | −45 | +88 | +43 |
+| 2026-06-10 | −8 | +61 | +53 |
+
+(Closed trades only, at double costs; positions open at a block's end are left out.) Since 2024-12-10 the four
+blocks together made about $47 on $20,000: the same shrinking measurement 2 saw on five coins. Profit factor 1.45,
+win rate 42%; longs +$698 and shorts +$351 overall.
+
+**Independent check.** A separate calculation from the same daily closes, without the engine (each Sunday, the
+sign of the 30-day return times the next week's return, 2% of $1,000 a coin, no fees or funding), gives +$1,342
+in all, with 2021 the largest block (+$741) and every block from 2024-12-10 small. The engine gives +$1,145 to
++$1,187 at no fees; the gap is hourly entries, the two-hour change of side, funding and compounding. Same sign,
+same scale, same pattern.
+
+**What it means.** The trend effect on these coins is real enough to show a profit, but too weak to tell from luck
+once 57 tried candidates are counted, and almost all of it is from 2021. Nothing here trades. Candidate register:
+REJECTED.

@@ -48,4 +48,5 @@ export * from "./paper/forward-test-progress.js";
 export * from "./config/candle-intervals.js";
 export * from "./config/trading-symbols.js";
 export * from "./market/market-report.js";
+export * from "./market/carry-report.js";
 export * from "./market/market-regime.js";

@@ -84,6 +84,13 @@ function Accessory({ id, color }: { id: TeamMemberId; color: string }) {
           <path d="M-3 -19v-6l-2 2m2 -2l2 2M3 -25v6l-2 -2m2 2l2 -2" fill="none" stroke={dark} strokeWidth="1.4" strokeLinecap="round" strokeLinejoin="round" />
         </g>
       );
+    case "arbitrage": // balance badge: Spot weighed against Futures
+      return (
+        <g>
+          <circle cx="0" cy="-22" r="7.5" fill="#fffdf4" stroke={dark} strokeWidth="1.5" />
+          <path d="M0 -27v9M-4.5 -25h9M-4.5 -25l-2 4h4zM4.5 -25l-2 4h4z" fill={dark} stroke={dark} strokeWidth="1.2" strokeLinejoin="round" />
+        </g>
+      );
     case "risk": // peaked cap
       return (
         <g>

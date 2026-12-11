@@ -25,7 +25,8 @@ describe.each(TEAM.map(({ id }) => id))("%s", (id) => {
       for (let elapsed = 0; elapsed <= walk.seconds; elapsed += 0.05) {
         const [x, y] = positionAt(walk, elapsed).at;
         expect(Math.min(x, y)).toBeGreaterThan(0.8);
-        expect(Math.max(x, y)).toBeLessThan(12.5);
+        expect(x).toBeLessThan(16.5);
+        expect(y).toBeLessThan(12.5);
         expect(
           OBSTACLES.filter(({ x0, x1, y0, y1 }) => x > x0 && x < x1 && y > y0 && y < y1),
         ).toEqual([]);
@@ -42,7 +43,10 @@ describe.each(TEAM.map(({ id }) => id))("%s", (id) => {
         expect(Math.hypot(at[0] - previous[0], at[1] - previous[1])).toBeLessThan(0.1);
         // Away from the desk, robots keep to the aisles.
         if (!atDesk) {
-          expect(AISLES.some((aisle) => at.some((value) => Math.abs(value - aisle) < 1e-9))).toBe(true);
+          expect(
+            AISLES.x.some((aisle) => Math.abs(at[0] - aisle) < 1e-9) ||
+              AISLES.y.some((aisle) => Math.abs(at[1] - aisle) < 1e-9),
+          ).toBe(true);
         }
         visited ||= visiting;
         previous = at;

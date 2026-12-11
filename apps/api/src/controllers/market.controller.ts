@@ -8,6 +8,7 @@ import { toStoredInterval } from "@trafind/trading-core";
 import { candlesQuerySchema } from "../schemas/validation-schema.js";
 import { env } from "../config/env.js";
 import { cacheFor, describeCandleSeries, describeFuturesSeries } from "../services/data-status.js";
+import { loadCarryReport } from "../services/carry-report.js";
 import { loadMarketReport } from "../services/market-report.js";
 
 /** Counting every stored candle is slow, so callers share a one-minute result. */
@@ -33,6 +34,22 @@ const loadMarketReports = cacheFor(60_000, async () => {
     coins: await Promise.all(env.tradingSymbols.map((symbol) => loadMarketReport(symbol, now)))
   };
 });
+
+const loadCarryReports = cacheFor(60_000, async () => {
+  const now = new Date();
+  return {
+    checkedAt: now.toISOString(),
+    coins: await Promise.all(env.tradingSymbols.map((symbol) => loadCarryReport(symbol, now)))
+  };
+});
+
+export const getCarryReport: RequestHandler = async (_req, res, next) => {
+  try {
+    res.status(200).json({ success: true, data: await loadCarryReports() });
+  } catch (error) {
+    next(error);
+  }
+};
 
 export const getMarketReport: RequestHandler = async (_req, res, next) => {
   try {

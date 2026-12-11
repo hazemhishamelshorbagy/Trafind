@@ -7,7 +7,7 @@ import type { TeamMemberId } from "@/lib/team";
 
 export type Spot = readonly [x: number, y: number];
 
-/** Desk centers, three by three, with Felix in the middle. */
+/** Desk centers, three by three with Felix in the middle, and Cara beside Theo in a fourth column. */
 export const DESKS: Record<TeamMemberId, { x: number; y: number; turned: boolean }> = {
   systems: { x: 2.7, y: 2.7, turned: false },
   markets: { x: 6.6, y: 2.3, turned: false },
@@ -18,10 +18,11 @@ export const DESKS: Record<TeamMemberId, { x: number; y: number; turned: boolean
   futures: { x: 6.6, y: 6.6, turned: false },
   risk: { x: 6.6, y: 10.6, turned: true },
   news: { x: 10.6, y: 10.6, turned: false },
+  arbitrage: { x: 14.6, y: 6.6, turned: false },
 };
 
-/** Two aisles run each way, around the meeting table. */
-export const AISLES = [4.6, 8.65] as const;
+/** Aisles between the desk columns (x) and the desk rows (y). */
+export const AISLES = { x: [4.6, 8.65, 12.65], y: [4.6, 8.65] } as const;
 
 /** Units per second. */
 const SPEED = 1.5;
@@ -33,14 +34,15 @@ const COLLEAGUES: Record<TeamMemberId, readonly TeamMemberId[]> = {
   news: ["markets", "risk"],
   markets: ["news", "research"],
   research: ["markets", "trading", "futures"],
-  trading: ["risk", "research", "futures"],
-  futures: ["trading", "risk", "research"],
+  trading: ["risk", "research", "futures", "arbitrage"],
+  futures: ["trading", "risk", "research", "arbitrage"],
+  arbitrage: ["trading", "futures", "markets"],
   risk: ["trading", "futures", "finance"],
   finance: ["risk", "data"],
   systems: ["data", "trading"],
 };
 
-const COFFEE: Spot = [1.35, AISLES[1]];
+const COFFEE: Spot = [1.35, AISLES.y[1]];
 
 export interface Walk {
   id: TeamMemberId;
@@ -76,22 +78,25 @@ export function chairOf(id: TeamMemberId): Spot {
 /** Where the way from a chair meets each aisle it can reach without crossing a desk. */
 function desksAisleSpots(id: TeamMemberId): Spot[] {
   const [x, y] = chairOf(id);
-  const own = DESKS[id].turned ? y : x;
-  const near = AISLES.filter((aisle) => Math.abs(aisle - own) < 2.6);
-  return near.map((aisle): Spot => (DESKS[id].turned ? [x, aisle] : [aisle, y]));
+  const turned = DESKS[id].turned;
+  const near = (turned ? AISLES.y : AISLES.x).filter((aisle) => Math.abs(aisle - (turned ? y : x)) < 2.6);
+  return near.map((aisle): Spot => (turned ? [x, aisle] : [aisle, y]));
+}
+
+/** Whether two spots lie on one aisle, so the way between them is straight and clear. */
+function onOneAisle(a: Spot, b: Spot): boolean {
+  return (
+    AISLES.x.some((aisle) => a[0] === aisle && b[0] === aisle) ||
+    AISLES.y.some((aisle) => a[1] === aisle && b[1] === aisle)
+  );
 }
 
 /** The shortest way between two places on the aisles. */
 function aisleRoute(from: Spot, to: Spot): Spot[] {
-  const straight = AISLES.some(
-    (aisle) => (from[0] === aisle && to[0] === aisle) || (from[1] === aisle && to[1] === aisle),
-  );
-  if (straight) {
+  if (onOneAisle(from, to)) {
     return [from, to];
   }
-  const crossings = AISLES.flatMap((x) => AISLES.map((y): Spot => [x, y]));
-  const onOneAisle = (a: Spot, b: Spot) =>
-    AISLES.some((aisle) => (a[0] === aisle && b[0] === aisle) || (a[1] === aisle && b[1] === aisle));
+  const crossings = AISLES.x.flatMap((x) => AISLES.y.map((y): Spot => [x, y]));
   const routes = crossings.flatMap((first) =>
     crossings.flatMap((second) =>
       crossings.map((third) => [from, first, second, third, to] as const),

@@ -22,6 +22,7 @@
     "research": "turbo run build --filter=@trafind/database && tsx apps/worker/src/research/save-research-notes.ts",
     "study": "turbo run build --filter=@trafind/database --filter=@trafind/trading-core && tsx apps/worker/src/research/run-study.ts",
     "discover": "turbo run build --filter=@trafind/trading-core && tsx apps/worker/src/research/discover.ts",
+    "research:sync": "turbo run build --filter=@trafind/database --filter=@trafind/trading-core && tsx apps/worker/src/research/sync-discovery.ts",
     "research:compare": "tsx apps/worker/src/research/research-report.ts compare",
     "research:audit": "tsx apps/worker/src/research/research-report.ts audit",
     "build": "turbo run build",

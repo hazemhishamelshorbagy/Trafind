@@ -57,6 +57,8 @@ export const ModelName = {
   OpenInterest: 'OpenInterest',
   NewsItem: 'NewsItem',
   ResearchNote: 'ResearchNote',
+  ResearchBatch: 'ResearchBatch',
+  ResearchTrial: 'ResearchTrial',
   SymbolRules: 'SymbolRules',
   BacktestRun: 'BacktestRun',
   PaperAccount: 'PaperAccount',
@@ -183,6 +185,51 @@ export const ResearchNoteScalarFieldEnum = {
 } as const
 
 export type ResearchNoteScalarFieldEnum = (typeof ResearchNoteScalarFieldEnum)[keyof typeof ResearchNoteScalarFieldEnum]
+
+
+export const ResearchBatchScalarFieldEnum = {
+  id: 'id',
+  origin: 'origin',
+  template: 'template',
+  axes: 'axes',
+  plannedOn: 'plannedOn',
+  market: 'market',
+  family: 'family',
+  idea: 'idea',
+  periodStart: 'periodStart',
+  periodEnd: 'periodEnd',
+  runStatus: 'runStatus',
+  runAt: 'runAt',
+  runError: 'runError',
+  trialsCounted: 'trialsCounted',
+  refused: 'refused',
+  duplicates: 'duplicates',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResearchBatchScalarFieldEnum = (typeof ResearchBatchScalarFieldEnum)[keyof typeof ResearchBatchScalarFieldEnum]
+
+
+export const ResearchTrialScalarFieldEnum = {
+  id: 'id',
+  batchId: 'batchId',
+  label: 'label',
+  spec: 'spec',
+  neighbours: 'neighbours',
+  verdict: 'verdict',
+  reasons: 'reasons',
+  sample: 'sample',
+  netDouble: 'netDouble',
+  signalNetDouble: 'signalNetDouble',
+  deflatedSharpe: 'deflatedSharpe',
+  holmP: 'holmP',
+  noProfitShare: 'noProfitShare',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ResearchTrialScalarFieldEnum = (typeof ResearchTrialScalarFieldEnum)[keyof typeof ResearchTrialScalarFieldEnum]
 
 
 export const SymbolRulesScalarFieldEnum = {

@@ -51,6 +51,17 @@ export type NewsItem = Prisma.NewsItemModel
  */
 export type ResearchNote = Prisma.ResearchNoteModel
 /**
+ * Model ResearchBatch
+ * A batch of generated strategy hypotheses (Quinn's Strategy Discovery), copied from its
+ * committed file by `pnpm research:sync`. Read-only for people; never decides a trade.
+ */
+export type ResearchBatch = Prisma.ResearchBatchModel
+/**
+ * Model ResearchTrial
+ * One generated hypothesis and what became of it, rejected and failed ones included.
+ */
+export type ResearchTrial = Prisma.ResearchTrialModel
+/**
  * Model SymbolRules
  * Binance's current market-order rules. Refreshed daily; no history is kept.
  */

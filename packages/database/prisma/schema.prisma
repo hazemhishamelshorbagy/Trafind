@@ -209,6 +209,66 @@ model ResearchNote {
   @@map("research_notes")
 }
 
+/// A batch of generated strategy hypotheses (Quinn's Strategy Discovery), copied from its
+/// committed file by `pnpm research:sync`. Read-only for people; never decides a trade.
+model ResearchBatch {
+  /// Study id, "d-<batch>".
+  id            String          @id @db.VarChar(40)
+  origin        String          @db.VarChar(20)
+  template      String          @db.VarChar(80)
+  /// The grid's axes, as in the batch file.
+  axes          Json
+  plannedOn     String          @db.VarChar(10)
+  market        MarketType
+  family        String          @db.VarChar(20)
+  idea          String
+  periodStart   String          @db.VarChar(10)
+  periodEnd     String          @db.VarChar(10)
+  /// NOT_RUN, FINISHED or FAILED.
+  runStatus     String          @db.VarChar(10)
+  /// When the last development run started.
+  runAt         DateTime?       @db.Timestamptz(3)
+  runError      String?
+  /// Candidates the deflated Sharpe counted in that run.
+  trialsCounted Int?
+  /// Grid points refused by validation, with reasons; never run.
+  refused       Json
+  /// Grid points already registered by an earlier batch.
+  duplicates    Int
+  trials        ResearchTrial[]
+  createdAt     DateTime        @default(now()) @db.Timestamptz(3)
+  updatedAt     DateTime        @updatedAt @db.Timestamptz(3)
+
+  @@map("research_batches")
+}
+
+/// One generated hypothesis and what became of it, rejected and failed ones included.
+model ResearchTrial {
+  /// "g-" and 12 hex digits of the hash of its market and canonical spec.
+  id              String        @id @db.VarChar(20)
+  batchId         String        @db.VarChar(40)
+  batch           ResearchBatch @relation(fields: [batchId], references: [id])
+  label           String        @db.VarChar(200)
+  /// The StrategySpec as registered.
+  spec            Json
+  neighbours      String[]      @db.VarChar(20)
+  /// NOT_RUN, FAILED, REJECTED, UNCLEAR or PASSED.
+  verdict         String        @db.VarChar(10)
+  /// The decision's reasons; for an exploratory batch the best is a lead.
+  reasons         String[]
+  sample          Int?
+  netDouble       Decimal?      @db.Decimal(30, 12)
+  signalNetDouble Decimal?      @db.Decimal(30, 12)
+  deflatedSharpe  Float?
+  holmP           Float?
+  noProfitShare   Float?
+  createdAt       DateTime      @default(now()) @db.Timestamptz(3)
+  updatedAt       DateTime      @updatedAt @db.Timestamptz(3)
+
+  @@index([batchId])
+  @@map("research_trials")
+}
+
 /// Binance's current market-order rules. Refreshed daily; no history is kept.
 model SymbolRules {
   id          Int        @id @default(autoincrement())

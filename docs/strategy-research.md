@@ -1500,3 +1500,7 @@ study's own rules. Past studies and forward test 1 are not changed.
    (56 before study 12), and the spread of the study's own candidates' Sharpe ratios.
 4. **The sample is sized first.** Each study's rules name the least number of trades it needs to be judged.
    Fewer means unclear, not passed.
+5. **One pipeline.** Each study is a `StudySpec` run by `pnpm study <id>` (`docs/research-framework.md`),
+   which enforces rules 1 to 4, refuses rules changed after a run, and refuses confirmatory work on data the
+   ledger (`apps/worker/src/research/data-ledger.ts`) marks as used. Decisions are ACCEPT (passed),
+   REJECT (failed) or INCONCLUSIVE (unclear).

@@ -70,6 +70,9 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Count and keep everything.** From study 12, register each candidate in
   `apps/worker/src/research/candidates.ts` in the rules commit, save results with
   `saveStudyResults`, and judge the signal-only run (`signalOnly`) beside the account run.
+- **One research pipeline.** New studies are a `StudySpec` plus a definition in
+  `apps/worker/src/research/studies`, run by `pnpm study <id>`, with their data in
+  `research/data-ledger.ts`. Commit `apps/worker/research-results`; see `docs/research-framework.md`.
 - **Paper accounts always trade on 1h candles.** A longer `interval` only sets when the
   strategy decides. Use `selectStrategyStep` for this in backtests, paper, and live.
 - Timeframe names and lengths live only in `trading-core`

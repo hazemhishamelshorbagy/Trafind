@@ -231,7 +231,7 @@ interface Block {
   held: number[];
 }
 
-function runBlock(block: number, coins: Coin[], settings: WeeklyLongShortSettings, config: BacktestConfig): Block {
+function runBlock(block: number, coins: Coin[], settings: WeeklyLongShortSettings, config: BacktestConfig, outAfterStop = false): Block {
   const { start, end } = blockRange(block);
   const capital = 2 * settings.hold * CAPITAL;
   const sides = rankWeeklyLongShort(new Map(coins.map(({ symbol, daily }) => [symbol, daily])), settings);
@@ -244,7 +244,7 @@ function runBlock(block: number, coins: Coin[], settings: WeeklyLongShortSetting
           ? null
           : runBacktestEngine({
               candles: used,
-              strategy: createWeeklyLongShortStrategy(coin.symbol, sides),
+              strategy: createWeeklyLongShortStrategy(coin.symbol, sides, { outAfterStop }),
               config,
               futures: { fundingRates: coin.funding },
             }),
@@ -452,8 +452,40 @@ function report() {
   }
 }
 
+/**
+ * Forward test 1 mechanics only: idea A with and without staying out after a stop, on study 8's
+ * blocks. It prints counts and never profit, because these months cannot judge the idea.
+ */
+function mechanics() {
+  const universe = readUniverse();
+  for (const outAfterStop of [false, true]) {
+    let entries = 0;
+    let stops = 0;
+    let reentries = 0;
+    BLOCK_STARTS.forEach((date, block) => {
+      const coins = universe[date].map((symbol) => loadCoin(symbol, block));
+      for (const { result } of runBlock(block, coins, WEEKLY_LONG_SHORT, costs(2), outAfterStop).coins) {
+        const trades = result?.trades ?? [];
+        entries += trades.length;
+        trades.forEach((trade, index) => {
+          if (trade.exitReason !== "STOP_LOSS") return;
+          stops += 1;
+          const next = trades[index + 1];
+          const week = 7 * 86_400_000;
+          if (next && Math.floor((next.entryTime.getTime() - 4 * 86_400_000) / week) === Math.floor((trade.exitTime.getTime() - 4 * 86_400_000) / week)) {
+            reentries += 1;
+          }
+        });
+      }
+    });
+    console.log(`outAfterStop ${outAfterStop}: ${entries} positions, ${stops} stops, ${reentries} reopened in the same week`);
+  }
+}
+
 const [command] = process.argv.slice(2);
-if (command === "universe") {
+if (command === "mechanics") {
+  mechanics();
+} else if (command === "universe") {
   await chooseUniverse();
 } else if (command === "download") {
   await download();

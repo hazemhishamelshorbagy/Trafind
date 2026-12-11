@@ -133,7 +133,10 @@ export interface FuturesContractInfo {
   status: string;
 }
 
-/** Keeps the USDT perpetuals of a Futures exchangeInfo response and skips malformed entries. */
+/**
+ * Keeps the USDT perpetuals of a Futures exchangeInfo response and skips malformed entries.
+ * Share, fund, metal and currency contracts have their own type, TRADIFI_PERPETUAL, and are left out.
+ */
 export function parseFuturesContracts(data: unknown): FuturesContractInfo[] {
   const symbols = (data as { symbols?: unknown } | null)?.symbols;
   if (!Array.isArray(symbols)) {

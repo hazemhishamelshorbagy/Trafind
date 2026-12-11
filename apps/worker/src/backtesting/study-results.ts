@@ -5,6 +5,7 @@
  * From study 12 every study saves its results through this, and only for registered
  * candidates (docs/strategy-research.md, "Rules for every study").
  */
+import { createHash } from "node:crypto";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import {
@@ -83,27 +84,43 @@ export function sharpeSpread(runs: readonly StudyRun[]): number {
   return Math.sqrt(sharpes.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (sharpes.length - 1));
 }
 
+export interface SaveStudyOptions {
+  /** Neighbours are run only to show stability and need not be registered. */
+  neighbours?: readonly string[];
+  /** Where trades.json goes when the report is committed and the trades are not; defaults to `directory`. */
+  tradesDirectory?: string;
+  /** Added to both file names, e.g. "-development". */
+  suffix?: string;
+}
+
 /**
- * Writes `report.json` (metrics) and `trades.json` (every trade) into the study's cache folder.
+ * Writes `report.json` (metrics, and the SHA-256 of the trade file) and `trades.json` (every trade).
  * Refuses a candidate missing from the register, so none is tried without being counted.
  */
 export function saveStudyResults(
   directory: string,
   study: string,
   runs: readonly StudyRun[],
+  { neighbours = [], tradesDirectory = directory, suffix = "" }: SaveStudyOptions = {},
 ): StudyRunReport[] {
-  const missing = [...new Set(runs.map(({ candidate }) => candidate))].filter((name) => !isRegistered(study, name));
+  const missing = [...new Set(runs.map(({ candidate }) => candidate))].filter(
+    (name) => !neighbours.includes(name) && !isRegistered(study, name),
+  );
   if (missing.length) {
     throw new Error(`Register these candidates in research/candidates.ts first: ${missing.join(", ")}`);
   }
   const trials = trialCount();
-  const spread = sharpeSpread(runs);
+  const spread = sharpeSpread(runs.filter(({ candidate }) => !neighbours.includes(candidate)));
   const reports = runs.map((run) => reportRun(run, trials, spread));
+  const trades = JSON.stringify(runs.map(({ candidate, period, costs, run, trades: list }) => ({ candidate, period, costs, run, trades: list })));
   mkdirSync(directory, { recursive: true });
-  writeFileSync(join(directory, "report.json"), JSON.stringify({ study, trials, sharpeSpread: spread, reports }, null, 1));
+  mkdirSync(tradesDirectory, { recursive: true });
+  const tradesFile = join(tradesDirectory, `trades${suffix}.json`);
+  writeFileSync(tradesFile, trades);
+  const tradesSha256 = createHash("sha256").update(trades).digest("hex");
   writeFileSync(
-    join(directory, "trades.json"),
-    JSON.stringify(runs.map(({ candidate, period, costs, run, trades }) => ({ candidate, period, costs, run, trades }))),
+    join(directory, `report${suffix}.json`),
+    JSON.stringify({ study, trials, sharpeSpread: spread, tradesSha256, reports }, null, 1),
   );
   return reports;
 }

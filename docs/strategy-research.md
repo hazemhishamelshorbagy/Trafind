@@ -1364,3 +1364,37 @@ never real money directly. **Rejected:** a loss at double costs over the long or
 Normal costs, no costs, the costs paid, the profit of the long and the short side, funding, emergency
 stops, each block, the best and worst coins, holding the 20 coins and Bitcoin alone, the worst weeks,
 and the correlation of each candidate's daily returns with study 8's candidate A.
+
+### Result (run once, 2026-12-11): rejected
+
+**Both candidates are rejected:** each lost at double costs over the long and the short term. Profit is the
+sum of the blocks' results on 8,000 USDT.
+
+| | A, daily | B, weekly | Holding the 20 |
+| --- | --- | --- | --- |
+| Long term, double costs | **−279.3%** | **−41.6%** | +344.7% |
+| Long term, normal costs | −95.3% | −7.6% | |
+| Long term, no costs | +137.7% | +27.7% | |
+| Blocks 2021 to 2024, double | −31.9, −79.4, −84.2, −83.8 | +59.4, −59.3, −11.6, −30.1 | |
+| Short term, double costs | **−233.6%** | **−90.0%** | −118.9% |
+| Short term, normal costs | −148.1% | −74.9% | |
+| Short term, no costs | −51.7% | −59.4% | |
+| Positions (long / short term) | 9,051 / 4,445 | 1,395 / 686 | |
+| Correlation with Bitcoin (long term) | 0.00 | 0.06 | |
+| Correlation with study 8's A (long / short) | −0.02 / 0.09 | −0.24 / −0.24 | |
+
+- **A fails rules 1, 2, 3, 5, 7, 8, 9, 11, 12 and 13; B fails 1, 2, 3, 5, 6, 7, 8, 9, 11, 12 and 13.**
+  Neighbours were not run, because neither made a profit over the long term.
+- **Before costs, coins did revert from one day to the next in 2021 to 2024:** A made 137.7% without
+  costs, most of it in 2021 (+97.3%). But it opened about 2,300 positions a year, and costs took about
+  417% of the capital over four years at double costs, 233% at normal costs.
+- **From December 2024 the reversal was gone even before costs:** A lost 51.7% and B 59.4% with no costs
+  at all. Without costs, A lost in three of the four half-years and B in two.
+- Funding was small for A (+3.6% long term). B paid 6.7% and 15.0%, because it sold coins that had risen,
+  whose buyers were paid funding.
+- **The separate check** (`reversal-study-check.ts`) ranks the coins and simulates each position from the
+  downloaded files, without the engine. It agrees with the study in all 16 blocks to two decimals, in all
+  15,577 positions, and in all 181 emergency stops.
+
+**What follows:** not traded. The idea is closed (`idea-cross-sectional-reversal`, FAILED). A version with
+cheaper orders or fewer trades would be a new idea fitted to these months, so it needs months nobody has used.

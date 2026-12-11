@@ -171,6 +171,33 @@ export interface MarketReport {
   coins: { symbol: string; report: CoinReport | null }[];
 }
 
+export interface CarryPeriod {
+  days: number;
+  events: number;
+  /** Share of payments where Futures buyers paid sellers, from 0 to 1. */
+  positiveShare: number;
+  /** Funding a Futures seller received, as a share of the position. */
+  funding: number;
+  /** Funding less the costs of opening and closing both sides, as a share of all the money used. */
+  afterCosts: number;
+  /** False when stored funding does not cover the whole window. */
+  complete: boolean;
+}
+
+export interface CoinCarry {
+  symbol: string;
+  lastFunding: { time: string; rate: number } | null;
+  intervalHours: number | null;
+  periods: CarryPeriod[];
+  /** gap: Futures price above Spot, as a share of Spot. */
+  basis: { openTime: string; spot: number; futures: number; gap: number } | null;
+}
+
+export interface CarryReport {
+  checkedAt: string;
+  coins: CoinCarry[];
+}
+
 export type TrustLevel = "official" | "several" | "unconfirmed" | "careful";
 
 export interface Trust {

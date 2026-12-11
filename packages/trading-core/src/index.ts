@@ -23,6 +23,12 @@ export * from "./backtesting/buy-and-hold-benchmark.js";
 export * from "./backtesting/execution-simulator.js";
 export * from "./backtesting/performance.types.js";
 export * from "./backtesting/performance-analyzer.js";
+export * from "./backtesting/trade-metrics.js";
+export * from "./backtesting/multiple-testing.js";
+export * from "./research/study-spec.js";
+export * from "./research/statistics.js";
+export * from "./research/behaviour.js";
+export * from "./research/decision.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/positioning.strategy.js";

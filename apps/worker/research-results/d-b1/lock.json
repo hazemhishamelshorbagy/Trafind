@@ -1,0 +1,13 @@
+{
+ "study": "d-b1",
+ "specFile": "apps/worker/src/research/batches/b1.json",
+ "specSha256": "d42cc8b639071b6898ae20d0ca2a569470d8d0e38b476c856262e7feb44a1dcf",
+ "specCommit": "e1506130508f1b06be97842f27e0f1fa3f63573b",
+ "runs": [
+  {
+   "period": "development",
+   "at": "2026-12-11T22:20:39.562Z",
+   "commit": "e1506130508f1b06be97842f27e0f1fa3f63573b"
+  }
+ ]
+}

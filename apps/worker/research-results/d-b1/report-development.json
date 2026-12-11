@@ -1,0 +1,4328 @@
+{
+ "study": "d-b1",
+ "trials": 69,
+ "sharpeSpread": 0.02151159518587591,
+ "tradesSha256": "492a7026fc2c538829d054e5e73e75de4a2716e88493a5d6e066c1b817bf3702",
+ "reports": [
+  {
+   "candidate": "g-a32ac99df6b2",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 10365,
+     "wins": 3460,
+     "losses": 5606,
+     "winRate": 0.33381572600096476,
+     "netProfit": 3944.510544628967,
+     "grossProfit": 26545.7057989071,
+     "grossLoss": 22601.195254278133,
+     "profitFactor": 1.174526634554087,
+     "averageWin": 7.672169306042514,
+     "averageLoss": 4.0316081438241405,
+     "payoff": 1.9030047148295413,
+     "expectancy": 0.3805605928247918,
+     "withoutBestFive": 2429.1161703214507
+    },
+    "long": {
+     "trades": 6908,
+     "wins": 2248,
+     "losses": 3509,
+     "winRate": 0.3254198031268095,
+     "netProfit": 2360.512524254298,
+     "grossProfit": 14983.240803187311,
+     "grossLoss": 12622.728278933013,
+     "profitFactor": 1.1870049384009898,
+     "averageWin": 6.665142706044177,
+     "averageLoss": 3.5972437386528964,
+     "payoff": 1.8528471213741424,
+     "expectancy": 0.3417070822603211,
+     "withoutBestFive": 845.1181499467816
+    },
+    "short": {
+     "trades": 3457,
+     "wins": 1212,
+     "losses": 2097,
+     "winRate": 0.3505929997107318,
+     "netProfit": 1583.9980203747182,
+     "grossProfit": 11562.4649957198,
+     "grossLoss": 9978.466975345082,
+     "profitFactor": 1.1587416207608323,
+     "averageWin": 9.539987620230859,
+     "averageLoss": 4.7584487245327045,
+     "payoff": 2.0048524577025293,
+     "expectancy": 0.458200179454648,
+     "withoutBestFive": 900.1075330280914
+    }
+   },
+   "daily": {
+    "sharpe": 0.02727618245640303,
+    "observations": 2161,
+    "skewness": 0.48741471978690376,
+    "kurtosis": 12.492234417321404
+   },
+   "deflatedSharpe": 0.12812720500340435
+  },
+  {
+   "candidate": "g-a32ac99df6b2",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 8699,
+     "wins": 2550,
+     "losses": 6147,
+     "winRate": 0.2931371422002529,
+     "netProfit": 12082.735243487885,
+     "grossProfit": 54980.26447409588,
+     "grossLoss": 42897.529230607994,
+     "profitFactor": 1.2816650623054224,
+     "averageWin": 21.560888029057207,
+     "averageLoss": 6.978612206053033,
+     "payoff": 3.0895667207809536,
+     "expectancy": 1.3889797957797316,
+     "withoutBestFive": 9248.132597652377
+    },
+    "long": {
+     "trades": 4565,
+     "wins": 1183,
+     "losses": 3381,
+     "winRate": 0.25914567360350493,
+     "netProfit": 7184.157280547501,
+     "grossProfit": 31311.941142462205,
+     "grossLoss": 24127.783861914704,
+     "profitFactor": 1.2977545439590732,
+     "averageWin": 26.46825117706019,
+     "averageLoss": 7.136286264985124,
+     "payoff": 3.708967128593091,
+     "expectancy": 1.5737474875240964,
+     "withoutBestFive": 4349.554634711993
+    },
+    "short": {
+     "trades": 4134,
+     "wins": 1367,
+     "losses": 2766,
+     "winRate": 0.33067247218190615,
+     "netProfit": 4898.577962940362,
+     "grossProfit": 23668.32333163375,
+     "grossLoss": 18769.745368693388,
+     "profitFactor": 1.2609826540913467,
+     "averageWin": 17.31406242255578,
+     "averageLoss": 6.785880465905057,
+     "payoff": 2.551483556120457,
+     "expectancy": 1.1849487089841224,
+     "withoutBestFive": 4090.8500617640493
+    }
+   },
+   "daily": {
+    "sharpe": 0.0463062103979384,
+    "observations": 2161,
+    "skewness": 0.10312619072770272,
+    "kurtosis": 9.259190508160437
+   },
+   "deflatedSharpe": 0.403404621987998
+  },
+  {
+   "candidate": "g-a32ac99df6b2",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 4492,
+     "wins": 1194,
+     "losses": 3298,
+     "winRate": 0.26580587711487086,
+     "netProfit": 1779.6367890085967,
+     "grossProfit": 24074.625876602036,
+     "grossLoss": 22294.98908759344,
+     "profitFactor": 1.0798222767464334,
+     "averageWin": 20.163003246735375,
+     "averageLoss": 6.760154362520752,
+     "payoff": 2.982624680661422,
+     "expectancy": 0.39617916050948276,
+     "withoutBestFive": 248.3908763072568
+    },
+    "long": {
+     "trades": 2382,
+     "wins": 562,
+     "losses": 1820,
+     "winRate": 0.235936188077246,
+     "netProfit": 1287.1005361527714,
+     "grossProfit": 13693.771294385711,
+     "grossLoss": 12406.67075823294,
+     "profitFactor": 1.103742620501045,
+     "averageWin": 24.36614109321301,
+     "averageLoss": 6.816852064963154,
+     "payoff": 3.5743978101635263,
+     "expectancy": 0.5403444736157731,
+     "withoutBestFive": -244.1453765485685
+    },
+    "short": {
+     "trades": 2110,
+     "wins": 632,
+     "losses": 1478,
+     "winRate": 0.2995260663507109,
+     "netProfit": 492.5362528558453,
+     "grossProfit": 10380.854582216374,
+     "grossLoss": 9888.318329360529,
+     "profitFactor": 1.0498099106896064,
+     "averageWin": 16.425402819962617,
+     "averageLoss": 6.690337164655297,
+     "payoff": 2.4550934303785414,
+     "expectancy": 0.23342950372314944,
+     "withoutBestFive": -143.96646519271417
+    }
+   },
+   "daily": {
+    "sharpe": 0.013686636733421777,
+    "observations": 2161,
+    "skewness": 0.3659406346785817,
+    "kurtosis": 12.278842909984096
+   },
+   "deflatedSharpe": 0.03882556469442067
+  },
+  {
+   "candidate": "g-a32ac99df6b2",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 8699,
+     "wins": 2391,
+     "losses": 6308,
+     "winRate": 0.27485917921600184,
+     "netProfit": 7580.143483739048,
+     "grossProfit": 50724.73058275529,
+     "grossLoss": 43144.587099016244,
+     "profitFactor": 1.17569164508036,
+     "averageWin": 21.214860134987575,
+     "averageLoss": 6.83966187365508,
+     "payoff": 3.101741069496826,
+     "expectancy": 0.8713810189376995,
+     "withoutBestFive": 4927.917887164266
+    },
+    "long": {
+     "trades": 4565,
+     "wins": 1097,
+     "losses": 3468,
+     "winRate": 0.2403066812705367,
+     "netProfit": 4638.687227586077,
+     "grossProfit": 28867.211093070968,
+     "grossLoss": 24228.52386548489,
+     "profitFactor": 1.1914556269849434,
+     "averageWin": 26.314686502343633,
+     "averageLoss": 6.986310226495067,
+     "payoff": 3.76660721457045,
+     "expectancy": 1.0161417804131603,
+     "withoutBestFive": 1986.4616310112951
+    },
+    "short": {
+     "trades": 4134,
+     "wins": 1294,
+     "losses": 2840,
+     "winRate": 0.3130140299951621,
+     "netProfit": 2941.4562561529456,
+     "grossProfit": 21857.519489684197,
+     "grossLoss": 18916.06323353125,
+     "profitFactor": 1.1555004453008395,
+     "averageWin": 16.89143700902952,
+     "averageLoss": 6.660585645609595,
+     "payoff": 2.5360287980327545,
+     "expectancy": 0.7115278800563487,
+     "withoutBestFive": 2207.1448538873487
+    }
+   },
+   "daily": {
+    "sharpe": 0.03160043494093915,
+    "observations": 2161,
+    "skewness": 0.05842094361264646,
+    "kurtosis": 9.24856570755882
+   },
+   "deflatedSharpe": 0.1767385794508589
+  },
+  {
+   "candidate": "g-a32ac99df6b2",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 4335,
+     "wins": 1093,
+     "losses": 3242,
+     "winRate": 0.2521337946943483,
+     "netProfit": 119.53466666473469,
+     "grossProfit": 21889.91414037419,
+     "grossLoss": 21770.379473709454,
+     "profitFactor": 1.0054907020251571,
+     "averageWin": 20.027368838402733,
+     "averageLoss": 6.715107795715439,
+     "payoff": 2.9824344519355526,
+     "expectancy": 0.02757431756971965,
+     "withoutBestFive": -1330.948904535029
+    },
+    "long": {
+     "trades": 2300,
+     "wins": 510,
+     "losses": 1790,
+     "winRate": 0.2217391304347826,
+     "netProfit": 249.2839854044978,
+     "grossProfit": 12379.769417597538,
+     "grossLoss": 12130.48543219304,
+     "profitFactor": 1.02055020689798,
+     "averageWin": 24.2740576815638,
+     "averageLoss": 6.776807504018458,
+     "payoff": 3.581931118328204,
+     "expectancy": 0.10838434148021643,
+     "withoutBestFive": -1201.1995857952659
+    },
+    "short": {
+     "trades": 2035,
+     "wins": 583,
+     "losses": 1452,
+     "winRate": 0.2864864864864865,
+     "netProfit": -129.74931873978858,
+     "grossProfit": 9510.14472277665,
+     "grossLoss": 9639.894041516438,
+     "profitFactor": 0.9865403791596679,
+     "averageWin": 16.312426625688936,
+     "averageLoss": 6.639045483138043,
+     "payoff": 2.457043963190116,
+     "expectancy": -0.0637588789876111,
+     "withoutBestFive": -718.4025010432487
+    }
+   },
+   "daily": {
+    "sharpe": 0.0022129509500090133,
+    "observations": 2161,
+    "skewness": 0.2732597651892826,
+    "kurtosis": 12.827128675570663
+   },
+   "deflatedSharpe": 0.010882339521224027
+  },
+  {
+   "candidate": "g-a32ac99df6b2",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 8699,
+     "wins": 2265,
+     "losses": 6434,
+     "winRate": 0.26037475571904817,
+     "netProfit": 3654.268153234465,
+     "grossProfit": 47086.412212625015,
+     "grossLoss": 43432.14405939055,
+     "profitFactor": 1.08413741095161,
+     "averageWin": 20.788702963631355,
+     "averageLoss": 6.750410951102044,
+     "payoff": 3.079620354111549,
+     "expectancy": 0.4200791071657047,
+     "withoutBestFive": 1162.5079858385534
+    },
+    "long": {
+     "trades": 4565,
+     "wins": 1026,
+     "losses": 3539,
+     "winRate": 0.22475355969331873,
+     "netProfit": 2431.6808049879073,
+     "grossProfit": 26788.178375640065,
+     "grossLoss": 24356.497570652158,
+     "profitFactor": 1.0998370475038213,
+     "averageWin": 26.109335648771992,
+     "averageLoss": 6.882310700947205,
+     "payoff": 3.7936874377349157,
+     "expectancy": 0.5326792562952699,
+     "withoutBestFive": -60.07936240800427
+    },
+    "short": {
+     "trades": 4134,
+     "wins": 1239,
+     "losses": 2895,
+     "winRate": 0.2997097242380261,
+     "netProfit": 1222.5873482465468,
+     "grossProfit": 20298.2338369849,
+     "grossLoss": 19075.64648873835,
+     "profitFactor": 1.0640915289014359,
+     "averageWin": 16.38275531637199,
+     "averageLoss": 6.589169771584923,
+     "payoff": 2.486315557844759,
+     "expectancy": 0.29573956174323823,
+     "withoutBestFive": 549.1002654339737
+    }
+   },
+   "daily": {
+    "sharpe": 0.017295975174346202,
+    "observations": 2161,
+    "skewness": 0.020935355936823823,
+    "kurtosis": 9.272638918203347
+   },
+   "deflatedSharpe": 0.05562817238343726
+  },
+  {
+   "candidate": "g-ab0232e2be39",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 7926,
+     "wins": 2637,
+     "losses": 4992,
+     "winRate": 0.3327024981074943,
+     "netProfit": 5210.685294953437,
+     "grossProfit": 26897.031286163798,
+     "grossLoss": 21686.34599121036,
+     "profitFactor": 1.2402749313814954,
+     "averageWin": 10.19986017677808,
+     "averageLoss": 4.344219950162332,
+     "payoff": 2.3479152284628078,
+     "expectancy": 0.6574167669635929,
+     "withoutBestFive": 3835.2119670589263
+    },
+    "long": {
+     "trades": 4821,
+     "wins": 1558,
+     "losses": 2998,
+     "winRate": 0.3231694669155777,
+     "netProfit": 2783.538383892399,
+     "grossProfit": 14959.020141623021,
+     "grossLoss": 12175.481757730622,
+     "profitFactor": 1.2286183363648044,
+     "averageWin": 9.60142499462325,
+     "averageLoss": 4.061201386834764,
+     "payoff": 2.364183422606986,
+     "expectancy": 0.5773778020934244,
+     "withoutBestFive": 1408.0650559978887
+    },
+    "short": {
+     "trades": 3105,
+     "wins": 1079,
+     "losses": 1994,
+     "winRate": 0.3475040257648953,
+     "netProfit": 2427.1469110610487,
+     "grossProfit": 11938.011144540835,
+     "grossLoss": 9510.864233479786,
+     "profitFactor": 1.2551973039965283,
+     "averageWin": 11.063958428675472,
+     "averageLoss": 4.769741340762179,
+     "payoff": 2.3196139241604055,
+     "expectancy": 0.7816898264286791,
+     "withoutBestFive": 1899.4722275117822
+    }
+   },
+   "daily": {
+    "sharpe": 0.037679874114104096,
+    "observations": 2161,
+    "skewness": 0.38406060032087613,
+    "kurtosis": 9.497128185010054
+   },
+   "deflatedSharpe": 0.25812173216719686
+  },
+  {
+   "candidate": "g-ab0232e2be39",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 7076,
+     "wins": 2128,
+     "losses": 4948,
+     "winRate": 0.30073487846240815,
+     "netProfit": 8267.875181715674,
+     "grossProfit": 35343.483515636166,
+     "grossLoss": 27075.608333920492,
+     "profitFactor": 1.3053624900962106,
+     "averageWin": 16.608779847573388,
+     "averageLoss": 5.472030786968571,
+     "payoff": 3.0352131583628057,
+     "expectancy": 1.1684391155618532,
+     "withoutBestFive": 6351.961254885567
+    },
+    "long": {
+     "trades": 3638,
+     "wins": 970,
+     "losses": 2668,
+     "winRate": 0.26663001649257834,
+     "netProfit": 4988.014066145959,
+     "grossProfit": 20276.107902207703,
+     "grossLoss": 15288.093836061744,
+     "profitFactor": 1.3262678866073003,
+     "averageWin": 20.90320402289454,
+     "averageLoss": 5.730170103471418,
+     "payoff": 3.6479203314105946,
+     "expectancy": 1.3710868790945463,
+     "withoutBestFive": 3072.100139315852
+    },
+    "short": {
+     "trades": 3438,
+     "wins": 1158,
+     "losses": 2280,
+     "winRate": 0.3368237347294939,
+     "netProfit": 3279.8611155696726,
+     "grossProfit": 15067.375613428492,
+     "grossLoss": 11787.51449785882,
+     "profitFactor": 1.278248744989069,
+     "averageWin": 13.011550616086781,
+     "averageLoss": 5.169962499060886,
+     "payoff": 2.51675918702511,
+     "expectancy": 0.954002651416426,
+     "withoutBestFive": 2735.999951227437
+    }
+   },
+   "daily": {
+    "sharpe": 0.04648718614822564,
+    "observations": 2161,
+    "skewness": 0.03176662832109791,
+    "kurtosis": 9.882421806924892
+   },
+   "deflatedSharpe": 0.40683286791552387
+  },
+  {
+   "candidate": "g-ab0232e2be39",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 5533,
+     "wins": 1595,
+     "losses": 3938,
+     "winRate": 0.2882703777335984,
+     "netProfit": 3297.2120121473417,
+     "grossProfit": 24726.27741655585,
+     "grossLoss": 21429.06540440851,
+     "profitFactor": 1.1538663469415247,
+     "averageWin": 15.502368286241913,
+     "averageLoss": 5.441611326665441,
+     "payoff": 2.8488562221039024,
+     "expectancy": 0.5959175875921456,
+     "withoutBestFive": 1981.5543824200017
+    },
+    "long": {
+     "trades": 2867,
+     "wins": 728,
+     "losses": 2139,
+     "winRate": 0.2539239623299616,
+     "netProfit": 1683.1080836241817,
+     "grossProfit": 13710.578583952658,
+     "grossLoss": 12027.470500328476,
+     "profitFactor": 1.1399386582222932,
+     "averageWin": 18.83321234059431,
+     "averageLoss": 5.622940860368619,
+     "payoff": 3.3493527334306123,
+     "expectancy": 0.5870624637684624,
+     "withoutBestFive": 367.45045389684174
+    },
+    "short": {
+     "trades": 2666,
+     "wins": 867,
+     "losses": 1799,
+     "winRate": 0.3252063015753939,
+     "netProfit": 1614.10392852318,
+     "grossProfit": 11015.698832603206,
+     "grossLoss": 9401.594904080026,
+     "profitFactor": 1.1716840541409315,
+     "averageWin": 12.705534985701506,
+     "averageLoss": 5.226011619833256,
+     "payoff": 2.431210626758403,
+     "expectancy": 0.6054403332795124,
+     "withoutBestFive": 1116.6910035294513
+    }
+   },
+   "daily": {
+    "sharpe": 0.02560329706037847,
+    "observations": 2161,
+    "skewness": 0.32186569602476195,
+    "kurtosis": 9.542784904524092
+   },
+   "deflatedSharpe": 0.11297937511667211
+  },
+  {
+   "candidate": "g-ab0232e2be39",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 7076,
+     "wins": 2039,
+     "losses": 5037,
+     "winRate": 0.28815715093273037,
+     "netProfit": 5894.903894442603,
+     "grossProfit": 33408.740196827224,
+     "grossLoss": 27513.83630238462,
+     "profitFactor": 1.214252343063177,
+     "averageWin": 16.384865226496924,
+     "averageLoss": 5.462345900810924,
+     "payoff": 2.9996022815150676,
+     "expectancy": 0.8330842134599495,
+     "withoutBestFive": 4061.65305794699
+    },
+    "long": {
+     "trades": 3638,
+     "wins": 923,
+     "losses": 2715,
+     "winRate": 0.2537108301264431,
+     "netProfit": 3659.162298846639,
+     "grossProfit": 19165.725858599093,
+     "grossLoss": 15506.563559752454,
+     "profitFactor": 1.235975062092033,
+     "averageWin": 20.76460006348764,
+     "averageLoss": 5.7114414584723585,
+     "payoff": 3.6356146192631305,
+     "expectancy": 1.0058170145262888,
+     "withoutBestFive": 1825.9114623510256
+    },
+    "short": {
+     "trades": 3438,
+     "wins": 1116,
+     "losses": 2322,
+     "winRate": 0.32460732984293195,
+     "netProfit": 2235.741595596044,
+     "grossProfit": 14243.01433822816,
+     "grossLoss": 12007.272742632116,
+     "profitFactor": 1.1861989515452571,
+     "averageWin": 12.76255765074208,
+     "averageLoss": 5.171090759100825,
+     "payoff": 2.468059108860293,
+     "expectancy": 0.6503029655602223,
+     "withoutBestFive": 1725.8142882258765
+    }
+   },
+   "daily": {
+    "sharpe": 0.0348727159771279,
+    "observations": 2161,
+    "skewness": -0.0011405796480222538,
+    "kurtosis": 9.911095197140392
+   },
+   "deflatedSharpe": 0.219223390029545
+  },
+  {
+   "candidate": "g-ab0232e2be39",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 5400,
+     "wins": 1499,
+     "losses": 3901,
+     "winRate": 0.2775925925925926,
+     "netProfit": 1374.8102887318491,
+     "grossProfit": 22671.848829391452,
+     "grossLoss": 21297.038540659603,
+     "profitFactor": 1.0645540592936011,
+     "averageWin": 15.124648985584692,
+     "averageLoss": 5.4593792721506285,
+     "payoff": 2.770397188328445,
+     "expectancy": 0.2545944979133054,
+     "withoutBestFive": 71.05618854618433
+    },
+    "long": {
+     "trades": 2798,
+     "wins": 677,
+     "losses": 2121,
+     "winRate": 0.24195854181558255,
+     "netProfit": 580.401927060404,
+     "grossProfit": 12542.10746117251,
+     "grossLoss": 11961.705534112107,
+     "profitFactor": 1.0485216698743527,
+     "averageWin": 18.526008066724536,
+     "averageLoss": 5.639653717167424,
+     "payoff": 3.284954891881096,
+     "expectancy": 0.207434570071624,
+     "withoutBestFive": -723.3521731252608
+    },
+    "short": {
+     "trades": 2602,
+     "wins": 822,
+     "losses": 1780,
+     "winRate": 0.3159108378170638,
+     "netProfit": 794.4083616714397,
+     "grossProfit": 10129.741368218925,
+     "grossLoss": 9335.333006547486,
+     "profitFactor": 1.0850969495265212,
+     "averageWin": 12.323286336032757,
+     "averageLoss": 5.2445691048019585,
+     "payoff": 2.3497233213591335,
+     "expectancy": 0.305306826161199,
+     "withoutBestFive": 314.34977988729145
+    }
+   },
+   "daily": {
+    "sharpe": 0.01207320336374149,
+    "observations": 2161,
+    "skewness": 0.3509564548985352,
+    "kurtosis": 9.65023322156956
+   },
+   "deflatedSharpe": 0.03294883060255077
+  },
+  {
+   "candidate": "g-ab0232e2be39",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 7076,
+     "wins": 1968,
+     "losses": 5108,
+     "winRate": 0.2781232334652346,
+     "netProfit": 3723.7131065150425,
+     "grossProfit": 31667.20197483559,
+     "grossLoss": 27943.488868320546,
+     "profitFactor": 1.1332587038097668,
+     "averageWin": 16.091057914042473,
+     "averageLoss": 5.470534234205275,
+     "payoff": 2.941405212937138,
+     "expectancy": 0.5262454927240026,
+     "withoutBestFive": 1966.4239063429713
+    },
+    "long": {
+     "trades": 3638,
+     "wins": 884,
+     "losses": 2754,
+     "winRate": 0.24299065420560748,
+     "netProfit": 2447.5436962487147,
+     "grossProfit": 18169.568406587954,
+     "grossLoss": 15722.02471033924,
+     "profitFactor": 1.1556761130542648,
+     "averageWin": 20.553810414692254,
+     "averageLoss": 5.708796191118097,
+     "payoff": 3.6003755829767474,
+     "expectancy": 0.672771769172269,
+     "withoutBestFive": 690.2544960766436
+    },
+    "short": {
+     "trades": 3438,
+     "wins": 1084,
+     "losses": 2354,
+     "winRate": 0.31529959278650377,
+     "netProfit": 1276.169410266304,
+     "grossProfit": 13497.633568247555,
+     "grossLoss": 12221.46415798125,
+     "profitFactor": 1.104420337348279,
+     "averageWin": 12.451691483623206,
+     "averageLoss": 5.191785963458475,
+     "payoff": 2.398344533319049,
+     "expectancy": 0.37119529094424203,
+     "withoutBestFive": 796.1108284821559
+    }
+   },
+   "daily": {
+    "sharpe": 0.023454222176940234,
+    "observations": 2161,
+    "skewness": -0.030346589578949687,
+    "kurtosis": 9.956233995595097
+   },
+   "deflatedSharpe": 0.09589566043790088
+  },
+  {
+   "candidate": "g-900b9f69d6b6",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 7792,
+     "wins": 2653,
+     "losses": 4394,
+     "winRate": 0.3404774127310062,
+     "netProfit": 3578.7280036481498,
+     "grossProfit": 22749.998660014186,
+     "grossLoss": 19171.270656366036,
+     "profitFactor": 1.1866714036745287,
+     "averageWin": 8.575197384098827,
+     "averageLoss": 4.363056589978616,
+     "payoff": 1.9654105343934711,
+     "expectancy": 0.4592823413306147,
+     "withoutBestFive": 2385.710587256628
+    },
+    "long": {
+     "trades": 5598,
+     "wins": 1940,
+     "losses": 2951,
+     "winRate": 0.34655234012147196,
+     "netProfit": 1928.9223552200474,
+     "grossProfit": 12713.408553737861,
+     "grossLoss": 10784.486198517814,
+     "profitFactor": 1.1788608487889902,
+     "averageWin": 6.553303378215393,
+     "averageLoss": 3.6545192133235562,
+     "payoff": 1.7932053426682013,
+     "expectancy": 0.344573482533056,
+     "withoutBestFive": 735.9049388285259
+    },
+    "short": {
+     "trades": 2194,
+     "wins": 713,
+     "losses": 1443,
+     "winRate": 0.3249772105742935,
+     "netProfit": 1649.805648428137,
+     "grossProfit": 10036.590106276306,
+     "grossLoss": 8386.784457848169,
+     "profitFactor": 1.1967149217581579,
+     "averageWin": 14.076563963921888,
+     "averageLoss": 5.812047441336222,
+     "payoff": 2.4219630183688947,
+     "expectancy": 0.7519624650994243,
+     "withoutBestFive": 1023.2179094162145
+    }
+   },
+   "daily": {
+    "sharpe": 0.025197281715558757,
+    "observations": 2161,
+    "skewness": 0.352820581189682,
+    "kurtosis": 11.475462057640218
+   },
+   "deflatedSharpe": 0.10934688765232475
+  },
+  {
+   "candidate": "g-900b9f69d6b6",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 6084,
+     "wins": 1749,
+     "losses": 4335,
+     "winRate": 0.2874753451676529,
+     "netProfit": 14877.427633664163,
+     "grossProfit": 46563.50912243735,
+     "grossLoss": 31686.081488773183,
+     "profitFactor": 1.4695256382186432,
+     "averageWin": 26.62293260288013,
+     "averageLoss": 7.309361358425186,
+     "payoff": 3.6423062559621604,
+     "expectancy": 2.445336560431322,
+     "withoutBestFive": 10873.490181694291
+    },
+    "long": {
+     "trades": 3169,
+     "wins": 811,
+     "losses": 2358,
+     "winRate": 0.25591669296307984,
+     "netProfit": 9540.91002505814,
+     "grossProfit": 27229.939597311823,
+     "grossLoss": 17689.029572253683,
+     "profitFactor": 1.5393687644699083,
+     "averageWin": 33.575757826525056,
+     "averageLoss": 7.501708894085532,
+     "payoff": 4.475747899654801,
+     "expectancy": 3.010700544354099,
+     "withoutBestFive": 5536.9725730882665
+    },
+    "short": {
+     "trades": 2915,
+     "wins": 938,
+     "losses": 1977,
+     "winRate": 0.32178387650085766,
+     "netProfit": 5336.517608606135,
+     "grossProfit": 19333.56952512564,
+     "grossLoss": 13997.051916519506,
+     "profitFactor": 1.3812601139464165,
+     "averageWin": 20.611481370069978,
+     "averageLoss": 7.079945329549573,
+     "payoff": 2.9112486623369564,
+     "expectancy": 1.8307092996933567,
+     "withoutBestFive": 4468.584345329348
+    }
+   },
+   "daily": {
+    "sharpe": 0.054024666336077914,
+    "observations": 2161,
+    "skewness": -0.3402972763840355,
+    "kurtosis": 11.034918095744638
+   },
+   "deflatedSharpe": 0.5448971926656567
+  },
+  {
+   "candidate": "g-900b9f69d6b6",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3633,
+     "wins": 928,
+     "losses": 2705,
+     "winRate": 0.2554362785576658,
+     "netProfit": 2014.3198881831595,
+     "grossProfit": 21015.689574841002,
+     "grossLoss": 19001.369686657843,
+     "profitFactor": 1.1060091941475962,
+     "averageWin": 22.646217214268322,
+     "averageLoss": 7.024535928524156,
+     "payoff": 3.223873782509965,
+     "expectancy": 0.5544508362739222,
+     "withoutBestFive": 605.2814149784285
+    },
+    "long": {
+     "trades": 1937,
+     "wins": 448,
+     "losses": 1489,
+     "winRate": 0.23128549303045948,
+     "netProfit": 1376.2209525196777,
+     "grossProfit": 12040.880921507107,
+     "grossLoss": 10664.65996898743,
+     "profitFactor": 1.1290449912628902,
+     "averageWin": 26.87696634264979,
+     "averageLoss": 7.162296822691356,
+     "payoff": 3.7525624821215255,
+     "expectancy": 0.7104909408981299,
+     "withoutBestFive": -32.817520685053296
+    },
+    "short": {
+     "trades": 1696,
+     "wins": 480,
+     "losses": 1216,
+     "winRate": 0.2830188679245283,
+     "netProfit": 638.0989356634673,
+     "grossProfit": 8974.808653333908,
+     "grossLoss": 8336.709717670441,
+     "profitFactor": 1.0765408605161046,
+     "averageWin": 18.697518027778976,
+     "averageLoss": 6.85584680729477,
+     "payoff": 2.727236846640799,
+     "expectancy": 0.3762375799902519,
+     "withoutBestFive": 55.69647013306758
+    }
+   },
+   "daily": {
+    "sharpe": 0.015577876520204068,
+    "observations": 2161,
+    "skewness": 0.26137169365466123,
+    "kurtosis": 11.438076668990421
+   },
+   "deflatedSharpe": 0.046917195439548254
+  },
+  {
+   "candidate": "g-900b9f69d6b6",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 6084,
+     "wins": 1641,
+     "losses": 4443,
+     "winRate": 0.269723865877712,
+     "netProfit": 11399.427348646757,
+     "grossProfit": 43307.2660088451,
+     "grossLoss": 31907.838660198344,
+     "profitFactor": 1.3572610313736586,
+     "averageWin": 26.39077758003967,
+     "averageLoss": 7.181597717802913,
+     "payoff": 3.674778039240198,
+     "expectancy": 1.8736731342285926,
+     "withoutBestFive": 7640.30691812425
+    },
+    "long": {
+     "trades": 3169,
+     "wins": 760,
+     "losses": 2409,
+     "winRate": 0.23982328810350267,
+     "netProfit": 7519.581364129561,
+     "grossProfit": 25301.5508855262,
+     "grossLoss": 17781.96952139664,
+     "profitFactor": 1.422876743494663,
+     "averageWin": 33.29151432306079,
+     "averageLoss": 7.381473441841694,
+     "payoff": 4.510144835629793,
+     "expectancy": 2.3728562209307547,
+     "withoutBestFive": 3760.4609336070534
+    },
+    "short": {
+     "trades": 2915,
+     "wins": 881,
+     "losses": 2034,
+     "winRate": 0.302229845626072,
+     "netProfit": 3879.845984517273,
+     "grossProfit": 18005.715123318932,
+     "grossLoss": 14125.86913880166,
+     "profitFactor": 1.2746624612187518,
+     "averageWin": 20.43781512294998,
+     "averageLoss": 6.9448717496566665,
+     "payoff": 2.9428642975243373,
+     "expectancy": 1.3309934766783098,
+     "withoutBestFive": 3083.259288537699
+    }
+   },
+   "daily": {
+    "sharpe": 0.044228780122486065,
+    "observations": 2161,
+    "skewness": -0.3763377724925509,
+    "kurtosis": 11.200426699373677
+   },
+   "deflatedSharpe": 0.36789949692611634
+  },
+  {
+   "candidate": "g-900b9f69d6b6",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3532,
+     "wins": 857,
+     "losses": 2675,
+     "winRate": 0.242638731596829,
+     "netProfit": 507.149298208471,
+     "grossProfit": 19163.931966000207,
+     "grossLoss": 18656.782667791736,
+     "profitFactor": 1.027183105856938,
+     "averageWin": 22.36164756826162,
+     "averageLoss": 6.974498193567004,
+     "payoff": 3.206201643135717,
+     "expectancy": 0.1435870040227834,
+     "withoutBestFive": -820.1513193164956
+    },
+    "long": {
+     "trades": 1885,
+     "wins": 409,
+     "losses": 1476,
+     "winRate": 0.21697612732095492,
+     "netProfit": 517.9205215792026,
+     "grossProfit": 10988.63243406104,
+     "grossLoss": 10470.711912481838,
+     "profitFactor": 1.0494637352176412,
+     "averageWin": 26.867071965919415,
+     "averageLoss": 7.093978260489051,
+     "payoff": 3.7873067803942253,
+     "expectancy": 0.2747588973894974,
+     "withoutBestFive": -809.380095945764
+    },
+    "short": {
+     "trades": 1647,
+     "wins": 448,
+     "losses": 1199,
+     "winRate": 0.27200971463266543,
+     "netProfit": -10.77122337075798,
+     "grossProfit": 8175.299531939177,
+     "grossLoss": 8186.070755309935,
+     "profitFactor": 0.9986842010419015,
+     "averageWin": 18.248436455221377,
+     "averageLoss": 6.827415142043315,
+     "payoff": 2.6728177612706245,
+     "expectancy": -0.006539904900278069,
+     "withoutBestFive": -561.7389353112334
+    }
+   },
+   "daily": {
+    "sharpe": 0.005491101242354548,
+    "observations": 2161,
+    "skewness": 0.18838634164329293,
+    "kurtosis": 11.464181601396826
+   },
+   "deflatedSharpe": 0.016078961253536972
+  },
+  {
+   "candidate": "g-900b9f69d6b6",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 6084,
+     "wins": 1556,
+     "losses": 4528,
+     "winRate": 0.25575279421433267,
+     "netProfit": 8345.95608520279,
+     "grossProfit": 40494.667290179044,
+     "grossLoss": 32148.711204976255,
+     "profitFactor": 1.2596046862342316,
+     "averageWin": 26.024850443559796,
+     "averageLoss": 7.099980389791575,
+     "payoff": 3.6654820175248077,
+     "expectancy": 1.37178765371512,
+     "withoutBestFive": 4802.92299397854
+    },
+    "long": {
+     "trades": 3169,
+     "wins": 710,
+     "losses": 2459,
+     "winRate": 0.22404544020195646,
+     "netProfit": 5756.59840885588,
+     "grossProfit": 23644.34833766455,
+     "grossLoss": 17887.74992880867,
+     "profitFactor": 1.321817916270438,
+     "averageWin": 33.30189906713317,
+     "averageLoss": 7.274400133716417,
+     "payoff": 4.577958107195784,
+     "expectancy": 1.8165346825042221,
+     "withoutBestFive": 2213.5653176316305
+    },
+    "short": {
+     "trades": 2915,
+     "wins": 846,
+     "losses": 2069,
+     "winRate": 0.2902229845626072,
+     "netProfit": 2589.3576763469064,
+     "grossProfit": 16850.318952514514,
+     "grossLoss": 14260.961276167607,
+     "profitFactor": 1.1815696450052176,
+     "averageWin": 19.917634695643635,
+     "averageLoss": 6.892683072096475,
+     "payoff": 2.889678008883919,
+     "expectancy": 0.8882873675289559,
+     "withoutBestFive": 1852.4157872866758
+    }
+   },
+   "daily": {
+    "sharpe": 0.03469983566570176,
+    "observations": 2161,
+    "skewness": -0.40798807474230625,
+    "kurtosis": 11.373033363713787
+   },
+   "deflatedSharpe": 0.21851113935701527
+  },
+  {
+   "candidate": "g-c7a605a312d5",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 5818,
+     "wins": 1944,
+     "losses": 3661,
+     "winRate": 0.33413544173255416,
+     "netProfit": 5638.149549750931,
+     "grossProfit": 22144.87313909681,
+     "grossLoss": 16506.72358934588,
+     "profitFactor": 1.34156684815332,
+     "averageWin": 11.391395647683543,
+     "averageLoss": 4.5088018545058395,
+     "payoff": 2.526479542741412,
+     "expectancy": 0.9690872378396238,
+     "withoutBestFive": 4172.587855715351
+    },
+    "long": {
+     "trades": 3713,
+     "wins": 1246,
+     "losses": 2263,
+     "winRate": 0.3355776999730676,
+     "netProfit": 3140.4768650517617,
+     "grossProfit": 12405.662056303365,
+     "grossLoss": 9265.185191251603,
+     "profitFactor": 1.3389545702785381,
+     "averageWin": 9.956390093341385,
+     "averageLoss": 4.094204680181884,
+     "payoff": 2.431825194655162,
+     "expectancy": 0.8458057810535313,
+     "withoutBestFive": 1674.9151710161814
+    },
+    "short": {
+     "trades": 2105,
+     "wins": 698,
+     "losses": 1398,
+     "winRate": 0.3315914489311164,
+     "netProfit": 2497.6726846992024,
+     "grossProfit": 9739.211082793463,
+     "grossLoss": 7241.538398094261,
+     "profitFactor": 1.3449091266790092,
+     "averageWin": 13.953024473916136,
+     "averageLoss": 5.179927323386453,
+     "payoff": 2.6936718611708517,
+     "expectancy": 1.1865428430875071,
+     "withoutBestFive": 1988.0382010558294
+    }
+   },
+   "daily": {
+    "sharpe": 0.04172787446221296,
+    "observations": 2161,
+    "skewness": 0.23598382192053388,
+    "kurtosis": 9.122178549126112
+   },
+   "deflatedSharpe": 0.3232127175325212
+  },
+  {
+   "candidate": "g-c7a605a312d5",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4832,
+     "wins": 1429,
+     "losses": 3403,
+     "winRate": 0.2957367549668874,
+     "netProfit": 9989.429769170976,
+     "grossProfit": 30016.97661264027,
+     "grossLoss": 20027.546843469292,
+     "profitFactor": 1.4987844915428767,
+     "averageWin": 21.00558195426191,
+     "averageLoss": 5.8852620756595035,
+     "payoff": 3.569183782169636,
+     "expectancy": 2.0673488760701524,
+     "withoutBestFive": 7278.235512005631
+    },
+    "long": {
+     "trades": 2481,
+     "wins": 653,
+     "losses": 1828,
+     "winRate": 0.26320032245062475,
+     "netProfit": 6567.232676030906,
+     "grossProfit": 17784.30727350726,
+     "grossLoss": 11217.074597476354,
+     "profitFactor": 1.585467504825939,
+     "averageWin": 27.234773772599173,
+     "averageLoss": 6.136255250260588,
+     "payoff": 4.4383378236168705,
+     "expectancy": 2.6470103490652583,
+     "withoutBestFive": 3856.0384188655607
+    },
+    "short": {
+     "trades": 2351,
+     "wins": 776,
+     "losses": 1575,
+     "winRate": 0.33007230965546575,
+     "netProfit": 3422.19709314009,
+     "grossProfit": 12232.669339133035,
+     "grossLoss": 8810.472245992945,
+     "profitFactor": 1.3884237981336955,
+     "averageWin": 15.763749148367314,
+     "averageLoss": 5.593950632376473,
+     "payoff": 2.817999332552281,
+     "expectancy": 1.4556346631816632,
+     "withoutBestFive": 2865.7807081058113
+    }
+   },
+   "daily": {
+    "sharpe": 0.053090140289350836,
+    "observations": 2161,
+    "skewness": -0.4132901644661564,
+    "kurtosis": 11.676858614722864
+   },
+   "deflatedSharpe": 0.527810210455891
+  },
+  {
+   "candidate": "g-c7a605a312d5",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 4019,
+     "wins": 1129,
+     "losses": 2890,
+     "winRate": 0.280915650659368,
+     "netProfit": 4152.809455679777,
+     "grossProfit": 20749.619087557938,
+     "grossLoss": 16596.80963187816,
+     "profitFactor": 1.250217333800305,
+     "averageWin": 18.378759156384355,
+     "averageLoss": 5.742840703072028,
+     "payoff": 3.2002906064507366,
+     "expectancy": 1.0332942163920817,
+     "withoutBestFive": 2688.9264224315953
+    },
+    "long": {
+     "trades": 2099,
+     "wins": 526,
+     "losses": 1573,
+     "winRate": 0.25059552167698906,
+     "netProfit": 2219.571396321666,
+     "grossProfit": 11532.454751247415,
+     "grossLoss": 9312.883354925749,
+     "profitFactor": 1.2383334260433634,
+     "averageWin": 21.92481891872132,
+     "averageLoss": 5.920459856914017,
+     "payoff": 3.703229047844507,
+     "expectancy": 1.0574423041075112,
+     "withoutBestFive": 755.6883630734842
+    },
+    "short": {
+     "trades": 1920,
+     "wins": 603,
+     "losses": 1317,
+     "winRate": 0.3140625,
+     "netProfit": 1933.238059358091,
+     "grossProfit": 9217.164336310483,
+     "grossLoss": 7283.926276952392,
+     "profitFactor": 1.2654115357365974,
+     "averageWin": 15.285512995539772,
+     "averageLoss": 5.530695730411839,
+     "payoff": 2.7637595233252052,
+     "expectancy": 1.006894822582339,
+     "withoutBestFive": 1449.4016395019748
+    }
+   },
+   "daily": {
+    "sharpe": 0.03256705253054961,
+    "observations": 2161,
+    "skewness": 0.19434011901120762,
+    "kurtosis": 9.089119151144303
+   },
+   "deflatedSharpe": 0.18810698749476817
+  },
+  {
+   "candidate": "g-c7a605a312d5",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4832,
+     "wins": 1372,
+     "losses": 3460,
+     "winRate": 0.28394039735099336,
+     "netProfit": 8229.678692187677,
+     "grossProfit": 28544.350139139548,
+     "grossLoss": 20314.67144695187,
+     "profitFactor": 1.4051101054564437,
+     "averageWin": 20.80491992648655,
+     "averageLoss": 5.871292325708633,
+     "payoff": 3.543499245538845,
+     "expectancy": 1.7031619809991054,
+     "withoutBestFive": 5627.484549686943
+    },
+    "long": {
+     "trades": 2481,
+     "wins": 622,
+     "losses": 1859,
+     "winRate": 0.25070536074163646,
+     "netProfit": 5546.269248252798,
+     "grossProfit": 16905.662563288675,
+     "grossLoss": 11359.393315035877,
+     "profitFactor": 1.488254002166777,
+     "averageWin": 27.179521805930346,
+     "averageLoss": 6.110485914489445,
+     "payoff": 4.44801316724765,
+     "expectancy": 2.2354974801502614,
+     "withoutBestFive": 2944.075105752064
+    },
+    "short": {
+     "trades": 2351,
+     "wins": 750,
+     "losses": 1601,
+     "winRate": 0.31901318587834965,
+     "netProfit": 2683.409443934801,
+     "grossProfit": 11638.687575850816,
+     "grossLoss": 8955.278131916015,
+     "profitFactor": 1.29964557263401,
+     "averageWin": 15.518250101134422,
+     "averageLoss": 5.593552861908816,
+     "payoff": 2.7743100823827334,
+     "expectancy": 1.1413906609675886,
+     "withoutBestFive": 2156.732536137462
+    }
+   },
+   "daily": {
+    "sharpe": 0.04565921776374944,
+    "observations": 2161,
+    "skewness": -0.438156152669005,
+    "kurtosis": 11.820020298134148
+   },
+   "deflatedSharpe": 0.3931505681153566
+  },
+  {
+   "candidate": "g-c7a605a312d5",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3893,
+     "wins": 1049,
+     "losses": 2844,
+     "winRate": 0.26945800154122784,
+     "netProfit": 2699.0639954575563,
+     "grossProfit": 19102.610284033493,
+     "grossLoss": 16403.546288575937,
+     "profitFactor": 1.1645414929171316,
+     "averageWin": 18.21030532319685,
+     "averageLoss": 5.767772956601947,
+     "payoff": 3.1572507205494014,
+     "expectancy": 0.6933120974717586,
+     "withoutBestFive": 1282.3093663720135
+    },
+    "long": {
+     "trades": 2028,
+     "wins": 479,
+     "losses": 1549,
+     "winRate": 0.2361932938856016,
+     "netProfit": 1366.732970997271,
+     "grossProfit": 10556.607279702414,
+     "grossLoss": 9189.874308705143,
+     "profitFactor": 1.1487216174113097,
+     "averageWin": 22.038846095412136,
+     "averageLoss": 5.932778766110486,
+     "payoff": 3.714759468413609,
+     "expectancy": 0.6739314452649265,
+     "withoutBestFive": -50.021658088271806
+    },
+    "short": {
+     "trades": 1865,
+     "wins": 570,
+     "losses": 1295,
+     "winRate": 0.30563002680965146,
+     "netProfit": 1332.3310244603135,
+     "grossProfit": 8546.003004331078,
+     "grossLoss": 7213.6719798707645,
+     "profitFactor": 1.1846952603581211,
+     "averageWin": 14.992987726896628,
+     "averageLoss": 5.5704030732592775,
+     "payoff": 2.6915444950241523,
+     "expectancy": 0.7143866082897123,
+     "withoutBestFive": 871.0873844774823
+    }
+   },
+   "daily": {
+    "sharpe": 0.022839473858415147,
+    "observations": 2161,
+    "skewness": 0.1785239360711566,
+    "kurtosis": 9.549849912782912
+   },
+   "deflatedSharpe": 0.09059190876687762
+  },
+  {
+   "candidate": "g-c7a605a312d5",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4832,
+     "wins": 1321,
+     "losses": 3511,
+     "winRate": 0.273385761589404,
+     "netProfit": 6612.451710069799,
+     "grossProfit": 27211.30456129592,
+     "grossLoss": 20598.852851226122,
+     "profitFactor": 1.3210106775279091,
+     "averageWin": 20.59901934995906,
+     "averageLoss": 5.86694755090462,
+     "payoff": 3.511028379107107,
+     "expectancy": 1.368470966487955,
+     "withoutBestFive": 4110.721862516494
+    },
+    "long": {
+     "trades": 2481,
+     "wins": 593,
+     "losses": 1888,
+     "winRate": 0.23901652559451833,
+     "netProfit": 4611.927756221086,
+     "grossProfit": 16112.804410539526,
+     "grossLoss": 11500.87665431844,
+     "profitFactor": 1.4010066271330164,
+     "averageWin": 27.171676914906453,
+     "averageLoss": 6.091566024533072,
+     "payoff": 4.460540492457226,
+     "expectancy": 1.8588987328581565,
+     "withoutBestFive": 2110.197908667781
+    },
+    "short": {
+     "trades": 2351,
+     "wins": 728,
+     "losses": 1623,
+     "winRate": 0.3096554657592514,
+     "netProfit": 2000.523953848753,
+     "grossProfit": 11098.500150756454,
+     "grossLoss": 9097.9761969077,
+     "profitFactor": 1.2198866990362878,
+     "averageWin": 15.245192514775349,
+     "averageLoss": 5.605653848988109,
+     "payoff": 2.719610044692163,
+     "expectancy": 0.8509246932576576,
+     "withoutBestFive": 1500.3627645594531
+    }
+   },
+   "daily": {
+    "sharpe": 0.03834714338997241,
+    "observations": 2161,
+    "skewness": -0.4612445874764759,
+    "kurtosis": 11.966157591525853
+   },
+   "deflatedSharpe": 0.27164654106267483
+  },
+  {
+   "candidate": "g-61fecf12e0b9",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 10985,
+     "wins": 3817,
+     "losses": 5579,
+     "winRate": 0.3474738279472007,
+     "netProfit": 1479.9904553811975,
+     "grossProfit": 22270.712204102554,
+     "grossLoss": 20790.721748721357,
+     "profitFactor": 1.0711851408175486,
+     "averageWin": 5.834611528452332,
+     "averageLoss": 3.7266036473779094,
+     "payoff": 1.5656646320725969,
+     "expectancy": 0.1347283072718432,
+     "withoutBestFive": 255.2425057910275
+    },
+    "long": {
+     "trades": 7918,
+     "wins": 2754,
+     "losses": 3718,
+     "winRate": 0.3478151048244506,
+     "netProfit": 754.0943062214756,
+     "grossProfit": 12309.010822876106,
+     "grossLoss": 11554.91651665463,
+     "profitFactor": 1.0652617701854068,
+     "averageWin": 4.46950284055051,
+     "averageLoss": 3.107831230945301,
+     "payoff": 1.4381420702793546,
+     "expectancy": 0.0952379775475468,
+     "withoutBestFive": -470.6536433686945
+    },
+    "short": {
+     "trades": 3067,
+     "wins": 1063,
+     "losses": 1861,
+     "winRate": 0.3465927616563417,
+     "netProfit": 725.8961491597311,
+     "grossProfit": 9961.701381226483,
+     "grossLoss": 9235.805232066752,
+     "profitFactor": 1.0785958701943408,
+     "averageWin": 9.371308919309955,
+     "averageLoss": 4.962818501916578,
+     "payoff": 1.8883037765114468,
+     "expectancy": 0.23667953999339128,
+     "withoutBestFive": 91.54994919802004
+    }
+   },
+   "daily": {
+    "sharpe": 0.013043860667995927,
+    "observations": 2161,
+    "skewness": 0.3306196958092414,
+    "kurtosis": 13.329103748138866
+   },
+   "deflatedSharpe": 0.03642273104760119
+  },
+  {
+   "candidate": "g-61fecf12e0b9",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 7216,
+     "wins": 2118,
+     "losses": 5097,
+     "winRate": 0.29351441241685144,
+     "netProfit": 11726.585395140355,
+     "grossProfit": 50863.044362673805,
+     "grossLoss": 39136.45896753345,
+     "profitFactor": 1.299633275582454,
+     "averageWin": 24.014657395030124,
+     "averageLoss": 7.678332149800559,
+     "payoff": 3.127587726932846,
+     "expectancy": 1.6250811246037078,
+     "withoutBestFive": 8506.894627048081
+    },
+    "long": {
+     "trades": 3780,
+     "wins": 1001,
+     "losses": 2779,
+     "winRate": 0.26481481481481484,
+     "netProfit": 6971.533385225899,
+     "grossProfit": 28821.5650755005,
+     "grossLoss": 21850.0316902746,
+     "profitFactor": 1.3190628500703234,
+     "averageWin": 28.792772303197303,
+     "averageLoss": 7.862551885669162,
+     "payoff": 3.66201364669873,
+     "expectancy": 1.844321001382513,
+     "withoutBestFive": 3751.8426171336246
+    },
+    "short": {
+     "trades": 3436,
+     "wins": 1117,
+     "losses": 2318,
+     "winRate": 0.32508731082654246,
+     "netProfit": 4755.052009914256,
+     "grossProfit": 22041.47928717317,
+     "grossLoss": 17286.427277258914,
+     "profitFactor": 1.2750743073538247,
+     "averageWin": 19.732747795141602,
+     "averageLoss": 7.4574750980409465,
+     "payoff": 2.6460360290475964,
+     "expectancy": 1.3838917374604935,
+     "withoutBestFive": 3890.7329010252347
+    }
+   },
+   "daily": {
+    "sharpe": 0.04509122997111459,
+    "observations": 2161,
+    "skewness": -0.16809447925062407,
+    "kurtosis": 10.082545998358485
+   },
+   "deflatedSharpe": 0.38241270894688306
+  },
+  {
+   "candidate": "g-61fecf12e0b9",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3838,
+     "wins": 1027,
+     "losses": 2811,
+     "winRate": 0.2675872850442939,
+     "netProfit": -248.40630541587961,
+     "grossProfit": 20437.72531088756,
+     "grossLoss": 20686.13161630344,
+     "profitFactor": 0.9879916501536661,
+     "averageWin": 19.900414129393923,
+     "averageLoss": 7.358993815831889,
+     "payoff": 2.7042303102063827,
+     "expectancy": -0.06472285185405931,
+     "withoutBestFive": -1507.9577347387913
+    },
+    "long": {
+     "trades": 2047,
+     "wins": 508,
+     "losses": 1539,
+     "winRate": 0.24816805080605764,
+     "netProfit": -161.4405450099748,
+     "grossProfit": 11300.261867104362,
+     "grossLoss": 11461.702412114337,
+     "profitFactor": 0.985914784802008,
+     "averageWin": 22.244609974614885,
+     "averageLoss": 7.447499942894306,
+     "payoff": 2.986856011437579,
+     "expectancy": -0.07886690034683674,
+     "withoutBestFive": -1420.9919743328865
+    },
+    "short": {
+     "trades": 1791,
+     "wins": 519,
+     "losses": 1272,
+     "winRate": 0.2897822445561139,
+     "netProfit": -86.96576040589571,
+     "grossProfit": 9137.463443783172,
+     "grossLoss": 9224.429204189068,
+     "profitFactor": 0.9905722339582376,
+     "averageWin": 17.605902589177596,
+     "averageLoss": 7.251909751720965,
+     "payoff": 2.4277608508571835,
+     "expectancy": -0.04855709682071229,
+     "withoutBestFive": -643.6998784466086
+    }
+   },
+   "daily": {
+    "sharpe": 0.0010660046413632092,
+    "observations": 2161,
+    "skewness": 0.21645937889262826,
+    "kurtosis": 12.9920357622026
+   },
+   "deflatedSharpe": 0.009453887361285829
+  },
+  {
+   "candidate": "g-61fecf12e0b9",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 7216,
+     "wins": 2001,
+     "losses": 5215,
+     "winRate": 0.27730044345898003,
+     "netProfit": 7883.83304412858,
+     "grossProfit": 47116.0503005355,
+     "grossLoss": 39232.21725640692,
+     "profitFactor": 1.2009530328760882,
+     "averageWin": 23.546252024255622,
+     "averageLoss": 7.522956329128843,
+     "payoff": 3.1299200731878067,
+     "expectancy": 1.0925489251841158,
+     "withoutBestFive": 4890.188490966707
+    },
+    "long": {
+     "trades": 3780,
+     "wins": 943,
+     "losses": 2837,
+     "winRate": 0.24947089947089948,
+     "netProfit": 4804.416422159022,
+     "grossProfit": 26677.722201346685,
+     "grossLoss": 21873.305779187664,
+     "profitFactor": 1.2196474767307646,
+     "averageWin": 28.290267445754704,
+     "averageLoss": 7.710012611627657,
+     "payoff": 3.669289386516627,
+     "expectancy": 1.2710096354918048,
+     "withoutBestFive": 1810.7718689971489
+    },
+    "short": {
+     "trades": 3436,
+     "wins": 1058,
+     "losses": 2378,
+     "winRate": 0.30791618160651923,
+     "netProfit": 3079.4166219695253,
+     "grossProfit": 20438.328099188835,
+     "grossLoss": 17358.91147721931,
+     "profitFactor": 1.1773968734163285,
+     "averageWin": 19.317890452919503,
+     "averageLoss": 7.2997945656935705,
+     "payoff": 2.6463608364688365,
+     "expectancy": 0.8962213684428187,
+     "withoutBestFive": 2297.7580259011816
+    }
+   },
+   "daily": {
+    "sharpe": 0.03300307223597761,
+    "observations": 2161,
+    "skewness": -0.21166387109322068,
+    "kurtosis": 10.170499068736559
+   },
+   "deflatedSharpe": 0.19524909171314775
+  },
+  {
+   "candidate": "g-61fecf12e0b9",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3759,
+     "wins": 949,
+     "losses": 2810,
+     "winRate": 0.2524607608406491,
+     "netProfit": -1562.9508838429829,
+     "grossProfit": 18893.34335318737,
+     "grossLoss": 20456.294237030354,
+     "profitFactor": 0.9235956001740676,
+     "averageWin": 19.908686357415565,
+     "averageLoss": 7.279820013178062,
+     "payoff": 2.734777277649241,
+     "expectancy": -0.41578900873715957,
+     "withoutBestFive": -2757.875579160618
+    },
+    "long": {
+     "trades": 1998,
+     "wins": 462,
+     "losses": 1536,
+     "winRate": 0.23123123123123124,
+     "netProfit": -860.1337777676199,
+     "grossProfit": 10429.863774332374,
+     "grossLoss": 11289.997552099994,
+     "profitFactor": 0.9238145292947711,
+     "averageWin": 22.575462715005138,
+     "averageLoss": 7.350258822981767,
+     "payoff": 3.071383370122875,
+     "expectancy": -0.43049738627008005,
+     "withoutBestFive": -2055.058473085255
+    },
+    "short": {
+     "trades": 1761,
+     "wins": 487,
+     "losses": 1274,
+     "winRate": 0.2765474162407723,
+     "netProfit": -702.8171060754139,
+     "grossProfit": 8463.479578854978,
+     "grossLoss": 9166.296684930392,
+     "profitFactor": 0.923325948282815,
+     "averageWin": 17.378808170133425,
+     "averageLoss": 7.19489535708822,
+     "payoff": 2.41543584827989,
+     "expectancy": -0.39910113916832135,
+     "withoutBestFive": -1211.4196986387578
+    }
+   },
+   "daily": {
+    "sharpe": -0.008909122543990738,
+    "observations": 2161,
+    "skewness": 0.08802810610597382,
+    "kurtosis": 13.406066377911417
+   },
+   "deflatedSharpe": 0.0024830553837361657
+  },
+  {
+   "candidate": "g-61fecf12e0b9",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 7216,
+     "wins": 1897,
+     "losses": 5319,
+     "winRate": 0.2628880266075388,
+     "netProfit": 4523.10900075861,
+     "grossProfit": 43890.71395104138,
+     "grossLoss": 39367.604950282774,
+     "profitFactor": 1.114894187910868,
+     "averageWin": 23.136907723269047,
+     "averageLoss": 7.401316967528253,
+     "payoff": 3.1260528125977367,
+     "expectancy": 0.6268166575330668,
+     "withoutBestFive": 1710.295738887075
+    },
+    "long": {
+     "trades": 3780,
+     "wins": 882,
+     "losses": 2898,
+     "winRate": 0.23333333333333334,
+     "netProfit": 2918.2099027300756,
+     "grossProfit": 24837.622252517427,
+     "grossLoss": 21919.41234978735,
+     "profitFactor": 1.1331335829702747,
+     "averageWin": 28.16056944729867,
+     "averageLoss": 7.563634351203365,
+     "payoff": 3.7231532011880453,
+     "expectancy": 0.7720132017804433,
+     "withoutBestFive": 105.39664085854065
+    },
+    "short": {
+     "trades": 3436,
+     "wins": 1015,
+     "losses": 2421,
+     "winRate": 0.29540162980209544,
+     "netProfit": 1604.8990980285344,
+     "grossProfit": 19053.0916985239,
+     "grossLoss": 17448.192600495364,
+     "profitFactor": 1.0919808220126461,
+     "averageWin": 18.77151891480187,
+     "averageLoss": 7.20701883539668,
+     "payoff": 2.6046163252144003,
+     "expectancy": 0.4670835558872335,
+     "withoutBestFive": 891.0382912920511
+    }
+   },
+   "daily": {
+    "sharpe": 0.021250240197118703,
+    "observations": 2161,
+    "skewness": -0.24908953232797204,
+    "kurtosis": 10.272594724889082
+   },
+   "deflatedSharpe": 0.08007720256026557
+  },
+  {
+   "candidate": "g-f3528b23df26",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 7633,
+     "wins": 2666,
+     "losses": 4427,
+     "winRate": 0.349272894012839,
+     "netProfit": 4429.392788974921,
+     "grossProfit": 24376.74019934265,
+     "grossLoss": 19947.34741036773,
+     "profitFactor": 1.2220542259505003,
+     "averageWin": 9.143563465619899,
+     "averageLoss": 4.505838583774052,
+     "payoff": 2.029270089378419,
+     "expectancy": 0.5802951380813469,
+     "withoutBestFive": 2999.4851866316676
+    },
+    "long": {
+     "trades": 4861,
+     "wins": 1667,
+     "losses": 2714,
+     "winRate": 0.3429335527669204,
+     "netProfit": 2338.5199788511745,
+     "grossProfit": 13560.583121451702,
+     "grossLoss": 11222.063142600527,
+     "profitFactor": 1.208385922368751,
+     "averageWin": 8.134722928285365,
+     "averageLoss": 4.134879566175581,
+     "payoff": 1.9673421675517642,
+     "expectancy": 0.48107796314568496,
+     "withoutBestFive": 908.6123765079208
+    },
+    "short": {
+     "trades": 2772,
+     "wins": 999,
+     "losses": 1713,
+     "winRate": 0.36038961038961037,
+     "netProfit": 2090.8728101237066,
+     "grossProfit": 10816.15707789094,
+     "grossLoss": 8725.284267767234,
+     "profitFactor": 1.2396337753542044,
+     "averageWin": 10.826984061952894,
+     "averageLoss": 5.093569333197451,
+     "payoff": 2.1256182754572093,
+     "expectancy": 0.7542831205352477,
+     "withoutBestFive": 1531.4204611729972
+    }
+   },
+   "daily": {
+    "sharpe": 0.03371284035892254,
+    "observations": 2161,
+    "skewness": 0.240547634078422,
+    "kurtosis": 8.761305537261455
+   },
+   "deflatedSharpe": 0.20263402571478828
+  },
+  {
+   "candidate": "g-f3528b23df26",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 5676,
+     "wins": 1809,
+     "losses": 3866,
+     "winRate": 0.3187103594080338,
+     "netProfit": 7995.585243556205,
+     "grossProfit": 32439.596754774397,
+     "grossLoss": 24444.011511218192,
+     "profitFactor": 1.3270979168000618,
+     "averageWin": 17.932336514524266,
+     "averageLoss": 6.322817255876408,
+     "payoff": 2.8361307608341844,
+     "expectancy": 1.4086654763136373,
+     "withoutBestFive": 5834.343432179453
+    },
+    "long": {
+     "trades": 2941,
+     "wins": 836,
+     "losses": 2105,
+     "winRate": 0.2842570554233254,
+     "netProfit": 4952.042801637448,
+     "grossProfit": 18724.03465146843,
+     "grossLoss": 13771.991849830983,
+     "profitFactor": 1.3595734629844574,
+     "averageWin": 22.39717063572779,
+     "averageLoss": 6.542513942912581,
+     "payoff": 3.423327918160625,
+     "expectancy": 1.6837955802915499,
+     "withoutBestFive": 2790.8009902606964
+    },
+    "short": {
+     "trades": 2735,
+     "wins": 973,
+     "losses": 1761,
+     "winRate": 0.35575868372943326,
+     "netProfit": 3043.5424419187166,
+     "grossProfit": 13715.562103305974,
+     "grossLoss": 10672.019661387258,
+     "profitFactor": 1.2851889837619626,
+     "averageWin": 14.09615837955393,
+     "averageLoss": 6.0602042370171825,
+     "payoff": 2.326020349850787,
+     "expectancy": 1.1128125930232968,
+     "withoutBestFive": 2480.3093074411454
+    }
+   },
+   "daily": {
+    "sharpe": 0.04511330004741812,
+    "observations": 2161,
+    "skewness": -0.2703861550532382,
+    "kurtosis": 11.080049006654926
+   },
+   "deflatedSharpe": 0.3830889657658066
+  },
+  {
+   "candidate": "g-f3528b23df26",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 4573,
+     "wins": 1391,
+     "losses": 3182,
+     "winRate": 0.30417668926306585,
+     "netProfit": 3014.618914242663,
+     "grossProfit": 22674.17783458119,
+     "grossLoss": 19659.558920338528,
+     "profitFactor": 1.1533411266477567,
+     "averageWin": 16.30063108165434,
+     "averageLoss": 6.178365468365345,
+     "payoff": 2.6383403774213954,
+     "expectancy": 0.6592212801755222,
+     "withoutBestFive": 1560.904156851459
+    },
+    "long": {
+     "trades": 2399,
+     "wins": 658,
+     "losses": 1741,
+     "winRate": 0.2742809503959983,
+     "netProfit": 1591.506556804341,
+     "grossProfit": 12646.676117933546,
+     "grossLoss": 11055.169561129205,
+     "profitFactor": 1.1439603931901865,
+     "averageWin": 19.219872519655844,
+     "averageLoss": 6.3498963590633,
+     "payoff": 3.026800979550326,
+     "expectancy": 0.6634041503978079,
+     "withoutBestFive": 137.79179941313714
+    },
+    "short": {
+     "trades": 2174,
+     "wins": 733,
+     "losses": 1441,
+     "winRate": 0.3371665133394664,
+     "netProfit": 1423.1123574383673,
+     "grossProfit": 10027.501716647645,
+     "grossLoss": 8604.389359209277,
+     "profitFactor": 1.1653937656732387,
+     "averageWin": 13.680084197336486,
+     "averageLoss": 5.97112377460741,
+     "payoff": 2.291040131425835,
+     "expectancy": 0.6546055002016409,
+     "withoutBestFive": 895.5961593684792
+    }
+   },
+   "daily": {
+    "sharpe": 0.024690046703139405,
+    "observations": 2161,
+    "skewness": 0.18009159909937927,
+    "kurtosis": 9.012527618665683
+   },
+   "deflatedSharpe": 0.1054399830924424
+  },
+  {
+   "candidate": "g-f3528b23df26",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 5676,
+     "wins": 1734,
+     "losses": 3942,
+     "winRate": 0.3054968287526427,
+     "netProfit": 6050.646669316357,
+     "grossProfit": 30754.227015440458,
+     "grossLoss": 24703.5803461241,
+     "profitFactor": 1.2449299487985221,
+     "averageWin": 17.736001739008337,
+     "averageLoss": 6.266763152238483,
+     "payoff": 2.830169468375879,
+     "expectancy": 1.0660054033326913,
+     "withoutBestFive": 3986.9753982955804
+    },
+    "long": {
+     "trades": 2941,
+     "wins": 795,
+     "losses": 2146,
+     "winRate": 0.2703162189731384,
+     "netProfit": 3850.8058153136517,
+     "grossProfit": 17748.957384816575,
+     "grossLoss": 13898.151569502923,
+     "profitFactor": 1.27707323495907,
+     "averageWin": 22.325732559517704,
+     "averageLoss": 6.476305484390924,
+     "payoff": 3.4472945436756786,
+     "expectancy": 1.309352538358943,
+     "withoutBestFive": 1787.1345442928755
+    },
+    "short": {
+     "trades": 2735,
+     "wins": 939,
+     "losses": 1796,
+     "winRate": 0.343327239488117,
+     "netProfit": 2199.8408540028267,
+     "grossProfit": 13005.269630623932,
+     "grossLoss": 10805.428776621105,
+     "profitFactor": 1.2035866321901503,
+     "averageWin": 13.850127402155412,
+     "averageLoss": 6.016385733085248,
+     "payoff": 2.302067722485101,
+     "expectancy": 0.8043293798913443,
+     "withoutBestFive": 1672.3246559329386
+    }
+   },
+   "daily": {
+    "sharpe": 0.03594403794802861,
+    "observations": 2161,
+    "skewness": -0.3024708366552804,
+    "kurtosis": 11.206332853598756
+   },
+   "deflatedSharpe": 0.23545395460809004
+  },
+  {
+   "candidate": "g-f3528b23df26",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 4534,
+     "wins": 1324,
+     "losses": 3210,
+     "winRate": 0.29201588001764445,
+     "netProfit": 1502.1291666457255,
+     "grossProfit": 21237.739408653164,
+     "grossLoss": 19735.61024200744,
+     "profitFactor": 1.0761126283011218,
+     "averageWin": 16.040588677230485,
+     "averageLoss": 6.148165184425993,
+     "payoff": 2.609004181908309,
+     "expectancy": 0.33130330098053057,
+     "withoutBestFive": 131.65498793408096
+    },
+    "long": {
+     "trades": 2376,
+     "wins": 615,
+     "losses": 1761,
+     "winRate": 0.2588383838383838,
+     "netProfit": 572.2670760709079,
+     "grossProfit": 11665.119396916592,
+     "grossLoss": 11092.852320845685,
+     "profitFactor": 1.0515888122836994,
+     "averageWin": 18.96767381612454,
+     "averageLoss": 6.299177922115664,
+     "payoff": 3.0111347941977153,
+     "expectancy": 0.24085314649448988,
+     "withoutBestFive": -798.2071026407366
+    },
+    "short": {
+     "trades": 2158,
+     "wins": 709,
+     "losses": 1449,
+     "winRate": 0.32854494902687675,
+     "netProfit": 929.8620905747593,
+     "grossProfit": 9572.62001173653,
+     "grossLoss": 8642.75792116177,
+     "profitFactor": 1.1075885844607536,
+     "averageWin": 13.501579706257447,
+     "averageLoss": 5.964636246488454,
+     "payoff": 2.263604878538268,
+     "expectancy": 0.4308906814526225,
+     "withoutBestFive": 433.7066547450568
+    }
+   },
+   "daily": {
+    "sharpe": 0.013898213811340793,
+    "observations": 2161,
+    "skewness": 0.13801479124117877,
+    "kurtosis": 9.377544971450444
+   },
+   "deflatedSharpe": 0.03988548887733362
+  },
+  {
+   "candidate": "g-f3528b23df26",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 5676,
+     "wins": 1668,
+     "losses": 4008,
+     "winRate": 0.2938689217758985,
+     "netProfit": 4265.889486966433,
+     "grossProfit": 29233.436236376667,
+     "grossLoss": 24967.546749410234,
+     "profitFactor": 1.1708573745663338,
+     "averageWin": 17.52604090909872,
+     "averageLoss": 6.22942783168918,
+     "payoff": 2.8134270726989605,
+     "expectancy": 0.7515661534472221,
+     "withoutBestFive": 2290.758604558744
+    },
+    "long": {
+     "trades": 2941,
+     "wins": 756,
+     "losses": 2185,
+     "winRate": 0.25705542332539955,
+     "netProfit": 2842.8430371924096,
+     "grossProfit": 16871.853522552003,
+     "grossLoss": 14029.010485359593,
+     "profitFactor": 1.202640310245626,
+     "averageWin": 22.317266564222226,
+     "averageLoss": 6.420599764466633,
+     "payoff": 3.475885023659647,
+     "expectancy": 0.9666246301232266,
+     "withoutBestFive": 867.7121547847207
+    },
+    "short": {
+     "trades": 2735,
+     "wins": 912,
+     "losses": 1823,
+     "winRate": 0.33345521023765995,
+     "netProfit": 1423.0464497739467,
+     "grossProfit": 12361.582713824662,
+     "grossLoss": 10938.536264050716,
+     "profitFactor": 1.1300947782612158,
+     "averageWin": 13.554367010772657,
+     "averageLoss": 6.0002941656888185,
+     "payoff": 2.2589504175111803,
+     "expectancy": 0.5203094880343498,
+     "withoutBestFive": 926.8910139442442
+    }
+   },
+   "daily": {
+    "sharpe": 0.02692814759924245,
+    "observations": 2161,
+    "skewness": -0.3318252959649058,
+    "kurtosis": 11.337383304957049
+   },
+   "deflatedSharpe": 0.12735712430849955
+  },
+  {
+   "candidate": "g-a850611b8a8f",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 6774,
+     "wins": 2248,
+     "losses": 3820,
+     "winRate": 0.33185710067906704,
+     "netProfit": 2361.705264481996,
+     "grossProfit": 20258.119473919996,
+     "grossLoss": 17896.414209438,
+     "profitFactor": 1.1319652773367588,
+     "averageWin": 9.011618983060497,
+     "averageLoss": 4.684925185716754,
+     "payoff": 1.9235353022359516,
+     "expectancy": 0.348642643118098,
+     "withoutBestFive": 1222.1623314655083
+    },
+    "long": {
+     "trades": 4557,
+     "wins": 1530,
+     "losses": 2432,
+     "winRate": 0.3357472021066491,
+     "netProfit": 1522.9428651430753,
+     "grossProfit": 11504.482723311827,
+     "grossLoss": 9981.539858168751,
+     "profitFactor": 1.1525759438706964,
+     "averageWin": 7.5192697537985795,
+     "averageLoss": 4.104251586418072,
+     "payoff": 1.8320684284271465,
+     "expectancy": 0.33419856597390285,
+     "withoutBestFive": 383.3999321265876
+    },
+    "short": {
+     "trades": 2217,
+     "wins": 718,
+     "losses": 1388,
+     "winRate": 0.32386107352277854,
+     "netProfit": 838.7623993389425,
+     "grossProfit": 8753.63675060819,
+     "grossLoss": 7914.874351269247,
+     "profitFactor": 1.1059729266838503,
+     "averageWin": 12.19169463873007,
+     "averageLoss": 5.702359042701187,
+     "payoff": 2.1380089446200334,
+     "expectancy": 0.3783321602791802,
+     "withoutBestFive": 71.05431288482714
+    }
+   },
+   "daily": {
+    "sharpe": 0.018094039831892898,
+    "observations": 2161,
+    "skewness": 0.21420242898513894,
+    "kurtosis": 12.555995428536072
+   },
+   "deflatedSharpe": 0.05962028506625794
+  },
+  {
+   "candidate": "g-a850611b8a8f",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 5294,
+     "wins": 1490,
+     "losses": 3804,
+     "winRate": 0.2814506989044201,
+     "netProfit": 13231.88551171645,
+     "grossProfit": 43196.35126026001,
+     "grossLoss": 29964.46574854356,
+     "profitFactor": 1.441585897868364,
+     "averageWin": 28.990839771986582,
+     "averageLoss": 7.877094045358454,
+     "payoff": 3.6803978224773535,
+     "expectancy": 2.4994116946952114,
+     "withoutBestFive": 9344.069498442008
+    },
+    "long": {
+     "trades": 2744,
+     "wins": 689,
+     "losses": 2055,
+     "winRate": 0.2510932944606414,
+     "netProfit": 8792.642416401217,
+     "grossProfit": 25347.051506219053,
+     "grossLoss": 16554.409089817837,
+     "profitFactor": 1.5311359873188908,
+     "averageWin": 36.788173448793984,
+     "averageLoss": 8.05567352302571,
+     "payoff": 4.566740862032396,
+     "expectancy": 3.2043157494173533,
+     "withoutBestFive": 4904.826403126775
+    },
+    "short": {
+     "trades": 2550,
+     "wins": 801,
+     "losses": 1749,
+     "winRate": 0.31411764705882356,
+     "netProfit": 4439.243095315222,
+     "grossProfit": 17849.29975404093,
+     "grossLoss": 13410.056658725709,
+     "profitFactor": 1.3310383548921605,
+     "averageWin": 22.28376998007607,
+     "averageLoss": 7.66727081688148,
+     "payoff": 2.906349666300111,
+     "expectancy": 1.7408796452216555,
+     "withoutBestFive": 3531.711869169276
+    }
+   },
+   "daily": {
+    "sharpe": 0.0490614293157458,
+    "observations": 2161,
+    "skewness": -0.37356874965809195,
+    "kurtosis": 10.935173132219075
+   },
+   "deflatedSharpe": 0.4541983414545527
+  },
+  {
+   "candidate": "g-a850611b8a8f",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3127,
+     "wins": 789,
+     "losses": 2338,
+     "winRate": 0.2523185161496642,
+     "netProfit": 1080.7554521530146,
+     "grossProfit": 18819.916993975105,
+     "grossLoss": 17739.16154182209,
+     "profitFactor": 1.0609248328679466,
+     "averageWin": 23.85287324965159,
+     "averageLoss": 7.587323157323392,
+     "payoff": 3.143779796255081,
+     "expectancy": 0.34562054753854,
+     "withoutBestFive": -82.41160179899157
+    },
+    "long": {
+     "trades": 1666,
+     "wins": 385,
+     "losses": 1281,
+     "winRate": 0.23109243697478993,
+     "netProfit": 1035.5434662462285,
+     "grossProfit": 10915.998204735628,
+     "grossLoss": 9880.4547384894,
+     "profitFactor": 1.1048072678489442,
+     "averageWin": 28.35324209022241,
+     "averageLoss": 7.713079421147072,
+     "payoff": 3.6759950912064867,
+     "expectancy": 0.6215747096315898,
+     "withoutBestFive": -127.62358770577771
+    },
+    "short": {
+     "trades": 1461,
+     "wins": 404,
+     "losses": 1057,
+     "winRate": 0.27652292950034224,
+     "netProfit": 45.211985906721566,
+     "grossProfit": 7903.918789239451,
+     "grossLoss": 7858.70680333273,
+     "profitFactor": 1.005753107608945,
+     "averageWin": 19.564155418909532,
+     "averageLoss": 7.434916559444399,
+     "payoff": 2.6313886998580567,
+     "expectancy": 0.030945917800630777,
+     "withoutBestFive": -588.6775023675597
+    }
+   },
+   "daily": {
+    "sharpe": 0.00959146857959903,
+    "observations": 2161,
+    "skewness": 0.21666846489555555,
+    "kurtosis": 12.507549037961352
+   },
+   "deflatedSharpe": 0.025432232421816692
+  },
+  {
+   "candidate": "g-a850611b8a8f",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 5294,
+     "wins": 1417,
+     "losses": 3877,
+     "winRate": 0.2676615035889686,
+     "netProfit": 10223.10041362392,
+     "grossProfit": 40313.39087269653,
+     "grossLoss": 30090.29045907261,
+     "profitFactor": 1.3397474819170954,
+     "averageWin": 28.449817129637637,
+     "averageLoss": 7.76123045114073,
+     "payoff": 3.665632312909371,
+     "expectancy": 1.9310729908620932,
+     "withoutBestFive": 6591.939423130661
+    },
+    "long": {
+     "trades": 2744,
+     "wins": 649,
+     "losses": 2095,
+     "winRate": 0.23651603498542273,
+     "netProfit": 7044.4000878217375,
+     "grossProfit": 23641.401822733,
+     "grossLoss": 16597.001734911264,
+     "profitFactor": 1.4244381123973775,
+     "averageWin": 36.427429619003085,
+     "averageLoss": 7.922196532177215,
+     "payoff": 4.598147681775818,
+     "expectancy": 2.5672011981857645,
+     "withoutBestFive": 3413.2390973284787
+    },
+    "short": {
+     "trades": 2550,
+     "wins": 768,
+     "losses": 1782,
+     "winRate": 0.30117647058823527,
+     "netProfit": 3178.7003258020613,
+     "grossProfit": 16671.989049963446,
+     "grossLoss": 13493.288724161384,
+     "profitFactor": 1.2355763958500503,
+     "averageWin": 21.708319075473238,
+     "averageLoss": 7.571991427699992,
+     "payoff": 2.86692335599582,
+     "expectancy": 1.2465491473733574,
+     "withoutBestFive": 2356.7202863953326
+    }
+   },
+   "daily": {
+    "sharpe": 0.04042913137155798,
+    "observations": 2161,
+    "skewness": -0.4029839427844456,
+    "kurtosis": 11.072647522917453
+   },
+   "deflatedSharpe": 0.3041710875050811
+  },
+  {
+   "candidate": "g-a850611b8a8f",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3104,
+     "wins": 749,
+     "losses": 2355,
+     "winRate": 0.24130154639175258,
+     "netProfit": -148.89255587979278,
+     "grossProfit": 17647.847157040513,
+     "grossLoss": 17796.739712920305,
+     "profitFactor": 0.991633717282964,
+     "averageWin": 23.5618787143398,
+     "averageLoss": 7.557002001240045,
+     "payoff": 3.1178870550085183,
+     "expectancy": -0.047967962590139426,
+     "withoutBestFive": -1284.523030639542
+    },
+    "long": {
+     "trades": 1650,
+     "wins": 361,
+     "losses": 1289,
+     "winRate": 0.21878787878787878,
+     "netProfit": 326.3949097606019,
+     "grossProfit": 10217.494670122356,
+     "grossLoss": 9891.099760361754,
+     "profitFactor": 1.032998849235008,
+     "averageWin": 28.303309335518993,
+     "averageLoss": 7.673467618589414,
+     "payoff": 3.6884640350801257,
+     "expectancy": 0.1978150968246072,
+     "withoutBestFive": -809.2355649991473
+    },
+    "short": {
+     "trades": 1454,
+     "wins": 388,
+     "losses": 1066,
+     "winRate": 0.2668500687757909,
+     "netProfit": -475.28746564040193,
+     "grossProfit": 7430.352486918176,
+     "grossLoss": 7905.6399525585775,
+     "profitFactor": 0.9398799504540325,
+     "averageWin": 19.15039300752107,
+     "averageLoss": 7.416172563375777,
+     "payoff": 2.5822474927422645,
+     "expectancy": -0.32688271364539334,
+     "withoutBestFive": -1089.1601736355847
+    }
+   },
+   "daily": {
+    "sharpe": 0.0008235168308245833,
+    "observations": 2161,
+    "skewness": 0.19537115282503753,
+    "kurtosis": 12.337698886704539
+   },
+   "deflatedSharpe": 0.009173623336117709
+  },
+  {
+   "candidate": "g-a850611b8a8f",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 5294,
+     "wins": 1353,
+     "losses": 3941,
+     "winRate": 0.25557234605213447,
+     "netProfit": 7575.2962660295125,
+     "grossProfit": 37806.65250284605,
+     "grossLoss": 30231.35623681654,
+     "profitFactor": 1.2505774536441114,
+     "averageWin": 27.942832596338548,
+     "averageLoss": 7.6709861042417,
+     "payoff": 3.642664999860638,
+     "expectancy": 1.4309210929409732,
+     "withoutBestFive": 4148.098103719143
+    },
+    "long": {
+     "trades": 2744,
+     "wins": 614,
+     "losses": 2130,
+     "winRate": 0.22376093294460642,
+     "netProfit": 5515.043794467489,
+     "grossProfit": 22165.110547432083,
+     "grossLoss": 16650.066752964594,
+     "profitFactor": 1.3312325335563906,
+     "averageWin": 36.099528578879614,
+     "averageLoss": 7.816932747870702,
+     "payoff": 4.618119375366632,
+     "expectancy": 2.0098556102286764,
+     "withoutBestFive": 2087.8456321571193
+    },
+    "short": {
+     "trades": 2550,
+     "wins": 739,
+     "losses": 1811,
+     "winRate": 0.28980392156862744,
+     "netProfit": 2060.2524715619347,
+     "grossProfit": 15641.541955413884,
+     "grossLoss": 13581.28948385195,
+     "profitFactor": 1.1516978541700005,
+     "averageWin": 21.165821319910535,
+     "averageLoss": 7.4993315758431525,
+     "payoff": 2.822361047228513,
+     "expectancy": 0.8079421457105627,
+     "withoutBestFive": 1308.2724675840645
+    }
+   },
+   "daily": {
+    "sharpe": 0.032045144007722064,
+    "observations": 2161,
+    "skewness": -0.4289103548103678,
+    "kurtosis": 11.210320961891572
+   },
+   "deflatedSharpe": 0.1840701925537318
+  },
+  {
+   "candidate": "g-237fdb1e6f03",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 6223,
+     "wins": 2186,
+     "losses": 3587,
+     "winRate": 0.3512775188815684,
+     "netProfit": 5725.848742215043,
+     "grossProfit": 21454.330886958265,
+     "grossLoss": 15728.482144743222,
+     "profitFactor": 1.3640433126046265,
+     "averageWin": 9.814424010502409,
+     "averageLoss": 4.384857023903881,
+     "payoff": 2.2382540541229625,
+     "expectancy": 0.9201106768785221,
+     "withoutBestFive": 4032.0675053160708
+    },
+    "long": {
+     "trades": 4404,
+     "wins": 1570,
+     "losses": 2399,
+     "winRate": 0.3564940962761126,
+     "netProfit": 3271.013081948542,
+     "grossProfit": 12118.11005851872,
+     "grossLoss": 8847.096976570178,
+     "profitFactor": 1.3697272778416678,
+     "averageWin": 7.718541438546955,
+     "averageLoss": 3.687827001488194,
+     "payoff": 2.092978178052332,
+     "expectancy": 0.7427368487621576,
+     "withoutBestFive": 1577.23184504957
+    },
+    "short": {
+     "trades": 1819,
+     "wins": 616,
+     "losses": 1188,
+     "winRate": 0.33864760857614074,
+     "netProfit": 2454.8356602665544,
+     "grossProfit": 9336.220828439526,
+     "grossLoss": 6881.385168172971,
+     "profitFactor": 1.356735686242414,
+     "averageWin": 15.156202643570658,
+     "averageLoss": 5.792411757721356,
+     "payoff": 2.6165616806103698,
+     "expectancy": 1.3495523146050328,
+     "withoutBestFive": 1912.3826933445907
+    }
+   },
+   "daily": {
+    "sharpe": 0.0421605044124021,
+    "observations": 2161,
+    "skewness": -0.03297215170555018,
+    "kurtosis": 9.528834712172378
+   },
+   "deflatedSharpe": 0.33140061297828693
+  },
+  {
+   "candidate": "g-237fdb1e6f03",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4085,
+     "wins": 1255,
+     "losses": 2830,
+     "winRate": 0.3072215422276622,
+     "netProfit": 9472.31864852861,
+     "grossProfit": 28152.740860158156,
+     "grossLoss": 18680.422211629546,
+     "profitFactor": 1.5070719784176823,
+     "averageWin": 22.432462836779408,
+     "averageLoss": 6.600855905169451,
+     "payoff": 3.398417289977722,
+     "expectancy": 2.3188050547193657,
+     "withoutBestFive": 6645.174165946919
+    },
+    "long": {
+     "trades": 2094,
+     "wins": 577,
+     "losses": 1517,
+     "winRate": 0.27554918815663804,
+     "netProfit": 6466.446149903182,
+     "grossProfit": 16875.129281136524,
+     "grossLoss": 10408.683131233342,
+     "profitFactor": 1.6212549722547815,
+     "averageWin": 29.24632457735966,
+     "averageLoss": 6.861360007404971,
+     "payoff": 4.262467578701046,
+     "expectancy": 3.088083166142876,
+     "withoutBestFive": 3639.301667321492
+    },
+    "short": {
+     "trades": 1991,
+     "wins": 678,
+     "losses": 1313,
+     "winRate": 0.3405323957810146,
+     "netProfit": 3005.872498625422,
+     "grossProfit": 11277.611579021628,
+     "grossLoss": 8271.739080396206,
+     "profitFactor": 1.363390632781111,
+     "averageWin": 16.633645396787063,
+     "averageLoss": 6.299877441276623,
+     "payoff": 2.6403125381144528,
+     "expectancy": 1.5097300344678162,
+     "withoutBestFive": 2426.1804925992246
+    }
+   },
+   "daily": {
+    "sharpe": 0.050255316773800345,
+    "observations": 2161,
+    "skewness": -0.35436290461325837,
+    "kurtosis": 11.536787007865884
+   },
+   "deflatedSharpe": 0.47598541980992487
+  },
+  {
+   "candidate": "g-237fdb1e6f03",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3452,
+     "wins": 1002,
+     "losses": 2450,
+     "winRate": 0.2902665121668598,
+     "netProfit": 4061.337989412141,
+     "grossProfit": 19776.645110831905,
+     "grossLoss": 15715.307121419764,
+     "profitFactor": 1.2584319834180389,
+     "averageWin": 19.737170769293318,
+     "averageLoss": 6.414411069967251,
+     "payoff": 3.0770043506728495,
+     "expectancy": 1.176517378161107,
+     "withoutBestFive": 2568.2809142063497
+    },
+    "long": {
+     "trades": 1807,
+     "wins": 474,
+     "losses": 1333,
+     "winRate": 0.2623132263420033,
+     "netProfit": 2163.5515420711363,
+     "grossProfit": 10982.639750464858,
+     "grossLoss": 8819.088208393721,
+     "profitFactor": 1.245325989597421,
+     "averageWin": 23.170126055833034,
+     "averageLoss": 6.615970148832499,
+     "payoff": 3.502150936990216,
+     "expectancy": 1.1973168467466166,
+     "withoutBestFive": 670.4944668653452
+    },
+    "short": {
+     "trades": 1645,
+     "wins": 528,
+     "losses": 1117,
+     "winRate": 0.3209726443768997,
+     "netProfit": 1897.7864473410118,
+     "grossProfit": 8794.005360367033,
+     "grossLoss": 6896.218913026021,
+     "profitFactor": 1.275192314988196,
+     "averageWin": 16.65531318251332,
+     "averageLoss": 6.173875481670565,
+     "payoff": 2.697707984548892,
+     "expectancy": 1.1536695728516788,
+     "withoutBestFive": 1386.97880195532
+    }
+   },
+   "daily": {
+    "sharpe": 0.031528842695418086,
+    "observations": 2161,
+    "skewness": -0.061926581214616666,
+    "kurtosis": 9.786172064763315
+   },
+   "deflatedSharpe": 0.1763481496008491
+  },
+  {
+   "candidate": "g-237fdb1e6f03",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4085,
+     "wins": 1194,
+     "losses": 2891,
+     "winRate": 0.2922888616891065,
+     "netProfit": 7947.5497873898275,
+     "grossProfit": 26825.23020942281,
+     "grossLoss": 18877.680422032983,
+     "profitFactor": 1.4210024542058615,
+     "averageWin": 22.466691967690796,
+     "averageLoss": 6.5298099003919,
+     "payoff": 3.4406349205269224,
+     "expectancy": 1.945544623596041,
+     "withoutBestFive": 5229.770746861825
+    },
+    "long": {
+     "trades": 2094,
+     "wins": 545,
+     "losses": 1549,
+     "winRate": 0.2602674307545368,
+     "netProfit": 5576.8314682729215,
+     "grossProfit": 16079.249657650442,
+     "grossLoss": 10502.41818937752,
+     "profitFactor": 1.531004514171175,
+     "averageWin": 29.503210381009985,
+     "averageLoss": 6.780127946660762,
+     "payoff": 4.351423839359908,
+     "expectancy": 2.6632432990797144,
+     "withoutBestFive": 2859.052427744919
+    },
+    "short": {
+     "trades": 1991,
+     "wins": 649,
+     "losses": 1342,
+     "winRate": 0.3259668508287293,
+     "netProfit": 2370.7183191169443,
+     "grossProfit": 10745.98055177241,
+     "grossLoss": 8375.262232655467,
+     "profitFactor": 1.2830619810175523,
+     "averageWin": 16.557751235396626,
+     "averageLoss": 6.240880948327471,
+     "payoff": 2.6531112149854468,
+     "expectancy": 1.1907173878035884,
+     "withoutBestFive": 1824.013137738452
+    }
+   },
+   "daily": {
+    "sharpe": 0.043914004661922766,
+    "observations": 2161,
+    "skewness": -0.3725235833463384,
+    "kurtosis": 11.657560578115833
+   },
+   "deflatedSharpe": 0.3624495224171424
+  },
+  {
+   "candidate": "g-237fdb1e6f03",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3400,
+     "wins": 947,
+     "losses": 2453,
+     "winRate": 0.27852941176470586,
+     "netProfit": 2890.940412033062,
+     "grossProfit": 18547.91213699681,
+     "grossLoss": 15656.971724963747,
+     "profitFactor": 1.184642372919643,
+     "averageWin": 19.585968465677727,
+     "averageLoss": 6.382785048904911,
+     "payoff": 3.0685615002871,
+     "expectancy": 0.8502765917744299,
+     "withoutBestFive": 1446.789306394915
+    },
+    "long": {
+     "trades": 1775,
+     "wins": 436,
+     "losses": 1339,
+     "winRate": 0.24563380281690142,
+     "netProfit": 1463.4436755336574,
+     "grossProfit": 10221.161731082944,
+     "grossLoss": 8757.718055549287,
+     "profitFactor": 1.1671033100462,
+     "averageWin": 23.443031493309505,
+     "averageLoss": 6.540491452986771,
+     "payoff": 3.584292046219867,
+     "expectancy": 0.824475310159807,
+     "withoutBestFive": 19.292569895510496
+    },
+    "short": {
+     "trades": 1625,
+     "wins": 511,
+     "losses": 1114,
+     "winRate": 0.31446153846153846,
+     "netProfit": 1427.4967364993963,
+     "grossProfit": 8326.750405913872,
+     "grossLoss": 6899.253669414476,
+     "profitFactor": 1.206905964746263,
+     "averageWin": 16.295010579087812,
+     "averageLoss": 6.193225915093784,
+     "payoff": 2.6311022401709137,
+     "expectancy": 0.8784595301534747,
+     "withoutBestFive": 941.2828392405897
+    }
+   },
+   "daily": {
+    "sharpe": 0.023667825591871954,
+    "observations": 2161,
+    "skewness": -0.16018578358998603,
+    "kurtosis": 10.507800728484565
+   },
+   "deflatedSharpe": 0.0979484485304788
+  },
+  {
+   "candidate": "g-237fdb1e6f03",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4085,
+     "wins": 1156,
+     "losses": 2929,
+     "winRate": 0.28298653610771113,
+     "netProfit": 6545.0833353120615,
+     "grossProfit": 25620.92031892987,
+     "grossLoss": 19075.83698361781,
+     "profitFactor": 1.3431085797667977,
+     "averageWin": 22.163425881427223,
+     "averageLoss": 6.512747348452649,
+     "payoff": 3.4030839361046286,
+     "expectancy": 1.6022235826957312,
+     "withoutBestFive": 3928.401141434976
+    },
+    "long": {
+     "trades": 2094,
+     "wins": 522,
+     "losses": 1572,
+     "winRate": 0.2492836676217765,
+     "netProfit": 4761.5699726989715,
+     "grossProfit": 15359.11091205827,
+     "grossLoss": 10597.540939359298,
+     "profitFactor": 1.4493089481744286,
+     "averageWin": 29.423584122716992,
+     "averageLoss": 6.741438256589884,
+     "payoff": 4.364585568065521,
+     "expectancy": 2.27391116174736,
+     "withoutBestFive": 2144.887778821886
+    },
+    "short": {
+     "trades": 1991,
+     "wins": 634,
+     "losses": 1357,
+     "winRate": 0.3184329482672024,
+     "netProfit": 1783.5133626130882,
+     "grossProfit": 10261.809406871589,
+     "grossLoss": 8478.2960442585,
+     "profitFactor": 1.210362241811653,
+     "averageWin": 16.185819253740675,
+     "averageLoss": 6.247823171892779,
+     "payoff": 2.590633378767213,
+     "expectancy": 0.8957877260738766,
+     "withoutBestFive": 1265.9632894979413
+    }
+   },
+   "daily": {
+    "sharpe": 0.037683038433228365,
+    "observations": 2161,
+    "skewness": -0.3892592977541764,
+    "kurtosis": 11.777399808688017
+   },
+   "deflatedSharpe": 0.26128608997826736
+  },
+  {
+   "candidate": "g-fc03ff712bf9",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 8110,
+     "wins": 2751,
+     "losses": 4465,
+     "winRate": 0.33921085080147967,
+     "netProfit": 2534.191834249803,
+     "grossProfit": 23520.692739161354,
+     "grossLoss": 20986.50090491155,
+     "profitFactor": 1.120753423628458,
+     "averageWin": 8.549870134191695,
+     "averageLoss": 4.700224166833494,
+     "payoff": 1.8190345461654178,
+     "expectancy": 0.3124774148273493,
+     "withoutBestFive": 1257.993633562458
+    },
+    "long": {
+     "trades": 5346,
+     "wins": 1780,
+     "losses": 2762,
+     "winRate": 0.3329592218481107,
+     "netProfit": 1617.0917533695083,
+     "grossProfit": 13393.969198631612,
+     "grossLoss": 11776.877445262104,
+     "profitFactor": 1.137310739700367,
+     "averageWin": 7.5247017969840515,
+     "averageLoss": 4.263894802774114,
+     "payoff": 1.7647484623889964,
+     "expectancy": 0.3024862987971396,
+     "withoutBestFive": 452.3066599680935
+    },
+    "short": {
+     "trades": 2764,
+     "wins": 971,
+     "losses": 1703,
+     "winRate": 0.3513024602026049,
+     "netProfit": 917.1000808802819,
+     "grossProfit": 10126.723540529745,
+     "grossLoss": 9209.623459649463,
+     "profitFactor": 1.0995806272534825,
+     "averageWin": 10.429169454716524,
+     "averageLoss": 5.407882242894576,
+     "payoff": 1.9285126758112057,
+     "expectancy": 0.3318017658756447,
+     "withoutBestFive": 96.47429768228676
+    }
+   },
+   "daily": {
+    "sharpe": 0.019743307706781003,
+    "observations": 2161,
+    "skewness": 0.13577454723302887,
+    "kurtosis": 11.723902273808894
+   },
+   "deflatedSharpe": 0.06940395196097371
+  },
+  {
+   "candidate": "g-fc03ff712bf9",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 6392,
+     "wins": 1858,
+     "losses": 4533,
+     "winRate": 0.2906758448060075,
+     "netProfit": 11442.856304278619,
+     "grossProfit": 48092.94622342086,
+     "grossLoss": 36650.08991914224,
+     "profitFactor": 1.3122190512908414,
+     "averageWin": 25.8842552332728,
+     "averageLoss": 8.085173156660543,
+     "payoff": 3.2014472333161375,
+     "expectancy": 1.7901840275780068,
+     "withoutBestFive": 7941.459220832296
+    },
+    "long": {
+     "trades": 3329,
+     "wins": 862,
+     "losses": 2466,
+     "winRate": 0.2589366176028837,
+     "netProfit": 7278.776503895402,
+     "grossProfit": 27555.161050869014,
+     "grossLoss": 20276.38454697361,
+     "profitFactor": 1.3589780262370201,
+     "averageWin": 31.96654414253946,
+     "averageLoss": 8.222378161789786,
+     "payoff": 3.8877492026687834,
+     "expectancy": 2.1864753691485137,
+     "withoutBestFive": 3777.379420449078
+    },
+    "short": {
+     "trades": 3063,
+     "wins": 996,
+     "losses": 2067,
+     "winRate": 0.32517140058765914,
+     "netProfit": 4164.079800383279,
+     "grossProfit": 20537.785172551943,
+     "grossLoss": 16373.705372168664,
+     "profitFactor": 1.2543150561058223,
+     "averageWin": 20.62026623750195,
+     "averageLoss": 7.921483005403321,
+     "payoff": 2.6030815471593725,
+     "expectancy": 1.3594775711339466,
+     "withoutBestFive": 3197.3558253193187
+    }
+   },
+   "daily": {
+    "sharpe": 0.04356696310539668,
+    "observations": 2161,
+    "skewness": -0.2712527200367477,
+    "kurtosis": 10.59464518195166
+   },
+   "deflatedSharpe": 0.3561369090675438
+  },
+  {
+   "candidate": "g-fc03ff712bf9",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3689,
+     "wins": 979,
+     "losses": 2710,
+     "winRate": 0.2653835727839523,
+     "netProfit": 980.2756807758415,
+     "grossProfit": 21815.971258043206,
+     "grossLoss": 20835.695577267365,
+     "profitFactor": 1.047047898023878,
+     "averageWin": 22.283933869298473,
+     "averageLoss": 7.688448552497182,
+     "payoff": 2.898365478697354,
+     "expectancy": 0.2657293794458773,
+     "withoutBestFive": -294.62982310823236
+    },
+    "long": {
+     "trades": 1989,
+     "wins": 485,
+     "losses": 1504,
+     "winRate": 0.24384112619406736,
+     "netProfit": 640.103627586901,
+     "grossProfit": 12352.138234419162,
+     "grossLoss": 11712.034606832261,
+     "profitFactor": 1.0546534952358741,
+     "averageWin": 25.468326256534354,
+     "averageLoss": 7.787257052415067,
+     "payoff": 3.270513106875783,
+     "expectancy": 0.32182183387978935,
+     "withoutBestFive": -582.2462377753197
+    },
+    "short": {
+     "trades": 1700,
+     "wins": 494,
+     "losses": 1206,
+     "winRate": 0.29058823529411765,
+     "netProfit": 340.17205318890046,
+     "grossProfit": 9463.833023624024,
+     "grossLoss": 9123.660970435123,
+     "profitFactor": 1.0372846003694367,
+     "averageWin": 19.157556727983852,
+     "averageLoss": 7.565224685269588,
+     "payoff": 2.532318275395831,
+     "expectancy": 0.20010120775817675,
+     "withoutBestFive": -395.433388733432
+    }
+   },
+   "daily": {
+    "sharpe": 0.009587393581213802,
+    "observations": 2161,
+    "skewness": 0.1629913267360996,
+    "kurtosis": 11.544568047258563
+   },
+   "deflatedSharpe": 0.025449588980694993
+  },
+  {
+   "candidate": "g-fc03ff712bf9",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 6392,
+     "wins": 1768,
+     "losses": 4624,
+     "winRate": 0.2765957446808511,
+     "netProfit": 8032.283782292128,
+     "grossProfit": 44729.62672625795,
+     "grossLoss": 36697.34294396582,
+     "profitFactor": 1.2188791650272022,
+     "averageWin": 25.299562627973952,
+     "averageLoss": 7.936276588227902,
+     "payoff": 3.1878378162249903,
+     "expectancy": 1.2566151098704832,
+     "withoutBestFive": 4718.377098238423
+    },
+    "long": {
+     "trades": 3329,
+     "wins": 811,
+     "losses": 2518,
+     "winRate": 0.24361670171222588,
+     "netProfit": 5370.950123655155,
+     "grossProfit": 25648.928545077677,
+     "grossLoss": 20277.978421422522,
+     "profitFactor": 1.264866152435642,
+     "averageWin": 31.626299069146334,
+     "averageLoss": 8.053208269031979,
+     "payoff": 3.9271676594734233,
+     "expectancy": 1.6133824342610859,
+     "withoutBestFive": 2057.0434396014493
+    },
+    "short": {
+     "trades": 3063,
+     "wins": 957,
+     "losses": 2106,
+     "winRate": 0.31243878550440746,
+     "netProfit": 2661.3336586370497,
+     "grossProfit": 19080.69818118027,
+     "grossLoss": 16419.36452254322,
+     "profitFactor": 1.1620850584675875,
+     "averageWin": 19.938033627147615,
+     "averageLoss": 7.796469383923656,
+     "payoff": 2.557315708602653,
+     "expectancy": 0.8688650534237837,
+     "withoutBestFive": 1789.7927439901807
+    }
+   },
+   "daily": {
+    "sharpe": 0.033067565257347664,
+    "observations": 2161,
+    "skewness": -0.3121070068909494,
+    "kurtosis": 10.746917308147122
+   },
+   "deflatedSharpe": 0.1964831375258278
+  },
+  {
+   "candidate": "g-fc03ff712bf9",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3563,
+     "wins": 902,
+     "losses": 2661,
+     "winRate": 0.2531574515857424,
+     "netProfit": -1069.8370582387251,
+     "grossProfit": 19131.20371452535,
+     "grossLoss": 20201.040772764074,
+     "profitFactor": 0.9470404980479458,
+     "averageWin": 21.209760215660033,
+     "averageLoss": 7.591522274620096,
+     "payoff": 2.7938744626447716,
+     "expectancy": -0.30026299697971515,
+     "withoutBestFive": -2229.306720326081
+    },
+    "long": {
+     "trades": 1913,
+     "wins": 440,
+     "losses": 1473,
+     "winRate": 0.23000522739153162,
+     "netProfit": -415.5828661485266,
+     "grossProfit": 10848.271533636784,
+     "grossLoss": 11263.85439978531,
+     "profitFactor": 0.9631047373839946,
+     "averageWin": 24.655162576447236,
+     "averageLoss": 7.64688010847611,
+     "payoff": 3.2242119958332367,
+     "expectancy": -0.21724143551935524,
+     "withoutBestFive": -1575.0525282358826
+    },
+    "short": {
+     "trades": 1650,
+     "wins": 462,
+     "losses": 1188,
+     "winRate": 0.28,
+     "netProfit": -654.2541920901767,
+     "grossProfit": 8282.932180888554,
+     "grossLoss": 8937.186372978731,
+     "profitFactor": 0.9267941648762869,
+     "averageWin": 17.92842463395791,
+     "averageLoss": 7.5228841523389995,
+     "payoff": 2.3831849953961664,
+     "expectancy": -0.3965176921758647,
+     "withoutBestFive": -1198.480202359969
+    }
+   },
+   "daily": {
+    "sharpe": -0.00515423216019667,
+    "observations": 2161,
+    "skewness": 0.08836331227514453,
+    "kurtosis": 12.007128855960747
+   },
+   "deflatedSharpe": 0.004201072527409921
+  },
+  {
+   "candidate": "g-fc03ff712bf9",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 6392,
+     "wins": 1680,
+     "losses": 4712,
+     "winRate": 0.26282853566958697,
+     "netProfit": 5038.623070547874,
+     "grossProfit": 41816.59251680422,
+     "grossLoss": 36777.96944625635,
+     "profitFactor": 1.137001121769673,
+     "averageWin": 24.890828879050133,
+     "averageLoss": 7.805171784010261,
+     "payoff": 3.18901743201113,
+     "expectancy": 0.7882701925137474,
+     "withoutBestFive": 1892.935516985222
+    },
+    "long": {
+     "trades": 3329,
+     "wins": 764,
+     "losses": 2565,
+     "winRate": 0.22949834785220788,
+     "netProfit": 3699.018999634449,
+     "grossProfit": 23998.14000162616,
+     "grossLoss": 20299.121001991713,
+     "profitFactor": 1.182225575150348,
+     "averageWin": 31.411178012599688,
+     "averageLoss": 7.913887330211194,
+     "payoff": 3.969121204529637,
+     "expectancy": 1.111150195144022,
+     "withoutBestFive": 553.331446071797
+    },
+    "short": {
+     "trades": 3063,
+     "wins": 916,
+     "losses": 2147,
+     "winRate": 0.2990532158015018,
+     "netProfit": 1339.6040709136723,
+     "grossProfit": 17818.452515178145,
+     "grossLoss": 16478.848444264473,
+     "profitFactor": 1.0812923351679908,
+     "averageWin": 19.4524590777054,
+     "averageLoss": 7.675290379256857,
+     "payoff": 2.534426466818424,
+     "expectancy": 0.43735033330514933,
+     "withoutBestFive": 544.4345780640788
+    }
+   },
+   "daily": {
+    "sharpe": 0.022871688087596122,
+    "observations": 2161,
+    "skewness": -0.3473845833385237,
+    "kurtosis": 10.906106662538688
+   },
+   "deflatedSharpe": 0.09216833414739412
+  },
+  {
+   "candidate": "g-d60c54b4b50a",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 7303,
+     "wins": 2649,
+     "losses": 4199,
+     "winRate": 0.3627276461728057,
+     "netProfit": 5068.930510231639,
+     "grossProfit": 23652.38039703478,
+     "grossLoss": 18583.44988680314,
+     "profitFactor": 1.2727658503188524,
+     "averageWin": 8.928795921870433,
+     "averageLoss": 4.425684659872146,
+     "payoff": 2.0174948303091207,
+     "expectancy": 0.6940888005246665,
+     "withoutBestFive": 3393.818990704874
+    },
+    "long": {
+     "trades": 5060,
+     "wins": 1858,
+     "losses": 2762,
+     "winRate": 0.36719367588932805,
+     "netProfit": 2848.9077536642144,
+     "grossProfit": 13306.524833565609,
+     "grossLoss": 10457.617079901394,
+     "profitFactor": 1.2724241796096705,
+     "averageWin": 7.1617464120374645,
+     "averageLoss": 3.786248037618173,
+     "payoff": 1.8915153843282615,
+     "expectancy": 0.5630252477597262,
+     "withoutBestFive": 1173.7962341374491
+    },
+    "short": {
+     "trades": 2243,
+     "wins": 791,
+     "losses": 1437,
+     "winRate": 0.352652697280428,
+     "netProfit": 2220.022756567394,
+     "grossProfit": 10345.855563469191,
+     "grossLoss": 8125.832806901797,
+     "profitFactor": 1.2732055666567228,
+     "averageWin": 13.079463417786588,
+     "averageLoss": 5.654720116145997,
+     "payoff": 2.3130169396785214,
+     "expectancy": 0.9897560216528729,
+     "withoutBestFive": 1623.2229496513735
+    }
+   },
+   "daily": {
+    "sharpe": 0.03793182228144456,
+    "observations": 2161,
+    "skewness": 0.16101453652484735,
+    "kurtosis": 8.846078514073213
+   },
+   "deflatedSharpe": 0.2627950670221794
+  },
+  {
+   "candidate": "g-d60c54b4b50a",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4952,
+     "wins": 1594,
+     "losses": 3358,
+     "winRate": 0.3218901453957997,
+     "netProfit": 7895.699102674116,
+     "grossProfit": 30564.269079913975,
+     "grossLoss": 22668.56997723986,
+     "profitFactor": 1.348310418813437,
+     "averageWin": 19.174572823032605,
+     "averageLoss": 6.750616431578278,
+     "payoff": 2.840418059206726,
+     "expectancy": 1.5944465070020428,
+     "withoutBestFive": 5425.084868414102
+    },
+    "long": {
+     "trades": 2565,
+     "wins": 761,
+     "losses": 1804,
+     "winRate": 0.29668615984405455,
+     "netProfit": 5172.3565132177355,
+     "grossProfit": 17878.62584564353,
+     "grossLoss": 12706.269332425796,
+     "profitFactor": 1.4070712164126828,
+     "averageWin": 23.49359506654866,
+     "averageLoss": 7.043386547907869,
+     "payoff": 3.3355538428495133,
+     "expectancy": 2.016513260513737,
+     "withoutBestFive": 2701.7422789577217
+    },
+    "short": {
+     "trades": 2387,
+     "wins": 833,
+     "losses": 1554,
+     "winRate": 0.3489736070381232,
+     "netProfit": 2723.3425894563716,
+     "grossProfit": 12685.643234270488,
+     "grossLoss": 9962.300644814117,
+     "profitFactor": 1.2733648267154043,
+     "averageWin": 15.228863426495185,
+     "averageLoss": 6.41074687568476,
+     "payoff": 2.3755209372337793,
+     "expectancy": 1.1409059863663056,
+     "withoutBestFive": 2126.5427825403513
+    }
+   },
+   "daily": {
+    "sharpe": 0.04380450082360804,
+    "observations": 2161,
+    "skewness": -0.3455587457597418,
+    "kurtosis": 11.534718718013377
+   },
+   "deflatedSharpe": 0.36047744693662137
+  },
+  {
+   "candidate": "g-d60c54b4b50a",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 4115,
+     "wins": 1252,
+     "losses": 2863,
+     "winRate": 0.3042527339003645,
+     "netProfit": 3506.2700694712876,
+     "grossProfit": 22092.953616824754,
+     "grossLoss": 18586.683547353467,
+     "profitFactor": 1.1886442011313278,
+     "averageWin": 17.64612908692073,
+     "averageLoss": 6.492030578886995,
+     "payoff": 2.7181216835774693,
+     "expectancy": 0.8520704907585146,
+     "withoutBestFive": 1858.798289903379
+    },
+    "long": {
+     "trades": 2164,
+     "wins": 603,
+     "losses": 1561,
+     "winRate": 0.2786506469500924,
+     "netProfit": 2019.5644503087842,
+     "grossProfit": 12446.79140577439,
+     "grossLoss": 10427.226955465605,
+     "profitFactor": 1.1936818349628608,
+     "averageWin": 20.641445117370463,
+     "averageLoss": 6.6798378958780305,
+     "payoff": 3.09011168221729,
+     "expectancy": 0.933255291270233,
+     "withoutBestFive": 372.09267074087575
+    },
+    "short": {
+     "trades": 1951,
+     "wins": 649,
+     "losses": 1302,
+     "winRate": 0.3326499231163506,
+     "netProfit": 1486.7056191625143,
+     "grossProfit": 9646.162211050394,
+     "grossLoss": 8159.45659188788,
+     "profitFactor": 1.1822064499541054,
+     "averageWin": 14.863115887596908,
+     "averageLoss": 6.26686374184937,
+     "payoff": 2.3716992262561556,
+     "expectancy": 0.7620223573359889,
+     "withoutBestFive": 924.8471595198332
+    }
+   },
+   "daily": {
+    "sharpe": 0.028037867742517427,
+    "observations": 2161,
+    "skewness": 0.11447574579239486,
+    "kurtosis": 8.991927914573939
+   },
+   "deflatedSharpe": 0.13688215000914583
+  },
+  {
+   "candidate": "g-d60c54b4b50a",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4952,
+     "wins": 1522,
+     "losses": 3430,
+     "winRate": 0.30735056542810985,
+     "netProfit": 6182.393680125289,
+     "grossProfit": 29047.590422706908,
+     "grossLoss": 22865.19674258162,
+     "profitFactor": 1.2703844515193645,
+     "averageWin": 19.08514482438036,
+     "averageLoss": 6.666238117370734,
+     "payoff": 2.8629557613084233,
+     "expectancy": 1.2484639903322474,
+     "withoutBestFive": 3804.4220383944307
+    },
+    "long": {
+     "trades": 2565,
+     "wins": 718,
+     "losses": 1847,
+     "winRate": 0.27992202729044835,
+     "netProfit": 4207.578599339746,
+     "grossProfit": 17002.676544464786,
+     "grossLoss": 12795.09794512504,
+     "profitFactor": 1.3288430160820177,
+     "averageWin": 23.680608000647336,
+     "averageLoss": 6.927502948091521,
+     "payoff": 3.4183468672750514,
+     "expectancy": 1.6403815202104273,
+     "withoutBestFive": 1829.6069576088871
+    },
+    "short": {
+     "trades": 2387,
+     "wins": 804,
+     "losses": 1583,
+     "winRate": 0.33682446585672393,
+     "netProfit": 1974.8150807856146,
+     "grossProfit": 12044.913878242132,
+     "grossLoss": 10070.098797456518,
+     "profitFactor": 1.1961068228331988,
+     "averageWin": 14.981236166967827,
+     "averageLoss": 6.361401640844294,
+     "payoff": 2.35502126933452,
+     "expectancy": 0.8273209387455445,
+     "withoutBestFive": 1412.9566211429335
+    }
+   },
+   "daily": {
+    "sharpe": 0.035988988585213356,
+    "observations": 2161,
+    "skewness": -0.3743521306630073,
+    "kurtosis": 11.677410099892336
+   },
+   "deflatedSharpe": 0.2363936255551936
+  },
+  {
+   "candidate": "g-d60c54b4b50a",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3907,
+     "wins": 1146,
+     "losses": 2761,
+     "winRate": 0.2933196826209368,
+     "netProfit": 1987.3987823140415,
+     "grossProfit": 19870.132283889914,
+     "grossLoss": 17882.733501575873,
+     "profitFactor": 1.1111350668027853,
+     "averageWin": 17.338684366396084,
+     "averageLoss": 6.476904564134688,
+     "payoff": 2.6770016749061867,
+     "expectancy": 0.5086764223992939,
+     "withoutBestFive": 376.1647856770885
+    },
+    "long": {
+     "trades": 2055,
+     "wins": 547,
+     "losses": 1508,
+     "winRate": 0.2661800486618005,
+     "netProfit": 1265.7648586587893,
+     "grossProfit": 11268.987107828603,
+     "grossLoss": 10003.222249169814,
+     "profitFactor": 1.1265357129062925,
+     "averageWin": 20.60143895398282,
+     "averageLoss": 6.633436504754519,
+     "payoff": 3.105696261540565,
+     "expectancy": 0.6159439701502625,
+     "withoutBestFive": -345.46913797816364
+    },
+    "short": {
+     "trades": 1852,
+     "wins": 599,
+     "losses": 1253,
+     "winRate": 0.3234341252699784,
+     "netProfit": 721.6339236553213,
+     "grossProfit": 8601.145176061318,
+     "grossLoss": 7879.511252405997,
+     "profitFactor": 1.0915835894561317,
+     "averageWin": 14.359173916629913,
+     "averageLoss": 6.288516562175576,
+     "payoff": 2.283396056074346,
+     "expectancy": 0.3896511466821389,
+     "withoutBestFive": 202.33916182726568
+    }
+   },
+   "daily": {
+    "sharpe": 0.01800905249311624,
+    "observations": 2161,
+    "skewness": 0.057810717210085134,
+    "kurtosis": 9.431607120579292
+   },
+   "deflatedSharpe": 0.05939013224906842
+  },
+  {
+   "candidate": "g-d60c54b4b50a",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4952,
+     "wins": 1471,
+     "losses": 3481,
+     "winRate": 0.29705169628432954,
+     "netProfit": 4607.46540650936,
+     "grossProfit": 27675.602386536306,
+     "grossLoss": 23068.136980026946,
+     "profitFactor": 1.1997328787538688,
+     "averageWin": 18.814141663178997,
+     "averageLoss": 6.6268707210649085,
+     "payoff": 2.839068763386959,
+     "expectancy": 0.9304251628653797,
+     "withoutBestFive": 2315.338784945395
+    },
+    "long": {
+     "trades": 2565,
+     "wins": 693,
+     "losses": 1872,
+     "winRate": 0.27017543859649124,
+     "netProfit": 3321.6350930061053,
+     "grossProfit": 16210.702258797624,
+     "grossLoss": 12889.067165791519,
+     "profitFactor": 1.2577095029671315,
+     "averageWin": 23.392066751511724,
+     "averageLoss": 6.885185451811709,
+     "payoff": 3.3974490469761474,
+     "expectancy": 1.2949844417177798,
+     "withoutBestFive": 1029.5084714421405
+    },
+    "short": {
+     "trades": 2387,
+     "wins": 778,
+     "losses": 1609,
+     "winRate": 0.3259321323837453,
+     "netProfit": 1285.8303135033366,
+     "grossProfit": 11464.900127738752,
+     "grossLoss": 10179.069814235416,
+     "profitFactor": 1.1263210034874802,
+     "averageWin": 14.73637548552539,
+     "averageLoss": 6.32633301071188,
+     "payoff": 2.32937081569583,
+     "expectancy": 0.5386804832439617,
+     "withoutBestFive": 754.8378580232433
+    }
+   },
+   "daily": {
+    "sharpe": 0.028309467248237363,
+    "observations": 2161,
+    "skewness": -0.4006791706984997,
+    "kurtosis": 11.822409419697866
+   },
+   "deflatedSharpe": 0.14148178662120148
+  },
+  {
+   "candidate": "g-aa6261df7725",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 5774,
+     "wins": 1867,
+     "losses": 3277,
+     "winRate": 0.3233460339452719,
+     "netProfit": 2795.1662557554337,
+     "grossProfit": 20052.529697306134,
+     "grossLoss": 17257.3634415507,
+     "profitFactor": 1.1619694842275552,
+     "averageWin": 10.740508675579076,
+     "averageLoss": 5.266207946765548,
+     "payoff": 2.0395147294128004,
+     "expectancy": 0.4840952988838645,
+     "withoutBestFive": 1516.5302020074082
+    },
+    "long": {
+     "trades": 4098,
+     "wins": 1357,
+     "losses": 2150,
+     "winRate": 0.331137140068326,
+     "netProfit": 1838.4432794423064,
+     "grossProfit": 11462.387891938133,
+     "grossLoss": 9623.944612495827,
+     "profitFactor": 1.1910280403167797,
+     "averageWin": 8.446859168709015,
+     "averageLoss": 4.4762533081375935,
+     "payoff": 1.8870377941643892,
+     "expectancy": 0.44861963871212945,
+     "withoutBestFive": 559.807225694281
+    },
+    "short": {
+     "trades": 1676,
+     "wins": 510,
+     "losses": 1127,
+     "winRate": 0.3042959427207637,
+     "netProfit": 956.7229763131436,
+     "grossProfit": 8590.141805368019,
+     "grossLoss": 7633.4188290548755,
+     "profitFactor": 1.1253334839523799,
+     "averageWin": 16.843415304643173,
+     "averageLoss": 6.7732199015571215,
+     "payoff": 2.4867663459104548,
+     "expectancy": 0.5708370980388685,
+     "withoutBestFive": 235.6987129298792
+    }
+   },
+   "daily": {
+    "sharpe": 0.021096819616231475,
+    "observations": 2161,
+    "skewness": -0.01354205267267555,
+    "kurtosis": 10.800554940295523
+   },
+   "deflatedSharpe": 0.0785115583588174
+  },
+  {
+   "candidate": "g-aa6261df7725",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4851,
+     "wins": 1368,
+     "losses": 3483,
+     "winRate": 0.2820037105751391,
+     "netProfit": 12203.178288558815,
+     "grossProfit": 40972.48823937011,
+     "grossLoss": 28769.309950811297,
+     "profitFactor": 1.4241734789406961,
+     "averageWin": 29.95064929778517,
+     "averageLoss": 8.259922466497645,
+     "payoff": 3.626020633881904,
+     "expectancy": 2.51560055422775,
+     "withoutBestFive": 8239.881380519775
+    },
+    "long": {
+     "trades": 2515,
+     "wins": 654,
+     "losses": 1861,
+     "winRate": 0.26003976143141155,
+     "netProfit": 7981.379938249638,
+     "grossProfit": 23780.535244503135,
+     "grossLoss": 15799.155306253497,
+     "profitFactor": 1.5051776366227954,
+     "averageWin": 36.36167468578461,
+     "averageLoss": 8.489605215611766,
+     "payoff": 4.2830819292890245,
+     "expectancy": 3.1735109098408105,
+     "withoutBestFive": 4018.0830302105987
+    },
+    "short": {
+     "trades": 2336,
+     "wins": 714,
+     "losses": 1622,
+     "winRate": 0.3056506849315068,
+     "netProfit": 4221.798350309178,
+     "grossProfit": 17191.952994867035,
+     "grossLoss": 12970.154644557857,
+     "profitFactor": 1.325501003342362,
+     "averageWin": 24.078365539029463,
+     "averageLoss": 7.996396205029505,
+     "payoff": 3.011152139245534,
+     "expectancy": 1.8072766910570113,
+     "withoutBestFive": 3378.6628861912004
+    }
+   },
+   "daily": {
+    "sharpe": 0.04601500533671978,
+    "observations": 2161,
+    "skewness": -0.47083182768904586,
+    "kurtosis": 11.237853190309965
+   },
+   "deflatedSharpe": 0.3995118552162482
+  },
+  {
+   "candidate": "g-aa6261df7725",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 2881,
+     "wins": 738,
+     "losses": 2143,
+     "winRate": 0.25616105518917043,
+     "netProfit": 1507.2330394691598,
+     "grossProfit": 18596.116492357403,
+     "grossLoss": 17088.883452888243,
+     "profitFactor": 1.0881996207431808,
+     "averageWin": 25.19798982704255,
+     "averageLoss": 7.9742806593038935,
+     "payoff": 3.15990757080303,
+     "expectancy": 0.5231631514991877,
+     "withoutBestFive": 228.62056460259146
+    },
+    "long": {
+     "trades": 1551,
+     "wins": 372,
+     "losses": 1179,
+     "winRate": 0.23984526112185686,
+     "netProfit": 1277.1545944016452,
+     "grossProfit": 10814.42796464236,
+     "grossLoss": 9537.273370240715,
+     "profitFactor": 1.1339119206110593,
+     "averageWin": 29.07104291570527,
+     "averageLoss": 8.089290390365322,
+     "payoff": 3.5937692322592447,
+     "expectancy": 0.8234394548044134,
+     "withoutBestFive": -1.4578804649231643
+    },
+    "short": {
+     "trades": 1330,
+     "wins": 366,
+     "losses": 964,
+     "winRate": 0.27518796992481204,
+     "netProfit": 230.07844506752372,
+     "grossProfit": 7781.688527715049,
+     "grossLoss": 7551.610082647525,
+     "profitFactor": 1.0304674688641844,
+     "averageWin": 21.261444064795214,
+     "averageLoss": 7.833620417684155,
+     "payoff": 2.7141274316532065,
+     "expectancy": 0.1729913120808449,
+     "withoutBestFive": -448.13933081927087
+    }
+   },
+   "daily": {
+    "sharpe": 0.012543169759068934,
+    "observations": 2161,
+    "skewness": -0.05299566264997673,
+    "kurtosis": 11.32547016258991
+   },
+   "deflatedSharpe": 0.03493930823130281
+  },
+  {
+   "candidate": "g-aa6261df7725",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4851,
+     "wins": 1297,
+     "losses": 3554,
+     "winRate": 0.2673675530818388,
+     "netProfit": 9485.415874303395,
+     "grossProfit": 38318.50082625001,
+     "grossLoss": 28833.084951946617,
+     "profitFactor": 1.3289767948907252,
+     "averageWin": 29.543948208365467,
+     "averageLoss": 8.112854516585992,
+     "payoff": 3.6416218419750477,
+     "expectancy": 1.955352684869799,
+     "withoutBestFive": 5796.478115339276
+    },
+    "long": {
+     "trades": 2515,
+     "wins": 616,
+     "losses": 1899,
+     "winRate": 0.24493041749502983,
+     "netProfit": 6407.064517592062,
+     "grossProfit": 22215.007253291176,
+     "grossLoss": 15807.942735699115,
+     "profitFactor": 1.4053066629045265,
+     "averageWin": 36.06332346313503,
+     "averageLoss": 8.324351098314436,
+     "payoff": 4.332268429960546,
+     "expectancy": 2.5475405636548953,
+     "withoutBestFive": 2718.1267586279428
+    },
+    "short": {
+     "trades": 2336,
+     "wins": 681,
+     "losses": 1655,
+     "winRate": 0.2915239726027397,
+     "netProfit": 3078.3513567113223,
+     "grossProfit": 16103.49357295879,
+     "grossLoss": 13025.142216247468,
+     "profitFactor": 1.2363391743140746,
+     "averageWin": 23.64683344046812,
+     "averageLoss": 7.87017656570844,
+     "payoff": 3.004612824507773,
+     "expectancy": 1.3177873958524495,
+     "withoutBestFive": 2300.207199917171
+    }
+   },
+   "daily": {
+    "sharpe": 0.03804095616230823,
+    "observations": 2161,
+    "skewness": -0.49269174717963854,
+    "kurtosis": 11.385045084314351
+   },
+   "deflatedSharpe": 0.2670756401439887
+  },
+  {
+   "candidate": "g-aa6261df7725",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 2839,
+     "wins": 691,
+     "losses": 2148,
+     "winRate": 0.24339556181754138,
+     "netProfit": 347.25750722917655,
+     "grossProfit": 17370.462908088695,
+     "grossLoss": 17023.20540085952,
+     "profitFactor": 1.020399066982511,
+     "averageWin": 25.138151820678285,
+     "averageLoss": 7.9251421791710985,
+     "payoff": 3.171949632240859,
+     "expectancy": 0.1223168394607878,
+     "withoutBestFive": -869.4456554409073
+    },
+    "long": {
+     "trades": 1530,
+     "wins": 349,
+     "losses": 1181,
+     "winRate": 0.2281045751633987,
+     "netProfit": 713.0402757539141,
+     "grossProfit": 10217.918769708453,
+     "grossLoss": 9504.878493954538,
+     "profitFactor": 1.0750183472842325,
+     "averageWin": 29.277704211199005,
+     "averageLoss": 8.048161298860744,
+     "payoff": 3.6378128027010845,
+     "expectancy": 0.4660393959175909,
+     "withoutBestFive": -503.6628869161698
+    },
+    "short": {
+     "trades": 1309,
+     "wins": 342,
+     "losses": 967,
+     "winRate": 0.2612681436210848,
+     "netProfit": -365.78276852468844,
+     "grossProfit": 7152.544138380269,
+     "grossLoss": 7518.3269069049575,
+     "profitFactor": 0.9513478499865778,
+     "averageWin": 20.91387174964991,
+     "averageLoss": 7.774898559363969,
+     "payoff": 2.6899221372427506,
+     "expectancy": -0.2794367979562173,
+     "withoutBestFive": -997.6268429445795
+    }
+   },
+   "daily": {
+    "sharpe": 0.004145930992038645,
+    "observations": 2161,
+    "skewness": -0.12070791698642862,
+    "kurtosis": 11.346242937096116
+   },
+   "deflatedSharpe": 0.013785544570051267
+  },
+  {
+   "candidate": "g-aa6261df7725",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 4851,
+     "wins": 1238,
+     "losses": 3613,
+     "winRate": 0.2552051123479695,
+     "netProfit": 7085.259379160267,
+     "grossProfit": 36004.06407669552,
+     "grossLoss": 28918.80469753525,
+     "profitFactor": 1.2450052639888032,
+     "averageWin": 29.082442711385717,
+     "averageLoss": 8.004097619024426,
+     "payoff": 3.633444280122412,
+     "expectancy": 1.4605770725953962,
+     "withoutBestFive": 3601.2787880577507
+    },
+    "long": {
+     "trades": 2515,
+     "wins": 584,
+     "losses": 1931,
+     "winRate": 0.23220675944333996,
+     "netProfit": 5026.631913058982,
+     "grossProfit": 20857.433054211637,
+     "grossLoss": 15830.801141152655,
+     "profitFactor": 1.3175222699242994,
+     "averageWin": 35.71478262707472,
+     "averageLoss": 8.198239845237005,
+     "payoff": 4.356396409629832,
+     "expectancy": 1.9986608004210664,
+     "withoutBestFive": 1542.6513219564658
+    },
+    "short": {
+     "trades": 2336,
+     "wins": 654,
+     "losses": 1682,
+     "winRate": 0.2799657534246575,
+     "netProfit": 2058.627466101225,
+     "grossProfit": 15146.631022483883,
+     "grossLoss": 13088.003556382659,
+     "profitFactor": 1.1572911756352091,
+     "averageWin": 23.159986272911137,
+     "averageLoss": 7.781214956232258,
+     "payoff": 2.976397182596975,
+     "expectancy": 0.881261757748812,
+     "withoutBestFive": 1335.8267751032595
+    }
+   },
+   "daily": {
+    "sharpe": 0.030312963393304217,
+    "observations": 2161,
+    "skewness": -0.5124188627973941,
+    "kurtosis": 11.525951351521302
+   },
+   "deflatedSharpe": 0.16377701201940853
+  },
+  {
+   "candidate": "g-ffd97b6e3715",
+   "period": "development",
+   "costs": "none",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 5816,
+     "wins": 2103,
+     "losses": 3358,
+     "winRate": 0.36158872077028886,
+     "netProfit": 4323.614243896174,
+     "grossProfit": 19159.166259180256,
+     "grossLoss": 14835.552015284082,
+     "profitFactor": 1.29143602067802,
+     "averageWin": 9.110397650585,
+     "averageLoss": 4.4179726072912695,
+     "payoff": 2.0621218057236286,
+     "expectancy": 0.7433999731595898,
+     "withoutBestFive": 2826.8860803210346
+    },
+    "long": {
+     "trades": 3882,
+     "wins": 1384,
+     "losses": 2171,
+     "winRate": 0.3565172591447707,
+     "netProfit": 1999.4627305090962,
+     "grossProfit": 10460.031717239517,
+     "grossLoss": 8460.56898673042,
+     "profitFactor": 1.2363272179028455,
+     "averageWin": 7.557826385288668,
+     "averageLoss": 3.8970838262231324,
+     "payoff": 1.9393543280831484,
+     "expectancy": 0.5150599511872994,
+     "withoutBestFive": 502.7345669339568
+    },
+    "short": {
+     "trades": 1934,
+     "wins": 719,
+     "losses": 1187,
+     "winRate": 0.3717683557394002,
+     "netProfit": 2324.1515133871153,
+     "grossProfit": 8699.134541940764,
+     "grossLoss": 6374.983028553649,
+     "profitFactor": 1.3645737569774232,
+     "averageWin": 12.098935385174915,
+     "averageLoss": 5.370668094821945,
+     "payoff": 2.25278031923811,
+     "expectancy": 1.201732943840287,
+     "withoutBestFive": 1793.2560782167352
+    }
+   },
+   "daily": {
+    "sharpe": 0.0334798526911062,
+    "observations": 2161,
+    "skewness": -0.1499233183414075,
+    "kurtosis": 8.800207139594216
+   },
+   "deflatedSharpe": 0.2011262282058035
+  },
+  {
+   "candidate": "g-ffd97b6e3715",
+   "period": "development",
+   "costs": "none",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 3688,
+     "wins": 1152,
+     "losses": 2536,
+     "winRate": 0.3123644251626898,
+     "netProfit": 8656.766100979134,
+     "grossProfit": 26612.833727277288,
+     "grossLoss": 17956.067626298154,
+     "profitFactor": 1.482108125294682,
+     "averageWin": 23.101418166039313,
+     "averageLoss": 7.0804683068999035,
+     "payoff": 3.262696359155654,
+     "expectancy": 2.3472793115453183,
+     "withoutBestFive": 5754.576601005201
+    },
+    "long": {
+     "trades": 1909,
+     "wins": 539,
+     "losses": 1370,
+     "winRate": 0.2823467784180199,
+     "netProfit": 5905.777370781709,
+     "grossProfit": 15928.709122984712,
+     "grossLoss": 10022.931752203003,
+     "profitFactor": 1.5892265373834997,
+     "averageWin": 29.5523360352221,
+     "averageLoss": 7.316008578250368,
+     "payoff": 4.03940696885973,
+     "expectancy": 3.093649748968941,
+     "withoutBestFive": 3003.5878708077757
+    },
+    "short": {
+     "trades": 1779,
+     "wins": 613,
+     "losses": 1166,
+     "winRate": 0.34457560427206296,
+     "netProfit": 2750.988730197437,
+     "grossProfit": 10684.124604292607,
+     "grossLoss": 7933.13587409517,
+     "profitFactor": 1.346771916409563,
+     "averageWin": 17.42924079003688,
+     "averageLoss": 6.803718588417813,
+     "payoff": 2.5617227643287936,
+     "expectancy": 1.5463680327135676,
+     "withoutBestFive": 2164.5292809298376
+    }
+   },
+   "daily": {
+    "sharpe": 0.0465597867587924,
+    "observations": 2161,
+    "skewness": -0.4945623050546457,
+    "kurtosis": 11.926515832631917
+   },
+   "deflatedSharpe": 0.40927136070452047
+  },
+  {
+   "candidate": "g-ffd97b6e3715",
+   "period": "development",
+   "costs": "normal",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3067,
+     "wins": 891,
+     "losses": 2176,
+     "winRate": 0.29051190088033907,
+     "netProfit": 3441.3458396074493,
+     "grossProfit": 18293.523148806216,
+     "grossLoss": 14852.177309198767,
+     "profitFactor": 1.231706487740086,
+     "averageWin": 20.531451345461523,
+     "averageLoss": 6.82544913106561,
+     "payoff": 3.0080733078815123,
+     "expectancy": 1.1220560285645416,
+     "withoutBestFive": 1951.3462483167718
+    },
+    "long": {
+     "trades": 1635,
+     "wins": 414,
+     "losses": 1221,
+     "winRate": 0.25321100917431194,
+     "netProfit": 1564.2226355466046,
+     "grossProfit": 10016.199827880355,
+     "grossLoss": 8451.97719233375,
+     "profitFactor": 1.1850718003552365,
+     "averageWin": 24.19371939101535,
+     "averageLoss": 6.922176242697584,
+     "payoff": 3.495103063366531,
+     "expectancy": 0.956711092077434,
+     "withoutBestFive": 74.2230442559271
+    },
+    "short": {
+     "trades": 1432,
+     "wins": 477,
+     "losses": 955,
+     "winRate": 0.3331005586592179,
+     "netProfit": 1877.123204060842,
+     "grossProfit": 8277.323320925863,
+     "grossLoss": 6400.200116865021,
+     "profitFactor": 1.2932913299248998,
+     "averageWin": 17.352879079509147,
+     "averageLoss": 6.701780227083792,
+     "payoff": 2.589293962428259,
+     "expectancy": 1.3108402262994707,
+     "withoutBestFive": 1372.0381635812082
+    }
+   },
+   "daily": {
+    "sharpe": 0.027818609612926586,
+    "observations": 2161,
+    "skewness": -0.16814609758341026,
+    "kurtosis": 8.855415451845504
+   },
+   "deflatedSharpe": 0.1355955968309568
+  },
+  {
+   "candidate": "g-ffd97b6e3715",
+   "period": "development",
+   "costs": "normal",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 3688,
+     "wins": 1101,
+     "losses": 2587,
+     "winRate": 0.2985357917570499,
+     "netProfit": 7299.840683653027,
+     "grossProfit": 25396.258190511544,
+     "grossLoss": 18096.417506858517,
+     "profitFactor": 1.4033859564129971,
+     "averageWin": 23.066537866041365,
+     "averageLoss": 6.995136260865294,
+     "payoff": 3.297510871244708,
+     "expectancy": 1.9793494261532067,
+     "withoutBestFive": 4509.616118823638
+    },
+    "long": {
+     "trades": 1909,
+     "wins": 511,
+     "losses": 1398,
+     "winRate": 0.2676794133053955,
+     "netProfit": 5105.299530911889,
+     "grossProfit": 15192.080534879147,
+     "grossLoss": 10086.781003967259,
+     "profitFactor": 1.5061376398381119,
+     "averageWin": 29.73009889408835,
+     "averageLoss": 7.215150932737667,
+     "payoff": 4.120509629146145,
+     "expectancy": 2.674331865328386,
+     "withoutBestFive": 2315.074966082501
+    },
+    "short": {
+     "trades": 1779,
+     "wins": 590,
+     "losses": 1189,
+     "winRate": 0.3316469926925239,
+     "netProfit": 2194.541152741096,
+     "grossProfit": 10204.177655632393,
+     "grossLoss": 8009.636502891297,
+     "profitFactor": 1.2739876087945958,
+     "averageWin": 17.295216365478634,
+     "averageLoss": 6.736447857772327,
+     "payoff": 2.5674089268758893,
+     "expectancy": 1.2335813112653715,
+     "withoutBestFive": 1639.1560710486483
+    }
+   },
+   "daily": {
+    "sharpe": 0.04081150707913877,
+    "observations": 2161,
+    "skewness": -0.5065672104503461,
+    "kurtosis": 12.04991653075032
+   },
+   "deflatedSharpe": 0.310768620175339
+  },
+  {
+   "candidate": "g-ffd97b6e3715",
+   "period": "development",
+   "costs": "double",
+   "run": "account",
+   "metrics": {
+    "all": {
+     "trades": 3000,
+     "wins": 838,
+     "losses": 2162,
+     "winRate": 0.2793333333333333,
+     "netProfit": 2303.552268704585,
+     "grossProfit": 16980.548752943436,
+     "grossLoss": 14676.99648423885,
+     "profitFactor": 1.156949841282465,
+     "averageWin": 20.263184669383573,
+     "averageLoss": 6.7886200204620035,
+     "payoff": 2.98487536617266,
+     "expectancy": 0.7678507562348617,
+     "withoutBestFive": 871.675058750548
+    },
+    "long": {
+     "trades": 1594,
+     "wins": 389,
+     "losses": 1205,
+     "winRate": 0.2440401505646173,
+     "netProfit": 947.8731880777304,
+     "grossProfit": 9254.685164569943,
+     "grossLoss": 8306.811976492212,
+     "profitFactor": 1.1141079382511794,
+     "averageWin": 23.790964433341756,
+     "averageLoss": 6.8936198975039105,
+     "payoff": 3.451156980958024,
+     "expectancy": 0.5946506826083628,
+     "withoutBestFive": -484.0040218763065
+    },
+    "short": {
+     "trades": 1406,
+     "wins": 449,
+     "losses": 957,
+     "winRate": 0.31934566145092463,
+     "netProfit": 1355.6790806268464,
+     "grossProfit": 7725.8635883735005,
+     "grossLoss": 6370.184507746654,
+     "profitFactor": 1.212816297389539,
+     "averageWin": 17.206823136689312,
+     "averageLoss": 6.656410143935898,
+     "payoff": 2.5850004378658995,
+     "expectancy": 0.9642098724230771,
+     "withoutBestFive": 873.9361475815928
+    }
+   },
+   "daily": {
+    "sharpe": 0.019785652270577013,
+    "observations": 2161,
+    "skewness": -0.2556872537213715,
+    "kurtosis": 9.768619826655243
+   },
+   "deflatedSharpe": 0.0704139281556706
+  },
+  {
+   "candidate": "g-ffd97b6e3715",
+   "period": "development",
+   "costs": "double",
+   "run": "signal",
+   "metrics": {
+    "all": {
+     "trades": 3688,
+     "wins": 1059,
+     "losses": 2629,
+     "winRate": 0.2871475054229935,
+     "netProfit": 6048.989313482096,
+     "grossProfit": 24290.570196802648,
+     "grossLoss": 18241.580883320552,
+     "profitFactor": 1.3316044454794527,
+     "averageWin": 22.937271196225353,
+     "averageLoss": 6.93860056421474,
+     "payoff": 3.305748901950407,
+     "expectancy": 1.6401814841328894,
+     "withoutBestFive": 3362.2562432271607
+    },
+    "long": {
+     "trades": 1909,
+     "wins": 487,
+     "losses": 1422,
+     "winRate": 0.25510738606600314,
+     "netProfit": 4370.76082400292,
+     "grossProfit": 14524.687573042871,
+     "grossLoss": 10153.92674903995,
+     "profitFactor": 1.4304503008568752,
+     "averageWin": 29.824820478527457,
+     "averageLoss": 7.1405954634598805,
+     "payoff": 4.176797387717611,
+     "expectancy": 2.28955517234307,
+     "withoutBestFive": 1684.0277537479851
+    },
+    "short": {
+     "trades": 1779,
+     "wins": 572,
+     "losses": 1207,
+     "winRate": 0.32152894884766725,
+     "netProfit": 1678.2284894790837,
+     "grossProfit": 9765.882623759746,
+     "grossLoss": 8087.654134280662,
+     "profitFactor": 1.2075049775392441,
+     "averageWin": 17.073221370209346,
+     "averageLoss": 6.700624800563929,
+     "payoff": 2.5480043844228453,
+     "expectancy": 0.9433549687909408,
+     "withoutBestFive": 1150.7292978524301
+    }
+   },
+   "daily": {
+    "sharpe": 0.03517350738410726,
+    "observations": 2161,
+    "skewness": -0.5179678269154445,
+    "kurtosis": 12.16991984822683
+   },
+   "deflatedSharpe": 0.22549104870923176
+  }
+ ]
+}

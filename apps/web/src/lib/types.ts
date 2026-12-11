@@ -280,3 +280,25 @@ export interface NewPaperAccount {
   interval: "1h" | "4h";
   initialCapital: number;
 }
+
+/** A forward-test portfolio's progress. It never decides: the archive replay does. */
+export interface ForwardTestPortfolio {
+  name: string;
+  idea: "WEEKLY_LONG_SHORT" | "NEW_LISTING_SHORT";
+  status: "active" | "paused" | "stopped";
+  startsAt: string;
+  endsAt: string;
+  /** 0 before the start, then 1 to 26. */
+  week: number;
+  ended: boolean;
+  capital: number;
+  profit: number;
+  long: string[];
+  short: string[];
+  waiting: string[];
+  skipped: string[];
+  accounts: number;
+  /** Open time of the newest hour every running account has handled. */
+  processedThrough: string | null;
+  coins: { symbol: string; status: string; side: "long" | "short" | "none"; waiting: boolean; profit: number }[];
+}

@@ -7,7 +7,7 @@
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import { fileURLToPath } from "node:url";
-import { findCandlesByTimeRange, findPaperEquityAt, listPaperAccounts } from "@trafind/database";
+import { findCandlesByTimeRange, findPaperEquityAt, listPaperAccounts, listPortfoliosWithAccounts } from "@trafind/database";
 import {
   aggregateCandles,
   emaCrossStrategy,
@@ -15,6 +15,8 @@ import {
   getEmaCrossAverages,
   getRequiredHourlyCandles,
   intervalDurationMs,
+  summarizeForwardTest,
+  type ForwardTestProgress,
 } from "@trafind/trading-core";
 import type { Alerter } from "../observability/alerts.js";
 import type { Logger } from "../observability/logger.js";
@@ -57,6 +59,7 @@ export interface DailyTasksOptions {
   checkInStatePath?: string;
   loadAccounts?: (now: Date) => Promise<ReportAccount[]>;
   loadCheckIns?: (now: Date) => Promise<CheckInAccount[]>;
+  loadPortfolios?: (now: Date) => Promise<ForwardTestProgress[]>;
   saveBackup?: (config: BackupConfig, now: Date) => Promise<StoredBackup | undefined>;
 }
 
@@ -79,6 +82,23 @@ async function toReportAccount(account: StoredAccount, now: Date): Promise<Repor
 
 async function loadReportAccounts(now: Date): Promise<ReportAccount[]> {
   return Promise.all((await listPaperAccounts()).map((account) => toReportAccount(account, now)));
+}
+
+async function loadPortfolioProgress(now: Date): Promise<ForwardTestProgress[]> {
+  return (await listPortfoliosWithAccounts()).map((portfolio) =>
+    summarizeForwardTest(
+      { name: portfolio.name, idea: portfolio.idea, startsAt: portfolio.startsAt!, capitalPerCoin: Number(portfolio.capitalPerCoin) },
+      portfolio.accounts.map((account) => ({
+        symbol: account.symbol,
+        status: account.status,
+        initialCapital: Number(account.initialCapital),
+        equity: Number(account.equity),
+        assetQuantity: Number(account.assetQuantity),
+        pendingAction: account.pendingAction,
+      })),
+      now,
+    ),
+  );
 }
 
 /** EMA 20 and 100 on the last strategy candle the account handled, as the API shows them. */
@@ -128,6 +148,7 @@ export function createDailyTasks({
   checkInStatePath = CHECK_IN_STATE_PATH,
   loadAccounts = loadReportAccounts,
   loadCheckIns = loadCheckInAccounts,
+  loadPortfolios = loadPortfolioProgress,
   saveBackup = (config, now) => backUpDatabase(config, { now, signal }),
 }: DailyTasksOptions): () => Promise<void> {
   let failedBackup: { date: string; at: number } | undefined;
@@ -180,7 +201,12 @@ export function createDailyTasks({
 
     const latest = backup && ((await findLatestBackup(backup.directory)) ?? null);
     // Not delivered, for example without internet: the next check tries again.
-    if (await alerter.send(buildDailyReport({ now, reportHour, accounts, backup: latest }))) {
+    // A report without the forward test is still worth sending.
+    const portfolios = await loadPortfolios(now).catch((error: unknown) => {
+      logger.warn("Forward-test progress left out of the daily report", { error });
+      return [];
+    });
+    if (await alerter.send(buildDailyReport({ now, reportHour, accounts, backup: latest, portfolios }))) {
       waits = 0;
       await mkdir(dirname(statePath), { recursive: true });
       await writeFile(statePath, `${date}\n`);

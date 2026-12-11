@@ -9,6 +9,7 @@ import marketRouter from "./routes/market.routes.js";
 import newsRouter from "./routes/news.routes.js";
 import backtestRouter from "./routes/backtest.routes.js";
 import paperTradingRouter from "./routes/paper-trading.routes.js";
+import researchRouter from "./routes/research.routes.js";
 
 import { requestIdMiddleware } from "./middleware/request-id.js";
 import { errorHandler } from "./middleware/error-handler.js";
@@ -34,6 +35,7 @@ app.use("/api/market", marketRouter);
 app.use("/api/news", newsRouter);
 app.use("/api/backtests", backtestRouter);
 app.use("/api/paper-trading", paperTradingRouter);
+app.use("/api/research", researchRouter);
 
 app.use(notFoundHandler);
 app.use(errorHandler);

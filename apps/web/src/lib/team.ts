@@ -65,7 +65,7 @@ export const TEAM: readonly TeamMember[] = [
     id: "research",
     name: "Quinn",
     role: "Strategy tester",
-    duty: "Replays strategies on past prices, with fees included.",
+    duty: "Replays strategies on past prices, with fees included, and keeps every generated idea he screens.",
     color: "#7a5bc7",
   },
   {

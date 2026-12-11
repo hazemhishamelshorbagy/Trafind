@@ -10,21 +10,12 @@ import { compileStrategy, signalOnly, type StrategySpec } from "@trafind/trading
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { RESULTS_ROOT } from "./paths.js";
-import { BLOCK_STARTS, loadCoin, readUniverse } from "../backtesting/long-short-study.js";
+import { loadFuturesBlocks } from "./universe.js";
 import { FUTURES_COSTS, runGroups } from "../backtesting/study-runner.js";
-import type { Market } from "../backtesting/study-tools.js";
-const DAY = 86_400_000, ends = [...BLOCK_STARTS.slice(1), "2026-12-10"]; ends[3] = "2024-12-10";
 const spec: StrategySpec = { version: 1, candles: "1d", decideEvery: "week", lookback: 31,
   long: { left: { f: "return", candles: 30 }, op: ">", right: 0 }, short: { left: { f: "return", candles: 30 }, op: "<", right: 0 }, stop: { percent: 0.5 } };
-const u = readUniverse();
-const groups: Market[][] = BLOCK_STARTS.map((first, b) => {
-  const s = Date.parse(first), e = Date.parse(ends[b]);
-  return u[first].map((sym) => loadCoin(sym, b)).flatMap((c): Market[] => {
-    const all = c.hourly.filter(({ openTime }) => openTime.getTime() >= s - 31 * DAY && openTime.getTime() < e);
-    const tested = all.filter(({ openTime }) => openTime.getTime() >= s);
-    return tested.length < 2 ? [] : [{ symbol: c.symbol, candles: all, warmupCandles: all.length - tested.length, hourly: tested, fundingRates: c.funding, rules: null }];
-  });
-});
+// 31 days of warm-up, as study 12: no ranking from before a block's eve.
+const groups = loadFuturesBlocks({ start: "2021-01-01", end: "2026-12-10" }, 31);
 const stored = JSON.parse(readFileSync(join(RESULTS_ROOT, "12", "decision-development.json"), "utf8")).candidates["Own trend 30 days, weekly"].evidence;
 const account = runGroups(groups, () => compileStrategy(spec, "USD_M_FUTURES"), FUTURES_COSTS.double);
 const signal = runGroups(groups, () => compileStrategy(spec, "USD_M_FUTURES"), signalOnly(FUTURES_COSTS.double));

@@ -99,3 +99,19 @@ export type PaperTrade = Prisma.PaperTradeModel
  * 
  */
 export type PaperEquitySnapshot = Prisma.PaperEquitySnapshotModel
+/**
+ * Model Portfolio
+ * A paper portfolio: one Futures paper account per coin, all run by one idea.
+ */
+export type Portfolio = Prisma.PortfolioModel
+/**
+ * Model FuturesContract
+ * Every USDT perpetual of contract type PERPETUAL, as Binance's exchange information last showed it.
+ * Share, fund, metal and currency contracts (TRADIFI_PERPETUAL) are not stored.
+ */
+export type FuturesContract = Prisma.FuturesContractModel
+/**
+ * Model FuturesUniverse
+ * The coins chosen for the weekly long-short idea, by median daily volume before chosenAt.
+ */
+export type FuturesUniverse = Prisma.FuturesUniverseModel

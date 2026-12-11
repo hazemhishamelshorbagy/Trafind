@@ -19,6 +19,7 @@ import {
   nullSharpeSpread,
   signalOnly,
   summarizeBehaviour,
+  TAKER_FEE_RATES,
   summarizeSample,
   validateStudySpec,
   type BacktestConfig,
@@ -33,6 +34,7 @@ import {
   type StudyDecision,
   type StudyPeriod,
   type StudySpec,
+  type ResearchMarket,
 } from "@trafind/trading-core";
 import { isRegistered, trialCount } from "../research/candidates.js";
 import { seenMonths, type LedgerEntry } from "../research/data-ledger.js";
@@ -93,6 +95,14 @@ export interface StudyOutcome {
 }
 
 const DAY = 86_400_000;
+const SPOT_NORMAL: BacktestConfig = { ...NORMAL, feeRate: TAKER_FEE_RATES.SPOT };
+/** Spot: the Spot taker fee, the same slippage; no funding. */
+export const SPOT_COSTS: Record<CostLevel, BacktestConfig> = {
+  none: { ...SPOT_NORMAL, feeRate: 0, slippageRate: 0 },
+  normal: SPOT_NORMAL,
+  double: { ...SPOT_NORMAL, feeRate: SPOT_NORMAL.feeRate * 2, slippageRate: SPOT_NORMAL.slippageRate * 2 },
+};
+
 export const FUTURES_COSTS: Record<CostLevel, BacktestConfig> = {
   none: { ...NORMAL, feeRate: 0, slippageRate: 0 },
   normal: NORMAL,
@@ -132,23 +142,30 @@ export function dailyReturns(times: readonly Date[], equity: readonly number[]):
  * Runs each coin's account through the trading engine and adds the accounts of a group up by
  * time. A coin whose candles end early (a stopped contract) keeps its last equity.
  */
-export function runGroups(groups: readonly Market[][], strategy: (market: Market) => Strategy, config: BacktestConfig) {
+export function runGroups(
+  groups: readonly Market[][],
+  strategy: (market: Market) => Strategy,
+  config: BacktestConfig,
+  market: ResearchMarket = "USD_M_FUTURES",
+) {
+  const spotOnly = market === "SPOT";
   const trades: StudyRun["trades"] = [];
   const returns: number[] = [];
   let profit = 0;
   for (const markets of groups) {
-    const curves = markets.map((market) => {
+    const curves = markets.map((coin) => {
       const result = runBacktestEngine({
-        candles: market.candles,
-        warmupCandles: market.warmupCandles,
-        strategy: strategy(market),
+        candles: coin.candles,
+        warmupCandles: coin.warmupCandles,
+        strategy: strategy(coin),
         config,
-        rules: market.rules,
-        futures: { fundingRates: market.fundingRates, executionCandles: market.hourly },
+        rules: coin.rules,
+        // Spot: no funding, the traded candles are the strategy's own, and a short is never opened.
+        ...(spotOnly ? {} : { futures: { fundingRates: coin.fundingRates, executionCandles: coin.hourly } }),
       });
       for (const trade of result.trades) {
         trades.push({
-          pnl: trade.pnl, side: trade.side, symbol: market.symbol,
+          pnl: trade.pnl, side: trade.side, symbol: coin.symbol,
           entryTime: trade.entryTime.toISOString(), exitTime: trade.exitTime.toISOString(),
         });
       }
@@ -230,14 +247,14 @@ async function runStrategies(
   const loaded = await definition.load(period);
   const groups = (loaded.length && Array.isArray(loaded[0]) ? loaded : [loaded]) as Market[][];
   const dataIssues = groups.flat().flatMap((market) => checkCandles(market.symbol, market.candles.slice(market.warmupCandles)));
-  const costs = definition.costs ?? FUTURES_COSTS;
+  const costs = definition.costs ?? (spec.market === "SPOT" ? SPOT_COSTS : FUTURES_COSTS);
   const runs: StudyRun[] = [];
   const profit: Record<string, number> = {};
   for (const name of [...spec.candidates, ...spec.neighbours]) {
     for (const level of ["none", "normal", "double"] as const) {
       for (const kind of ["account", "signal"] as const) {
         const config = kind === "signal" ? signalOnly(costs[level]) : costs[level];
-        const result = runGroups(groups, definition.strategies[name], config);
+        const result = runGroups(groups, definition.strategies[name], config, spec.market);
         runs.push({ candidate: name, period: periodName, costs: level, run: kind, trades: result.trades, dailyReturns: result.dailyReturns });
         profit[`${name}/${level}/${kind}`] = result.profit;
       }

@@ -3,7 +3,7 @@
  * behaviour and strategy studies, and the audit of saved results.
  * Why: The runner enforces the study rules, so each refusal must happen before anything runs.
  */
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -131,6 +131,56 @@ describe("strategy studies", () => {
     expect(auditResults(join(root, "results"), join(root, "cache"), root, () => true)).toEqual([]);
     writeSpec("spec v2");
     expect(auditResults(join(root, "results"), join(root, "cache"), root, () => true)).toEqual(["10: spec changed after its first run"]);
+  });
+});
+
+describe("generated batches in the runner", () => {
+  const hourlyMarket = (symbol: string): Market => {
+    const hourly = candles(24 * 59, HOUR, 0.0004);
+    return { symbol, candles: hourly, warmupCandles: 0, hourly, fundingRates: new Map(hourly.map(({ openTime }) => [openTime.getTime(), 0])), rules: null };
+  };
+  const enter = (action: "BUY" | "SELL"): Strategy => ({
+    name: action, minimumCandles: 1,
+    analyze: (history, position = "FLAT") => {
+      const close = history[history.length - 1].close;
+      return position === "FLAT" ? { action, reason: "enter", stopLoss: action === "BUY" ? close * 0.5 : close * 1.5 } : { action: "HOLD", reason: "hold" };
+    },
+  });
+  // Two registered names of study 10, judged as each other's neighbours, as grid points are.
+  const batch = (over: Partial<StrategyStudy> = {}): StrategyStudy => ({
+    type: "strategy",
+    spec: spec({ candidates: ["Reversal daily", "Reversal weekly"], neighbours: [], sampleMin: 1, rules: { ...DEFAULT_PASS_RULES, minDeflatedSharpe: null, profitWithoutBestFive: false } }),
+    specFile: "specs/12.ts", load: async () => [hourlyMarket("X")],
+    strategies: { "Reversal daily": () => enter("BUY"), "Reversal weekly": () => enter("SELL") },
+    neighboursOf: (name) => [name === "Reversal daily" ? "Reversal weekly" : "Reversal daily"],
+    ...over,
+  });
+
+  test("judge each candidate against its own neighbours", async () => {
+    writeSpec();
+    const outcome = await runStudy(batch(), options());
+    const daily = outcome.candidates["Reversal daily"];
+    expect(daily.evidence.netDouble).toBeGreaterThan(0);
+    expect(daily.evidence.neighbours).toEqual([outcome.candidates["Reversal weekly"].evidence.netDouble]);
+    expect(daily.decision).toBe("INCONCLUSIVE");
+    expect(daily.reasons).toContain("a neighbour is not profitable");
+    expect(outcome.candidates["Reversal weekly"].decision).toBe("REJECT");
+  });
+
+  test("refuse a candidate without a neighbour before anything runs", async () => {
+    writeSpec();
+    await expect(runStudy(batch({ neighboursOf: () => [] }), options())).rejects.toThrow("needs at least one neighbour");
+    await expect(runStudy(batch({ neighboursOf: (name) => [name] }), options())).rejects.toThrow("needs at least one neighbour");
+  });
+
+  test("keep a failed run: its attempt in the lock and its error in a file", async () => {
+    writeSpec();
+    const broken: Strategy = { name: "broken", minimumCandles: 1, analyze: () => { throw new Error("feature exploded"); } };
+    await expect(runStudy(batch({ strategies: { "Reversal daily": () => broken, "Reversal weekly": () => enter("SELL") } }), options())).rejects.toThrow("feature exploded");
+    const directory = join(root, "results/10");
+    expect(JSON.parse(readFileSync(join(directory, "failure-development.json"), "utf8")).error).toBe("feature exploded");
+    expect(JSON.parse(readFileSync(join(directory, "lock.json"), "utf8")).runs).toHaveLength(1);
+    expect(auditResults(join(root, "results"), join(root, "cache"), root, () => true)).toEqual([]);
   });
 });
 

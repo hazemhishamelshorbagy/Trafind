@@ -1,0 +1,294 @@
+{
+ "study": "d-b1",
+ "period": {
+  "start": "2021-01-01",
+  "end": "2026-12-10"
+ },
+ "decision": "INCONCLUSIVE",
+ "candidates": {
+  "g-a32ac99df6b2": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05",
+    "resamples without profit above 0.2",
+    "a neighbour is not profitable",
+    "no profit without the best five trades"
+   ],
+   "evidence": {
+    "sample": 4335,
+    "netDouble": 119.53466666472741,
+    "signalNetDouble": 3654.2681532344504,
+    "deflatedSharpe": 0.010882339521224027,
+    "holmP": 1,
+    "noProfitShare": 0.4785,
+    "neighbours": [
+     -1562.9508838430374,
+     507.14929820844554,
+     1374.810288731871
+    ],
+    "withoutBestFive": -1330.948904535029,
+    "dataComplete": true
+   }
+  },
+  "g-ab0232e2be39": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05",
+    "resamples without profit above 0.2"
+   ],
+   "evidence": {
+    "sample": 5400,
+    "netDouble": 1374.810288731871,
+    "signalNetDouble": 3723.713106515046,
+    "deflatedSharpe": 0.03294883060255077,
+    "holmP": 1,
+    "noProfitShare": 0.2975,
+    "neighbours": [
+     1502.1291666456927,
+     2699.06399545756,
+     119.53466666472741
+    ],
+    "withoutBestFive": 71.05618854618433,
+    "dataComplete": true
+   }
+  },
+  "g-900b9f69d6b6": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05",
+    "resamples without profit above 0.2",
+    "a neighbour is not profitable",
+    "no profit without the best five trades"
+   ],
+   "evidence": {
+    "sample": 3532,
+    "netDouble": 507.14929820844554,
+    "signalNetDouble": 8345.956085202823,
+    "deflatedSharpe": 0.016078961253536972,
+    "holmP": 1,
+    "noProfitShare": 0.4167,
+    "neighbours": [
+     -148.89255587978914,
+     119.53466666472741,
+     2699.06399545756
+    ],
+    "withoutBestFive": -820.1513193164956,
+    "dataComplete": true
+   }
+  },
+  "g-c7a605a312d5": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05"
+   ],
+   "evidence": {
+    "sample": 3893,
+    "netDouble": 2699.06399545756,
+    "signalNetDouble": 6612.451710069847,
+    "deflatedSharpe": 0.09059190876687762,
+    "holmP": 1,
+    "noProfitShare": 0.1487,
+    "neighbours": [
+     2890.940412033062,
+     1374.810288731871,
+     507.14929820844554
+    ],
+    "withoutBestFive": 1282.3093663720135,
+    "dataComplete": true
+   }
+  },
+  "g-61fecf12e0b9": {
+   "decision": "REJECT",
+   "reasons": [
+    "net at double costs -1562.9508838430374 not above 0"
+   ],
+   "evidence": {
+    "sample": 3759,
+    "netDouble": -1562.9508838430374,
+    "signalNetDouble": 4523.109000758617,
+    "deflatedSharpe": 0.0024830553837361657,
+    "holmP": 1,
+    "noProfitShare": 0.6649,
+    "neighbours": [
+     119.53466666472741,
+     -1069.8370582386888,
+     -148.89255587978914,
+     1502.1291666456927
+    ],
+    "withoutBestFive": -2757.875579160618,
+    "dataComplete": true
+   }
+  },
+  "g-f3528b23df26": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05",
+    "resamples without profit above 0.2",
+    "a neighbour is not profitable"
+   ],
+   "evidence": {
+    "sample": 4534,
+    "netDouble": 1502.1291666456927,
+    "signalNetDouble": 4265.889486966396,
+    "deflatedSharpe": 0.03988548887733362,
+    "holmP": 1,
+    "noProfitShare": 0.2795,
+    "neighbours": [
+     1374.810288731871,
+     1987.3987823140997,
+     2890.940412033062,
+     -1562.9508838430374
+    ],
+    "withoutBestFive": 131.65498793408096,
+    "dataComplete": true
+   }
+  },
+  "g-a850611b8a8f": {
+   "decision": "REJECT",
+   "reasons": [
+    "net at double costs -148.89255587978914 not above 0"
+   ],
+   "evidence": {
+    "sample": 3104,
+    "netDouble": -148.89255587978914,
+    "signalNetDouble": 7575.296266029411,
+    "deflatedSharpe": 0.009173623336117709,
+    "holmP": 1,
+    "noProfitShare": 0.5155,
+    "neighbours": [
+     507.14929820844554,
+     347.2575072291911,
+     -1562.9508838430374,
+     2890.940412033062
+    ],
+    "withoutBestFive": -1284.523030639542,
+    "dataComplete": true
+   }
+  },
+  "g-237fdb1e6f03": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05",
+    "a neighbour is not profitable"
+   ],
+   "evidence": {
+    "sample": 3400,
+    "netDouble": 2890.940412033062,
+    "signalNetDouble": 6545.083335312076,
+    "deflatedSharpe": 0.0979484485304788,
+    "holmP": 1,
+    "noProfitShare": 0.1372,
+    "neighbours": [
+     2699.06399545756,
+     2303.5522687045705,
+     1502.1291666456927,
+     -148.89255587978914
+    ],
+    "withoutBestFive": 1446.789306394915,
+    "dataComplete": true
+   }
+  },
+  "g-fc03ff712bf9": {
+   "decision": "REJECT",
+   "reasons": [
+    "net at double costs -1069.8370582386888 not above 0"
+   ],
+   "evidence": {
+    "sample": 3563,
+    "netDouble": -1069.8370582386888,
+    "signalNetDouble": 5038.623070548096,
+    "deflatedSharpe": 0.004201072527409921,
+    "holmP": 1,
+    "noProfitShare": 0.6177,
+    "neighbours": [
+     -1562.9508838430374,
+     347.2575072291911,
+     1987.3987823140997
+    ],
+    "withoutBestFive": -2229.306720326081,
+    "dataComplete": true
+   }
+  },
+  "g-d60c54b4b50a": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05",
+    "resamples without profit above 0.2",
+    "a neighbour is not profitable"
+   ],
+   "evidence": {
+    "sample": 3907,
+    "netDouble": 1987.3987823140997,
+    "signalNetDouble": 4607.465406509447,
+    "deflatedSharpe": 0.05939013224906842,
+    "holmP": 1,
+    "noProfitShare": 0.2141,
+    "neighbours": [
+     1502.1291666456927,
+     2303.5522687045705,
+     -1069.8370582386888
+    ],
+    "withoutBestFive": 376.1647856770885,
+    "dataComplete": true
+   }
+  },
+  "g-aa6261df7725": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05",
+    "resamples without profit above 0.2",
+    "a neighbour is not profitable",
+    "no profit without the best five trades"
+   ],
+   "evidence": {
+    "sample": 2839,
+    "netDouble": 347.2575072291911,
+    "signalNetDouble": 7085.259379160212,
+    "deflatedSharpe": 0.013785544570051267,
+    "holmP": 1,
+    "noProfitShare": 0.449,
+    "neighbours": [
+     -148.89255587978914,
+     -1069.8370582386888,
+     2303.5522687045705
+    ],
+    "withoutBestFive": -869.4456554409073,
+    "dataComplete": true
+   }
+  },
+  "g-ffd97b6e3715": {
+   "decision": "INCONCLUSIVE",
+   "reasons": [
+    "deflated Sharpe below 0.95",
+    "Holm p above 0.05"
+   ],
+   "evidence": {
+    "sample": 3000,
+    "netDouble": 2303.5522687045705,
+    "signalNetDouble": 6048.989313482016,
+    "deflatedSharpe": 0.0704139281556706,
+    "holmP": 1,
+    "noProfitShare": 0.1913,
+    "neighbours": [
+     2890.940412033062,
+     1987.3987823140997,
+     347.2575072291911
+    ],
+    "withoutBestFive": 871.675058750548,
+    "dataComplete": true
+   }
+  }
+ },
+ "dataIssues": [],
+ "family": "TREND",
+ "kind": "EXPLORATORY",
+ "specSha256": "d42cc8b639071b6898ae20d0ca2a569470d8d0e38b476c856262e7feb44a1dcf"
+}

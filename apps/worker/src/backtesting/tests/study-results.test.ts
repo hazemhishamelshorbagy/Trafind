@@ -7,7 +7,7 @@ import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, test } from "vitest";
-import { CANDIDATES, isRegistered, trialCount } from "../../research/candidates.js";
+import { batchCandidates, CANDIDATES, HAND_CANDIDATES, isRegistered, trialCount } from "../../research/candidates.js";
 import { reportRun, saveStudyResults, sharpeSpread, type StudyRun } from "../study-results.js";
 
 const run = (candidate: string, dailyReturns: number[], runKind: StudyRun["run"] = "account"): StudyRun => ({
@@ -26,7 +26,9 @@ test("the register holds every candidate of studies 1 to 11 and forward test 1",
   const byStudy = (study: string) => CANDIDATES.filter((candidate) => candidate.study === study).length;
   expect([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11].map((study) => byStudy(String(study)))).toEqual([6, 6, 1, 1, 2, 29, 2, 2, 1, 2, 2]);
   expect(byStudy("FT1")).toBe(2);
-  expect(trialCount()).toBe(57);
+  // 57 hand-written candidates, then every hypothesis of a committed discovery batch.
+  expect(HAND_CANDIDATES).toHaveLength(57);
+  expect(trialCount()).toBe(57 + batchCandidates().length);
   expect(new Set(CANDIDATES.map(({ study, name }) => `${study}/${name}`)).size).toBe(CANDIDATES.length);
   expect(CANDIDATES.filter(({ verdict }) => verdict === "PASSED")).toHaveLength(1);
 });
@@ -56,7 +58,7 @@ test("saves report and trades, and refuses unregistered candidates", () => {
     const reports = saveStudyResults(directory, "10", [run(name, [0.01, -0.01, 0.02]), run(name, [0.01, 0.0, 0.02], "signal")]);
     expect(reports.map(({ run: kind }) => kind)).toEqual(["account", "signal"]);
     const saved = JSON.parse(readFileSync(join(directory, "report.json"), "utf8"));
-    expect(saved).toMatchObject({ study: "10", trials: 57 });
+    expect(saved).toMatchObject({ study: "10", trials: trialCount() });
     expect(JSON.parse(readFileSync(join(directory, "trades.json"), "utf8"))[0].trades).toHaveLength(2);
     expect(() => saveStudyResults(directory, "12", [run("New idea", [0.01, 0, 0.02])])).toThrow("Register these candidates");
   } finally {

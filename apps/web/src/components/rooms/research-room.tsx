@@ -14,6 +14,7 @@ import { formatDate, formatDateTime, formatMoneyChange, formatPercent, formatPri
 import { coinName } from "@/lib/team";
 import type { BacktestRun } from "@/lib/types";
 import { EquityChart } from "../charts/equity-chart";
+import { DiscoveryPanel } from "./discovery-panel";
 import { Choice, Figures, Loaded, Panel, Table } from "./parts";
 
 const SHOWN_TRADES = 50;
@@ -256,6 +257,7 @@ export function ResearchRoom() {
           }
         </Loaded>
       </Panel>
+      <DiscoveryPanel />
     </>
   );
 }

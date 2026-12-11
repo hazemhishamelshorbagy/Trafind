@@ -3,12 +3,16 @@
  * Why: The more candidates are tried, the more likely one passes by luck. A new candidate is
  * added before its run (docs/strategy-research.md, "Rules for every study"), and a pass must
  * clear a deflated Sharpe ratio counted over all of them. Hindsight benchmarks are not counted.
+ * Generated hypotheses are registered by committing their batch file (research/batches); they
+ * are counted from then on, whatever became of them.
  */
+import { batchStudyId, batchVerdicts, readBatches } from "./batch-files.js";
+import { BATCHES_DIR, RESULTS_ROOT } from "./paths.js";
 
-export type CandidateVerdict = "REJECTED" | "UNCLEAR" | "PASSED" | "CLOSED" | "RUNNING" | "NOT_RUN";
+export type CandidateVerdict = "REJECTED" | "UNCLEAR" | "PASSED" | "CLOSED" | "RUNNING" | "NOT_RUN" | "FAILED";
 
 export interface Candidate {
-  /** "1" to "12" for the studies, "FT1" for forward test 1. */
+  /** "1" to "12" for the studies, "FT1" for forward test 1, "d-<batch>" for a discovery batch. */
   study: string;
   name: string;
   verdict: CandidateVerdict;
@@ -20,7 +24,8 @@ const each = (study: string, verdict: CandidateVerdict, names: string[]): Candid
 const timeframes = (prefix: string, markets: string[], frames: string[]) =>
   markets.flatMap((market) => frames.map((frame) => `${prefix} ${market} ${frame}`));
 
-export const CANDIDATES: readonly Candidate[] = [
+/** Hand-written candidates, studies 1 to 12 and forward test 1. */
+export const HAND_CANDIDATES: readonly Candidate[] = [
   ...each("1", "REJECTED", [
     "Breakout 20/10 4h",
     "Breakout 55/20 4h",
@@ -60,6 +65,16 @@ export const CANDIDATES: readonly Candidate[] = [
 ];
 
 /** How many candidates a deflated Sharpe ratio must count: all registered, a new study's included. */
+/** Every hypothesis of every committed batch, with its verdict so far. */
+export function batchCandidates(batchesDir = BATCHES_DIR, resultsRoot = RESULTS_ROOT): Candidate[] {
+  return readBatches(batchesDir).flatMap((batch) => {
+    const verdicts = batchVerdicts(batch, resultsRoot);
+    return batch.hypotheses.map(({ id }) => ({ study: batchStudyId(batch), name: id, verdict: verdicts[id] }));
+  });
+}
+
+export const CANDIDATES: readonly Candidate[] = [...HAND_CANDIDATES, ...batchCandidates()];
+
 export function trialCount(): number {
   return CANDIDATES.length;
 }

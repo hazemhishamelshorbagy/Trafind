@@ -3,7 +3,7 @@
  * behaviour and strategy studies, and the audit of saved results.
  * Why: The runner enforces the study rules, so each refusal must happen before anything runs.
  */
-import { mkdtempSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, test } from "vitest";
@@ -11,7 +11,7 @@ import { DEFAULT_PASS_RULES, type Behaviour, type Candle, type Strategy, type St
 import { seenMonths } from "../../research/data-ledger.js";
 import { auditResults, readDecisions } from "../../research/research-records.js";
 import { prepareLock, type GitAccess } from "../study-lock.js";
-import { checkCandles, dailyReturns, FUTURES_COSTS, runGroups, runStudy, type BehaviourStudy, type StrategyStudy } from "../study-runner.js";
+import { checkCandles, dailyReturns, FUTURES_COSTS, runGroups, runStudy, SPOT_COSTS, type BehaviourStudy, type StrategyStudy } from "../study-runner.js";
 import type { Market } from "../study-tools.js";
 
 const HOUR = 3_600_000;
@@ -134,6 +134,56 @@ describe("strategy studies", () => {
   });
 });
 
+describe("generated batches in the runner", () => {
+  const hourlyMarket = (symbol: string): Market => {
+    const hourly = candles(24 * 59, HOUR, 0.0004);
+    return { symbol, candles: hourly, warmupCandles: 0, hourly, fundingRates: new Map(hourly.map(({ openTime }) => [openTime.getTime(), 0])), rules: null };
+  };
+  const enter = (action: "BUY" | "SELL"): Strategy => ({
+    name: action, minimumCandles: 1,
+    analyze: (history, position = "FLAT") => {
+      const close = history[history.length - 1].close;
+      return position === "FLAT" ? { action, reason: "enter", stopLoss: action === "BUY" ? close * 0.5 : close * 1.5 } : { action: "HOLD", reason: "hold" };
+    },
+  });
+  // Two registered names of study 10, judged as each other's neighbours, as grid points are.
+  const batch = (over: Partial<StrategyStudy> = {}): StrategyStudy => ({
+    type: "strategy",
+    spec: spec({ candidates: ["Reversal daily", "Reversal weekly"], neighbours: [], sampleMin: 1, rules: { ...DEFAULT_PASS_RULES, minDeflatedSharpe: null, profitWithoutBestFive: false } }),
+    specFile: "specs/12.ts", load: async () => [hourlyMarket("X")],
+    strategies: { "Reversal daily": () => enter("BUY"), "Reversal weekly": () => enter("SELL") },
+    neighboursOf: (name) => [name === "Reversal daily" ? "Reversal weekly" : "Reversal daily"],
+    ...over,
+  });
+
+  test("judge each candidate against its own neighbours", async () => {
+    writeSpec();
+    const outcome = await runStudy(batch(), options());
+    const daily = outcome.candidates["Reversal daily"];
+    expect(daily.evidence.netDouble).toBeGreaterThan(0);
+    expect(daily.evidence.neighbours).toEqual([outcome.candidates["Reversal weekly"].evidence.netDouble]);
+    expect(daily.decision).toBe("INCONCLUSIVE");
+    expect(daily.reasons).toContain("a neighbour is not profitable");
+    expect(outcome.candidates["Reversal weekly"].decision).toBe("REJECT");
+  });
+
+  test("refuse a candidate without a neighbour before anything runs", async () => {
+    writeSpec();
+    await expect(runStudy(batch({ neighboursOf: () => [] }), options())).rejects.toThrow("needs at least one neighbour");
+    await expect(runStudy(batch({ neighboursOf: (name) => [name] }), options())).rejects.toThrow("needs at least one neighbour");
+  });
+
+  test("keep a failed run: its attempt in the lock and its error in a file", async () => {
+    writeSpec();
+    const broken: Strategy = { name: "broken", minimumCandles: 1, analyze: () => { throw new Error("feature exploded"); } };
+    await expect(runStudy(batch({ strategies: { "Reversal daily": () => broken, "Reversal weekly": () => enter("SELL") } }), options())).rejects.toThrow("feature exploded");
+    const directory = join(root, "results/10");
+    expect(JSON.parse(readFileSync(join(directory, "failure-development.json"), "utf8")).error).toBe("feature exploded");
+    expect(JSON.parse(readFileSync(join(directory, "lock.json"), "utf8")).runs).toHaveLength(1);
+    expect(auditResults(join(root, "results"), join(root, "cache"), root, () => true)).toEqual([]);
+  });
+});
+
 describe("helpers", () => {
   test("daily returns use each UTC day's last value", () => {
     const times = [0, HOUR, DAY, DAY + HOUR, 2 * DAY].map((t) => new Date(t));
@@ -175,5 +225,30 @@ describe("runGroups", () => {
     const joined = runGroups([[market("A", 72, start)], [market("A", 72, start + 3 * DAY)]], () => always, config);
     expect(joined.dailyReturns).toEqual([...first.dailyReturns, ...second.dailyReturns]);
     expect(joined.profit).toBeCloseTo(first.profit + second.profit, 6);
+  });
+});
+
+describe("Spot studies", () => {
+  const start = Date.UTC(2027, 0, 1);
+  const coin = (): Market => {
+    const hourly = candles(72, HOUR, 0.001, start);
+    return { symbol: "A", candles: hourly, warmupCandles: 0, hourly, fundingRates: new Map(hourly.map(({ openTime }) => [openTime.getTime(), 0.01])), rules: null };
+  };
+  const enter = (action: "BUY" | "SELL"): Strategy => ({
+    name: action, minimumCandles: 1, lookbackCandles: 1,
+    analyze: (history, position = "FLAT") => {
+      const close = history[history.length - 1].close;
+      return position === "FLAT" ? { action, reason: "test", stopLoss: action === "BUY" ? close * 0.5 : close * 1.5 } : { action: "HOLD", reason: "test" };
+    },
+  });
+
+  test("pay the Spot fee, no funding, and never short", () => {
+    const spot = runGroups([[coin()]], () => enter("BUY"), SPOT_COSTS.normal, "SPOT");
+    const futures = runGroups([[coin()]], () => enter("BUY"), SPOT_COSTS.normal, "USD_M_FUTURES");
+    // The same fills; only the Futures run pays the 1% funding the coin's map holds.
+    expect(spot.profit).toBeGreaterThan(futures.profit);
+    expect(runGroups([[coin()]], () => enter("SELL"), SPOT_COSTS.normal, "SPOT").trades).toEqual([]);
+    expect(SPOT_COSTS.normal.feeRate).toBe(0.001);
+    expect(SPOT_COSTS.double.feeRate).toBe(0.002);
   });
 });

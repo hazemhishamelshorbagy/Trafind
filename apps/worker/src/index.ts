@@ -24,6 +24,7 @@ import { createFundingRateSync } from "./services/funding-rate.service.js";
 import { createFuturesDataSync } from "./services/futures-data.service.js";
 import { createNewsSync } from "./services/news.service.js";
 import { createPortfolioDataSync } from "./services/portfolio-data.service.js";
+import { createPortfolioRunner } from "./paper-trading/portfolio-runner.service.js";
 import { createSymbolRulesSync } from "./services/symbol-rules.service.js";
 import {
   CANDLE_COLLECTIONS,
@@ -58,6 +59,7 @@ const syncFuturesData = createFuturesDataSync({ shouldStop: () => isShuttingDown
 const syncNews = createNewsSync(SYMBOLS, { shouldStop: () => isShuttingDown });
 const syncSymbolRules = createSymbolRulesSync();
 const syncPortfolioData = createPortfolioDataSync();
+const portfolioRunner = createPortfolioRunner();
 const schedulerStops: (() => Promise<void>)[] = [];
 let stopLiveFeeds: (() => void) | undefined;
 let isShuttingDown = false;
@@ -389,9 +391,53 @@ async function runFuturesDataTasks(): Promise<void> {
 }
 
 /**
- * Forward test 1's coins and new listings. Separate from TRADING_SYMBOLS, so a failure
- * here never touches the existing paper accounts.
+ * Forward test 1: choose coins that are due, collect their data, then run the portfolios.
+ * Separate from TRADING_SYMBOLS, so a failure here never touches the existing paper accounts.
+ * Each step runs even when the one before failed, so stops are never held up by a data error.
  */
+async function runPortfolioTasks(): Promise<void> {
+  const errors: unknown[] = [];
+  try {
+    for (const { portfolio, chosenAt, symbols } of await portfolioRunner.prepare()) {
+      log.info("Forward test coins chosen", { portfolio, chosenAt, symbols });
+    }
+  } catch (error) {
+    errors.push(error);
+  }
+  try {
+    await runPortfolioDataTasks();
+  } catch (error) {
+    errors.push(error);
+  }
+  for (const { portfolio, created, skippedListings, waitingFor, failures } of await portfolioRunner.run()) {
+    if (created.length > 0) {
+      log.info("Portfolio accounts created", { portfolio, symbols: created });
+    }
+    if (skippedListings.length > 0) {
+      log.info("New contracts skipped: 20 already open", { portfolio, symbols: skippedListings });
+    }
+    if (waitingFor.length > 0) {
+      await alerter.send({
+        key: `portfolio-waiting:${portfolio}`,
+        severity: "warning",
+        title: `${portfolio} waits: candles of ${waitingFor.join(", ")} are incomplete`,
+        details: { portfolio, waitingFor },
+      });
+    }
+    for (const { symbol, error } of failures) {
+      await alerter.send({
+        key: `portfolio-failed:${portfolio}:${symbol}`,
+        severity: "critical",
+        title: `${portfolio} ${symbol} could not be processed`,
+        details: { portfolio, symbol, error },
+      });
+    }
+  }
+  if (errors.length > 0) {
+    throw new AggregateError(errors, "Forward test cycle had failures");
+  }
+}
+
 async function runPortfolioDataTasks(): Promise<void> {
   const report = await syncPortfolioData();
 
@@ -497,13 +543,13 @@ async function startWorker(): Promise<void> {
 
   schedulerStops.push(startDataRepairScheduler({
     intervalMs: FIVE_MINUTES,
-    task: runPortfolioDataTasks,
-    logger: log.child({ component: "portfolio-data-scheduler" }),
+    task: runPortfolioTasks,
+    logger: log.child({ component: "portfolio-scheduler" }),
     onError: (error) =>
       alerter.send({
-        key: "portfolio-data-cycle-failed",
+        key: "portfolio-cycle-failed",
         severity: "warning",
-        title: "Forward test data cycle failed; existing accounts are not affected",
+        title: "Forward test cycle failed; existing accounts are not affected",
         details: { error },
       }),
   }));

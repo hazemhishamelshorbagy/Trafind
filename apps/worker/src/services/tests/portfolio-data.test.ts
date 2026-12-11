@@ -92,6 +92,7 @@ function setup(overrides: Partial<PortfolioDataDependencies> = {}) {
     saveContracts: vi.fn(async () => ["NEWUSDT"]),
     findContracts: vi.fn(async () => contracts),
     findUniverse: vi.fn(async () => universe),
+    findOpenSymbols: vi.fn(async (): Promise<string[]> => []),
     saveUniverse: vi.fn(async (chosenAt: Date, entries: { symbol: string }[]) => {
       universe = { chosenAt, symbols: entries.map(({ symbol }) => symbol) };
       return entries.length;
@@ -213,4 +214,10 @@ describe("syncPortfolioData", () => {
     expect(report.symbols[0]).toBe("BTCUSDT");
     expect(report.dropped).toHaveLength(6);
   });
+});
+
+test("coins of portfolio accounts with an open position stay followed after they leave the choice", async () => {
+  const { sync } = setup({ findOpenSymbols: vi.fn(async () => ["LEFTUSDT"]) });
+  const report = await sync();
+  expect(report.symbols).toContain("LEFTUSDT");
 });

@@ -999,3 +999,98 @@ week before reopening, with its rules fixed first.
 **What follows:** not traded, and no paper account. It is the first idea here that did not simply follow
 the market, so it stays open (`idea-long-short-momentum`). A new study would need new rules, fixed
 before its run, and months after 10 December 2026 that no study has seen.
+
+## Measurement 1: what changed in crypto from December 2024 (measures fixed 2026-12-11)
+
+Not a strategy: nothing here trades or is passed or rejected. Studies 4 to 8 all did much worse from
+December 2024 to December 2026 than in 2021 to 2024. This measures how the market changed, instead of
+guessing. The measures and periods were written down before any data was downloaded.
+
+### Data
+
+- Every USDT perpetual contract in Binance's public Futures archive, including stopped ones: daily candles
+  (close and USDT volume) and funding events, from January 2021 to November 2026.
+- Left out, as in study 8: currency-linked and wrapped coins, leveraged tokens, and contracts Binance
+  labels as following shares, metals, oil or indexes.
+- Periods: each month, and the eight blocks of studies 6 to 8 (2021, 2022, 2023, 2024 to 10 December, then
+  half-years from 10 December 2024). Blocks are compared as 2021–2024 against December 2024 onwards.
+
+### Measures
+
+1. **New contracts:** contracts whose first daily candle falls in each month, and contracts trading at
+   each month's end.
+2. **Where the volume goes:** each month's share of all USDT volume in BTC, in ETH, in the next 18
+   contracts by volume, and in everything else. Also the share of contracts Binance labels "Meme" today;
+   stopped meme contracts are missed, so this share is a floor.
+3. **Funding:** each month's sum of funding rates, times 12 to give a yearly rate, for BTC, ETH, and the
+   median of that month's 20 contracts with most volume. A missing event counts as nothing.
+4. **What a new contract does after listing:** for every contract listed from January 2021 to May 2026,
+   the return from the close of its first full day to 30, 90 and 180 days later, alone and minus BTC's
+   return over the same days. Reported as the median and the share down more than 50% at 180 days, by
+   the half-year of listing. A contract that stopped earlier counts at its last close.
+5. **Does strength last:** at each month's start, among the 50 contracts with most volume in the month
+   before, the next month's return of the 10 that rose most over the past 21 days minus that of the 10
+   that rose least. Averaged by block.
+6. **Small coins against Bitcoin:** in each block, the share of the 50 contracts with most volume before
+   it that rose more than BTC during it.
+
+### Known limits
+
+- Only Binance Futures; its volume is not the whole market, and Bitcoin's share here is a share of this
+  volume, not of market value.
+- Today's labels are used for past contracts.
+- Two years are few. A result describes these years; it does not prove a lasting change.
+
+### Result (measured once, 2026-12-11)
+
+671 contracts, measured from January 2021 to November 2026. A second check read the same numbers from
+Binance's live Futures API (`market-change-check.ts`). Listing dates agreed within a day for 547 of 575
+contracts; the others were stopped and listed again, which Binance dates from the second listing. BTC's
+monthly volume agreed within 0.04% in all 71 months, and funding and returns after listing agreed
+exactly in every case checked.
+
+| Year (2026 to November) | 2021 | 2022 | 2023 | 2024 | 2025 | 2026 |
+| --- | --- | --- | --- | --- | --- | --- |
+| New contracts a month | 4.7 | 2.0 | 8.1 | 10.8 | **19.8** | 4.3 |
+| Contracts trading at the end | 133 | 149 | 246 | 365 | **601** | 644 |
+| BTC's share of volume | 36.9% | 33.2% | 33.7% | 32.8% | 27.0% | 32.4% |
+| ETH's share | 15.5% | 20.3% | 15.9% | 15.9% | **24.3%** | **25.1%** |
+| Next 18 contracts' share | 31.2% | 28.0% | 26.0% | 25.1% | 26.0% | 23.3% |
+| Everything else | 16.3% | 18.4% | 24.4% | 26.1% | 22.6% | 19.2% |
+| "Meme" contracts (a floor) | 4.2% | 3.4% | 4.0% | 11.8% | 10.0% | 4.8% |
+| Funding a year, BTC | 30.6% | 4.2% | 7.9% | 12.0% | 5.1% | 3.4% |
+| Funding a year, median of the top 20 | 40.4% | −3.4% | 6.0% | 14.2% | 3.2% | **1.8%** |
+
+| Block | BTC | Median of the 50 most traded | Share beating BTC | Strong minus weak, next month | New a month |
+| --- | --- | --- | --- | --- | --- |
+| 2021 | +59.6% | +145.3% | 74% | +1.7% | 4.7 |
+| 2022 | −64.2% | −84.3% | 12% | −3.1% | 2.0 |
+| 2023 | +155.9% | +51.1% | 20% | −5.9% | 8.1 |
+| 2024 to 10 December | +130.1% | −3.2% | 16% | +7.9% | 10.8 |
+| Dec 2024 | +13.2% | −54.4% | **0%** | +1.2% | 18.8 |
+| June 2025 | −16.0% | −45.1% | 16% | **−15.1%** | 20.7 |
+| Dec 2025 | −33.4% | −53.1% | 24% | **−16.5%** | 6.7 |
+| June 2026 | −3.4% | −18.0% | 36% | +2.0% | 1.4 |
+
+After listing (median, by half-year of listing): 180 days later new contracts were down 49% to 66% in
+most half-years since 2021, and 54% to 66% for those listed from mid-2024 (91 to 124 contracts a
+half-year until 2026). Against BTC they lost 64% to 90% for listings from 2023 to mid-2025. In 2021 to 2022, 22% to
+68% halved within 180 days; from mid-2024, 53% to 68%.
+
+**What this shows:**
+
+- **Small coins have lagged Bitcoin since 2022, not only since December 2024.** In 2023 and 2024 only
+  16% to 20% of the 50 most traded beat BTC, while BTC more than doubled. What changed from December
+  2024 is that BTC itself stopped rising, so a lag became a large loss: the median coin lost 45% to 54% a
+  half-year until June 2026.
+- **Listings tripled, then stopped.** About 20 new contracts a month from mid-2024 to late 2025, against
+  5 in 2021, and almost all fell. The number listed in 2026 is back to 2021's pace.
+- **Volume moved to ETH, not to small coins.** ETH's share rose from about 16% to 25% in 2025 and 2026.
+  The share of everything outside the top 20 rose in 2023 and 2024 and has fallen since.
+- **Funding nearly disappeared.** The median of the 20 most traded fell from 40% a year in 2021 and 14%
+  in 2024 to about 2% in 2026.
+- **Strength reversed for a year.** From June 2025 to June 2026, the 10 strongest of the past 21 days did
+  15% to 17% worse than the 10 weakest over the next month. This is why buying strength lost. It
+  measured 50 contracts held for a month; study 8's 20 contracts held for a week still earned in the
+  June 2025 block, so the two do not measure the same thing.
+- Nothing here proves the change will last. The last block (from June 2026) is calmer on every measure.

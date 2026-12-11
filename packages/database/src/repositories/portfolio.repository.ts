@@ -8,6 +8,7 @@ import {
   MarketType,
   PaperAccountStatus,
   PaperMarginMode,
+  PaperTradeAction,
   type PortfolioIdea
 } from "../generated/prisma/enums.js";
 
@@ -76,4 +77,17 @@ export async function findOpenPortfolioSymbols() {
     distinct: ["symbol"]
   });
   return rows.map(({ symbol }) => symbol);
+}
+
+/** Orders filled by a portfolio's accounts in hours before `before`, oldest first; no funding. */
+export function findPortfolioOrders(portfolioId: string, before: Date) {
+  return prisma.paperTrade.findMany({
+    where: {
+      account: { portfolioId },
+      action: { in: [PaperTradeAction.BUY, PaperTradeAction.SELL] },
+      candleOpenTime: { lt: before }
+    },
+    select: { candleOpenTime: true, action: true, executionPrice: true, reason: true, account: { select: { symbol: true } } },
+    orderBy: { candleOpenTime: "asc" }
+  });
 }

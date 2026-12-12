@@ -15,7 +15,13 @@ export type JournalType =
   | "RUN_STARTED"
   | "RUN_FINISHED"
   | "RUN_INTERRUPTED"
-  | "FAILED";
+  | "FAILED"
+  /** A batch's outcome: its hypotheses' states and each direction's count (phase C5a). */
+  | "BATCH"
+  /** A direction Lina closed. */
+  | "CLOSE"
+  /** Limits the user raised, applied to the ledger. */
+  | "LIMITS";
 
 export interface JournalLine {
   seq: number;

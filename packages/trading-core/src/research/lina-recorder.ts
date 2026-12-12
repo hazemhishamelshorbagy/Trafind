@@ -151,6 +151,32 @@ export class LinaRecorder {
     return "REGISTERED";
   }
 
+  /** Appends a record line once (batch outcome or closure); repeating it writes nothing. */
+  async note(key: string, type: "BATCH" | "CLOSE", data: Record<string, unknown>): Promise<"WRITTEN" | "ALREADY"> {
+    if (this.stores.journal.lines().some((line) => line.key === key)) return "ALREADY";
+    this.stores.journal.append({ key, type, data }, this.fence);
+    await this.syncMirror();
+    return "WRITTEN";
+  }
+
+  /**
+   * Applies limits the user raised: the ledger first (never lowered), then the journal line, so a
+   * crash between them repeats harmlessly. OVERDRAWN stays: raising limits does not clear it.
+   */
+  async raiseLimits(key: string, limits: { trials: number; executions: number; runtime: number }, data: Record<string, unknown>): Promise<"WRITTEN" | "ALREADY"> {
+    const { journal, ledger } = this.stores;
+    if (journal.lines().some((line) => line.key === key)) return "ALREADY";
+    await ledger.tx(this.fence, "raise-limits", (state) => {
+      for (const kind of ["trials", "executions", "runtime"] as const) {
+        if (limits[kind] < state.limits[kind]) throw new BudgetRefused(`limits never fall: ${kind} ${state.limits[kind]} to ${limits[kind]}`);
+      }
+      state.limits = { ...limits };
+    });
+    journal.append({ key, type: "LIMITS", data: { ...data, limits } }, this.fence);
+    await this.syncMirror();
+    return "WRITTEN";
+  }
+
   /** Runs a registered hypothesis until it has one result or a final failure. */
   async run(hypothesis: string, measure: () => Measurement | Promise<Measurement>, estimateMinutes = 1): Promise<RunOutcome> {
     const { journal, ledger, results } = this.stores;

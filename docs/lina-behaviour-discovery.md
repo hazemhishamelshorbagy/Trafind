@@ -335,6 +335,37 @@ before the first round.
 - **Report** `apps/worker/research-results/lina-c4/`. A lead is a candidate, never evidence; the
   smoke batch confirms nothing and spends no alpha.
 
+## The autonomous loop (C5a)
+
+`pnpm research:lina-loop [--batches <n>]` (`lina-loop.ts`, pure parts in `trading-core`
+`lina-loop.ts`) runs batch after batch of campaign `c-futures-1` until something stops it.
+
+- **Proposers** read hypothesis-level summaries and specs only, never a unit's outcome:
+  `grid-v1`, 32 frozen roots on 1h candles across candle shapes, RSI, price against its EMA,
+  price, rank, volume, funding, and price with volume; and `mutation-v1`, one descendant per lead
+  root that holds it for the next horizon on the ladder (12 for 24). A descendant uses its root's
+  one retry and is measured on the root's portion B. Combinations are not proposed yet.
+- **Slots**: a batch holds at most 12, fewer when the trials, executions or runtime left (at 5
+  minutes a run) are fewer. Untried directions get slots first; then tried ones by the weights of
+  `allocateDirections` (leads and inconclusive results raise them, rejections lower them); no
+  direction gets more than a quarter of the batch, nor more than it has proposals for.
+- **Each batch**: pre-screen in the proposers' order until each direction's slots are filled;
+  register, run once, and screen as in C4 (Leg 2, Holm at 0.0125 over every trial, failed ones at
+  p = 1, then the lead guards). A hypothesis ends LEAD, REJECTED, INCONCLUSIVE (fewer than 100
+  event-days measured) or FAILED. A `BATCH` journal line records the outcome and every proposal
+  examined, which is never proposed again. A direction with at least 24 trials whose last two
+  batches gave no lead gets a `CLOSE` line; its proposals are then refused. No reopening record
+  exists yet, so nothing reopens.
+- **Stops**: OVERDRAWN, all K = 8 batches used (the smoke batch is the first), no trial, no
+  execution, or less runtime than one run's estimate left; an invariant failing; or no proposal
+  passing the pre-screen. A batch begun before a crash is finished as planned; nothing joins it.
+- **Limits** rise only through the committed file `research-campaigns/c-futures-1-limits.json`
+  (`validateLimitsFile`): raises approved by the user, in date order, never lowered, data requests
+  0. Each raise is applied to the ledger once (a `LIMITS` journal line). Raising limits does not
+  clear OVERDRAWN.
+- **Reports**: `apps/worker/research-results/lina-c5/`, one file per batch and the campaign
+  summary; alerts for new leads, closures and stops. Leads are candidates, never evidence.
+
 ## Registration
 
 - Discovery is registered by the insert-only journal (research batches and trials).

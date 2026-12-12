@@ -33,6 +33,9 @@ export * from "./research/features.js";
 export * from "./research/strategy-spec.js";
 export * from "./research/strategy-grid.js";
 export * from "./research/lina-rules.js";
+export * from "./research/measurement-block.js";
+export * from "./research/behaviour-spec.js";
+export * from "./research/behaviour-compiler.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/positioning.strategy.js";

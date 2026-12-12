@@ -1,10 +1,12 @@
 /**
- * What: Tests Lina's rules v1 and the campaign file check.
+ * What: Tests Lina's rules (v1 kept for the record, v2 in force) and the campaign file check.
  * Why: The error budget is only real if no campaign can change its numbers or overdraw its market.
  */
 import { describe, expect, test } from "vitest";
 import {
+  LINA_RULES,
   LINA_RULES_V1,
+  LINA_RULES_V2,
   lifetimeAlphaSpent,
   maxStatisticBound,
   roundAlphaShare,
@@ -15,15 +17,36 @@ import {
 const spot1: CampaignFile = {
   id: "c-spot-1",
   market: "SPOT",
-  rulesVersion: "lina-rules-v1",
+  rulesVersion: "lina-rules-v2",
   alpha: 0.05,
   rounds: 4,
   screenLevel: 0.2,
+  batchLevel: LINA_RULES_V2.screen.batchLevel,
   batches: 8,
   maxBatchSize: 12,
   limits: { trials: 96, executions: 120, runtimeMinutes: 600, dataRequests: 0 },
   approvedOn: "2026-12-12",
 };
+
+describe("rules v2", () => {
+  test("is v1 with a clipped Leg 1 and a calibrated batch level, and is in force", () => {
+    expect(LINA_RULES).toBe(LINA_RULES_V2);
+    expect(LINA_RULES_V2.version).toBe("lina-rules-v2");
+    expect(LINA_RULES_V2.leg1).toEqual({ betting: "half-kelly-clipped-v1", clipSpreads: 3, seedWeight: 20 });
+    expect(LINA_RULES_V2.screen.batchLevel).toBeLessThanOrEqual(LINA_RULES_V2.screen.level / LINA_RULES_V2.screen.batches);
+    const { version: _v2, leg1: _leg1, screen: { batchLevel: _level, ...screen }, ...rest } = LINA_RULES_V2;
+    const { version: _v1, screen: screenV1, ...restV1 } = LINA_RULES_V1;
+    expect(rest).toEqual(restV1);
+    expect(screen).toEqual(screenV1);
+    expect(Object.isFrozen(LINA_RULES_V2.leg1)).toBe(true);
+    expect(Object.isFrozen(LINA_RULES_V2.screen)).toBe(true);
+  });
+
+  test("a campaign must use the calibrated batch level", () => {
+    expect(validateCampaign({ ...spot1, batchLevel: 0.025 }, []).join()).toContain("batchLevel");
+    expect(validateCampaign({ ...spot1, rulesVersion: "lina-rules-v1" }, []).join()).toContain("rulesVersion");
+  });
+});
 
 describe("rules v1", () => {
   test("holds the approved numbers", () => {
@@ -51,7 +74,7 @@ describe("rules v1", () => {
 });
 
 describe("validateCampaign", () => {
-  test("accepts a campaign that uses rules v1 unchanged", () => {
+  test("accepts a campaign that uses the rules unchanged", () => {
     expect(validateCampaign(spot1, [])).toEqual([]);
   });
 

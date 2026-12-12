@@ -5,7 +5,7 @@
  * committed file or the database, and nothing here runs research or decides anything.
  */
 import { readFile } from "node:fs/promises";
-import { LINA_RULES_V1 } from "@trafind/trading-core";
+import { LINA_RULES } from "@trafind/trading-core";
 
 /** Written by `pnpm research:lina-c0`; the same path from src and from dist. */
 const RECONSTRUCTION = new URL("../../../worker/research-results/lina-c0/reconstruction.json", import.meta.url);
@@ -46,7 +46,7 @@ export async function loadLinaStatus(
       ) as Record<"miraSnapshots" | "sentMessages" | "apiReads", ExposureCount>,
     () => null,
   );
-  const rules = LINA_RULES_V1;
+  const rules = LINA_RULES;
   return {
     rules: {
       version: rules.version,

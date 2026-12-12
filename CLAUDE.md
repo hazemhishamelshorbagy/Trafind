@@ -76,7 +76,8 @@ the docs in `node_modules/next/dist/docs/` before changing `apps/web`.
 - **Generated ideas are data.** Discovery hypotheses are `StrategySpec`s in a committed batch file
   (`pnpm discover plan`), registered and counted from that commit, run by `pnpm study d-<batch>`, and
   never edited after. Never run generated code; a lead needs a confirmatory study before a forward test.
-- **Lina's rules are fixed.** Behaviour discovery uses `LINA_RULES_V1` unchanged; a campaign must
+- **Lina's rules are fixed.** Behaviour discovery uses `LINA_RULES` (now `LINA_RULES_V2`) unchanged;
+  a new version is a new frozen object, approved by the user and recalibrated (`pnpm research:lina-calibration`); a campaign must
   pass `validateCampaign`. Discovery is registered by the insert-only journal; each confirmation
   round's rules are committed before its slice begins. Holdout days count as exposed only from
   stored records (`mira_snapshots`, `sent_messages`, `api_read_log`), which are insert-only. See

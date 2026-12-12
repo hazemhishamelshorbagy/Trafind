@@ -385,3 +385,45 @@ export interface DiscoveryBatch {
 export interface Discovery {
   batches: DiscoveryBatch[];
 }
+
+export interface LinaHoldout {
+  id: string;
+  market: "SPOT" | "FUTURES";
+  start: string;
+  end: string | null;
+  kind: "RETROSPECTIVE" | "PROSPECTIVE";
+}
+
+export interface LinaExposureCount {
+  rows: number;
+  latest: string | null;
+}
+
+/** Lina's fixed rules, her committed C0 report and the stored exposure records. */
+export interface LinaStatus {
+  rules: {
+    version: string;
+    campaignAlpha: number;
+    rounds: number;
+    lifetimeAlphaPerMarket: number;
+    screenLevel: number;
+    batches: number;
+    maxBatchSize: number;
+    embargoDays: number;
+    deflatedSharpeMin: number;
+    closeAfterHypotheses: number;
+    closeAfterBatchesWithoutLead: number;
+    holdouts: LinaHoldout[];
+  };
+  campaigns: { id: string; market: string; alpha: number }[];
+  trials: {
+    rows: { study: string; state: "COMPLETE" | "INCOMPLETE"; listed: number; counted: number; reason: string }[];
+    unregistered: { source: string; trials: number; note: string }[];
+    listed: number;
+    counted: number;
+    sensitivity: number[];
+  };
+  h1: { start: string; end: string; clean: boolean };
+  /** Null while the exposure tables are not in the database. */
+  exposure: Record<"miraSnapshots" | "sentMessages" | "apiReads", LinaExposureCount> | null;
+}

@@ -29,6 +29,8 @@ export {
 export {
   canonicalJson,
   contentHash,
+  countExposureRecords,
+  type ExposureRecordCount,
   saveApiRead,
   saveMiraSnapshot,
   saveSentMessage,

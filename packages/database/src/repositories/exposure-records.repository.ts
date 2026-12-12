@@ -82,3 +82,26 @@ export interface SaveApiReadInput {
 export async function saveApiRead(input: SaveApiReadInput): Promise<void> {
   await prisma.apiReadLog.create({ data: input });
 }
+
+export interface ExposureRecordCount {
+  rows: number;
+  latest: Date | null;
+}
+
+/** How many records each exposure table holds, and when the latest was written. */
+export async function countExposureRecords(): Promise<{
+  miraSnapshots: ExposureRecordCount;
+  sentMessages: ExposureRecordCount;
+  apiReads: ExposureRecordCount;
+}> {
+  const [snapshots, messages, reads] = await Promise.all([
+    prisma.miraSnapshot.aggregate({ _count: { _all: true }, _max: { createdAt: true } }),
+    prisma.sentMessage.aggregate({ _count: { _all: true }, _max: { sentAt: true } }),
+    prisma.apiReadLog.aggregate({ _count: { _all: true }, _max: { requestedAt: true } }),
+  ]);
+  return {
+    miraSnapshots: { rows: snapshots._count._all, latest: snapshots._max.createdAt },
+    sentMessages: { rows: messages._count._all, latest: messages._max.sentAt },
+    apiReads: { rows: reads._count._all, latest: reads._max.requestedAt },
+  };
+}

@@ -1,0 +1,14 @@
+{
+  "campaign": "c-futures-1",
+  "raises": [
+    {
+      "trials": 96,
+      "executions": 96,
+      "runtimeMinutes": 480,
+      "dataRequests": 0,
+      "approvedBy": "USER",
+      "approvedOn": "2026-12-13",
+      "reason": "C5a: the 7 batches left of K = 8, at most 12 hypotheses each, 5 minutes estimated per run"
+    }
+  ]
+}

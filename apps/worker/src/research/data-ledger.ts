@@ -45,6 +45,8 @@ const HAND_LEDGER: readonly LedgerEntry[] = [
   { study: "M2", market: "SPOT", scope: P5, period: { start: "2024-10-01", end: "2026-12-01" }, use: "MEASUREMENT" },
   { study: "FT1", market: FUT, scope: "20 most traded and new contracts", period: { start: "2026-12-14", end: "2027-06-14" }, use: "FORWARD" },
   // Lina's smoke batch: each root measures its portion A, half of each block's coins (C4).
+  // Lina's loop: roots measure their portion A, a lead's one descendant its portion B (C5a).
+  { study: "c-futures-1-loop", market: FUT, scope: "study 8's 20 most traded, point in time; portions A and B of each root", period: { start: "2021-01-01", end: "2026-12-10" }, use: "DEVELOPMENT" },
   { study: "c-futures-1-b1", market: FUT, scope: "study 8's 20 most traded, point in time; portion A of each root", period: { start: "2021-01-01", end: "2026-12-10" }, use: "DEVELOPMENT" },
 ];
 

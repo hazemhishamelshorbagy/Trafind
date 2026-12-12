@@ -95,7 +95,7 @@ reaches the paper engine's liquidation price loses its margin, so a loss is neve
 - **Alpha ledger** (`spendRound`): each round of a campaign spends 0.0125 once; a campaign
   never spends beyond 0.05; a market's campaigns never commit beyond 0.10. A refused round
   does not run.
-- **Screen** (`screenBatch`, `leadGuards`): Holm at the rules' per-batch level (0.015) across a
+- **Screen** (`screenBatch`, `leadGuards`): Holm at the rules' per-batch level (v3: 0.0125; v2 used 0.015) across a
   batch, failed trials at p = 1; then Revision 3's guards: 100 event-days, positive without the best five days,
   positive in at least 6 of 8 blocks, and grid neighbours of the same sign.
 
@@ -140,6 +140,76 @@ per generator and market on seeds other than the tuning run's; every pass rule h
 - An edge that flips with the regime and averages zero (true H0', false H0), tested directly in
   every round: Leg 1 alone confirms it in 12% of campaigns, both legs in 4% (Spot) and 7%
   (Futures). No proof covers this case; after the screen it reaches a round in under 2%.
+
+## Lineage, data split, pre-screen and directions (C2)
+
+`packages/trading-core/src/research/lina-lineage.ts`, `lina-prescreen.ts`, `lina-directions.ts`:
+
+- **Lifecycle** (`canTransition`): section 8's states. A hypothesis is a trial from REGISTERED on;
+  REJECTED, NOT_CONFIRMED and the failed states are final, and a CONFIRMING slice cannot be
+  withdrawn.
+- **Campaign seed** (`campaignSeed`): SHA-256 of the campaign id and the full commit hash of its
+  file, so it exists before any proposal.
+- **Units:** a market-wide hypothesis splits by block and symbol of the block's point-in-time
+  universe; a single-asset one by block and calendar month (`assetMonthUnits`). The eight blocks
+  are `DISCOVERY_BLOCKS` (2021-01-01 to 2026-12-10).
+- **Split** (`splitRoot`, `verifySplit`): in every block, units ordered by
+  HMAC-SHA256(seed, root id ‖ market ‖ block ‖ unit); the first half, rounded up, is A. The
+  record stores both lists and their hash; anyone with the commit recomputes it.
+- **Inheritance** (`allowedUnits`): a root measures its A; the one material retry or any other
+  descendant of a measured root measures the root's B and uses its retry; a combination of two
+  roots measures B₁ ∩ B₂ and uses both retries; after that, nothing (DEFERRED_SAMPLE). A unit any
+  member of a lineage measured is never measured again by it.
+- **Pre-screen** (`preScreen`), in section 8's order: testable, data, lookahead (signals unchanged
+  when later data is removed), duplicate (same canonical id), near duplicate (Jaccard of event
+  sets at least 0.8 in the same market, timeframe, side, horizon and scope), material change (a
+  descendant states it and differs from its parents), lineage (allowed units hold 100 event-days,
+  else DEFERRED_SAMPLE), direction open. Its inputs are definitions and event counts
+  (`EventCounter`): no return reaches it.
+- **Proposer boundary** (`summarizeForProposer`): a proposer reads id, state, direction,
+  event-days, mean excess and p, never a unit.
+- **Directions** (`directionOf`): market, timeframe, input families of the factors, and scope.
+  `directionClosure` closes one at 24 registered hypotheses with no lead in its last two batches;
+  `validateReopening` accepts only the user's committed record citing a new input, new data, or a
+  report dated after the closure. `allocateDirections` serves untried directions first, weights
+  the rest by leads, INCONCLUSIVE results, rejections and Quinn's cost feedback, and caps each at
+  25% of what remains.
+
+Storage of these records (the insert-only journal) is C3.
+
+### Calibration with the split (C2)
+
+Since C2 the simulator measures each trial as a root on its portion A: half the coins of every
+block, by HMAC, for both its events and its baseline. The calibration ran again under rules v2
+(`apps/worker/research-results/lina-c2/`, `LINA_CALIBRATION_RUN` names the folder):
+
+- Leg 1 false confirmation: 0 of 1,000 everywhere (upper bound 0.4%). Passes.
+- Screen null passage: real Spot 6.6%, adversarial 15.3%, real Futures 17.9%, factor Spot 22.2%
+  (upper bound 24.9%), factor Futures 22.5% (upper bound **25.2%**, rule 25%). **Fails by 0.2
+  points.**
+- The tuning run on the split chose 0.0125, not v2's 0.015.
+- Mean-zero edge tested directly, both legs: 1.9 to 2.6%.
+- Power falls as section 7 predicted: confirmed at a daily Sharpe of 0.3, 37 to 49% (v2 without the
+  split 54 to 69%); at 0.4, 83 to 90%.
+
+The user approved rules v3 on 2026-12-12 (`LINA_RULES_V3`): v2 with the per-batch screen level
+lowered to 0.0125 and nothing else. They were committed before the final run, which took seeds
+from 31,000,000, used by no earlier run.
+
+### Calibration of v3 (final)
+
+1,000 campaigns per generator and market, every root on its portion A. Every pass rule holds:
+
+- Leg 1 false confirmation: 0 of 1,000 everywhere (upper bound 0.4%).
+- Screen null passage: real Spot 6.8%, adversarial 13.4%, factor Futures and real Futures 16.1%
+  (upper bound 18.5%), factor Spot 20.2% (upper bound 22.8%). Rule: upper bound at most 25%.
+- Mean-zero edge after the screen, confirmed: 0.6 to 0.7%. Tested directly in every round: Leg 1
+  alone 2.4 to 3.4%, both legs 1.6 to 1.7% (no proof covers this case; reported).
+- Power, planted edges confirmed: daily Sharpe 0.2, 3 to 6%; 0.3, 40 to 48%; 0.4, 83 to 89%.
+- Bootstrap KS p, reported: 0.03 (real Spot) to 0.49.
+
+The equal counts of factor and real Futures (161) are a coincidence: their campaigns' lead
+levels match in 7 of 1,000.
 
 ## Registration
 

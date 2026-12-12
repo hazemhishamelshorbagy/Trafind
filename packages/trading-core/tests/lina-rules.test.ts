@@ -7,6 +7,7 @@ import {
   LINA_RULES,
   LINA_RULES_V1,
   LINA_RULES_V2,
+  LINA_RULES_V3,
   lifetimeAlphaSpent,
   maxStatisticBound,
   roundAlphaShare,
@@ -17,11 +18,11 @@ import {
 const spot1: CampaignFile = {
   id: "c-spot-1",
   market: "SPOT",
-  rulesVersion: "lina-rules-v2",
+  rulesVersion: "lina-rules-v3",
   alpha: 0.05,
   rounds: 4,
   screenLevel: 0.2,
-  batchLevel: LINA_RULES_V2.screen.batchLevel,
+  batchLevel: LINA_RULES_V3.screen.batchLevel,
   batches: 8,
   maxBatchSize: 12,
   limits: { trials: 96, executions: 120, runtimeMinutes: 600, dataRequests: 0 },
@@ -29,8 +30,7 @@ const spot1: CampaignFile = {
 };
 
 describe("rules v2", () => {
-  test("is v1 with a clipped Leg 1 and a calibrated batch level, and is in force", () => {
-    expect(LINA_RULES).toBe(LINA_RULES_V2);
+  test("is v1 with a clipped Leg 1 and a calibrated batch level", () => {
     expect(LINA_RULES_V2.version).toBe("lina-rules-v2");
     expect(LINA_RULES_V2.leg1).toEqual({ betting: "half-kelly-clipped-v1", clipSpreads: 3, seedWeight: 20 });
     expect(LINA_RULES_V2.screen.batchLevel).toBeLessThanOrEqual(LINA_RULES_V2.screen.level / LINA_RULES_V2.screen.batches);
@@ -43,8 +43,23 @@ describe("rules v2", () => {
   });
 
   test("a campaign must use the calibrated batch level", () => {
-    expect(validateCampaign({ ...spot1, batchLevel: 0.025 }, []).join()).toContain("batchLevel");
-    expect(validateCampaign({ ...spot1, rulesVersion: "lina-rules-v1" }, []).join()).toContain("rulesVersion");
+    expect(validateCampaign({ ...spot1, batchLevel: 0.015 }, []).join()).toContain("batchLevel");
+    expect(validateCampaign({ ...spot1, rulesVersion: "lina-rules-v2" }, []).join()).toContain("rulesVersion");
+  });
+});
+
+describe("rules v3", () => {
+  test("is v2 with only the batch level lowered to 0.0125, frozen, and in force", () => {
+    expect(LINA_RULES).toBe(LINA_RULES_V3);
+    expect(LINA_RULES_V3.version).toBe("lina-rules-v3");
+    expect(LINA_RULES_V3.screen.batchLevel).toBe(0.0125);
+    expect(LINA_RULES_V2.screen.batchLevel).toBe(0.015);
+    const { version: _v3, screen: { batchLevel: _l3, ...screen3 }, ...rest3 } = LINA_RULES_V3;
+    const { version: _v2, screen: { batchLevel: _l2, ...screen2 }, ...rest2 } = LINA_RULES_V2;
+    expect(rest3).toEqual(rest2);
+    expect(screen3).toEqual(screen2);
+    expect(Object.isFrozen(LINA_RULES_V3)).toBe(true);
+    expect(Object.isFrozen(LINA_RULES_V3.screen)).toBe(true);
   });
 });
 

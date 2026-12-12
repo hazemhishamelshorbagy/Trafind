@@ -6,10 +6,13 @@
  * Why: The proof covers Leg 1 under the conditional null; simulation checks the implementation
  * and measures what the proof does not cover: the screen's null passage, the bootstrap's
  * uniformity, Leg 2 on an edge that averages zero, and power. It is never the guarantee.
- * Signals here are random coin-days; proposers, pre-screen and the data split arrive in C2,
- * and the calibration runs again then.
+ * Signals here are random coin-days. Since C2 each trial is a root measured on its portion A
+ * (half the coins of each block, by HMAC); proposers arrive in C5a and the calibration runs
+ * again then.
  */
+import { createHash } from "node:crypto";
 import { spendRound, type AlphaSpend } from "./alpha-ledger.js";
+import { splitRoot, unitKey } from "./lina-lineage.js";
 import { LINA_RULES, type LinaMarket } from "./lina-rules.js";
 import {
   batchLeadLevel,
@@ -173,7 +176,19 @@ interface DaySeries {
   d: number[];
 }
 
-function measureTrial(path: MarketPath, trial: Trial, from: number, to: number, cost: number, floor: number): DaySeries {
+/**
+ * One trial's event-days from `from` to `to`. `allowed` restricts it to its data units: in
+ * discovery a root sees only its portion A, both for its events and for its baseline.
+ */
+function measureTrial(
+  path: MarketPath,
+  trial: Trial,
+  from: number,
+  to: number,
+  cost: number,
+  floor: number,
+  allowed?: (day: number, coin: number) => boolean,
+): DaySeries {
   const random = seededRandom(trial.seed + from * 7919);
   const series: DaySeries = { days: [], x: [], z: [], d: [] };
   for (let t = from; t < to && t + 1 < path.returns.length; t++) {
@@ -181,18 +196,21 @@ function measureTrial(path: MarketPath, trial: Trial, from: number, to: number, 
     let sum = 0;
     let count = 0;
     let base = 0;
+    let members = 0;
     const edge = trial.kind === "adversarial" ? trial.effect * path.regime[t + 1] : trial.effect;
     for (let c = 0; c < next.length; c++) {
-      const own = Math.max(trial.side * next[c] - cost, -1 - cost);
-      base += own;
-      if (random() < trial.rate) {
+      const picked = random() < trial.rate;
+      if (allowed && !allowed(t, c)) continue;
+      base += Math.max(trial.side * next[c] - cost, -1 - cost);
+      members++;
+      if (picked) {
         sum += Math.max(trial.side * next[c] + edge - cost, -1 - cost);
         count++;
       }
     }
     if (!count) continue;
     const x = sum / count;
-    const y = base / next.length;
+    const y = base / members;
     series.days.push(t);
     series.x.push(x);
     series.z.push((1 + x) / Math.max(1 + y, floor) - 1);
@@ -276,6 +294,10 @@ export function simulateCampaign(options: CampaignOptions): CampaignOutcome {
   const leads: { trial: Trial; discoveryZ: number[] }[] = [];
   const blockLength = Math.floor(setup.discoveryDays / setup.blocks);
   let trialSeed = options.seed * 1000;
+  const splitSeed = createHash("sha256").update(`sim-${options.seed}`).digest("hex");
+  const coinsByBlock = Object.fromEntries(
+    Array.from({ length: setup.blocks }, (_, block) => [block, Array.from({ length: setup.coins }, (_, coin) => `C${coin}`)]),
+  );
   for (let batch = 0; batch < setup.batches; batch++) {
     const trials: Trial[] = Array.from({ length: setup.batchSize }, (_, index): Trial => {
       const kind: TrialKind =
@@ -292,7 +314,14 @@ export function simulateCampaign(options: CampaignOptions): CampaignOutcome {
         seed: ++trialSeed,
       };
     });
-    const measured = trials.map((trial) => measureTrial(path, trial, 0, setup.discoveryDays, cost, floor));
+    // Each trial is a root measured on its portion A: half the coins of every block, by HMAC.
+    const measured = trials.map((trial) => {
+      const split = splitRoot(splitSeed, `h-${trial.seed.toString(16).padStart(12, "0")}`, options.market, coinsByBlock);
+      const inA = new Set(split.a);
+      return measureTrial(path, trial, 0, setup.discoveryDays, cost, floor, (day, coin) =>
+        inA.has(unitKey(Math.min(setup.blocks - 1, Math.floor(day / blockLength)), `C${coin}`)),
+      );
+    });
     const pValues = measured.map((series) =>
       series.d.length >= 2 ? leg2(series.d, setup.blockDays, setup.bootstrapSamples, (options.seed + batch) | 0) : undefined,
     );

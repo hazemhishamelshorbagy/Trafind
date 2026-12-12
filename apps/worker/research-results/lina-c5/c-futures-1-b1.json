@@ -1,0 +1,204 @@
+{
+ "batch": "c-futures-1-b1",
+ "hypotheses": [
+  {
+   "id": "h-13ebb3489bee",
+   "name": "momentum: 20-hour return above 5%",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "REJECTED",
+   "eventDays": 1529,
+   "meanExcess": -0.010503034569112142,
+   "p": 1,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 1 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-faec1fa6c853",
+   "name": "reversal: 20-hour return below -5%",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 1411,
+   "meanExcess": 0.012496951971703932,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-3dd38c38ef96",
+   "name": "overextended: 20-hour return above 8%",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 1182,
+   "meanExcess": 0.009798296826483038,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-b16ebd1df4bc",
+   "name": "breakout: close above the highest high of the 50 hours ending 2 hours earlier",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "REJECTED",
+   "eventDays": 1490,
+   "meanExcess": -0.005832065735827598,
+   "p": 1,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 0 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-5bdd3d043af1",
+   "name": "breakdown: close below the lowest low of the 50 hours ending 2 hours earlier",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "REJECTED",
+   "eventDays": 1262,
+   "meanExcess": -0.010257572501817762,
+   "p": 1,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 0 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-d9c1f0ccd01d",
+   "name": "volume spike on a rising candle",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/candle+volume/universe",
+   "state": "REJECTED",
+   "eventDays": 1678,
+   "meanExcess": -0.0023159565016434716,
+   "p": 0.9956004399560044,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 0 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-a62c2005d34e",
+   "name": "volume spike on a falling candle",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/candle+volume/universe",
+   "state": "REJECTED",
+   "eventDays": 1577,
+   "meanExcess": -0.002539437492296537,
+   "p": 1,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 0 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-c4c0f1471b2d",
+   "name": "oversold: 14-hour RSI below 25",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 695,
+   "meanExcess": 0.013628624707004374,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-5ddcb899b255",
+   "name": "overbought: 14-hour RSI above 75",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 952,
+   "meanExcess": 0.006245823955547124,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-77e26b36f9a9",
+   "name": "crowded longs: last funding above 0.05%",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/funding/universe",
+   "state": "REJECTED",
+   "eventDays": 289,
+   "meanExcess": 0.001562607204488168,
+   "p": 0.28947105289471053,
+   "guards": [
+    "not positive without the best five days",
+    "positive in 4 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-412c4ecf8d1e",
+   "name": "crowded shorts: mean of the last 3 funding rates below 0",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/funding/universe",
+   "state": "REJECTED",
+   "eventDays": 1693,
+   "meanExcess": 0.0010785534414807288,
+   "p": 0.0923907609239076,
+   "guards": [
+    "positive in 4 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-1603806b52b4",
+   "name": "leader: 20-hour return in the top tenth of the coins",
+   "proposer": "hand-written-smoke-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 2154,
+   "meanExcess": 0.005556757693076484,
+   "p": 0.00009999000099990002,
+   "guards": []
+  }
+ ],
+ "directions": {
+  "USD_M_FUTURES/1h/price/universe": {
+   "registered": 6,
+   "leads": 3
+  },
+  "USD_M_FUTURES/1h/candle+volume/universe": {
+   "registered": 2,
+   "leads": 0
+  },
+  "USD_M_FUTURES/1h/indicator/universe": {
+   "registered": 2,
+   "leads": 2
+  },
+  "USD_M_FUTURES/1h/funding/universe": {
+   "registered": 2,
+   "leads": 0
+  }
+ },
+ "proposals": [],
+ "closed": [],
+ "budget": {
+  "trials": 12,
+  "executions": 12,
+  "runtimeMinutes": 0.55865,
+  "limits": {
+   "trials": 96,
+   "executions": 96,
+   "runtime": 480
+  }
+ }
+}

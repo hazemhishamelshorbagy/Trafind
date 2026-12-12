@@ -12,6 +12,7 @@ import { RobotPortrait } from "../office/robot";
 import { ArbitrageRoom } from "./arbitrage-room";
 import { DataRoom } from "./data-room";
 import { FinanceRoom } from "./finance-room";
+import { LinaRoom } from "./lina-room";
 import { MarketRoom } from "./market-room";
 import { NewsRoom } from "./news-room";
 import { ResearchRoom } from "./research-room";
@@ -27,6 +28,7 @@ const ROOMS: Record<TeamMemberId, React.ComponentType> = {
   trading: SpotRoom,
   futures: FuturesRoom,
   arbitrage: ArbitrageRoom,
+  behaviour: LinaRoom,
   risk: RiskRoom,
   finance: FinanceRoom,
   systems: SystemsRoom,

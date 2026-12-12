@@ -9,6 +9,7 @@ import {
   findRecentOpenInterest
 } from "@trafind/database";
 import { describeMarket, MARKET_REPORT_CANDLES } from "@trafind/trading-core";
+import { recordMiraSnapshot, type MiraSnapshotRecorder } from "./exposure-records.js";
 
 const HOUR_MS = 3_600_000;
 /** Older Futures values say nothing about now, so they are left out. */
@@ -16,7 +17,7 @@ const MAX_OPEN_INTEREST_AGE_MS = 3 * HOUR_MS;
 const MAX_PREMIUM_AGE_MS = 4 * HOUR_MS;
 const MAX_FUNDING_AGE_MS = 9 * HOUR_MS;
 
-export async function loadMarketReport(symbol: string, now: Date) {
+export async function loadMarketReport(symbol: string, now: Date, record: MiraSnapshotRecorder = recordMiraSnapshot) {
   const isFresh = (time: Date | undefined, maxAge: number) =>
     time !== undefined && now.getTime() - time.getTime() <= maxAge;
   const [candles, openInterest, funding, premium] = await Promise.all([
@@ -27,7 +28,7 @@ export async function loadMarketReport(symbol: string, now: Date) {
     findLatestFuturesIndexCandle(symbol, "PREMIUM_INDEX", "H1")
   ]);
 
-  const report = describeMarket({
+  const input = {
     candles: candles
       .filter(({ closeTime }) => closeTime < now)
       .map(({ openTime, closeTime, close }) => ({ openTime, closeTime, close: Number(close) })),
@@ -38,7 +39,20 @@ export async function loadMarketReport(symbol: string, now: Date) {
       ? Number(funding!.fundingRate)
       : null,
     premium: isFresh(premium?.openTime, MAX_PREMIUM_AGE_MS) ? Number(premium!.close) : null
-  });
+  };
+  const described = describeMarket(input);
+  const report = described && { ...described, asOf: described.asOf.toISOString() };
 
-  return { symbol, report: report && { ...report, asOf: report.asOf.toISOString() } };
+  if (report) {
+    // What Mira shows is stored, for Lina's exposure audit; a failure never hides the report.
+    await record({
+      symbol,
+      dataStart: input.candles.slice(-MARKET_REPORT_CANDLES)[0]!.openTime,
+      dataEnd: input.candles.at(-1)!.closeTime,
+      usedFutures: input.openInterest.length > 0 || input.fundingRate !== null || input.premium !== null,
+      content: report
+    });
+  }
+
+  return { symbol, report };
 }

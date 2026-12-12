@@ -27,6 +27,16 @@ export {
   type SaveResearchNoteInput
 } from "./repositories/research-note.repository.js";
 export {
+  canonicalJson,
+  contentHash,
+  saveApiRead,
+  saveMiraSnapshot,
+  saveSentMessage,
+  type SaveApiReadInput,
+  type SaveMiraSnapshotInput,
+  type SaveSentMessageInput
+} from "./repositories/exposure-records.repository.js";
+export {
   saveResearchBatches,
   findResearchBatches,
   type SaveResearchBatchInput,

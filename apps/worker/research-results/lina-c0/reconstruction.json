@@ -1,0 +1,143 @@
+{
+ "rulesVersion": "lina-rules-v1",
+ "trials": {
+  "rows": [
+   {
+    "study": "1",
+    "state": "INCOMPLETE",
+    "listed": 6,
+    "counted": 24,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "2",
+    "state": "INCOMPLETE",
+    "listed": 6,
+    "counted": 24,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "3",
+    "state": "INCOMPLETE",
+    "listed": 1,
+    "counted": 4,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "4",
+    "state": "INCOMPLETE",
+    "listed": 1,
+    "counted": 4,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "5",
+    "state": "INCOMPLETE",
+    "listed": 2,
+    "counted": 8,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "6",
+    "state": "INCOMPLETE",
+    "listed": 29,
+    "counted": 116,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "7",
+    "state": "INCOMPLETE",
+    "listed": 2,
+    "counted": 8,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "8",
+    "state": "INCOMPLETE",
+    "listed": 2,
+    "counted": 8,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "9",
+    "state": "INCOMPLETE",
+    "listed": 1,
+    "counted": 4,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "10",
+    "state": "INCOMPLETE",
+    "listed": 2,
+    "counted": 8,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "11",
+    "state": "INCOMPLETE",
+    "listed": 2,
+    "counted": 8,
+    "reason": "Registered after the run, when the register was made (commit dcb8aa9, 2026-12-11): it cannot show that nothing else was tried."
+   },
+   {
+    "study": "12",
+    "state": "COMPLETE",
+    "listed": 1,
+    "counted": 1,
+    "reason": "Registered in its rules commit 8078b29, before the run."
+   },
+   {
+    "study": "FT1",
+    "state": "COMPLETE",
+    "listed": 2,
+    "counted": 2,
+    "reason": "Both ideas fixed in docs/strategy-research.md (rules 2026-12-11) before its start on 2026-12-14."
+   },
+   {
+    "study": "d-b1",
+    "state": "COMPLETE",
+    "listed": 12,
+    "counted": 12,
+    "reason": "Registered by committing batch b1 (e150613) before the run."
+   }
+  ],
+  "unregistered": [
+   {
+    "source": "backtest_runs, read 2026-12-12",
+    "trials": 7,
+    "note": "EMA Trend Pullback, Spot 1h, 6 runs from 2026-11-22; EMA Trend Pullback Long/Short, Futures 4h, 1 run on 2026-12-11. All data from 2025-12-08 on."
+   }
+  ],
+  "listed": 76,
+  "counted": 238,
+  "sensitivity": [
+   238,
+   476,
+   2380
+  ]
+ },
+ "h1": {
+  "holdout": {
+   "start": "2018-01-01",
+   "end": "2020-12-31"
+  },
+  "clean": false,
+  "overlaps": [
+   {
+    "study": "6",
+    "use": "WARM_UP",
+    "start": "2020-09-15",
+    "end": "2021-01-01",
+    "source": "apps/worker/src/backtesting/five-strategies-study.ts: RANGE starts 2020-09-15 (BTC, ETH, SOL, XRP, BNB; 15m, 1h, 4h)"
+   },
+   {
+    "study": "7",
+    "use": "WARM_UP",
+    "start": "2020-11-02",
+    "end": "2021-01-01",
+    "source": "apps/worker/src/backtesting/weekly-momentum-study.ts: HISTORY_DAYS = 60 before block 2021-01-01 (daily candles)"
+   }
+  ],
+  "untouchedUntil": "2020-09-15"
+ }
+}

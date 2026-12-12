@@ -13,6 +13,7 @@ import {
   findMeasurementBlock,
   measureBehaviour,
   measureBehaviourSpec,
+  relativeLossBound,
   seededRandom,
   validateBehaviourSpec,
   type BehaviourSpec,
@@ -274,7 +275,7 @@ describe("the 1x isolated cap", () => {
     for (const day of result.days) {
       expect(day.z).toBeCloseTo((1 + day.x) / Math.max(1 + day.y, 0.05) - 1, 12);
       expect(day.d).toBeCloseTo(day.x - day.y, 12);
-      expect(day.z).toBeGreaterThanOrEqual(-1 - DOUBLE_ROUND_TRIP.USD_M_FUTURES - 1e-12);
+      expect(day.z).toBeGreaterThanOrEqual(-relativeLossBound(measurement("USD_M_FUTURES")) - 1e-12);
     }
     expect(result.id).toBe(behaviourSpecId(spec()));
   });

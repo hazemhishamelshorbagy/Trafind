@@ -1,0 +1,600 @@
+{
+  "rules": "lina-rules-v1",
+  "realData": {
+    "hash": "e072ce58b22abd6417136ff59aec65db2ac7c63cf7e3d954fe84f62f8b300d4e",
+    "days": 2160,
+    "filesRead": 671
+  },
+  "verdicts": [
+    {
+      "check": "Leg 1 false confirmation, adversarial FUTURES",
+      "pass": true,
+      "detail": "upper bound 0.0037, at most 0.05"
+    },
+    {
+      "check": "Leg 1 false confirmation, adversarial SPOT",
+      "pass": true,
+      "detail": "upper bound 0.0037, at most 0.05"
+    },
+    {
+      "check": "Leg 1 false confirmation, factor-garch FUTURES",
+      "pass": true,
+      "detail": "upper bound 0.0037, at most 0.05"
+    },
+    {
+      "check": "Screen null passage, factor-garch FUTURES",
+      "pass": false,
+      "detail": "upper bound 0.3110, at most 0.25"
+    },
+    {
+      "check": "Bootstrap uniformity, factor-garch FUTURES",
+      "pass": true,
+      "detail": "KS p 0.0569 over 1000 null p-values, above 0.01"
+    },
+    {
+      "check": "Leg 1 false confirmation, factor-garch SPOT",
+      "pass": true,
+      "detail": "upper bound 0.0037, at most 0.05"
+    },
+    {
+      "check": "Screen null passage, factor-garch SPOT",
+      "pass": false,
+      "detail": "upper bound 0.3141, at most 0.25"
+    },
+    {
+      "check": "Bootstrap uniformity, factor-garch SPOT",
+      "pass": true,
+      "detail": "KS p 0.4970 over 1000 null p-values, above 0.01"
+    },
+    {
+      "check": "Leg 1 false confirmation, real-blocks FUTURES",
+      "pass": true,
+      "detail": "upper bound 0.0037, at most 0.05"
+    },
+    {
+      "check": "Screen null passage, real-blocks FUTURES",
+      "pass": true,
+      "detail": "upper bound 0.2480, at most 0.25"
+    },
+    {
+      "check": "Bootstrap uniformity, real-blocks FUTURES",
+      "pass": true,
+      "detail": "KS p 0.1320 over 1000 null p-values, above 0.01"
+    },
+    {
+      "check": "Leg 1 false confirmation, real-blocks SPOT",
+      "pass": true,
+      "detail": "upper bound 0.0037, at most 0.05"
+    },
+    {
+      "check": "Screen null passage, real-blocks SPOT",
+      "pass": true,
+      "detail": "upper bound 0.0909, at most 0.25"
+    },
+    {
+      "check": "Bootstrap uniformity, real-blocks SPOT",
+      "pass": false,
+      "detail": "KS p 0.0004 over 1000 null p-values, above 0.01"
+    }
+  ],
+  "summaries": [
+    {
+      "generator": "adversarial",
+      "market": "FUTURES",
+      "campaigns": 1000,
+      "anyLead": {
+        "count": 205,
+        "of": 1000,
+        "share": 0.205,
+        "low": 0.18037676898871208,
+        "high": 0.2313731049339181
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "adversarialConfirmed": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      }
+    },
+    {
+      "generator": "adversarial",
+      "market": "SPOT",
+      "campaigns": 1000,
+      "anyLead": {
+        "count": 219,
+        "of": 1000,
+        "share": 0.219,
+        "low": 0.19372492198317554,
+        "high": 0.24594090480562125
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "adversarialConfirmed": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      }
+    },
+    {
+      "generator": "factor-garch",
+      "market": "FUTURES",
+      "campaigns": 1000,
+      "anyLead": {
+        "count": 282,
+        "of": 1000,
+        "share": 0.282,
+        "low": 0.2542866993409245,
+        "high": 0.3110030727092514
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bootstrapUniformity": {
+        "statistic": 0.042020197980201957,
+        "p": 0.05693174924481559,
+        "values": 1000
+      }
+    },
+    {
+      "generator": "factor-garch",
+      "market": "SPOT",
+      "campaigns": 1000,
+      "anyLead": {
+        "count": 285,
+        "of": 1000,
+        "share": 0.285,
+        "low": 0.25718869625620877,
+        "high": 0.31408323433835184
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bootstrapUniformity": {
+        "statistic": 0.026129487051294864,
+        "p": 0.49695385842522183,
+        "values": 1000
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "FUTURES",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 43,
+        "of": 200,
+        "share": 0.215,
+        "low": 0.16018169533233478,
+        "high": 0.27847104388405686
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.1,
+      "plantedLead": {
+        "count": 1507,
+        "of": 3200,
+        "share": 0.4709375,
+        "low": 0.4535199984104563,
+        "high": 0.48840817730136565
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "FUTURES",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 48,
+        "of": 200,
+        "share": 0.24,
+        "low": 0.18257190389247036,
+        "high": 0.3053062856471396
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.2,
+      "plantedLead": {
+        "count": 2946,
+        "of": 3200,
+        "share": 0.920625,
+        "low": 0.9107131817433267,
+        "high": 0.9297595987609968
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "FUTURES",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 49,
+        "of": 200,
+        "share": 0.245,
+        "low": 0.18708412607600095,
+        "high": 0.31063986586159853
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.3,
+      "plantedLead": {
+        "count": 3174,
+        "of": 3200,
+        "share": 0.991875,
+        "low": 0.9881175079226558,
+        "high": 0.9946858129317253
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "FUTURES",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 49,
+        "of": 200,
+        "share": 0.245,
+        "low": 0.18708412607600095,
+        "high": 0.31063986586159853
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.4,
+      "plantedLead": {
+        "count": 3195,
+        "of": 3200,
+        "share": 0.9984375,
+        "low": 0.996357444148877,
+        "high": 0.9994924719904423
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "SPOT",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 52,
+        "of": 200,
+        "share": 0.26,
+        "low": 0.20068485487633902,
+        "high": 0.32657775365714015
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.1,
+      "plantedLead": {
+        "count": 1480,
+        "of": 3200,
+        "share": 0.4625,
+        "low": 0.4451097053949413,
+        "high": 0.47995890933719565
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "SPOT",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 56,
+        "of": 200,
+        "share": 0.28,
+        "low": 0.21896115567003754,
+        "high": 0.34768873720460736
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.2,
+      "plantedLead": {
+        "count": 2929,
+        "of": 3200,
+        "share": 0.9153125,
+        "low": 0.9051257769540448,
+        "high": 0.9247322934932418
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "SPOT",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 58,
+        "of": 200,
+        "share": 0.29,
+        "low": 0.22815698936350692,
+        "high": 0.35818745216229075
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.3,
+      "plantedLead": {
+        "count": 3177,
+        "of": 3200,
+        "share": 0.9928125,
+        "low": 0.989234628547828,
+        "high": 0.9954384451275462
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "planted",
+      "market": "SPOT",
+      "campaigns": 200,
+      "anyLead": {
+        "count": 58,
+        "of": 200,
+        "share": 0.29,
+        "low": 0.22815698936350692,
+        "high": 0.35818745216229075
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 200,
+        "share": 0,
+        "low": 0,
+        "high": 0.01827534035513624
+      },
+      "plantedSharpe": 0.4,
+      "plantedLead": {
+        "count": 3199,
+        "of": 3200,
+        "share": 0.9996875,
+        "low": 0.9982601046616899,
+        "high": 0.9999920882162998
+      },
+      "plantedConfirmed": {
+        "count": 0,
+        "of": 3200,
+        "share": 0,
+        "low": 0,
+        "high": 0.0011521106397518331
+      }
+    },
+    {
+      "generator": "real-blocks",
+      "market": "FUTURES",
+      "campaigns": 1000,
+      "anyLead": {
+        "count": 221,
+        "of": 1000,
+        "share": 0.221,
+        "low": 0.1956353744528151,
+        "high": 0.24801846321164245
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bootstrapUniformity": {
+        "statistic": 0.03671792820717923,
+        "p": 0.13203978189017027,
+        "values": 1000
+      }
+    },
+    {
+      "generator": "real-blocks",
+      "market": "SPOT",
+      "campaigns": 1000,
+      "anyLead": {
+        "count": 73,
+        "of": 1000,
+        "share": 0.073,
+        "low": 0.057653625227933186,
+        "high": 0.0909141753945013
+      },
+      "leg1FalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bothFalseConfirmation": {
+        "count": 0,
+        "of": 1000,
+        "share": 0,
+        "low": 0,
+        "high": 0.0036820838968656708
+      },
+      "bootstrapUniformity": {
+        "statistic": 0.06532786721327866,
+        "p": 0.00036738477716637347,
+        "values": 1000
+      }
+    }
+  ]
+}

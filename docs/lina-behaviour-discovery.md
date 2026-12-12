@@ -65,6 +65,67 @@ reaches the paper engine's liquidation price loses its margin, so a loss is neve
 (the same position from every candle of the universe that day), `z = (1 + x) / max(1 + y, 0.05)
 - 1` and `d = x - y`. The tests on them (both legs, Holm, DSR*) arrive in C1b.
 
+## Confirmation statistics (C1b)
+
+`packages/trading-core/src/research/lina-statistics.ts` and `alpha-ledger.ts`:
+
+- **Leg 1** (`leg1`): an e-process on the daily relative return z, `W_t = W_(t-1)(1 + λ_t z_t)`.
+  The betting rule `half-kelly-clipped-v1` is half Kelly from a running mean and second moment
+  of z, seeded with 20 pseudo-days of the member's discovery result, clipped to `[0, 1/(2b)]`.
+  `λ_t` reads only `z_1..z_(t-1)`. One stream uses Ville's inequality on the maximum; several
+  streams use Markov's on their mean final wealth.
+- **Streams** (`streamCount`): event-days are the UTC days of the signal candles. The last exit
+  of day D is at D + 1 day + horizon·c and the first entry of day D + H at D + H days + c, so
+  `H = 1 + ceil((horizon - 1)·c / 1 day)`: one stream for a 1-candle horizon on daily candles,
+  two for 24 hours on hourly candles.
+- **Loss bound** (`relativeLossBound`): `b = 1 + c / 0.05`, not the design's `1 + c`. A day that
+  loses its whole margin has `1 + x = -c`, and the denominator floor of 0.05 gives
+  `z = -1 - c / 0.05`. Leg 1 refuses a z below `-b`.
+- **Leg 2** (`leg2`): recentred moving-block bootstrap of mean d, blocks of 20 days, 10,000
+  samples, the measurement block's seed; p is `(count + 1) / (samples + 1)`.
+- **A round** (`decideRound`): Holm at the round's share across every member's
+  `max(p_e, p_b)` and every combination's test against its parent. A member is confirmed only
+  if its entry is rejected, its parent test (if any) is rejected, its mean net is above 0, and,
+  for a Sharpe primary, `DSR* = Φ(SR √(T-1)/√v − √(2 ln N)) ≥ 0.95` with at least 40
+  event-days. Every condition can only remove a confirmation.
+- **Alpha ledger** (`spendRound`): each round of a campaign spends 0.0125 once; a campaign
+  never spends beyond 0.05; a market's campaigns never commit beyond 0.10. A refused round
+  does not run.
+- **Screen** (`screenBatch`, `leadGuards`): Holm at S / K = 0.025 across a batch, failed trials at
+  p = 1; then Revision 3's guards: 100 event-days, positive without the best five days,
+  positive in at least 6 of 8 blocks, and grid neighbours of the same sign.
+
+**Calibration** (`lina-calibration.ts`, `pnpm research:lina-calibration`): section 6.9's
+generators (real daily Futures returns from 2021-01-01 to 2026-11-30 in 20-day blocks; a
+GARCH(1,1) Student-t factor model with a persistent regime; an edge that flips with the regime
+and averages zero; planted edges), 1,000 campaigns per market and generator, 200 per planted
+size. Each campaign runs eight batches of twelve trials with the screen and guards, then four
+rounds on later days of the same series with the embargo, both legs, Holm and the ledger.
+Signals are random coin-days: proposers, the pre-screen and the data split arrive in C2, and
+the calibration runs again then. Results: `apps/worker/research-results/lina-c1b/`.
+
+**Finding: Leg 1 has no power as designed.** The cap `λ ≤ 1/(2b)`, about 0.46, is needed
+because one day can lose the whole margin, but daily excess returns spread about 1 to 3%. The
+Kelly fraction is then tens of times the cap, and wealth grows about `λ·μ` a day instead of
+`s²/2`, so section 6.8's power table does not hold. On i.i.d. days with a daily Sharpe of 0.5
+and 160 days, Leg 1 confirmed 0% at the level of a 5-member round. Testing a clipped
+`z̃ = clip(z, -k, k)` instead, with k fixed in the rules before any data (b = k), restores
+power: about 40 to 85% at a daily Sharpe of 0.4 for k = 0.05. Its proven null becomes
+`E[z̃ | F] ≤ 0`; Leg 2 on unclipped d and the mean-net condition still guard the plain mean.
+This changes lina-rules and needs the user's decision before C4.
+
+**Calibration v1 result** (`apps/worker/research-results/lina-c1b/calibration.md`):
+
+- Leg 1 false confirmation: 0 of 1,000 campaigns for every generator and market (upper bound
+  0.4%). This passes, but only because Leg 1 confirms nothing: no planted edge up to a daily
+  Sharpe of 0.4 was confirmed, although 92 to 100% of those with 0.2 or more became leads.
+- Screen null passage: 7% (real, Spot), 22% (real, Futures), 28 to 29% (factor model). The
+  factor model's upper bounds, 31%, fail the 25% rule: blocking issue B7.
+- Bootstrap uniformity: passes on the factor model and on real Futures returns; fails on real
+  returns with Spot's long-only trials (KS p 0.0004).
+
+C4 needs the user's decisions on the Leg 1 test and on B7 first.
+
 ## Registration
 
 - Discovery is registered by the insert-only journal (research batches and trials).

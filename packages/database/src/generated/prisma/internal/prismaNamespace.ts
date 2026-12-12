@@ -413,7 +413,10 @@ export const ModelName = {
   PaperEquitySnapshot: 'PaperEquitySnapshot',
   Portfolio: 'Portfolio',
   FuturesContract: 'FuturesContract',
-  FuturesUniverse: 'FuturesUniverse'
+  FuturesUniverse: 'FuturesUniverse',
+  MiraSnapshot: 'MiraSnapshot',
+  SentMessage: 'SentMessage',
+  ApiReadLog: 'ApiReadLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -429,7 +432,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "researchBatch" | "researchTrial" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperSkippedOrder" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "researchBatch" | "researchTrial" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperSkippedOrder" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse" | "miraSnapshot" | "sentMessage" | "apiReadLog"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1691,6 +1694,228 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MiraSnapshot: {
+      payload: Prisma.$MiraSnapshotPayload<ExtArgs>
+      fields: Prisma.MiraSnapshotFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MiraSnapshotFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MiraSnapshotFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>
+        }
+        findFirst: {
+          args: Prisma.MiraSnapshotFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MiraSnapshotFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>
+        }
+        findMany: {
+          args: Prisma.MiraSnapshotFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>[]
+        }
+        create: {
+          args: Prisma.MiraSnapshotCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>
+        }
+        createMany: {
+          args: Prisma.MiraSnapshotCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MiraSnapshotCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>[]
+        }
+        delete: {
+          args: Prisma.MiraSnapshotDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>
+        }
+        update: {
+          args: Prisma.MiraSnapshotUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>
+        }
+        deleteMany: {
+          args: Prisma.MiraSnapshotDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MiraSnapshotUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MiraSnapshotUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>[]
+        }
+        upsert: {
+          args: Prisma.MiraSnapshotUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MiraSnapshotPayload>
+        }
+        aggregate: {
+          args: Prisma.MiraSnapshotAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMiraSnapshot>
+        }
+        groupBy: {
+          args: Prisma.MiraSnapshotGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MiraSnapshotGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MiraSnapshotCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MiraSnapshotCountAggregateOutputType> | number
+        }
+      }
+    }
+    SentMessage: {
+      payload: Prisma.$SentMessagePayload<ExtArgs>
+      fields: Prisma.SentMessageFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.SentMessageFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.SentMessageFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>
+        }
+        findFirst: {
+          args: Prisma.SentMessageFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.SentMessageFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>
+        }
+        findMany: {
+          args: Prisma.SentMessageFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>[]
+        }
+        create: {
+          args: Prisma.SentMessageCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>
+        }
+        createMany: {
+          args: Prisma.SentMessageCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.SentMessageCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>[]
+        }
+        delete: {
+          args: Prisma.SentMessageDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>
+        }
+        update: {
+          args: Prisma.SentMessageUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>
+        }
+        deleteMany: {
+          args: Prisma.SentMessageDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.SentMessageUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.SentMessageUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>[]
+        }
+        upsert: {
+          args: Prisma.SentMessageUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$SentMessagePayload>
+        }
+        aggregate: {
+          args: Prisma.SentMessageAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateSentMessage>
+        }
+        groupBy: {
+          args: Prisma.SentMessageGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SentMessageGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.SentMessageCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.SentMessageCountAggregateOutputType> | number
+        }
+      }
+    }
+    ApiReadLog: {
+      payload: Prisma.$ApiReadLogPayload<ExtArgs>
+      fields: Prisma.ApiReadLogFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.ApiReadLogFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.ApiReadLogFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>
+        }
+        findFirst: {
+          args: Prisma.ApiReadLogFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.ApiReadLogFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>
+        }
+        findMany: {
+          args: Prisma.ApiReadLogFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>[]
+        }
+        create: {
+          args: Prisma.ApiReadLogCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>
+        }
+        createMany: {
+          args: Prisma.ApiReadLogCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.ApiReadLogCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>[]
+        }
+        delete: {
+          args: Prisma.ApiReadLogDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>
+        }
+        update: {
+          args: Prisma.ApiReadLogUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>
+        }
+        deleteMany: {
+          args: Prisma.ApiReadLogDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.ApiReadLogUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.ApiReadLogUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>[]
+        }
+        upsert: {
+          args: Prisma.ApiReadLogUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$ApiReadLogPayload>
+        }
+        aggregate: {
+          args: Prisma.ApiReadLogAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateApiReadLog>
+        }
+        groupBy: {
+          args: Prisma.ApiReadLogGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApiReadLogGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.ApiReadLogCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.ApiReadLogCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2036,6 +2261,47 @@ export const FuturesUniverseScalarFieldEnum = {
 } as const
 
 export type FuturesUniverseScalarFieldEnum = (typeof FuturesUniverseScalarFieldEnum)[keyof typeof FuturesUniverseScalarFieldEnum]
+
+
+export const MiraSnapshotScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  symbol: 'symbol',
+  dataStart: 'dataStart',
+  dataEnd: 'dataEnd',
+  markets: 'markets',
+  generator: 'generator',
+  content: 'content',
+  contentHash: 'contentHash',
+  previousHash: 'previousHash'
+} as const
+
+export type MiraSnapshotScalarFieldEnum = (typeof MiraSnapshotScalarFieldEnum)[keyof typeof MiraSnapshotScalarFieldEnum]
+
+
+export const SentMessageScalarFieldEnum = {
+  id: 'id',
+  sentAt: 'sentAt',
+  key: 'key',
+  severity: 'severity',
+  channel: 'channel',
+  text: 'text',
+  symbols: 'symbols'
+} as const
+
+export type SentMessageScalarFieldEnum = (typeof SentMessageScalarFieldEnum)[keyof typeof SentMessageScalarFieldEnum]
+
+
+export const ApiReadLogScalarFieldEnum = {
+  id: 'id',
+  requestedAt: 'requestedAt',
+  path: 'path',
+  query: 'query',
+  symbol: 'symbol',
+  status: 'status'
+} as const
+
+export type ApiReadLogScalarFieldEnum = (typeof ApiReadLogScalarFieldEnum)[keyof typeof ApiReadLogScalarFieldEnum]
 
 
 export const SortOrder = {
@@ -2538,6 +2804,9 @@ export type GlobalOmitConfig = {
   portfolio?: Prisma.PortfolioOmit
   futuresContract?: Prisma.FuturesContractOmit
   futuresUniverse?: Prisma.FuturesUniverseOmit
+  miraSnapshot?: Prisma.MiraSnapshotOmit
+  sentMessage?: Prisma.SentMessageOmit
+  apiReadLog?: Prisma.ApiReadLogOmit
 }
 
 /* Types for Logging */

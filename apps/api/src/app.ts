@@ -16,6 +16,7 @@ import { errorHandler } from "./middleware/error-handler.js";
 import { notFoundHandler } from "./middleware/not-found.js";
 import { env } from "./config/env.js";
 import { configureApiSecurity } from "./middleware/api-security.js";
+import { readLog } from "./services/exposure-records.js";
 
 const app = express();
 
@@ -31,6 +32,9 @@ configureApiSecurity(app, {
 app.use(express.json());
 
 app.use("/api", healthRouter);
+// Market-data reads are logged for Lina's exposure audit; health checks and news are not.
+const logReads = readLog();
+app.use(["/api/market", "/api/backtests", "/api/paper-trading", "/api/research"], logReads);
 app.use("/api/market", marketRouter);
 app.use("/api/news", newsRouter);
 app.use("/api/backtests", backtestRouter);

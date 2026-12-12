@@ -131,3 +131,22 @@ export type FuturesContract = Prisma.FuturesContractModel
  * The coins chosen for the weekly long-short idea, by median daily volume before chosenAt.
  */
 export type FuturesUniverse = Prisma.FuturesUniverseModel
+/**
+ * Model MiraSnapshot
+ * What Mira described, as it was described, for the exposure audit (Lina, Revision 5).
+ * Insert-only: a trigger refuses update, delete and truncate. A new row is written only when
+ * the content changes, and each row holds the hash of the coin's previous row.
+ */
+export type MiraSnapshot = Prisma.MiraSnapshotModel
+/**
+ * Model SentMessage
+ * Every message the worker delivered to the user's chat: daily reports, check-ins and alerts.
+ * Insert-only, for the exposure audit: what was shown, and when.
+ */
+export type SentMessage = Prisma.SentMessageModel
+/**
+ * Model ApiReadLog
+ * Each market-data read the office made through the API, without addresses or personal data.
+ * Insert-only, for the exposure audit: which coins and periods were shown, and when.
+ */
+export type ApiReadLog = Prisma.ApiReadLogModel

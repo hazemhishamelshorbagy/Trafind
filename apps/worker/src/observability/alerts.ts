@@ -39,6 +39,19 @@ export interface AlerterOptions {
   now?: () => number;
   dedupeWindowMs?: number;
   timeoutMs?: number;
+  /**
+   * Called after each delivered message, to keep a record of what was shown. Its failure is
+   * logged and never reaches the caller.
+   */
+  onDelivered?: (delivered: DeliveredAlert) => Promise<void>;
+}
+
+/** What was delivered, as the reader saw it. */
+export interface DeliveredAlert {
+  key: string;
+  severity: AlertSeverity;
+  channel: AlertTarget["kind"];
+  text: string;
 }
 
 const DEFAULT_DEDUPE_WINDOW_MS = 15 * 60 * 1000;
@@ -102,6 +115,7 @@ export function createAlerter({
   now = Date.now,
   dedupeWindowMs = DEFAULT_DEDUPE_WINDOW_MS,
   timeoutMs = DEFAULT_TIMEOUT_MS,
+  onDelivered,
 }: AlerterOptions): Alerter {
   const lastSentAt = new Map<string, number>();
 
@@ -139,6 +153,16 @@ export function createAlerter({
           signal: AbortSignal.timeout(timeoutMs),
         });
         if (response.ok) {
+          if (onDelivered) {
+            try {
+              await onDelivered({ key: alert.key, severity: alert.severity, channel: target.kind, text: formatAlertText(alert) });
+            } catch (error) {
+              logger.warn("Delivered alert not recorded", {
+                alertKey: alert.key,
+                reason: error instanceof Error ? error.name : "unknown",
+              });
+            }
+          }
           return true;
         }
         logger.warn("Alert delivery failed", {

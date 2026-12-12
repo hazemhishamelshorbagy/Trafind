@@ -71,9 +71,9 @@ export const WARM_UP_READS: readonly DataRead[] = [
   },
 ];
 
-export function buildLinaC0Report() {
-  const trials = reconstructTrials(CANDIDATES, STUDY_RECORDS, OFFICE_BACKTESTS);
-  const reads: DataRead[] = [
+/** Every market-data read of a study: its periods (data ledger) and its warm-up candles. */
+export function studyDataReads(): DataRead[] {
+  return [
     ...DATA_LEDGER.map((entry): DataRead => ({
       study: entry.study,
       market: entry.market,
@@ -84,6 +84,11 @@ export function buildLinaC0Report() {
     })),
     ...WARM_UP_READS,
   ];
+}
+
+export function buildLinaC0Report() {
+  const trials = reconstructTrials(CANDIDATES, STUDY_RECORDS, OFFICE_BACKTESTS);
+  const reads = studyDataReads();
   const h1 = LINA_RULES_V1.holdouts.find((holdout) => holdout.id === "H1")!;
   const overlaps = holdoutOverlaps(reads, "SPOT", h1.start, h1.end!);
   return {

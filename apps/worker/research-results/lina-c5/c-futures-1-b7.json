@@ -1,0 +1,68 @@
+{
+ "batch": "c-futures-1-b7",
+ "hypotheses": [
+  {
+   "id": "h-46b8569bf0e9",
+   "name": "14-hour RSI above 80, held 24 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 524,
+   "meanExcess": 0.012447232985902777,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-92601bb1b0a8",
+   "name": "50-hour return above 15%, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 815,
+   "meanExcess": 0.008637782450591006,
+   "p": 0.00009999000099990002,
+   "guards": []
+  }
+ ],
+ "directions": {
+  "USD_M_FUTURES/1h/indicator/universe": {
+   "registered": 1,
+   "leads": 1
+  },
+  "USD_M_FUTURES/1h/price/universe": {
+   "registered": 1,
+   "leads": 1
+  }
+ },
+ "proposals": [
+  {
+   "id": "h-46b8569bf0e9",
+   "name": "14-hour RSI above 80, held 24 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-92601bb1b0a8",
+   "name": "50-hour return above 15%, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  }
+ ],
+ "closed": [],
+ "budget": {
+  "trials": 66,
+  "executions": 66,
+  "runtimeMinutes": 2.7864199999999992,
+  "limits": {
+   "trials": 96,
+   "executions": 96,
+   "runtime": 480
+  }
+ }
+}

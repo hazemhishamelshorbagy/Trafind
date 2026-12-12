@@ -1,0 +1,280 @@
+{
+ "batch": "c-futures-1-b3",
+ "hypotheses": [
+  {
+   "id": "h-83e5ada43100",
+   "name": "six or more rising candles in a row, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "LEAD",
+   "eventDays": 1212,
+   "meanExcess": 0.007267423060970894,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-6b11f7a7665b",
+   "name": "six or more falling candles in a row, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "LEAD",
+   "eventDays": 1105,
+   "meanExcess": 0.006481807925151885,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-f3a955ff17e8",
+   "name": "overbought: 14-hour RSI above 75, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 974,
+   "meanExcess": 0.009653081786791208,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-0fb35d629c12",
+   "name": "6-hour RSI below 20",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 1558,
+   "meanExcess": 0.0060819065721454445,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-537472638b26",
+   "name": "6-hour RSI above 80",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 1736,
+   "meanExcess": 0.004597703998249634,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-5a01ef8cc3c7",
+   "name": "close 5% below its 50-hour EMA, held 24 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "LEAD",
+   "eventDays": 878,
+   "meanExcess": 0.020490125940454445,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-3f12603fa779",
+   "name": "close 5% above its 50-hour EMA, held 24 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "LEAD",
+   "eventDays": 1163,
+   "meanExcess": 0.012828323236043318,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-8db8010ce2f9",
+   "name": "close 10% below its 200-hour EMA, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "LEAD",
+   "eventDays": 743,
+   "meanExcess": 0.015484743376383671,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-49d002b65480",
+   "name": "overextended: 20-hour return above 8%, held 24 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 1069,
+   "meanExcess": 0.014584870203478852,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-12f7744b8baa",
+   "name": "leader: 20-hour return in the top tenth of the coins, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 2169,
+   "meanExcess": 0.002963635826715909,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-ef476639f26f",
+   "name": "5-hour drop of 5% on three times the volume, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price+volume/universe",
+   "state": "LEAD",
+   "eventDays": 461,
+   "meanExcess": 0.013669242078196812,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-721652f8a858",
+   "name": "5-hour rise of 5% on three times the volume, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price+volume/universe",
+   "state": "LEAD",
+   "eventDays": 817,
+   "meanExcess": 0.006739405114077106,
+   "p": 0.00009999000099990002,
+   "guards": []
+  }
+ ],
+ "directions": {
+  "USD_M_FUTURES/1h/candle/universe": {
+   "registered": 2,
+   "leads": 2
+  },
+  "USD_M_FUTURES/1h/indicator/universe": {
+   "registered": 3,
+   "leads": 3
+  },
+  "USD_M_FUTURES/1h/indicator+price/universe": {
+   "registered": 3,
+   "leads": 3
+  },
+  "USD_M_FUTURES/1h/price/universe": {
+   "registered": 2,
+   "leads": 2
+  },
+  "USD_M_FUTURES/1h/price+volume/universe": {
+   "registered": 2,
+   "leads": 2
+  }
+ },
+ "proposals": [
+  {
+   "id": "h-83e5ada43100",
+   "name": "six or more rising candles in a row, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-6b11f7a7665b",
+   "name": "six or more falling candles in a row, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-f3a955ff17e8",
+   "name": "overbought: 14-hour RSI above 75, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-0fb35d629c12",
+   "name": "6-hour RSI below 20",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-537472638b26",
+   "name": "6-hour RSI above 80",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-5a01ef8cc3c7",
+   "name": "close 5% below its 50-hour EMA, held 24 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-3f12603fa779",
+   "name": "close 5% above its 50-hour EMA, held 24 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-8db8010ce2f9",
+   "name": "close 10% below its 200-hour EMA, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-49d002b65480",
+   "name": "overextended: 20-hour return above 8%, held 24 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-12f7744b8baa",
+   "name": "leader: 20-hour return in the top tenth of the coins, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-ef476639f26f",
+   "name": "5-hour drop of 5% on three times the volume, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price+volume/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-721652f8a858",
+   "name": "5-hour rise of 5% on three times the volume, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price+volume/universe",
+   "state": "READY",
+   "reasons": []
+  }
+ ],
+ "closed": [],
+ "budget": {
+  "trials": 36,
+  "executions": 36,
+  "runtimeMinutes": 1.3438499999999998,
+  "limits": {
+   "trials": 96,
+   "executions": 96,
+   "runtime": 480
+  }
+ }
+}

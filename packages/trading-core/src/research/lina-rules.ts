@@ -99,9 +99,26 @@ export const LINA_RULES_V2 = Object.freeze({
   }),
 });
 
+/**
+ * Rules v3, approved by the user on 2026-12-12 after the C2 calibration. Only the per-batch
+ * screen level changes: with each root measured on its portion A (section 7), v2's 0.015 let the
+ * factor model's null campaigns through with an upper bound of 25.2% (rule 25%), and the tuning
+ * run on the split chose 0.0125. Fixed before the final run on fresh seeds.
+ * No campaign or hypothesis was ever registered under v2.
+ */
+export const LINA_RULES_V3 = Object.freeze({
+  ...LINA_RULES_V2,
+  version: "lina-rules-v3",
+  screen: Object.freeze({
+    ...LINA_RULES_V2.screen,
+    /** Holm level of one batch, from the tuning run of the C2 calibration (B7). */
+    batchLevel: 0.0125,
+  }),
+});
+
 /** The rules in force. */
-export const LINA_RULES = LINA_RULES_V2;
-export type LinaRules = typeof LINA_RULES_V2;
+export const LINA_RULES = LINA_RULES_V3;
+export type LinaRules = typeof LINA_RULES_V3;
 
 /** What a campaign file holds. It is committed, and approved by the user, before its first registration. */
 export interface CampaignFile {

@@ -31,7 +31,8 @@ const RUN = process.env.LINA_CALIBRATION_RUN ?? "lina-c2";
 const OUT = join(RESULTS_ROOT, RUN);
 const PARTS = join(CACHE_ROOT, RUN);
 type Phase = "tune" | "final";
-const FIRST_SEED: Record<Phase, number> = { tune: 7_000_000, final: 20261212 };
+// Each final run of a new rules version takes seeds no earlier run used (v2: 20,261,212; v3: 31,000,000).
+const FIRST_SEED: Record<Phase, number> = { tune: 7_000_000, final: 31_000_000 };
 /** Per-batch levels tried for B7, largest first; S / K = 0.025 is v1's. */
 export const BATCH_LEVELS = [0.025, 0.02, 0.015, 0.0125, 0.01, 0.0075, 0.005, 0.0025];
 const DAILY = join(CACHE_ROOT, "measure-1", "days");
@@ -177,7 +178,7 @@ if (command === "job") {
   for (const one of MARKETS) for (const kind of ["real-blocks", "factor-garch"] as const) runJob("tune", kind, one);
   const { chosen } = chooseLevel();
   if (chosen !== LINA_RULES.screen.batchLevel) {
-    throw new Error(`Tuning chose ${chosen}; set LINA_RULES_V2.screen.batchLevel to it and commit before the final run`);
+    throw new Error(`Tuning chose ${chosen}; set the batchLevel of a new rules version to it and commit before the final run`);
   }
   for (const one of MARKETS) {
     for (const kind of GENERATORS) runJob("final", kind, one);

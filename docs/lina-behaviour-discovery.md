@@ -24,6 +24,47 @@ market has left of the lifetime alpha. The user approves it before its first reg
 A RETROSPECTIVE confirmation (H1) may be handed on only with that label; a forward test needs a
 later PROSPECTIVE confirmation (H2 or H3).
 
+## Hypotheses (C1)
+
+A hypothesis is a `BehaviourSpec` (`packages/trading-core/src/research/behaviour-spec.ts`): JSON
+data, never code.
+
+- **Inputs:** open, high, low, close, volume; return over n candles; body and wick shares,
+  direction, run length, engulfing, inside bar, doji; relative volume, EMA, RSI, ATR, volatility;
+  on Futures only, the last funding rate, the mean of the last k funding rates, and the open
+  interest change (restored archive times only; a missing value is never carried forward). No
+  time-of-day, weekday or month input exists.
+- **Operators:** lag, diff, ratio, rolling mean, min, max, standard deviation, z-score, and rank
+  across coins at the same candle time; comparisons `>` and `<`; `and`. Operators nest at most
+  3 deep, and every n comes from a fixed ladder (2, 3, 5, 6, 10, 14, 20, 30, 50, 100, 200).
+- **Factor:** one step, or a sequence of up to three, each later step 1 to 10 candles after the
+  one before. **Combination:** two registered factors joined by AND, naming both parents.
+- **Regime filters:** trend (close against its 200-candle EMA), volatility (20-candle volatility
+  against its 100-candle mean), volume (20-candle relative volume against 1), and on Futures
+  funding (mean of the last three rates: positive, negative, or beyond ±0.05%).
+- **Candles:** 1h, 4h or 1d. Weekly candles are not supported yet.
+- **Horizon:** 1, 2, 3, 6, 12 or 24 candles; entry at the next open, exit at the open after.
+
+The id is `h-` and 12 hex digits of the SHA-256 of the canonical form. Equal specs give one
+form: `a < b` is written `b > a`, `and` lists are flat and sorted, a combination's factors and
+parents are sorted, and key order does not matter. The id includes the whole measurement block.
+
+**No lookahead.** `behaviourSpecLookback` gives the candles a spec needs. Every value at a
+candle uses only that candle and the ones before it inside that window; funding and open
+interest are taken up to the candle's close. Indicators see three times their period, so a
+value never depends on where a series starts. Tests remove all later data and check that no
+signal changes, for every input, operator, sequence step and regime.
+
+**Measurement blocks** (`measurement-block.ts`): six frozen v1 blocks, Spot and Futures × net,
+hit rate and Sharpe. Each measures a position as **1x isolated with liquidation** at double
+costs (Spot 0.6%, Futures 0.4% per round trip), with funding on Futures. A Futures position that
+reaches the paper engine's liquidation price loses its margin, so a loss is never beyond
+`-1 - costs`. A spec must use one of these blocks unchanged; a block without the cap is refused.
+
+`measureBehaviourSpec` gives the events and, for each UTC day, `x` (the events' mean net), `y`
+(the same position from every candle of the universe that day), `z = (1 + x) / max(1 + y, 0.05)
+- 1` and `d = x - y`. The tests on them (both legs, Holm, DSR*) arrive in C1b.
+
 ## Registration
 
 - Discovery is registered by the insert-only journal (research batches and trials).

@@ -95,8 +95,8 @@ reaches the paper engine's liquidation price loses its margin, so a loss is neve
 - **Alpha ledger** (`spendRound`): each round of a campaign spends 0.0125 once; a campaign
   never spends beyond 0.05; a market's campaigns never commit beyond 0.10. A refused round
   does not run.
-- **Screen** (`screenBatch`, `leadGuards`): Holm at S / K = 0.025 across a batch, failed trials at
-  p = 1; then Revision 3's guards: 100 event-days, positive without the best five days,
+- **Screen** (`screenBatch`, `leadGuards`): Holm at the rules' per-batch level (0.015) across a
+  batch, failed trials at p = 1; then Revision 3's guards: 100 event-days, positive without the best five days,
   positive in at least 6 of 8 blocks, and grid neighbours of the same sign.
 
 **Calibration** (`lina-calibration.ts`, `pnpm research:lina-calibration`): section 6.9's
@@ -108,27 +108,38 @@ rounds on later days of the same series with the embargo, both legs, Holm and th
 Signals are random coin-days: proposers, the pre-screen and the data split arrive in C2, and
 the calibration runs again then. Results: `apps/worker/research-results/lina-c1b/`.
 
-**Finding: Leg 1 has no power as designed.** The cap `λ ≤ 1/(2b)`, about 0.46, is needed
-because one day can lose the whole margin, but daily excess returns spread about 1 to 3%. The
-Kelly fraction is then tens of times the cap, and wealth grows about `λ·μ` a day instead of
-`s²/2`, so section 6.8's power table does not hold. On i.i.d. days with a daily Sharpe of 0.5
-and 160 days, Leg 1 confirmed 0% at the level of a 5-member round. Testing a clipped
-`z̃ = clip(z, -k, k)` instead, with k fixed in the rules before any data (b = k), restores
-power: about 40 to 85% at a daily Sharpe of 0.4 for k = 0.05. Its proven null becomes
-`E[z̃ | F] ≤ 0`; Leg 2 on unclipped d and the mean-net condition still guard the plain mean.
-This changes lina-rules and needs the user's decision before C4.
+**Calibration of v1, and why v2 exists.** The first run, under v1, found three problems:
 
-**Calibration v1 result** (`apps/worker/research-results/lina-c1b/calibration.md`):
+1. Leg 1 had no power. The cap `λ ≤ 1/(2b)`, about 0.46, is needed because one day can lose the
+   whole margin, but daily excess returns spread about 1 to 3%, so wealth grows about `λ·μ` a
+   day instead of section 6.8's `s²/2`. No planted edge up to a daily Sharpe of 0.4 was confirmed.
+2. The screen passed 28 to 29% of null campaigns on the factor model (upper bound 31%), beyond
+   the 25% rule: blocking issue B7.
+3. The bootstrap's p-values were not uniform on real returns. The daily excess d is strongly
+   skewed (skew about ±2.9: single coins jump), so one-sided tests are too strict for longs and
+   too loose for shorts (8.7% at the 5% level). A plain t test, percentile and basic bootstraps,
+   shorter blocks and bootstrap-t all failed the same way: it is the data, not the method.
 
-- Leg 1 false confirmation: 0 of 1,000 campaigns for every generator and market (upper bound
-  0.4%). This passes, but only because Leg 1 confirms nothing: no planted edge up to a daily
-  Sharpe of 0.4 was confirmed, although 92 to 100% of those with 0.2 or more became leads.
-- Screen null passage: 7% (real, Spot), 22% (real, Futures), 28 to 29% (factor model). The
-  factor model's upper bounds, 31%, fail the 25% rule: blocking issue B7.
-- Bootstrap uniformity: passes on the factor model and on real Futures returns; fails on real
-  returns with Spot's long-only trials (KS p 0.0004).
+Rules v2 answers them. Leg 1 tests `z̃ = clip(z, -k, k)` with `k = 3 ×` the member's discovery
+spread of z, fixed in the round file (`leg1Clipped`); its proven null is `E[z̃ | F] ≤ 0`, and a
+fixed k = 5% was rejected because clipping a long left tail would raise the mean of shorts.
+The per-batch screen level was chosen on separate tuning seeds: 0.015 is the largest level of
+the ladder whose upper bound is at most 25% for every generator and market. Bootstrap
+uniformity is reported only; the screen is judged end to end on real returns instead, and in
+confirmation Leg 2 can only remove.
 
-C4 needs the user's decisions on the Leg 1 test and on B7 first.
+**Calibration of v2** (`apps/worker/research-results/lina-c1b/calibration.md`), 1,000 campaigns
+per generator and market on seeds other than the tuning run's; every pass rule holds:
+
+- Leg 1 false confirmation: at most 1 in 1,000 campaigns (upper bound 0.6%, rule 5%), on real
+  returns with shorts included.
+- Screen null passage: 4.5% (real, Spot), 15.2% (real, Futures), 19% (factor model); upper
+  bounds at most 22%.
+- Power: a planted daily Sharpe of 0.3 is confirmed 54% (Spot) to 69% (Futures) of the time,
+  0.4 is confirmed 89 to 94%; 0.2 only 12 to 21%.
+- An edge that flips with the regime and averages zero (true H0', false H0), tested directly in
+  every round: Leg 1 alone confirms it in 12% of campaigns, both legs in 4% (Spot) and 7%
+  (Futures). No proof covers this case; after the screen it reaches a round in under 2%.
 
 ## Registration
 

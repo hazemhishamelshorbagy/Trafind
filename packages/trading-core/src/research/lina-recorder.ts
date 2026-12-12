@@ -113,23 +113,23 @@ export class LinaRecorder {
   }
 
   /** Lease and fence line, then reconcile. */
-  start(now: number): number {
-    const fence = this.stores.ledger.takeLease(this.holder, now, LEASE_TTL_MS);
+  async start(now: number): Promise<number> {
+    const fence = await this.stores.ledger.takeLease(this.holder, now, LEASE_TTL_MS);
     if (fence === undefined) throw new JournalRefused("another worker holds the lease");
     this.fence = fence;
     const torn = this.stores.journal.quarantineTail(fence);
     if (torn) this.alert(`journal: a torn last line was quarantined (sha256 ${torn})`);
     this.stores.journal.append({ key: `fence:${fence}`, type: "FENCE", data: { holder: this.holder } }, fence);
-    this.reconcile();
+    await this.reconcile();
     return fence;
   }
 
   /** Registers one hypothesis exactly once. */
-  register(hypothesis: string, record: Record<string, unknown>): "REGISTERED" | "ALREADY" {
+  async register(hypothesis: string, record: Record<string, unknown>): Promise<"REGISTERED" | "ALREADY"> {
     const { journal, ledger } = this.stores;
     if (journal.lines().some(({ key }) => key === `reg:${hypothesis}`)) return "ALREADY";
     // Steps 2 and 3: attempt PENDING and trial reservation ACTIVE, in one transaction.
-    const attempt = ledger.tx(this.fence, "reserve-trial", (state) => {
+    const attempt = await ledger.tx(this.fence, "reserve-trial", (state) => {
       const n = 1 + Object.values(state.attempts).filter((a) => a.hypothesis === hypothesis).reduce((max, a) => Math.max(max, a.n), 0);
       if (state.overdrawn) throw new BudgetRefused("the campaign is OVERDRAWN");
       if (available(state, "trials") < 1) throw new BudgetRefused("no trial is left in the budget");
@@ -143,7 +143,7 @@ export class LinaRecorder {
     journal.append({ key: `reg:${hypothesis}`, type: "REG", data: { ...record, attempt } }, this.fence);
     this.faults.hit("after-reg");
     // Step 5.
-    ledger.tx(this.fence, "commit-trial", (state) => {
+    await ledger.tx(this.fence, "commit-trial", (state) => {
       state.attempts[attempt].status = "COMMITTED";
       finishReservation(state, `res:${attempt}:trial`, "SETTLED", 1);
       mirrorTo(state, journal.lines());
@@ -152,7 +152,7 @@ export class LinaRecorder {
   }
 
   /** Runs a registered hypothesis until it has one result or a final failure. */
-  run(hypothesis: string, measure: () => Measurement, estimateMinutes = 1): RunOutcome {
+  async run(hypothesis: string, measure: () => Measurement | Promise<Measurement>, estimateMinutes = 1): Promise<RunOutcome> {
     const { journal, ledger, results } = this.stores;
     const lines = journal.lines();
     const index = journalIndex(lines);
@@ -160,7 +160,7 @@ export class LinaRecorder {
     if (index.has(`fail:${hypothesis}`) || lines.some(({ key }) => key.startsWith(`fin:${hypothesis}:`))) return "ALREADY";
     const used = [
       ...lines.filter(({ type }) => type === "RUN_STARTED").map(({ key }) => key),
-      ...Object.keys(ledger.read().reservations)
+      ...Object.keys((await ledger.read()).reservations)
         .filter((key) => key.startsWith("res:run:") || key.startsWith("rec:run:"))
         .map((key) => key.replace(/:runtime$/, "")),
     ]
@@ -169,7 +169,7 @@ export class LinaRecorder {
     const k = 1 + used.reduce((max, { run }) => Math.max(max, run), 0);
     const runKey = `res:run:${hypothesis}:${k}`;
 
-    const reserved = ledger.tx(this.fence, "reserve-run", (state) => {
+    const reserved = await ledger.tx(this.fence, "reserve-run", (state) => {
       if (state.overdrawn || available(state, "executions") < 1 || available(state, "runtime") < estimateMinutes) return false;
       const base = { campaign: state.campaign, hypothesis, attempt: `run:${hypothesis}:${k}`, status: "ACTIVE" as const };
       insertReservation(state, { ...base, key: runKey, kind: "executions", amount: 1 });
@@ -178,7 +178,7 @@ export class LinaRecorder {
     });
     if (!reserved) {
       journal.append({ key: `fail:${hypothesis}`, type: "FAILED", data: { reason: "FAILED_BUDGET" } }, this.fence);
-      ledger.tx(this.fence, "overdrawn", (state) => {
+      await ledger.tx(this.fence, "overdrawn", (state) => {
         state.overdrawn = true;
         mirrorTo(state, journal.lines());
       });
@@ -191,19 +191,19 @@ export class LinaRecorder {
 
     let measured: Measurement;
     try {
-      measured = measure();
+      measured = await measure();
     } catch (error) {
       if ((error as Error).name === "Crash") throw error;
       journal.append({ key: `fail:${hypothesis}`, type: "FAILED", data: { reason: "FAILED_ERROR", run: k, error: String((error as Error).message) } }, this.fence);
       journal.append({ key: `int:${hypothesis}:${k}`, type: "RUN_INTERRUPTED", data: { reason: "error" } }, this.fence);
-      this.settleRun(hypothesis, k, estimateMinutes);
+      await this.settleRun(hypothesis, k, estimateMinutes);
       return "FAILED_ERROR";
     }
     results.write(hypothesis, k, measured.content);
     this.faults.hit("after-result");
     journal.append({ key: `fin:${hypothesis}:${k}`, type: "RUN_FINISHED", data: { hash: sha256(measured.content), minutes: measured.minutes } }, this.fence);
     this.faults.hit("after-run-finished");
-    this.settleRun(hypothesis, k, measured.minutes);
+    await this.settleRun(hypothesis, k, measured.minutes);
     return "FINISHED";
   }
 
@@ -217,9 +217,9 @@ export class LinaRecorder {
     return index.regs.map(({ key }) => key.slice(4)).filter((id) => !done.has(id) && !index.has(`fail:${id}`));
   }
 
-  private settleRun(hypothesis: string, k: number, minutes: number) {
+  private async settleRun(hypothesis: string, k: number, minutes: number) {
     const { journal, ledger } = this.stores;
-    ledger.tx(this.fence, "settle-run", (state) => {
+    await ledger.tx(this.fence, "settle-run", (state) => {
       const key = `res:run:${hypothesis}:${k}`;
       if (state.reservations[key]?.status === "ACTIVE") finishReservation(state, key, "SETTLED", 1);
       if (state.reservations[`${key}:runtime`]?.status === "ACTIVE") finishReservation(state, `${key}:runtime`, "SETTLED", minutes);
@@ -229,12 +229,12 @@ export class LinaRecorder {
   }
 
   /** Applies the crash-state table until a full pass changes nothing; returns the rows applied. */
-  reconcile(): number[] {
+  async reconcile(): Promise<number[]> {
     const applied: number[] = [];
     for (let pass = 0; pass < 20; pass++) {
-      const rows = this.reconcilePass();
+      const rows = await this.reconcilePass();
       if (!rows.length) {
-        this.syncMirror();
+        await this.syncMirror();
         return applied;
       }
       applied.push(...rows);
@@ -242,11 +242,11 @@ export class LinaRecorder {
     throw new LinaBlocked("reconciliation did not settle in 20 passes");
   }
 
-  private syncMirror() {
+  private async syncMirror() {
     const lines = this.stores.journal.lines();
-    const mirror = this.stores.ledger.read().mirror;
+    const mirror = (await this.stores.ledger.read()).mirror;
     if (mirror.lastSeq !== (lines.at(-1)?.seq ?? 0) || mirror.lastHash !== (lines.at(-1)?.hash ?? "")) {
-      this.stores.ledger.tx(this.fence, "mirror", (state) => mirrorTo(state, lines));
+      await this.stores.ledger.tx(this.fence, "mirror", (state) => mirrorTo(state, lines));
     }
   }
 
@@ -255,7 +255,7 @@ export class LinaRecorder {
     throw new LinaBlocked(message);
   }
 
-  private reconcilePass(): number[] {
+  private async reconcilePass(): Promise<number[]> {
     const { journal, ledger, results } = this.stores;
     let lines: JournalLine[];
     try {
@@ -264,7 +264,7 @@ export class LinaRecorder {
       return this.block(`row 14: ${(error as Error).message}`);
     }
     const index = journalIndex(lines);
-    const state = ledger.read();
+    const state = await ledger.read();
 
     // Row 14: the mirror must never be ahead of the journal.
     const { mirror } = state;
@@ -282,14 +282,14 @@ export class LinaRecorder {
     for (const attempt of Object.values(state.attempts).filter(({ status }) => status === "PENDING")) {
       const reg = index.byKey.get(`reg:${attempt.hypothesis}`);
       if (reg && reg.data.attempt === attempt.key) {
-        ledger.tx(this.fence, "row-5", (draft) => {
+        await ledger.tx(this.fence, "row-5", (draft) => {
           draft.attempts[attempt.key].status = "COMMITTED";
           finishReservation(draft, `res:${attempt.key}:trial`, "SETTLED", 1);
           mirrorTo(draft, lines);
         });
         return [5];
       }
-      ledger.tx(this.fence, "row-3", (draft) => {
+      await ledger.tx(this.fence, "row-3", (draft) => {
         draft.attempts[attempt.key].status = "RELEASED";
         draft.attempts[attempt.key].reason = reg ? `another attempt registered ${attempt.hypothesis}` : "crashed before its reg line";
         const reservation = draft.reservations[`res:${attempt.key}:trial`];
@@ -313,7 +313,7 @@ export class LinaRecorder {
       const charged =
         state.reservations[`res:${attemptKey}:trial`]?.status === "SETTLED" || state.reservations[`rec:${hypothesis}:trial`]?.status === "SETTLED";
       if (charged) continue;
-      ledger.tx(this.fence, "row-8", (draft) => {
+      await ledger.tx(this.fence, "row-8", (draft) => {
         if (!draft.attempts[attemptKey]) {
           insertAttempt(draft, { key: attemptKey, hypothesis, n: Number(attemptKey.split(":").at(-1)), status: "COMMITTED", reason: "recovered from the journal" });
         }
@@ -345,7 +345,7 @@ export class LinaRecorder {
       const interrupted = index.has(`int:${hypothesis}:${k}`);
       const active = reservation?.status === "ACTIVE";
       if (!started && active) {
-        ledger.tx(this.fence, "row-10", (draft) => {
+        await ledger.tx(this.fence, "row-10", (draft) => {
           finishReservation(draft, reservation.key, "RELEASED");
           if (draft.reservations[`res:${runKey}:runtime`]?.status === "ACTIVE") finishReservation(draft, `res:${runKey}:runtime`, "RELEASED");
         });
@@ -363,7 +363,7 @@ export class LinaRecorder {
       }
       if (active || runtime?.status === "ACTIVE") {
         const minutes = finished ? Number(finished.data.minutes) : (runtime?.amount ?? 0);
-        ledger.tx(this.fence, "row-13", (draft) => {
+        await ledger.tx(this.fence, "row-13", (draft) => {
           if (draft.reservations[`res:${runKey}`]?.status === "ACTIVE") finishReservation(draft, `res:${runKey}`, "SETTLED", 1);
           if (draft.reservations[`res:${runKey}:runtime`]?.status === "ACTIVE") finishReservation(draft, `res:${runKey}:runtime`, "SETTLED", minutes);
           if (available(draft, "runtime") < 0) draft.overdrawn = true;
@@ -372,7 +372,7 @@ export class LinaRecorder {
       }
       if (!reservation) {
         // Row 8 for a run: the database lost its charge (restored backup); charge it again, settled.
-        ledger.tx(this.fence, "row-8-run", (draft) => {
+        await ledger.tx(this.fence, "row-8-run", (draft) => {
           insertReservation(draft, {
             key: `rec:${runKey}`, campaign: draft.campaign, hypothesis, attempt: runKey, kind: "executions",
             amount: 1, status: "SETTLED", settled: 1, reason: "the journal shows a run the ledger does not",

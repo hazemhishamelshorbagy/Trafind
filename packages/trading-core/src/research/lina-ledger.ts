@@ -4,7 +4,7 @@
  * store with the same semantics for tests and simulation.
  * Why: Revision 5, sections 10 and 11. Reservations are ACTIVE, SETTLED or RELEASED, and the last
  * two are final; a reservation is inserted only if the limit covers it; a worker whose fence is
- * not the lease's cannot write. The database store (C3) must keep exactly these semantics.
+ * not the lease's cannot write. The database store (apps/worker) keeps exactly these semantics.
  */
 import { NO_FAULTS, type Faults } from "./lina-journal.js";
 
@@ -119,11 +119,11 @@ export function finishReservation(state: LedgerState, key: string, status: "SETT
 
 export interface LedgerStore {
   /** Takes the lease if it expired or is the caller's: fence + 1. Undefined if someone else holds it. */
-  takeLease(holder: string, now: number, ttlMs: number): number | undefined;
+  takeLease(holder: string, now: number, ttlMs: number): Promise<number | undefined>;
   /** One transaction: checks the fence first, applies all of fn or nothing. */
-  tx<T>(fence: number, label: string, fn: (state: LedgerState) => T): T;
+  tx<T>(fence: number, label: string, fn: (state: LedgerState) => T): Promise<T>;
   /** A copy of the state, for reading. */
-  read(): LedgerState;
+  read(): Promise<LedgerState>;
 }
 
 /** The ledger in memory, with a crash point before each commit. */
@@ -138,14 +138,14 @@ export class MemoryLedger implements LedgerStore {
     this.state = emptyLedger(campaign, limits);
   }
 
-  takeLease(holder: string, now: number, ttlMs: number): number | undefined {
+  async takeLease(holder: string, now: number, ttlMs: number): Promise<number | undefined> {
     const { lease } = this.state;
     if (lease.holder && lease.holder !== holder && lease.expiry > now) return undefined;
     this.state = { ...this.state, lease: { ...lease, holder, fence: lease.fence + 1, expiry: now + ttlMs } };
     return this.state.lease.fence;
   }
 
-  tx<T>(fence: number, label: string, fn: (state: LedgerState) => T): T {
+  async tx<T>(fence: number, label: string, fn: (state: LedgerState) => T): Promise<T> {
     const draft = structuredClone(this.state);
     if (draft.lease.fence !== fence) throw new StaleFence(fence, draft.lease.fence);
     const result = fn(draft);
@@ -154,7 +154,7 @@ export class MemoryLedger implements LedgerStore {
     return result;
   }
 
-  read(): LedgerState {
+  async read(): Promise<LedgerState> {
     return structuredClone(this.state);
   }
 }

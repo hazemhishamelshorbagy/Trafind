@@ -126,3 +126,26 @@ export type SentMessage = Prisma.SentMessageModel
  * Insert-only, for the exposure audit: which coins and periods were shown, and when.
  */
 export type ApiReadLog = Prisma.ApiReadLogModel
+/**
+ * Model LinaCampaignLedger
+ * Lina's compute budget of one campaign: its limits, OVERDRAWN, and the mirror of the journal
+ * (a projection, never ahead of it). Every ledger transaction locks this row first.
+ */
+export type LinaCampaignLedger = Prisma.LinaCampaignLedgerModel
+/**
+ * Model LinaLease
+ * Who may write for a campaign. Taking it adds one to the fence; every write checks the fence.
+ */
+export type LinaLease = Prisma.LinaLeaseModel
+/**
+ * Model LinaAttempt
+ * att:<id>:<n>. PENDING until its reg line is written (COMMITTED) or it is RELEASED; both final.
+ */
+export type LinaAttempt = Prisma.LinaAttemptModel
+/**
+ * Model LinaReservation
+ * A reservation of trials, executions or runtime. SETTLED and RELEASED are final. The migration
+ * adds a partial unique index Prisma cannot express: one ACTIVE row per hypothesis and kind
+ * (lina_reservations_one_active); review every later migration for a drop of it.
+ */
+export type LinaReservation = Prisma.LinaReservationModel

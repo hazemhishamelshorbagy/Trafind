@@ -2,9 +2,10 @@
  * What: Lina's journal and result files on disk: append with fsync under an exclusive lock file,
  * truncate a torn tail, quarantine its bytes, and result files written whole (temp file, fsync,
  * rename).
- * Why: Revision 5, section 11. The journal is apps/worker/research-journal/lina.jsonl, committed with
- * every batch so git keeps a copy off the machine; the rules of writing it live in trading-core's
- * Journal, and this file only gives it a durable place.
+ * Why: Revision 5, section 11. Each campaign has its own journal,
+ * apps/worker/research-journal/lina-<campaign>.jsonl, because its ledger and mirror are per campaign;
+ * it is committed with every batch so git keeps a copy off the machine. The rules of writing it
+ * live in trading-core's Journal; this file only gives it a durable place.
  */
 import {
   closeSync,
@@ -25,7 +26,14 @@ import { Crash, sha256, type Faults, type JournalStorage, type ResultStore } fro
 import { REPO_ROOT } from "./paths.js";
 
 export const LINA_JOURNAL_DIR = join(REPO_ROOT, "apps/worker/research-journal");
-export const LINA_JOURNAL_PATH = join(LINA_JOURNAL_DIR, "lina.jsonl");
+export const JOURNAL_FILE = /^lina-([a-z0-9-]+)\.jsonl$/;
+
+export function linaJournalPath(campaign: string, dir = LINA_JOURNAL_DIR): string {
+  if (!/^[a-z0-9-]+$/.test(campaign)) throw new Error(`not a campaign id: ${campaign}`);
+  return join(dir, `lina-${campaign}.jsonl`);
+}
+
+export const linaResultsDir = (campaign: string, dir = LINA_JOURNAL_DIR) => join(dir, "results", campaign);
 
 /** A lock older than this was left by a dead process; the fence, not the lock, keeps writes safe. */
 const STALE_LOCK_MS = 120_000;
@@ -47,7 +55,7 @@ function fsyncDirectory(path: string) {
 }
 
 export class FileJournalStorage implements JournalStorage {
-  constructor(private readonly path: string = LINA_JOURNAL_PATH) {
+  constructor(private readonly path: string) {
     mkdirSync(dirname(path), { recursive: true });
   }
 
@@ -112,7 +120,7 @@ export class FileJournalStorage implements JournalStorage {
 
 /** One file per run, written whole: a temp file, fsync, then rename. */
 export class FileResultStore implements ResultStore {
-  constructor(private readonly dir: string = join(LINA_JOURNAL_DIR, "results")) {
+  constructor(private readonly dir: string) {
     mkdirSync(dir, { recursive: true });
   }
 

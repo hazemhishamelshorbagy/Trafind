@@ -1,0 +1,2 @@
+# Lina's journal is hash-chained and insert-only: keep its bytes exactly as written.
+apps/worker/research-journal/** -text

@@ -289,8 +289,18 @@ records and files.
   committed unchanged and that the named commit added the evidence.
 - **Registry.** A unit (market, symbol, UTC day) is RESERVED (forward tests in the data ledger),
   CONSUMED (a round used its slice), EXPOSED (a record, with its reason) or ELIGIBLE. Days before
-  the exposure tables existed are flagged UNLOGGED and stay ELIGIBLE (decision 5). A holdout
-  whose every audited unit is EXPOSED is invalid and no round may use it.
+  the exposure tables existed are flagged UNLOGGED and stay ELIGIBLE (decision 5). Days after the
+  evidence's last audited day are UNAUDITED and never used: re-run the audit before a round
+  measures them. A retrospective holdout (H1) whose every audited unit is EXPOSED is invalid and
+  no round may use it.
+- **Exposure after the commit.** The first H2 audit (2026-12-12) found every H2 day exposed: the
+  office reads the live market every few seconds, and Mira and the daily report describe it. A
+  prospective round only uses days from its commit + 20, so anyone saw them after its members
+  and rules were fixed; that cannot have shaped the round (section 6.4). On 2026-12-12 the user
+  decided that in prospective rounds (H2, H3) recorded exposure does not refuse a day and a
+  prospective holdout is never invalid; RESERVED, CONSUMED and UNAUDITED days still are refused,
+  and each report gives the share of its event-days with recorded exposure
+  (`exposedAfterCommitShare`). In H1 recorded exposure still refuses a day.
 - **Rounds.** A prospective round (H2, H3) may begin inside a slice that has already started,
   but uses only days from its commit + 20: on 2026-12-12 the user chose this over refusing such
   rounds (blocking issue B2), so H2's first slice (2026-12-11 to 2027-06-10) stays usable.

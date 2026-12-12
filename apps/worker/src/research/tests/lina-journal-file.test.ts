@@ -81,19 +81,19 @@ describe("file journal", () => {
     expect(() => results.write("../x", 1, "")).toThrow("not a hypothesis id");
   });
 
-  test("a crash after the result file, on disk, finishes the run once on restart", () => {
+  test("a crash after the result file, on disk, finishes the run once on restart", async () => {
     const storage = new FileJournalStorage(join(dir, "lina.jsonl"));
     const results = new FileResultStore(join(dir, "results"));
     const faults = once("after-result");
     const ledger = new MemoryLedger("c-spot-1", { trials: 10, executions: 10, runtime: 100 }, faults);
     const first = new LinaRecorder({ journal: new Journal(storage, faults), ledger, results, faults }, "w1");
-    first.start(0);
-    first.register("h-1", {});
-    expect(() => first.run("h-1", () => ({ content: "events", minutes: 1 }))).toThrow(Crash);
+    await first.start(0);
+    await first.register("h-1", {});
+    await expect(first.run("h-1", () => ({ content: "events", minutes: 1 }))).rejects.toThrow(Crash);
     const second = new LinaRecorder({ journal: new Journal(storage), ledger, results }, "w2");
-    second.start(61_000);
+    await second.start(61_000);
     const journal = new Journal(storage);
     expect(journal.lines().filter(({ key }) => key.startsWith("fin:h-1:"))).toHaveLength(1);
-    expect(checkInvariants(journal.lines(), ledger.read())).toEqual([]);
+    expect(checkInvariants(journal.lines(), ledger.state)).toEqual([]);
   });
 });

@@ -243,9 +243,29 @@ files in `apps/worker/src/research/lina-journal-file.ts`:
   random crash sequences of one to four hypotheses (thousands of crashes): each hypothesis is
   registered once and measured once, no unique-key error, totals equal the journal.
 
-Not yet built: the ledger in the database (a migration of attempts, reservations, lease and
-mirror, with the partial unique index and a row lock on the campaign) and the `research:audit`
-command; both keep exactly the semantics of `MemoryLedger`.
+### The ledger in the database
+
+- **Tables** (migration `20261212150000_add_lina_ledger`): `lina_campaign_ledgers` (limits,
+  OVERDRAWN, mirror), `lina_leases`, `lina_attempts`, `lina_reservations`. A partial unique index,
+  `lina_reservations_one_active`, allows one ACTIVE reservation per hypothesis and kind; Prisma
+  cannot express it, so review every later migration for a drop of it (`research:audit` checks
+  it). Triggers refuse deleting a ledger row, changing a final state, and changing a fixed field.
+- **Transactions** (`runLinaLedgerTransaction`): read the lease `FOR SHARE` and abort on a stale
+  fence, lock the campaign row `FOR UPDATE`, load the campaign, apply the change, and write only
+  inserts and status updates. Taking the lease is one `UPDATE … RETURNING`.
+- **`DatabaseLedger`** (`apps/worker/src/research/lina-ledger-db.ts`) implements the same
+  `LedgerStore` as `MemoryLedger`; the recorder is asynchronous for it. Offline tests run 200
+  random crash sequences over an in-memory copy of the repository with the database's rules;
+  `tests/test-lina-ledger-db.ts` runs the same checks through SQL on a throwaway database.
+- **One journal per campaign:** `apps/worker/research-journal/lina-<campaign>.jsonl`, with results
+  under `research-journal/results/<campaign>/`. Revision 5 names one `lina.jsonl`, but each
+  campaign has its own ledger and mirror, and the mirror must equal its journal's last line.
+- **`pnpm research:audit`** also checks Lina: for every campaign journal, the chain, a torn tail,
+  and the invariants against its ledger, and that the partial index exists. With no journal it
+  reads no database.
+
+The migration is not applied anywhere yet. Apply it with `prisma migrate deploy` after a backup,
+when Lina's first campaign is approved.
 
 ## Registration
 

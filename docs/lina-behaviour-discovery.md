@@ -95,7 +95,7 @@ reaches the paper engine's liquidation price loses its margin, so a loss is neve
 - **Alpha ledger** (`spendRound`): each round of a campaign spends 0.0125 once; a campaign
   never spends beyond 0.05; a market's campaigns never commit beyond 0.10. A refused round
   does not run.
-- **Screen** (`screenBatch`, `leadGuards`): Holm at the rules' per-batch level (0.015) across a
+- **Screen** (`screenBatch`, `leadGuards`): Holm at the rules' per-batch level (v3: 0.0125; v2 used 0.015) across a
   batch, failed trials at p = 1; then Revision 3's guards: 100 event-days, positive without the best five days,
   positive in at least 6 of 8 blocks, and grid neighbours of the same sign.
 
@@ -192,8 +192,24 @@ block, by HMAC, for both its events and its baseline. The calibration ran again 
 - Power falls as section 7 predicted: confirmed at a daily Sharpe of 0.3, 37 to 49% (v2 without the
   split 54 to 69%); at 0.4, 83 to 90%.
 
-Rules v2 are not changed here: a new level is a new rules version that the user approves, and
-its final run then uses fresh seeds.
+The user approved rules v3 on 2026-12-12 (`LINA_RULES_V3`): v2 with the per-batch screen level
+lowered to 0.0125 and nothing else. They were committed before the final run, which took seeds
+from 31,000,000, used by no earlier run.
+
+### Calibration of v3 (final)
+
+1,000 campaigns per generator and market, every root on its portion A. Every pass rule holds:
+
+- Leg 1 false confirmation: 0 of 1,000 everywhere (upper bound 0.4%).
+- Screen null passage: real Spot 6.8%, adversarial 13.4%, factor Futures and real Futures 16.1%
+  (upper bound 18.5%), factor Spot 20.2% (upper bound 22.8%). Rule: upper bound at most 25%.
+- Mean-zero edge after the screen, confirmed: 0.6 to 0.7%. Tested directly in every round: Leg 1
+  alone 2.4 to 3.4%, both legs 1.6 to 1.7% (no proof covers this case; reported).
+- Power, planted edges confirmed: daily Sharpe 0.2, 3 to 6%; 0.3, 40 to 48%; 0.4, 83 to 89%.
+- Bootstrap KS p, reported: 0.03 (real Spot) to 0.49.
+
+The equal counts of factor and real Futures (161) are a coincidence: their campaigns' lead
+levels match in 7 of 1,000.
 
 ## Registration
 

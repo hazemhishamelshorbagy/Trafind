@@ -267,6 +267,40 @@ files in `apps/worker/src/research/lina-journal-file.ts`:
 The migration is not applied anywhere yet. Apply it with `prisma migrate deploy` after a backup,
 when Lina's first campaign is approved.
 
+## Holdout registry and exposure audit (C3b)
+
+`packages/trading-core/src/research/lina-holdouts.ts` holds the rules; the worker reads the
+records and files.
+
+- **Slices.** A holdout is cut into 6-month slices from its start (`holdoutSlice`). H1's last
+  slice ends on 2020-09-14.
+- **Audit.** `pnpm research:lina-exposure <H1|H2|H3> [--through YYYY-MM-DD]` reads every stored
+  source (`backtest_runs`, paper accounts, the study reads in the data ledger and
+  `WARM_UP_READS`, `mira_snapshots`, `sent_messages`, `api_read_log`) and writes
+  `apps/worker/research-results/lina-holdouts/<H>-evidence-<through>.json` and `.md`: the query
+  of each source, its row count, every exposed record clipped to the holdout, the first logged
+  day, the audit's limits and a SHA-256. Where a record does not say which days it showed, the
+  audit takes a generous window and states it: a message covers the 7 days before it in both
+  markets; an office read without a range, the 30 days before it; without a market, both;
+  without a symbol, every symbol. Study reads name markets, so they expose every symbol.
+- **Approval.** No unit is ELIGIBLE until the user commits `<H>-approval.json` beside the
+  evidence: its hash, `by: "USER"`, the full hash of the commit that added the evidence file and
+  the date. The loader (`lina-holdout-registry.ts`) checks through git that both files are
+  committed unchanged and that the named commit added the evidence.
+- **Registry.** A unit (market, symbol, UTC day) is RESERVED (forward tests in the data ledger),
+  CONSUMED (a round used its slice), EXPOSED (a record, with its reason) or ELIGIBLE. Days before
+  the exposure tables existed are flagged UNLOGGED and stay ELIGIBLE (decision 5). A holdout
+  whose every audited unit is EXPOSED is invalid and no round may use it.
+- **Rounds.** `validateRoundTiming` refuses a prospective round (H2, H3) committed on or after
+  its slice's first day, a consumed slice and an invalid holdout. `roundWindow` starts the
+  usable days at the later of slice start + 20 and commit + 20; H1 rounds are labelled
+  RETROSPECTIVE. `eligibleEventDays` keeps an event only when every day of its outcome window is
+  in that window, after the member's information date and ELIGIBLE, gives each refusal's reason,
+  and reports the UNLOGGED share. `consumeSlice` marks the whole slice used afterwards.
+
+Nothing here has been run on the real database yet: the evidence files and their approval come
+before the first round.
+
 ## Registration
 
 - Discovery is registered by the insert-only journal (research batches and trials).

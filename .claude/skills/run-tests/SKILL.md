@@ -60,6 +60,8 @@ Run only with a real `packages/database/.env` and synced data, using
 - `apps/worker/src/research/tests/test-lina-ledger-db.ts`: Lina's ledger on a
   **throwaway** database with the `add_lina_ledger` migration; ledger rows are
   never deleted, so it refuses to run unless `LINA_LEDGER_TEST=throwaway`
+- `pnpm research:lina-exposure <H1|H2|H3>`: reads (never writes) the exposure
+  sources and writes a holdout's evidence file into `apps/worker/research-results`
 
 These read, and some write, the configured database. Never point them at a
 production database without asking.

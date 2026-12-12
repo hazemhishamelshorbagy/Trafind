@@ -31,6 +31,8 @@ export {
   contentHash,
   countExposureRecords,
   type ExposureRecordCount,
+  readExposureSources,
+  type ExposureSourceRows,
   saveApiRead,
   saveMiraSnapshot,
   saveSentMessage,

@@ -105,3 +105,45 @@ export async function countExposureRecords(): Promise<{
     apiReads: { rows: reads._count._all, latest: reads._max.requestedAt },
   };
 }
+
+/** Every stored record the holdout exposure audit reads (Revision 5, section 9). */
+export interface ExposureSourceRows {
+  backtests: { id: string; symbol: string; marketType: MarketType; strategyName: string; startTime: Date; endTimeExclusive: Date }[];
+  paperAccounts: { id: string; name: string; symbol: string; marketType: MarketType; createdAt: Date; lastProcessedOpenTime: Date | null; updatedAt: Date }[];
+  miraSnapshots: { id: string; symbol: string; markets: MarketType[]; dataStart: Date; dataEnd: Date }[];
+  sentMessages: { id: string; key: string; sentAt: Date; symbols: string[] }[];
+  apiReads: { id: bigint; path: string; requestedAt: Date; query: unknown; symbol: string | null }[];
+  /** When the migration that started logging reads, reports and Mira finished; null if not applied. */
+  exposureLoggingSince: Date | null;
+  /** The query text of each source, for the evidence file. */
+  queries: Record<"backtest_runs" | "paper_trading" | "mira_snapshots" | "sent_messages" | "api_read_log", string>;
+}
+
+export async function readExposureSources(): Promise<ExposureSourceRows> {
+  const [backtests, paperAccounts, miraSnapshots, sentMessages, apiReads, migration] = await Promise.all([
+    prisma.backtestRun.findMany({ select: { id: true, symbol: true, marketType: true, strategyName: true, startTime: true, endTimeExclusive: true } }),
+    prisma.paperAccount.findMany({ select: { id: true, name: true, symbol: true, marketType: true, createdAt: true, lastProcessedOpenTime: true, updatedAt: true } }),
+    prisma.miraSnapshot.findMany({ select: { id: true, symbol: true, markets: true, dataStart: true, dataEnd: true } }),
+    prisma.sentMessage.findMany({ select: { id: true, key: true, sentAt: true, symbols: true } }),
+    prisma.apiReadLog.findMany({ where: { status: { lt: 400 } }, select: { id: true, path: true, requestedAt: true, query: true, symbol: true } }),
+    prisma.$queryRaw<{ finished_at: Date | null }[]>`
+      SELECT finished_at FROM _prisma_migrations
+      WHERE migration_name LIKE '%_add_exposure_records' AND rolled_back_at IS NULL
+      ORDER BY finished_at LIMIT 1`,
+  ]);
+  return {
+    backtests,
+    paperAccounts,
+    miraSnapshots,
+    sentMessages,
+    apiReads,
+    exposureLoggingSince: migration[0]?.finished_at ?? null,
+    queries: {
+      backtest_runs: "SELECT id, symbol, marketType, strategyName, startTime, endTimeExclusive FROM backtest_runs",
+      paper_trading: "SELECT id, name, symbol, marketType, createdAt, lastProcessedOpenTime, updatedAt FROM paper_accounts",
+      mira_snapshots: "SELECT id, symbol, markets, dataStart, dataEnd FROM mira_snapshots",
+      sent_messages: "SELECT id, key, sentAt, symbols FROM sent_messages",
+      api_read_log: "SELECT id, path, requestedAt, query, symbol FROM api_read_log WHERE status < 400",
+    },
+  };
+}

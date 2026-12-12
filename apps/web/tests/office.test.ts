@@ -9,7 +9,7 @@ import { formatMoneyChange, formatPercent } from "../src/lib/format";
 import { handleDashboardBffRequest } from "../src/lib/server/dashboard-bff-core";
 import { briefTeam, describeSkip, EXPECTED_SERIES, newsForCoin, type OfficeFacts } from "../src/lib/team";
 import { thinCurve } from "../src/lib/thin-curve";
-import type { CarryReport, CoinCarry, CoinReport, DataStatus, MarketReport, News, PaperAccount, TrustLevel } from "../src/lib/types";
+import type { CarryReport, CoinCarry, CoinReport, DataStatus, LinaStatus, MarketReport, News, PaperAccount, TrustLevel } from "../src/lib/types";
 
 function dataStatus(change: Partial<DataStatus["series"][number]> = {}): DataStatus {
   const series = EXPECTED_SERIES.map((expected) => ({
@@ -97,8 +97,44 @@ const facts: OfficeFacts = {
   market: market(),
   news,
   carry: carry(coinCarry("SOLUSDT", 0.004), coinCarry("BTCUSDT", 0.001)),
+  lina: null,
   now: NOW,
 };
+
+function lina(change: Partial<LinaStatus> = {}): LinaStatus {
+  return {
+    rules: {
+      version: "lina-rules-v1", campaignAlpha: 0.05, rounds: 4, lifetimeAlphaPerMarket: 0.1, screenLevel: 0.2,
+      batches: 8, maxBatchSize: 12, embargoDays: 20, deflatedSharpeMin: 0.95, closeAfterHypotheses: 24,
+      closeAfterBatchesWithoutLead: 2, holdouts: [],
+    },
+    campaigns: [],
+    trials: { rows: [], unregistered: [], listed: 76, counted: 238, sensitivity: [238, 476, 2380] },
+    h1: { start: "2018-01-01", end: "2020-09-14", clean: true },
+    exposure: {
+      miraSnapshots: { rows: 1, latest: null },
+      sentMessages: { rows: 0, latest: null },
+      apiReads: { rows: 0, latest: null },
+    },
+    ...change,
+  };
+}
+
+describe("Lina", () => {
+  test("waits for an approved campaign, and repeats her stored count and H1", () => {
+    const brief = briefTeam({ ...facts, lina: lina() }).behaviour;
+    expect(brief).toMatchObject({ mood: "good", headline: "No campaign yet" });
+    expect(brief.detail).toContain("238 trials");
+    expect(brief.detail).toContain("2018-01-01 to 2020-09-14");
+  });
+
+  test("asks for the migration while the exposure tables are missing", () => {
+    expect(briefTeam({ ...facts, lina: lina({ exposure: null }) }).behaviour).toMatchObject({
+      mood: "warning",
+      headline: "Records not set up",
+    });
+  });
+});
 
 describe("briefTeam", () => {
   test("the arbitrage watcher names the best full month after costs and calls it the past", () => {
@@ -157,10 +193,11 @@ describe("briefTeam", () => {
       market: null,
       news: null,
       carry: null,
+      lina: null,
       now: NOW,
     });
     expect(team.systems.mood).toBe("alert");
-    for (const id of ["data", "news", "markets", "research", "trading", "futures", "arbitrage", "risk", "finance"] as const) {
+    for (const id of ["data", "news", "markets", "research", "trading", "futures", "arbitrage", "behaviour", "risk", "finance"] as const) {
       expect(team[id].mood).toBe("away");
     }
   });

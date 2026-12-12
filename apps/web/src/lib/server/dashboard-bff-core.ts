@@ -119,7 +119,7 @@ function resolveUpstreamRequest(
         };
   }
 
-  const plainRoute = ["market/data-status", "market/report", "market/carry", "news", "paper-trading/portfolios", "research/discovery"].find(
+  const plainRoute = ["market/data-status", "market/report", "market/carry", "news", "paper-trading/portfolios", "research/discovery", "research/lina"].find(
     (route) => route === segments.join("/"),
   );
   if (method === "GET" && plainRoute) {

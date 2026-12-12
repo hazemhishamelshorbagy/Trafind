@@ -6,6 +6,7 @@
 import type { RequestHandler } from "express";
 import { findResearchBatches } from "@trafind/database";
 import { cacheFor } from "../services/data-status.js";
+import { loadLinaStatus } from "../services/lina-status.js";
 
 const loadDiscovery = cacheFor(60_000, async () => {
   const batches = await findResearchBatches();
@@ -22,6 +23,17 @@ const loadDiscovery = cacheFor(60_000, async () => {
 export const getDiscovery: RequestHandler = async (_req, res, next) => {
   try {
     res.status(200).json({ success: true, data: await loadDiscovery() });
+  } catch (error) {
+    next(error);
+  }
+};
+
+const loadLina = cacheFor(60_000, () => loadLinaStatus());
+
+/** Lina's rules, her C0 report and the exposure record counts. Read-only. */
+export const getLina: RequestHandler = async (_req, res, next) => {
+  try {
+    res.status(200).json({ success: true, data: await loadLina() });
   } catch (error) {
     next(error);
   }

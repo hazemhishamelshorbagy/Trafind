@@ -13,6 +13,7 @@ import type {
   NewPaperAccount,
   News,
   Discovery,
+  LinaStatus,
   PaperAccount,
   PaperAccountDetail,
   RecentPaperTrade,
@@ -238,6 +239,11 @@ export async function getMarketReport(): Promise<MarketReport> {
 
 export async function getCarryReport(): Promise<CarryReport> {
   const response = await request<ApiResponse<CarryReport>>("/market/carry");
+  return response.data;
+}
+
+export async function getLina(): Promise<LinaStatus> {
+  const response = await request<ApiResponse<LinaStatus>>("/research/lina");
   return response.data;
 }
 

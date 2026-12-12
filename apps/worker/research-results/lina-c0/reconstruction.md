@@ -24,13 +24,6 @@ Written by `pnpm research:lina-c0` from committed sources. Do not edit by hand.
 
 Listed trials: **76**. Counted N for DSR*: **238**. DSR* is also reported at 238, 476, 2380.
 
-## H1 (Spot, 2018-01-01 to 2020-12-31)
+## H1 (Spot, 2018-01-01 to 2020-09-14)
 
-H1 is **not clean**. These reads fall inside it:
-
-| Study | Use | From | To (exclusive) | Source |
-| --- | --- | --- | --- | --- |
-| 6 | WARM_UP | 2020-09-15 | 2021-01-01 | apps/worker/src/backtesting/five-strategies-study.ts: RANGE starts 2020-09-15 (BTC, ETH, SOL, XRP, BNB; 15m, 1h, 4h) |
-| 7 | WARM_UP | 2020-11-02 | 2021-01-01 | apps/worker/src/backtesting/weekly-momentum-study.ts: HISTORY_DAYS = 60 before block 2021-01-01 (daily candles) |
-
-Spot data before 2020-09-15 has not been read by any study. The user decides whether H1 ends the day before that.
+No study listed here read Spot data inside H1, warm-up candles included.

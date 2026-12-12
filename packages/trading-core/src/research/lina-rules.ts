@@ -62,8 +62,12 @@ export const LINA_RULES_V1 = Object.freeze({
     /** Only stored, auditable records change the registry; the rest is a stated risk. */
     recordedOnly: true,
   }),
+  /**
+   * H1 ends 2020-09-14: studies 6 and 7 read Spot warm-up candles from 2020-09-15 (C0 check;
+   * the user decided this on 2026-12-12).
+   */
   holdouts: Object.freeze([
-    Object.freeze({ id: "H1", market: "SPOT" as LinaMarket, start: "2018-01-01", end: "2020-12-31", kind: "RETROSPECTIVE" as const }),
+    Object.freeze({ id: "H1", market: "SPOT" as LinaMarket, start: "2018-01-01", end: "2020-09-14", kind: "RETROSPECTIVE" as const }),
     Object.freeze({ id: "H2", market: "SPOT" as LinaMarket, start: "2026-12-11", end: null, kind: "PROSPECTIVE" as const }),
     Object.freeze({ id: "H3", market: "FUTURES" as LinaMarket, start: "2027-06-15", end: null, kind: "PROSPECTIVE" as const }),
   ]),

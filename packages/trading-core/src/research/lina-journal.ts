@@ -21,7 +21,9 @@ export type JournalType =
   /** A direction Lina closed. */
   | "CLOSE"
   /** Limits the user raised, applied to the ledger. */
-  | "LIMITS";
+  | "LIMITS"
+  /** A confirmation round's result; its key makes a round run once (phase C5b). */
+  | "ROUND";
 
 export interface JournalLine {
   seq: number;

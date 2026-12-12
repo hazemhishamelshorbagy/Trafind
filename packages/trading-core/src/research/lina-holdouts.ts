@@ -5,7 +5,9 @@
  * confirmed on.
  * Why: Revision 5, section 9 (decisions 5, 9 and 11, blocking issue B2). Only stored records make a
  * unit EXPOSED; the user approves the evidence before any unit is ELIGIBLE; a prospective round
- * is committed before its slice begins, so nothing seen later can have shaped it.
+ * uses only days from its commit plus the embargo, so nothing seen later can have shaped it. A
+ * round may begin inside a slice that has started (the user decided this on 2026-12-12 for B2):
+ * its days before commit + embargo are never used.
  */
 import { createHash } from "node:crypto";
 import { LINA_RULES, type LinaMarket } from "./lina-rules.js";
@@ -254,9 +256,9 @@ export interface RoundWindow {
 }
 
 /**
- * Problems with a round's timing; empty when it may run. A prospective round is committed
- * before its slice starts; a consumed slice is never used again; an invalid holdout confirms
- * nothing.
+ * Problems with a round's timing; empty when it may run. A prospective round must leave days in
+ * its slice after commit + embargo; a consumed slice is never used again; an invalid holdout
+ * confirms nothing.
  */
 export function validateRoundTiming(round: RoundTiming, registry?: HoldoutRegistry, symbols: readonly string[] = [], rules = LINA_RULES): string[] {
   const problems: string[] = [];
@@ -268,8 +270,9 @@ export function validateRoundTiming(round: RoundTiming, registry?: HoldoutRegist
   } catch (error) {
     return [(error as Error).message];
   }
-  if (holdout.kind === "PROSPECTIVE" && round.commitDate >= slice.start) {
-    problems.push(`round ${round.id} was committed on ${round.commitDate}, on or after its slice's start ${slice.start}: a prospective round is committed before its slice`);
+  const firstDay = roundWindow(round, rules).firstDay;
+  if (firstDay > slice.end) {
+    problems.push(`round ${round.id} was committed on ${round.commitDate}: commit plus the embargo (${firstDay}) is past its slice's end ${slice.end}`);
   }
   if (registry) {
     if (registry.holdout.id !== holdout.id) problems.push("the registry is for another holdout");
@@ -285,7 +288,8 @@ export function roundWindow(round: RoundTiming, rules = LINA_RULES): RoundWindow
   const embargo = rules.confirmation.embargoDays;
   const prospective = holdout.kind === "PROSPECTIVE";
   const firstDay = prospective ? maxDay(addDays(slice.start, embargo), addDays(round.commitDate, embargo)) : addDays(slice.start, embargo);
-  return { slice, firstDay, lastDay: slice.end, label: prospective && round.commitDate < slice.start ? "PROSPECTIVE" : "RETROSPECTIVE" };
+  // Every day a prospective round uses comes after its commit plus the embargo.
+  return { slice, firstDay, lastDay: slice.end, label: prospective ? "PROSPECTIVE" : "RETROSPECTIVE" };
 }
 
 export interface EligibleEvents {

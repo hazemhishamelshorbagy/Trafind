@@ -314,6 +314,27 @@ records and files.
 Nothing here has been run on the real database yet: the evidence files and their approval come
 before the first round.
 
+## Campaign c-futures-1 and the smoke batch (C4)
+
+- **Campaign** `apps/worker/research-campaigns/c-futures-1.json`: Futures, rules v3, alpha 0.05
+  in 4 rounds, S = 0.20 over 8 batches of at most 12 at a batch level of 0.0125. Its limits are the
+  smoke batch's: 12 trials, 12 executions, 60 minutes, 0 data requests; only the user raises them.
+  The user approved it on 2026-12-13. Starting it takes 0.05 of Futures' lifetime 0.10.
+- **Smoke plan** `c-futures-1-smoke.json`: batch `c-futures-1-b1`, 12 hand-written roots
+  (proposer `hand-written-smoke-v1`) on 1h candles of study 8's point-in-time universe of 20
+  coins per block: momentum, reversal, overextension, breakout, breakdown, volume spikes, RSI
+  extremes, funding extremes and cross-coin rank. Each uses the frozen `m-futures-net-v2` block.
+- **Runner** `pnpm research:lina-smoke` (`lina-smoke.ts`): refuses unless both files are committed
+  unchanged and pass `validateCampaign` and `validateSmokePlan`; the seed comes from the commit
+  that added the campaign file. Each root is pre-screened, registered through the journal
+  (`apps/worker/research-journal/lina-c-futures-1.jsonl`) and the database ledger, and measured
+  once on its portion A: half of each block's coins, which alone form the panel, so no price,
+  rank or baseline of portion B enters. The batch is screened by Leg 2 p-values, Holm at 0.0125
+  (failed trials at p = 1) and the lead guards, and the invariants are checked. Repeating it
+  registers and runs nothing twice.
+- **Report** `apps/worker/research-results/lina-c4/`. A lead is a candidate, never evidence; the
+  smoke batch confirms nothing and spends no alpha.
+
 ## Registration
 
 - Discovery is registered by the insert-only journal (research batches and trials).

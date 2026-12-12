@@ -3,12 +3,14 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useForwardTest } from "@/hooks/use-forward-test";
+import { useLina } from "@/hooks/use-office";
 import { paperAccountsQueryKey, usePaperAccounts } from "@/hooks/use-paper-accounts";
 import { useSkippedOrders } from "@/hooks/use-skipped-orders";
 import { pauseAllPaperTrading, rearmPaperAccountRiskLock, updatePortfolioStatus } from "@/lib/client";
 import { formatDateTime } from "@/lib/format";
 import { coinName, describeSkip, NEAR_LIMIT } from "@/lib/team";
 import type { ForwardTestPortfolio, PaperAccount } from "@/lib/types";
+import { CampaignBudget } from "./lina-room";
 import { Loaded, Panel, Table } from "./parts";
 
 function Limit({ label, used, limit }: { label: string; used: number | null; limit: number }) {
@@ -211,6 +213,21 @@ function AccountLimits() {
   );
 }
 
+/** Lina's research budgets: Rhea watches them, and only the user raises them. */
+function ResearchBudgets() {
+  return (
+    <Loaded query={useLina()}>
+      {(lina) => (
+        <>
+          {lina.campaigns.map((campaign) => (
+            <CampaignBudget key={campaign.id} campaign={campaign} />
+          ))}
+        </>
+      )}
+    </Loaded>
+  );
+}
+
 export function RiskRoom() {
   return (
     <>
@@ -218,6 +235,7 @@ export function RiskRoom() {
       <Portfolios />
       <SkippedOrders />
       <AccountLimits />
+      <ResearchBudgets />
     </>
   );
 }

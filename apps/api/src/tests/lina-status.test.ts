@@ -18,7 +18,7 @@ describe("loadLinaStatus", () => {
     expect(status.rules).toMatchObject({ campaignAlpha: 0.05, rounds: 4, lifetimeAlphaPerMarket: 0.1, screenLevel: 0.2 });
     expect(status.h1).toEqual({ start: "2018-01-01", end: "2020-09-14", clean: true });
     expect(status.trials.counted).toBe(238);
-    expect(status.campaigns).toEqual([]);
+    expect(status.campaigns.map(({ id }) => id)).toContain("c-futures-1");
     expect(status.exposure?.miraSnapshots).toEqual({ rows: 3, latest: "2026-12-12T10:00:00.000Z" });
   });
 

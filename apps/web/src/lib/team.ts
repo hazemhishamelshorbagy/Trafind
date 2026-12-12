@@ -510,10 +510,24 @@ function briefLina(lina: LinaStatus): Briefing {
       detail: `My rules are fixed and ${h1}. I count ${lina.trials.counted} trials so far. My first campaign starts only after you approve its file.`,
     };
   }
+  const overdrawn = lina.campaigns.find(({ budget }) => budget.overdrawn);
+  if (overdrawn) {
+    return {
+      mood: "warning",
+      headline: "Over budget",
+      detail: `${overdrawn.id} ran past its limits, so it starts nothing new until you decide. Rhea's room shows its budget.`,
+    };
+  }
+  const leads = lina.campaigns.reduce((sum, { leads: list }) => sum + list.length, 0);
+  const ideas = lina.campaigns.reduce((sum, { budget }) => sum + budget.trials.used, 0);
+  const waiting = lina.rounds.filter(({ state }) => state === "WAITING_FOR_SLICE");
+  const rounds = waiting.length
+    ? ` ${waiting.map(({ id, holdout, slice }) => `Round ${id} waits for ${holdout} slice ${slice}`).join("; ")}, and only it can confirm anything.`
+    : " No round is waiting.";
   return {
-    mood: "busy",
-    headline: `${lina.campaigns.length} campaign${lina.campaigns.length === 1 ? "" : "s"}`,
-    detail: `I count ${lina.trials.counted} trials so far, and ${h1}.`,
+    mood: waiting.length ? "busy" : "good",
+    headline: waiting.length ? "A round waits for its days" : `${leads} lead${leads === 1 ? "" : "s"}, not evidence`,
+    detail: `I have tried ${ideas} ideas; ${leads} passed the screen as leads, which are candidates, not evidence.${rounds} I count ${lina.trials.counted + ideas} trials so far, and ${h1}.`,
   };
 }
 

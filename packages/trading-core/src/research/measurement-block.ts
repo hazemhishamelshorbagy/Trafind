@@ -7,7 +7,7 @@
  * block without it is refused.
  */
 import { TAKER_FEE_RATES } from "../backtesting/backtest.config.js";
-import { LINA_RULES_V1 } from "./lina-rules.js";
+import { LINA_RULES } from "./lina-rules.js";
 import type { ResearchMarket } from "./study-spec.js";
 
 /** Slippage per market order, as the backtests use. */
@@ -24,7 +24,7 @@ export const DOUBLE_ROUND_TRIP: Readonly<Record<ResearchMarket, number>> = Objec
 export type PrimaryMetric = "net" | "hitRate" | "sharpe";
 
 export interface MeasurementBlock {
-  /** For example "m-futures-net-v1". */
+  /** For example "m-futures-net-v2". */
   id: string;
   rulesVersion: string;
   primary: PrimaryMetric;
@@ -34,7 +34,8 @@ export interface MeasurementBlock {
   baseline: "universe-same-side";
   /** Floor of 1 + y_t in the relative return z_t. */
   denominatorFloor: number;
-  leg1: { test: "e-process-v1" };
+  /** Leg 1 on z clipped to ±k, k = clipSpreads × the member's discovery spread of z. */
+  leg1: { test: "e-process-clipped-v1"; betting: string; clipSpreads: number; seedWeight: number };
   leg2: { test: "block-bootstrap-v1"; blockDays: number; samples: number; seed: number };
   minEventDays: { discovery: number; slice: number };
 }
@@ -42,41 +43,49 @@ export interface MeasurementBlock {
 function block(market: ResearchMarket, primary: PrimaryMetric): MeasurementBlock {
   const name = market === "SPOT" ? "spot" : "futures";
   return Object.freeze({
-    id: `m-${name}-${primary === "hitRate" ? "hit-rate" : primary}-v1`,
-    rulesVersion: LINA_RULES_V1.version,
+    id: `m-${name}-${primary === "hitRate" ? "hit-rate" : primary}-v2`,
+    rulesVersion: LINA_RULES.version,
     primary,
     position: Object.freeze({ model: "isolated" as const, leverage: 1 as const, liquidation: true as const, maintenanceMarginRate: MAINTENANCE_MARGIN_RATE }),
     costs: Object.freeze({ name: `${name}-double-v1`, roundTrip: DOUBLE_ROUND_TRIP[market] }),
     baseline: "universe-same-side" as const,
     denominatorFloor: 0.05,
-    leg1: Object.freeze({ test: "e-process-v1" as const }),
+    leg1: Object.freeze({
+      test: "e-process-clipped-v1" as const,
+      betting: LINA_RULES.leg1.betting,
+      clipSpreads: LINA_RULES.leg1.clipSpreads,
+      seedWeight: LINA_RULES.leg1.seedWeight,
+    }),
     leg2: Object.freeze({
       test: "block-bootstrap-v1" as const,
-      blockDays: LINA_RULES_V1.confirmation.bootstrapBlockDays,
-      samples: LINA_RULES_V1.confirmation.bootstrapSamples,
+      blockDays: LINA_RULES.confirmation.bootstrapBlockDays,
+      samples: LINA_RULES.confirmation.bootstrapSamples,
       seed: 20261211,
     }),
     minEventDays: Object.freeze({
-      discovery: LINA_RULES_V1.discovery.minEventDays,
-      slice: LINA_RULES_V1.confirmation.minEventDaysPerSlice,
+      discovery: LINA_RULES.discovery.minEventDays,
+      slice: LINA_RULES.confirmation.minEventDaysPerSlice,
     }),
   });
 }
 
-/** The blocks of rules v1. A new block is a new version in a commit, never an edit. */
-export const MEASUREMENT_BLOCKS_V1: readonly MeasurementBlock[] = Object.freeze(
+/**
+ * The blocks of rules v2. A new block is a new version in a commit, never an edit. The v1 blocks
+ * (unclipped Leg 1) were removed with rules v1: no hypothesis was ever registered with one.
+ */
+export const MEASUREMENT_BLOCKS_V2: readonly MeasurementBlock[] = Object.freeze(
   (["SPOT", "USD_M_FUTURES"] as const).flatMap((market) =>
     (["net", "hitRate", "sharpe"] as const).map((primary) => block(market, primary)),
   ),
 );
 
 export function findMeasurementBlock(id: string): MeasurementBlock | undefined {
-  return MEASUREMENT_BLOCKS_V1.find((item) => item.id === id);
+  return MEASUREMENT_BLOCKS_V2.find((item) => item.id === id);
 }
 
 /**
  * Problems with a block for `market`; empty when it may be used. It must equal one of the
- * frozen v1 blocks of that market exactly, so the isolated cap, costs and tests cannot drift.
+ * frozen v2 blocks of that market exactly, so the isolated cap, costs and tests cannot drift.
  */
 export function validateMeasurementBlock(candidate: unknown, market: ResearchMarket): string[] {
   if (typeof candidate !== "object" || candidate === null) {
@@ -90,7 +99,7 @@ export function validateMeasurementBlock(candidate: unknown, market: ResearchMar
   }
   const known = typeof given.id === "string" ? findMeasurementBlock(given.id) : undefined;
   if (!known) {
-    problems.push(`measurement.id: "${String(given.id)}" is not a v1 measurement block`);
+    problems.push(`measurement.id: "${String(given.id)}" is not a v2 measurement block`);
   } else if (!known.id.startsWith(market === "SPOT" ? "m-spot-" : "m-futures-")) {
     problems.push(`measurement.id: "${known.id}" belongs to the other market`);
   } else if (JSON.stringify(sortKeys(given)) !== JSON.stringify(sortKeys(known))) {
@@ -109,6 +118,15 @@ function sortKeys(value: unknown): unknown {
     );
   }
   return value;
+}
+
+/**
+ * The loss bound b of the relative return: z_t >= -b. A day that loses its whole margin has
+ * 1 + x_t = -c, and dividing by the floor of 1 + y_t gives z_t = -1 - c / floor; the design's
+ * "-1 - c" holds only while 1 + x_t >= 0. Leg 1 bets at most 1 / (2b) with this b.
+ */
+export function relativeLossBound(measurement: Pick<MeasurementBlock, "costs" | "denominatorFloor">): number {
+  return 1 + measurement.costs.roundTrip / measurement.denominatorFloor;
 }
 
 /** Where a 1x isolated position is liquidated, as the paper engine estimates it. */

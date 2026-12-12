@@ -4,15 +4,19 @@ The approved design is Revision 5 of the Phase C design doc (approved 2026-12-12
 taken as recommended). This file keeps what the code relies on. Nothing here trades: Lina finds
 and confirms market behaviours, and a confirmed behaviour still needs its own forward test.
 
-## Rules v1 (`packages/trading-core/src/research/lina-rules.ts`)
+## Rules v2 (`packages/trading-core/src/research/lina-rules.ts`)
+
+`LINA_RULES` is `LINA_RULES_V2`, approved by the user on 2026-12-12 after the C1b calibration of
+v1 (see "Confirmation statistics" below). v1 stays frozen in the code for the record; no campaign
+or hypothesis was ever registered under it.
 
 | Rule | Value |
 | --- | --- |
 | Alpha per campaign | 0.05, over 4 confirmation rounds of 0.0125 each, spent whatever the result |
 | Lifetime alpha per market | 0.10 (two campaigns); Spot and Futures are separate campaigns |
-| Discovery screen | S = 0.20 over K = 8 batches of at most 12 hypotheses; null passage near 20%, upper bound 25% |
+| Discovery screen | S = 0.20 over K = 8 batches of at most 12 hypotheses, Holm at a per-batch level chosen by calibration (B7); null passage upper bound 25% |
 | Discovery data | 2021-01-01 to 2026-12-10, split in two halves per root; one material retry per root |
-| Confirmation | p = max(e-process, block bootstrap with 20-day blocks), Holm at alpha / R; 20-day embargo |
+| Confirmation | p = max(e-process on z clipped to ±3 discovery spreads, block bootstrap with 20-day blocks), Holm at alpha / R; 20-day embargo |
 | Deflated Sharpe | DSR* = Φ(SR̂√(T−1)/√v − √(2 ln N)) ≥ 0.95, reported at N, 2N and 10N |
 | Directions | closed after 24 hypotheses and two batches in a row without a lead; only the user reopens |
 | Trials N | studies 1 to 12 and every later registered trial; an INCOMPLETE study counts 4× |
@@ -55,7 +59,7 @@ interest are taken up to the candle's close. Indicators see three times their pe
 value never depends on where a series starts. Tests remove all later data and check that no
 signal changes, for every input, operator, sequence step and regime.
 
-**Measurement blocks** (`measurement-block.ts`): six frozen v1 blocks, Spot and Futures × net,
+**Measurement blocks** (`measurement-block.ts`): six frozen v2 blocks, Spot and Futures × net,
 hit rate and Sharpe. Each measures a position as **1x isolated with liquidation** at double
 costs (Spot 0.6%, Futures 0.4% per round trip), with funding on Futures. A Futures position that
 reaches the paper engine's liquidation price loses its margin, so a loss is never beyond
@@ -64,6 +68,78 @@ reaches the paper engine's liquidation price loses its margin, so a loss is neve
 `measureBehaviourSpec` gives the events and, for each UTC day, `x` (the events' mean net), `y`
 (the same position from every candle of the universe that day), `z = (1 + x) / max(1 + y, 0.05)
 - 1` and `d = x - y`. The tests on them (both legs, Holm, DSR*) arrive in C1b.
+
+## Confirmation statistics (C1b)
+
+`packages/trading-core/src/research/lina-statistics.ts` and `alpha-ledger.ts`:
+
+- **Leg 1** (`leg1`): an e-process on the daily relative return z, `W_t = W_(t-1)(1 + λ_t z_t)`.
+  The betting rule `half-kelly-clipped-v1` is half Kelly from a running mean and second moment
+  of z, seeded with 20 pseudo-days of the member's discovery result, clipped to `[0, 1/(2b)]`.
+  `λ_t` reads only `z_1..z_(t-1)`. One stream uses Ville's inequality on the maximum; several
+  streams use Markov's on their mean final wealth.
+- **Streams** (`streamCount`): event-days are the UTC days of the signal candles. The last exit
+  of day D is at D + 1 day + horizon·c and the first entry of day D + H at D + H days + c, so
+  `H = 1 + ceil((horizon - 1)·c / 1 day)`: one stream for a 1-candle horizon on daily candles,
+  two for 24 hours on hourly candles.
+- **Loss bound** (`relativeLossBound`): `b = 1 + c / 0.05`, not the design's `1 + c`. A day that
+  loses its whole margin has `1 + x = -c`, and the denominator floor of 0.05 gives
+  `z = -1 - c / 0.05`. Leg 1 refuses a z below `-b`.
+- **Leg 2** (`leg2`): recentred moving-block bootstrap of mean d, blocks of 20 days, 10,000
+  samples, the measurement block's seed; p is `(count + 1) / (samples + 1)`.
+- **A round** (`decideRound`): Holm at the round's share across every member's
+  `max(p_e, p_b)` and every combination's test against its parent. A member is confirmed only
+  if its entry is rejected, its parent test (if any) is rejected, its mean net is above 0, and,
+  for a Sharpe primary, `DSR* = Φ(SR √(T-1)/√v − √(2 ln N)) ≥ 0.95` with at least 40
+  event-days. Every condition can only remove a confirmation.
+- **Alpha ledger** (`spendRound`): each round of a campaign spends 0.0125 once; a campaign
+  never spends beyond 0.05; a market's campaigns never commit beyond 0.10. A refused round
+  does not run.
+- **Screen** (`screenBatch`, `leadGuards`): Holm at the rules' per-batch level (0.015) across a
+  batch, failed trials at p = 1; then Revision 3's guards: 100 event-days, positive without the best five days,
+  positive in at least 6 of 8 blocks, and grid neighbours of the same sign.
+
+**Calibration** (`lina-calibration.ts`, `pnpm research:lina-calibration`): section 6.9's
+generators (real daily Futures returns from 2021-01-01 to 2026-11-30 in 20-day blocks; a
+GARCH(1,1) Student-t factor model with a persistent regime; an edge that flips with the regime
+and averages zero; planted edges), 1,000 campaigns per market and generator, 200 per planted
+size. Each campaign runs eight batches of twelve trials with the screen and guards, then four
+rounds on later days of the same series with the embargo, both legs, Holm and the ledger.
+Signals are random coin-days: proposers, the pre-screen and the data split arrive in C2, and
+the calibration runs again then. Results: `apps/worker/research-results/lina-c1b/`.
+
+**Calibration of v1, and why v2 exists.** The first run, under v1, found three problems:
+
+1. Leg 1 had no power. The cap `λ ≤ 1/(2b)`, about 0.46, is needed because one day can lose the
+   whole margin, but daily excess returns spread about 1 to 3%, so wealth grows about `λ·μ` a
+   day instead of section 6.8's `s²/2`. No planted edge up to a daily Sharpe of 0.4 was confirmed.
+2. The screen passed 28 to 29% of null campaigns on the factor model (upper bound 31%), beyond
+   the 25% rule: blocking issue B7.
+3. The bootstrap's p-values were not uniform on real returns. The daily excess d is strongly
+   skewed (skew about ±2.9: single coins jump), so one-sided tests are too strict for longs and
+   too loose for shorts (8.7% at the 5% level). A plain t test, percentile and basic bootstraps,
+   shorter blocks and bootstrap-t all failed the same way: it is the data, not the method.
+
+Rules v2 answers them. Leg 1 tests `z̃ = clip(z, -k, k)` with `k = 3 ×` the member's discovery
+spread of z, fixed in the round file (`leg1Clipped`); its proven null is `E[z̃ | F] ≤ 0`, and a
+fixed k = 5% was rejected because clipping a long left tail would raise the mean of shorts.
+The per-batch screen level was chosen on separate tuning seeds: 0.015 is the largest level of
+the ladder whose upper bound is at most 25% for every generator and market. Bootstrap
+uniformity is reported only; the screen is judged end to end on real returns instead, and in
+confirmation Leg 2 can only remove.
+
+**Calibration of v2** (`apps/worker/research-results/lina-c1b/calibration.md`), 1,000 campaigns
+per generator and market on seeds other than the tuning run's; every pass rule holds:
+
+- Leg 1 false confirmation: at most 1 in 1,000 campaigns (upper bound 0.6%, rule 5%), on real
+  returns with shorts included.
+- Screen null passage: 4.5% (real, Spot), 15.2% (real, Futures), 19% (factor model); upper
+  bounds at most 22%.
+- Power: a planted daily Sharpe of 0.3 is confirmed 54% (Spot) to 69% (Futures) of the time,
+  0.4 is confirmed 89 to 94%; 0.2 only 12 to 21%.
+- An edge that flips with the regime and averages zero (true H0', false H0), tested directly in
+  every round: Leg 1 alone confirms it in 12% of campaigns, both legs in 4% (Spot) and 7%
+  (Futures). No proof covers this case; after the screen it reaches a round in under 2%.
 
 ## Registration
 

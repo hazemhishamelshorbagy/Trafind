@@ -426,3 +426,17 @@ Recording never breaks or delays a response or an alert; failures are only logge
 - **H1 was shortened.** Studies 6 and 7 read Spot candles from 2020-09-15 and 2020-11-02 to warm
   their indicators up, so the design's 2018-01-01 to 2020-12-31 was not clean. On 2026-12-12 the
   user decided that H1 ends 2020-09-14; no study read Spot data before 2020-09-15.
+
+## C6: the office (done 2026-12-13)
+
+Lina's room and Rhea's room now repeat stored facts about her research. `apps/api/src/services/lina-research.ts`
+reads the committed campaign, limits, round and holdout-evidence files and Lina's journal; the database
+ledger is read only for OVERDRAWN. `/api/lina` returns them with her rules and the C0 report.
+
+- Lina's room: the error budget per market (taken by campaigns, spent by rounds); each campaign's batches,
+  budget, directions (open or closed, with counts) and leads, every lead labelled "candidate, not evidence";
+  confirmation rounds with PROSPECTIVE/RETROSPECTIVE, share, members and state; each holdout's audit and
+  whether the user approved that evidence; trials counted including Lina's own.
+- Rhea's room: each campaign's budget (ideas, runs, minutes, data requests, raises, OVERDRAWN).
+- The office is read-only for Lina: it cannot start a run, and approvals stay committed files written by the
+  user. Lina's brief never calls a lead evidence (`apps/web/tests/office.test.ts`).

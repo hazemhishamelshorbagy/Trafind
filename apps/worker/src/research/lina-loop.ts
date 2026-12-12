@@ -19,6 +19,7 @@ import {
   campaignSeed,
   canonicalBehaviourSpec,
   checkInvariants,
+  costFeedback,
   directionClosure,
   directionOf,
   DISCOVERY_BLOCKS,
@@ -45,6 +46,7 @@ import {
   type JournalLine,
   type LedgerStore,
   type Proposal,
+  type QuinnReport,
   type ResultStore,
   type RootRecord,
   type RootSplit,
@@ -129,6 +131,8 @@ export interface LoopOptions {
   /** At most this many batches in this run. */
   maxBatches: number;
   limits?: CampaignLimitsFile;
+  /** Quinn's reports: cost and execution feedback lowers a direction's weight. */
+  quinnReports?: readonly QuinnReport[];
 }
 
 /** The journal's registrations, oldest first. */
@@ -321,6 +325,8 @@ export async function runLoop(campaign: CampaignFile, deps: LoopDeps, options: L
         costFeedback: 0,
       };
     });
+    const feedback = costFeedback(options.quinnReports ?? [], new Map(regs.map(({ id, spec }) => [id, spec])));
+    for (const record of records) record.costFeedback = feedback.get(record.direction) ?? 0;
     const slots = batchSlots(records, new Map([...proposalsPer].map(([d, list]) => [d, list.length])), capacity);
 
     const examined: BatchRecord["proposals"] = [];
@@ -476,6 +482,10 @@ async function main() {
   if (problems.length) throw new Error(`the loop may not run: ${problems.join("; ")}`);
   const campaignCommit = addedIn(campaignFile);
   const { spec } = smoke.hypotheses[0];
+  const quinnDir = join(REPO_ROOT, "apps/worker/research-quinn");
+  const quinnReports = existsSync(quinnDir)
+    ? readdirSync(quinnDir).filter((name) => name.endsWith(".json")).map((name) => JSON.parse(readFileSync(join(quinnDir, name), "utf8")) as QuinnReport)
+    : [];
 
   const { loadFuturesBlocks } = await import("./universe.js");
   const { DatabaseLedger } = await import("./lina-ledger-db.js");
@@ -504,7 +514,7 @@ async function main() {
         log: (message) => console.log(message),
         alert: (key, title, severity = "info") => void alerter.send({ key, title, severity }),
       },
-      { campaignCommit, base: { market: spec.market, scope: spec.scope, measurement: spec.measurement }, estimateMinutes: smoke.limits.estimateMinutesPerRun, maxBatches, limits },
+      { campaignCommit, base: { market: spec.market, scope: spec.scope, measurement: spec.measurement }, estimateMinutes: smoke.limits.estimateMinutesPerRun, maxBatches, limits, quinnReports },
     );
     const folder = join(RESULTS_ROOT, "lina-c5");
     mkdirSync(folder, { recursive: true });

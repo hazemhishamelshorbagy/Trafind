@@ -366,6 +366,37 @@ before the first round.
 - **Reports**: `apps/worker/research-results/lina-c5/`, one file per batch and the campaign
   summary; alerts for new leads, closures and stops. Leads are candidates, never evidence.
 
+## Confirmation rounds (C5b)
+
+`pnpm research:lina-round draft <round> <holdout> <slice> <ids...> | check <round id> | run <round id>`
+(`lina-round.ts`; pure parts in `trading-core` `lina-rounds.ts`).
+
+- **Round file** `apps/worker/research-rounds/<campaign>-r<n>.json`, never edited once written:
+  members (1 to 12 LEADs of the campaign, each with its spec, its discovery result's SHA-256 and
+  event-days, and Leg 1's clip width and seeded betting rule computed from its discovery z), the
+  holdout and slice, and the user's approval. `validateRoundFile` recomputes every hash and
+  setting from the journal and result files. Committing a round file spends its share α / R
+  (0.0125) whatever happens; the alpha ledger is the set of committed round files.
+- **Runner** refuses unless: the file is committed unchanged; its share is available (campaign
+  0.05, market lifetime 0.10); the holdout's audit evidence and the user's approval load; the
+  timing holds (commit plus the 20-day embargo before the slice's end, slice not consumed); the
+  slice has ended; and the journal holds no `round:<id>` line. It then measures each member on
+  the slice's point-in-time universe, keeps the event-days whose whole outcome window is
+  eligible for every coin with an event that day, and decides: Leg 1 on clipped z with the
+  file's fixed rule over interleaved streams, Leg 2 on d, p = max of the two, Holm at the share,
+  mean net above 0, and at least 40 eligible event-days. The result is a `ROUND` journal line (so
+  it never runs twice) and `research-results/lina-rounds/<id>.{json,md}`; the slice is CONSUMED.
+- **Data for a slice**: the loader of slice candles (approved Binance archives, the universe rule
+  applied at the slice's own dates) is not built yet; the runner refuses before needing it until
+  the slice ends. Rounds' runtime is not yet charged to the campaign's budget.
+- **Hand-off**: each CONFIRMED member goes to Quinn with validity CONFIRMED and implementability
+  UNTESTED. A PROSPECTIVE one needs Quinn's strategy test and the user's approval of its own
+  forward test; a RETROSPECTIVE one first needs a later PROSPECTIVE confirmation.
+- **Quinn's reports** (`apps/worker/research-quinn/*.json`, `validateQuinnReport`): about a
+  handed-off behaviour, dated after its slice, with one reason of STATISTICAL_FAILURE, HIGH_COSTS,
+  EXECUTION_DIFFICULTY, DATA_QUALITY or RISK_MANAGEMENT. HIGH_COSTS and EXECUTION_DIFFICULTY lower
+  the direction's weight in the loop's allocation; nothing changes how anything is judged.
+
 ## Registration
 
 - Discovery is registered by the insert-only journal (research batches and trials).

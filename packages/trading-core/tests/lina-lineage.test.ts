@@ -174,7 +174,7 @@ describe("directions", () => {
     expect(directionClosure("d", [batch(10), batch(10)], "2027-01-01")).toBeUndefined();
     expect(directionClosure("d", [batch(12), batch(6), batch(6, 1)], "2027-01-01")).toBeUndefined();
     const closed = directionClosure("d", [batch(12, 1), batch(6), batch(0), batch(6)], "2027-01-01");
-    expect(closed).toMatchObject({ direction: "d", trials: 24, leads: 1, rulesVersion: "lina-rules-v2" });
+    expect(closed).toMatchObject({ direction: "d", trials: 24, leads: 1, rulesVersion: "lina-rules-v3" });
   });
 
   test("only the user reopens, by a committed record citing new evidence", () => {

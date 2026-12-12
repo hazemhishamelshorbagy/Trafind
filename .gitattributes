@@ -1,2 +1,6 @@
 # Lina's journal is hash-chained and insert-only: keep its bytes exactly as written.
 apps/worker/research-journal/** -text
+# Study locks hash these files' bytes: always LF, so a Windows checkout matches the lock.
+apps/worker/src/research/batches/** text eol=lf
+apps/worker/src/research/studies/** text eol=lf
+apps/worker/research-campaigns/** text eol=lf

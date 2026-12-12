@@ -10,20 +10,20 @@
  * and the calibration runs again then.
  */
 import { spendRound, type AlphaSpend } from "./alpha-ledger.js";
-import { LINA_RULES_V1, type LinaMarket } from "./lina-rules.js";
+import { LINA_RULES, type LinaMarket } from "./lina-rules.js";
 import {
+  batchLeadLevel,
+  clopperPearson,
   decideRound,
   ksUniform,
-  clopperPearson,
   leadGuards,
-  leg1,
+  leg1Clipped,
   leg2,
   screenBatch,
-  seedBettingRule,
   streamCount,
   type DayValue,
 } from "./lina-statistics.js";
-import { DOUBLE_ROUND_TRIP, relativeLossBound } from "./measurement-block.js";
+import { DOUBLE_ROUND_TRIP } from "./measurement-block.js";
 import { seededRandom } from "./statistics.js";
 
 const DAY_MS = 86_400_000;
@@ -48,7 +48,10 @@ export interface CalibrationSetup {
   blockDays: number;
   minEventDays: number;
   minSliceEventDays: number;
-  screenLevel: number;
+  /** Holm level of one batch. */
+  batchLevel: number;
+  clipSpreads: number;
+  seedWeight: number;
   /** Daily candles held for one candle. */
   horizon: number;
 }
@@ -57,16 +60,18 @@ export const CALIBRATION_SETUP_V1: CalibrationSetup = Object.freeze({
   coins: 20,
   discoveryDays: 600,
   blocks: 8,
-  batches: LINA_RULES_V1.screen.batches,
-  batchSize: LINA_RULES_V1.screen.maxBatchSize,
-  rounds: LINA_RULES_V1.alpha.rounds,
-  embargoDays: LINA_RULES_V1.confirmation.embargoDays,
+  batches: LINA_RULES.screen.batches,
+  batchSize: LINA_RULES.screen.maxBatchSize,
+  rounds: LINA_RULES.alpha.rounds,
+  embargoDays: LINA_RULES.confirmation.embargoDays,
   sliceDays: 160,
-  bootstrapSamples: LINA_RULES_V1.confirmation.bootstrapSamples,
-  blockDays: LINA_RULES_V1.confirmation.bootstrapBlockDays,
-  minEventDays: LINA_RULES_V1.discovery.minEventDays,
-  minSliceEventDays: LINA_RULES_V1.confirmation.minEventDaysPerSlice,
-  screenLevel: LINA_RULES_V1.screen.level,
+  bootstrapSamples: LINA_RULES.confirmation.bootstrapSamples,
+  blockDays: LINA_RULES.confirmation.bootstrapBlockDays,
+  minEventDays: LINA_RULES.discovery.minEventDays,
+  minSliceEventDays: LINA_RULES.confirmation.minEventDaysPerSlice,
+  batchLevel: LINA_RULES.screen.batchLevel,
+  clipSpreads: LINA_RULES.leg1.clipSpreads,
+  seedWeight: LINA_RULES.leg1.seedWeight,
   horizon: 1,
 });
 
@@ -214,6 +219,11 @@ export interface CampaignOutcome {
   plantedConfirmed: number;
   /** Discovery bootstrap p-value of the campaign's first null trial. */
   firstNullP?: number;
+  /** The smallest per-batch level at which a null trial would have become a lead; 1 if none. */
+  nullLeadLevel: number;
+  /** Adversarial trials tested in every round whatever the screen said (Leg 1 alone; both legs). */
+  adversarialForcedLeg1: boolean;
+  adversarialForcedBoth: boolean;
 }
 
 export interface CampaignOptions {
@@ -237,7 +247,7 @@ export function simulateCampaign(options: CampaignOptions): CampaignOutcome {
   const market = options.market === "SPOT" ? "SPOT" : "USD_M_FUTURES";
   const cost = DOUBLE_ROUND_TRIP[market];
   const floor = 0.05;
-  const bound = relativeLossBound({ costs: { name: "", roundTrip: cost }, denominatorFloor: floor });
+  const legSettings = { clipSpreads: setup.clipSpreads, seedWeight: setup.seedWeight };
   const streams = streamCount(setup.horizon, DAY_MS);
   const random = seededRandom(options.seed ^ 0x5bd1e995);
 
@@ -258,7 +268,11 @@ export function simulateCampaign(options: CampaignOptions): CampaignOutcome {
     plantedTrials: 0,
     plantedLeads: 0,
     plantedConfirmed: 0,
+    nullLeadLevel: 1,
+    adversarialForcedLeg1: false,
+    adversarialForcedBoth: false,
   };
+  const forced: { trial: Trial; discoveryZ: number[] }[] = [];
   const leads: { trial: Trial; discoveryZ: number[] }[] = [];
   const blockLength = Math.floor(setup.discoveryDays / setup.blocks);
   let trialSeed = options.seed * 1000;
@@ -283,15 +297,24 @@ export function simulateCampaign(options: CampaignOptions): CampaignOutcome {
       series.d.length >= 2 ? leg2(series.d, setup.blockDays, setup.bootstrapSamples, (options.seed + batch) | 0) : undefined,
     );
     if (batch === 0) outcome.firstNullP = pValues[trials.findIndex(({ kind }) => kind === "null")];
-    const passed = screenBatch(pValues, setup.screenLevel, setup.batches);
-    trials.forEach((trial, index) => {
-      if (trial.kind === "planted") outcome.plantedTrials++;
-      if (!passed[index]) return;
-      const series = measured[index];
+    const passed = screenBatch(pValues, setup.batchLevel);
+    const guarded = measured.map((series) => {
       const blockMeans = Array.from({ length: setup.blocks }, (_, block) =>
         mean(series.d.filter((_, k) => Math.floor(series.days[k] / blockLength) === block)),
       );
-      if (leadGuards({ d: series.d, blockMeans, minEventDays: setup.minEventDays }).length) return;
+      return leadGuards({ d: series.d, blockMeans, minEventDays: setup.minEventDays }).length === 0;
+    });
+    outcome.nullLeadLevel = Math.min(
+      outcome.nullLeadLevel,
+      batchLeadLevel(pValues, guarded.map((ok, index) => ok && trials[index].kind === "null")),
+    );
+    trials.forEach((trial, index) => {
+      if (trial.kind === "planted") outcome.plantedTrials++;
+      if (batch === 0 && trial.kind === "adversarial" && measured[index].z.length >= 2) {
+        forced.push({ trial, discoveryZ: measured[index].z });
+      }
+      if (!passed[index] || !guarded[index]) return;
+      const series = measured[index];
       leads.push({ trial, discoveryZ: series.z });
       outcome.leads++;
       if (trial.kind === "null") outcome.nullLeads++;
@@ -305,17 +328,25 @@ export function simulateCampaign(options: CampaignOptions): CampaignOutcome {
   for (let round = 1; round <= setup.rounds; round++) {
     ledger = spendRound(ledger, { market: options.market, campaignId: `sim-${options.seed}`, round, campaignAlpha: 0.05, rounds: setup.rounds });
     const share = ledger[ledger.length - 1].share;
-    const members = leads.map((lead, index) => ({ lead, index })).filter(({ index }) => !confirmed.has(index));
-    if (!members.length) continue;
     const sliceStart = setup.discoveryDays + (round - 1) * (setup.embargoDays + setup.sliceDays) + setup.embargoDays;
-    const tested = members.map(({ lead, index }) => {
+    const test = (lead: { trial: Trial; discoveryZ: number[] }, index: number) => {
       const series = measureTrial(path, lead.trial, sliceStart, sliceStart + setup.sliceDays, cost, floor);
       const enough = series.days.length >= setup.minSliceEventDays;
       const days: DayValue[] = series.days.map((t, k) => ({ day: dayString(t), value: series.z[k] }));
-      const legOne = enough ? leg1(days, seedBettingRule(lead.discoveryZ), bound, streams).p : 1;
+      const legOne = enough ? leg1Clipped(days, lead.discoveryZ, streams, legSettings).p : 1;
       const legTwo = enough ? leg2(series.d, setup.blockDays, setup.bootstrapSamples, (options.seed + 97 * round) | 0) : 1;
       return { index, kind: lead.trial.kind, legOne, legTwo, meanNet: mean(series.x) };
-    });
+    };
+    if (forced.length) {
+      const tested = forced.map(test);
+      const asMembers = (legTwo: boolean) =>
+        decideRound(tested.map((m) => ({ id: String(m.index), leg1: m.legOne, leg2: legTwo ? m.legTwo : 0, meanNet: legTwo ? m.meanNet : 1 })), share);
+      if (asMembers(false).some(({ confirmed: yes }) => yes)) outcome.adversarialForcedLeg1 = true;
+      if (asMembers(true).some(({ confirmed: yes }) => yes)) outcome.adversarialForcedBoth = true;
+    }
+    const members = leads.map((lead, index) => ({ lead, index })).filter(({ index }) => !confirmed.has(index));
+    if (!members.length) continue;
+    const tested = members.map(({ lead, index }) => test(lead, index));
     const both = decideRound(tested.map((m) => ({ id: String(m.index), leg1: m.legOne, leg2: m.legTwo, meanNet: m.meanNet })), share);
     const legOneOnly = decideRound(tested.map((m) => ({ id: String(m.index), leg1: m.legOne, leg2: 0, meanNet: 1 })), share);
     tested.forEach((member, k) => {
@@ -355,6 +386,11 @@ export interface CalibrationSummary {
   plantedLead?: Proportion;
   plantedConfirmed?: Proportion;
   bootstrapUniformity?: { statistic: number; p: number; values: number };
+  /** Adversarial trials tested directly in every round (Leg 1 alone; both legs). */
+  adversarialForcedLeg1?: Proportion;
+  adversarialForcedBoth?: Proportion;
+  /** Per campaign: the smallest per-batch level that would have given a null lead (tuning, B7). */
+  nullLeadLevels: number[];
 }
 
 /** Runs `campaigns` seeded campaigns of one generator and market, and summarises them. */
@@ -368,9 +404,12 @@ export function runCalibration(options: Omit<CampaignOptions, "seed"> & { campai
     anyLead: proportion(count(({ nullLeads }) => nullLeads > 0), options.campaigns),
     leg1FalseConfirmation: proportion(count(({ leg1FalseConfirmation }) => leg1FalseConfirmation), options.campaigns),
     bothFalseConfirmation: proportion(count(({ bothFalseConfirmation }) => bothFalseConfirmation), options.campaigns),
+    nullLeadLevels: outcomes.map(({ nullLeadLevel }) => nullLeadLevel),
   };
   if (options.generator === "adversarial") {
     summary.adversarialConfirmed = proportion(count(({ adversarialConfirmed }) => adversarialConfirmed), options.campaigns);
+    summary.adversarialForcedLeg1 = proportion(count(({ adversarialForcedLeg1 }) => adversarialForcedLeg1), options.campaigns);
+    summary.adversarialForcedBoth = proportion(count(({ adversarialForcedBoth }) => adversarialForcedBoth), options.campaigns);
   }
   if (options.generator === "planted") {
     const trials = outcomes.reduce((sum, { plantedTrials }) => sum + plantedTrials, 0);
@@ -391,8 +430,11 @@ export interface CalibrationVerdict {
   detail: string;
 }
 
-/** Section 6.9's pass rules on a set of summaries. */
-export function judgeCalibration(summaries: readonly CalibrationSummary[], rules = LINA_RULES_V1): CalibrationVerdict[] {
+/**
+ * Section 6.9's pass rules on a set of summaries, as rules v2 keeps them: Leg 1's false
+ * confirmations and the screen's null passage. Bootstrap uniformity is reported only.
+ */
+export function judgeCalibration(summaries: readonly CalibrationSummary[], rules = LINA_RULES): CalibrationVerdict[] {
   const verdicts: CalibrationVerdict[] = [];
   for (const summary of summaries) {
     const name = `${summary.generator} ${summary.market}`;
@@ -403,8 +445,6 @@ export function judgeCalibration(summaries: readonly CalibrationSummary[], rules
     if (summary.generator === "real-blocks" || summary.generator === "factor-garch") {
       const { high } = summary.anyLead;
       verdicts.push({ check: `Screen null passage, ${name}`, pass: high <= rules.screen.nullPassageUpperBound, detail: `upper bound ${high.toFixed(4)}, at most ${rules.screen.nullPassageUpperBound}` });
-      const ks = summary.bootstrapUniformity!;
-      verdicts.push({ check: `Bootstrap uniformity, ${name}`, pass: ks.p > 0.01, detail: `KS p ${ks.p.toFixed(4)} over ${ks.values} null p-values, above 0.01` });
     }
   }
   return verdicts;

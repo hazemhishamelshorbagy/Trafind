@@ -4,15 +4,19 @@ The approved design is Revision 5 of the Phase C design doc (approved 2026-12-12
 taken as recommended). This file keeps what the code relies on. Nothing here trades: Lina finds
 and confirms market behaviours, and a confirmed behaviour still needs its own forward test.
 
-## Rules v1 (`packages/trading-core/src/research/lina-rules.ts`)
+## Rules v2 (`packages/trading-core/src/research/lina-rules.ts`)
+
+`LINA_RULES` is `LINA_RULES_V2`, approved by the user on 2026-12-12 after the C1b calibration of
+v1 (see "Confirmation statistics" below). v1 stays frozen in the code for the record; no campaign
+or hypothesis was ever registered under it.
 
 | Rule | Value |
 | --- | --- |
 | Alpha per campaign | 0.05, over 4 confirmation rounds of 0.0125 each, spent whatever the result |
 | Lifetime alpha per market | 0.10 (two campaigns); Spot and Futures are separate campaigns |
-| Discovery screen | S = 0.20 over K = 8 batches of at most 12 hypotheses; null passage near 20%, upper bound 25% |
+| Discovery screen | S = 0.20 over K = 8 batches of at most 12 hypotheses, Holm at a per-batch level chosen by calibration (B7); null passage upper bound 25% |
 | Discovery data | 2021-01-01 to 2026-12-10, split in two halves per root; one material retry per root |
-| Confirmation | p = max(e-process, block bootstrap with 20-day blocks), Holm at alpha / R; 20-day embargo |
+| Confirmation | p = max(e-process on z clipped to ±3 discovery spreads, block bootstrap with 20-day blocks), Holm at alpha / R; 20-day embargo |
 | Deflated Sharpe | DSR* = Φ(SR̂√(T−1)/√v − √(2 ln N)) ≥ 0.95, reported at N, 2N and 10N |
 | Directions | closed after 24 hypotheses and two batches in a row without a lead; only the user reopens |
 | Trials N | studies 1 to 12 and every later registered trial; an INCOMPLETE study counts 4× |
@@ -55,7 +59,7 @@ interest are taken up to the candle's close. Indicators see three times their pe
 value never depends on where a series starts. Tests remove all later data and check that no
 signal changes, for every input, operator, sequence step and regime.
 
-**Measurement blocks** (`measurement-block.ts`): six frozen v1 blocks, Spot and Futures × net,
+**Measurement blocks** (`measurement-block.ts`): six frozen v2 blocks, Spot and Futures × net,
 hit rate and Sharpe. Each measures a position as **1x isolated with liquidation** at double
 costs (Spot 0.6%, Futures 0.4% per round trip), with funding on Futures. A Futures position that
 reaches the paper engine's liquidation price loses its margin, so a loss is never beyond

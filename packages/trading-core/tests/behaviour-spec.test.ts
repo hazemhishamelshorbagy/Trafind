@@ -47,7 +47,7 @@ function walk(symbol: string, count: number, seed: number, drift = 0, step = 0.0
 }
 
 const measurement = (market: "SPOT" | "USD_M_FUTURES", primary = "net") =>
-  findMeasurementBlock(`m-${market === "SPOT" ? "spot" : "futures"}-${primary}-v1`)!;
+  findMeasurementBlock(`m-${market === "SPOT" ? "spot" : "futures"}-${primary}-v2`)!;
 
 function spec(change: Partial<BehaviourSpec> = {}): BehaviourSpec {
   return {

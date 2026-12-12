@@ -6,7 +6,11 @@
  */
 import { describe, expect, test } from "vitest";
 import {
+  batchLeadLevel,
   bettingFractions,
+  clip,
+  clipWidth,
+  leg1Clipped,
   clopperPearson,
   decideRound,
   deflatedSharpeStar,
@@ -106,6 +110,41 @@ describe("Leg 1", () => {
     expect(leg1(days(z), seedBettingRule(z.slice(0, 50)), B, 1).p).toBeLessThan(0.001);
   });
 
+  test("v2 clips z to ±3 discovery spreads, so its bets can be large enough to matter", () => {
+    const random = seededRandom(21);
+    const g = gauss(random);
+    const discovery = Array.from({ length: 300 }, () => 0.004 + 0.01 * g());
+    expect(clipWidth(discovery, 3)).toBeCloseTo(0.03, 2);
+    expect(clip(-0.5, 0.03)).toBe(-0.03);
+    let unclipped = 0;
+    let clipped = 0;
+    for (let run = 0; run < 100; run++) {
+      const z = Array.from({ length: 160 }, () => 0.004 + 0.01 * g());
+      if (leg1(days(z), seedBettingRule(discovery), B, 1).p <= 0.0025) unclipped++;
+      if (leg1Clipped(days(z), discovery, 1, { clipSpreads: 3, seedWeight: 20 }).p <= 0.0025) clipped++;
+    }
+    expect(unclipped).toBe(0);
+    expect(clipped).toBeGreaterThan(50);
+  });
+
+  test("v2 is valid on adversarial nulls too", () => {
+    let rejected = 0;
+    const runs = 1_000;
+    for (let run = 0; run < runs; run++) {
+      const random = seededRandom(5000 + run);
+      const discovery = Array.from({ length: 100 }, (_, k) => (k % 2 ? 0.03 : -0.01));
+      const z: number[] = [];
+      let scale = 0.01;
+      for (let t = 0; t < 160; t++) {
+        const value = (random() < 0.5 ? 1 : -1) * scale;
+        z.push(value);
+        scale = value > 0 ? Math.min(0.2, scale * 1.5) : 0.01;
+      }
+      if (leg1Clipped(days(z), discovery, 1, { clipSpreads: 3, seedWeight: 20 }).p <= 0.05) rejected++;
+    }
+    expect(clopperPearson(rejected, runs).low).toBeLessThanOrEqual(0.05);
+  });
+
   test("refuses days out of order", () => {
     expect(() => leg1([{ day: "2027-01-02", value: 0 }, { day: "2027-01-01", value: 0 }], rule, B, 1)).toThrow("time order");
   });
@@ -189,9 +228,12 @@ describe("alpha ledger", () => {
 
 describe("screen and guards", () => {
   test("Holm at S / K across the batch, failed trials at p = 1", () => {
-    expect(screenBatch([0.001, undefined, 0.2], 0.2, 8)).toEqual([true, false, false]);
-    expect(screenBatch(Array(12).fill(0.002), 0.2, 8).every(Boolean)).toBe(true);
-    expect(screenBatch(Array(12).fill(0.0025), 0.2, 8).some(Boolean)).toBe(false);
+    expect(screenBatch([0.001, undefined, 0.2], 0.025)).toEqual([true, false, false]);
+    expect(screenBatch(Array(12).fill(0.002), 0.025).every(Boolean)).toBe(true);
+    expect(screenBatch(Array(12).fill(0.0025), 0.025).some(Boolean)).toBe(false);
+    // The level at which a batch gives a lead is its smallest Holm-adjusted p among guarded trials.
+    expect(batchLeadLevel([0.001, 0.004, 0.5], [false, true, true])).toBeCloseTo(0.008, 12);
+    expect(batchLeadLevel([0.001, undefined], [false, false])).toBe(1);
   });
 
   test("lead guards", () => {
@@ -222,7 +264,8 @@ describe("interval and uniformity checks", () => {
 describe("calibration simulator", () => {
   const setup = {
     coins: 8, discoveryDays: 240, blocks: 8, batches: 2, batchSize: 6, rounds: 4, embargoDays: 20, sliceDays: 60,
-    bootstrapSamples: 200, blockDays: 20, minEventDays: 100, minSliceEventDays: 40, screenLevel: 0.2, horizon: 1,
+    bootstrapSamples: 2_000, blockDays: 20, minEventDays: 100, minSliceEventDays: 40, batchLevel: 0.025,
+    clipSpreads: 3, seedWeight: 20, horizon: 1,
   };
 
   test("a campaign is repeatable from its seed", () => {
@@ -238,7 +281,9 @@ describe("calibration simulator", () => {
     expect(verdicts.map(({ check }) => check)).toEqual([
       "Leg 1 false confirmation, factor-garch SPOT",
       "Screen null passage, factor-garch SPOT",
-      "Bootstrap uniformity, factor-garch SPOT",
     ]);
+    expect(nulls.nullLeadLevels).toHaveLength(10);
+    const forced = runCalibration({ generator: "adversarial", market: "FUTURES", campaigns: 3, firstSeed: 1, setup });
+    expect(forced.adversarialForcedLeg1).toBeDefined();
   });
 });

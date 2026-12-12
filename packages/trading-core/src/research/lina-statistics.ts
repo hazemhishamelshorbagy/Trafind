@@ -94,6 +94,17 @@ export interface DayValue {
   value: number;
 }
 
+/** k for a member: clipSpreads × the standard deviation of its discovery z, at least 1e-6. */
+export function clipWidth(discoveryZ: readonly number[], clipSpreads: number): number {
+  const n = discoveryZ.length;
+  if (n < 2) throw new Error("A clip width needs at least two discovery days");
+  const mean = discoveryZ.reduce((a, b) => a + b, 0) / n;
+  const spread = Math.sqrt(discoveryZ.reduce((sum, value) => sum + (value - mean) ** 2, 0) / (n - 1));
+  return Math.max(1e-6, clipSpreads * spread);
+}
+
+export const clip = (value: number, width: number) => Math.max(-width, Math.min(width, value));
+
 export interface Leg1Result {
   streams: number;
   /** Final wealth of each stream. */
@@ -120,6 +131,23 @@ export function leg1(days: readonly DayValue[], rule: BettingRule, lossBound: nu
   const results = grouped.map((stream) => eProcess(stream, rule, lossBound));
   const evidence = streams === 1 ? results[0].max : results.reduce((sum, { final }) => sum + final, 0) / streams;
   return { streams, wealth: results.map(({ final }) => final), evidence, p: Math.min(1, 1 / evidence) };
+}
+
+/**
+ * Leg 1 of rules v2: z clipped to ±k, k from the member's discovery z, so the loss bound is k
+ * and the betting cap 1/(2k). The rule and k are fixed by the round file before the slice. Its
+ * proven null is E[clip(z) | F] ≤ 0; Leg 2 and the mean-net condition guard the plain mean.
+ */
+export function leg1Clipped(
+  days: readonly DayValue[],
+  discoveryZ: readonly number[],
+  streams: number,
+  settings: { clipSpreads: number; seedWeight: number },
+): Leg1Result & { width: number } {
+  const width = clipWidth(discoveryZ, settings.clipSpreads);
+  const rule = seedBettingRule(discoveryZ.map((value) => clip(value, width)), settings.seedWeight);
+  const clipped = days.map(({ day, value }) => ({ day, value: clip(value, width) }));
+  return { ...leg1(clipped, rule, width, streams), width };
 }
 
 /**
@@ -254,9 +282,19 @@ export function decideRound(
   });
 }
 
-/** Holm at S / K across one discovery batch; failed trials enter with p = 1. */
-export function screenBatch(pValues: readonly (number | undefined)[], screenLevel: number, batches: number): boolean[] {
-  return holmRejects(pValues.map((p) => p ?? 1), screenLevel / batches);
+/** Holm at the rules' per-batch level across one discovery batch; failed trials enter with p = 1. */
+export function screenBatch(pValues: readonly (number | undefined)[], batchLevel: number): boolean[] {
+  return holmRejects(pValues.map((p) => p ?? 1), batchLevel);
+}
+
+/**
+ * The smallest per-batch level at which a batch would give a lead: each trial's Holm-adjusted
+ * p-value, for the trials that pass the guards; 1 when none does. The calibration's tuning run
+ * records it, so the level can be chosen without running the screen again.
+ */
+export function batchLeadLevel(pValues: readonly (number | undefined)[], passesGuards: readonly boolean[]): number {
+  const adjusted = holmAdjust(pValues.map((p) => p ?? 1));
+  return Math.min(1, ...adjusted.filter((_, index) => passesGuards[index]));
 }
 
 export interface LeadGuardInput {

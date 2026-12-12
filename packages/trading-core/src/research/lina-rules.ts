@@ -1,5 +1,6 @@
 /**
- * What: Lina's research rules, version 1, and the check every campaign file must pass.
+ * What: Lina's research rules (v1, superseded, and v2 in force), and the check every campaign
+ * file must pass.
  * Why: Behaviour discovery spends a fixed error budget. Its numbers are fixed here, before any
  * campaign starts, so a campaign cannot choose them after seeing results. The approved design
  * is docs/lina-behaviour-discovery.md (Revision 5).
@@ -73,7 +74,34 @@ export const LINA_RULES_V1 = Object.freeze({
   ]),
 });
 
-export type LinaRules = typeof LINA_RULES_V1;
+/**
+ * Rules v2 (2026-12-12, approved by the user after the C1b calibration of v1): v1 with
+ * - Leg 1 on z clipped to ±k, k = 3 × the member's discovery spread of z, fixed in the round
+ *   file: v1's cap λ ≤ 1/(2b) left Leg 1 no power (no planted edge was ever confirmed);
+ * - the per-batch screen level chosen by calibration (blocking issue B7) instead of S / K;
+ * - bootstrap uniformity reported, not a pass rule: daily excess returns are too skewed for any
+ *   approximate test tried; the screen is judged end to end on real data instead.
+ * No campaign or hypothesis was ever registered under v1.
+ */
+export const LINA_RULES_V2 = Object.freeze({
+  ...LINA_RULES_V1,
+  version: "lina-rules-v2",
+  screen: Object.freeze({
+    ...LINA_RULES_V1.screen,
+    /** Holm level of one batch, from the tuning run of the calibration (B7). */
+    batchLevel: 0.015,
+  }),
+  leg1: Object.freeze({
+    betting: "half-kelly-clipped-v1" as const,
+    /** z is clipped to ±k with k = clipSpreads × the standard deviation of discovery z. */
+    clipSpreads: 3,
+    seedWeight: 20,
+  }),
+});
+
+/** The rules in force. */
+export const LINA_RULES = LINA_RULES_V2;
+export type LinaRules = typeof LINA_RULES_V2;
 
 /** What a campaign file holds. It is committed, and approved by the user, before its first registration. */
 export interface CampaignFile {
@@ -84,6 +112,8 @@ export interface CampaignFile {
   alpha: number;
   rounds: number;
   screenLevel: number;
+  /** Holm level of one discovery batch. */
+  batchLevel: number;
   batches: number;
   maxBatchSize: number;
   /** Compute limits, set by the user; raising one never changes the numbers above. */
@@ -113,13 +143,13 @@ export function lifetimeAlphaSpent(market: LinaMarket, earlier: readonly Campaig
 }
 
 /**
- * Every reason this campaign file may not start, or none. It must use rules v1's numbers
+ * Every reason this campaign file may not start, or none. It must use the rules' numbers
  * unchanged, and its alpha must fit in what its market has left of the lifetime cap.
  */
 export function validateCampaign(
   campaign: CampaignFile,
   earlier: readonly CampaignAlpha[],
-  rules: LinaRules = LINA_RULES_V1,
+  rules: LinaRules = LINA_RULES,
 ): string[] {
   const errors: string[] = [];
   const prefix = campaign.market === "SPOT" ? "c-spot-" : "c-futures-";
@@ -136,6 +166,7 @@ export function validateCampaign(
     ["alpha", rules.alpha.campaign],
     ["rounds", rules.alpha.rounds],
     ["screenLevel", rules.screen.level],
+    ["batchLevel", rules.screen.batchLevel],
     ["batches", rules.screen.batches],
     ["maxBatchSize", rules.screen.maxBatchSize],
   ];

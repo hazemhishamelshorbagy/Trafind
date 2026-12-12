@@ -152,7 +152,7 @@ export class LinaRecorder {
   }
 
   /** Appends a record line once (batch outcome or closure); repeating it writes nothing. */
-  async note(key: string, type: "BATCH" | "CLOSE", data: Record<string, unknown>): Promise<"WRITTEN" | "ALREADY"> {
+  async note(key: string, type: "BATCH" | "CLOSE" | "ROUND", data: Record<string, unknown>): Promise<"WRITTEN" | "ALREADY"> {
     if (this.stores.journal.lines().some((line) => line.key === key)) return "ALREADY";
     this.stores.journal.append({ key, type, data }, this.fence);
     await this.syncMirror();

@@ -1,0 +1,323 @@
+{
+ "version": 1,
+ "id": "c-futures-1-r1",
+ "campaign": "c-futures-1",
+ "market": "FUTURES",
+ "round": 1,
+ "holdout": "H3",
+ "slice": 0,
+ "members": [
+  {
+   "id": "h-faec1fa6c853",
+   "name": "reversal: 20-hour return below -5%",
+   "spec": {
+    "candles": "1h",
+    "factors": [
+     [
+      {
+       "when": {
+        "cmp": ">",
+        "left": {
+         "const": -0.05
+        },
+        "right": {
+         "in": "return",
+         "n": 20
+        }
+       }
+      }
+     ]
+    ],
+    "horizon": 12,
+    "market": "USD_M_FUTURES",
+    "measurement": {
+     "baseline": "universe-same-side",
+     "costs": {
+      "name": "futures-double-v1",
+      "roundTrip": 0.004
+     },
+     "denominatorFloor": 0.05,
+     "id": "m-futures-net-v2",
+     "leg1": {
+      "betting": "half-kelly-clipped-v1",
+      "clipSpreads": 3,
+      "seedWeight": 20,
+      "test": "e-process-clipped-v1"
+     },
+     "leg2": {
+      "blockDays": 20,
+      "samples": 10000,
+      "seed": 20261211,
+      "test": "block-bootstrap-v1"
+     },
+     "minEventDays": {
+      "discovery": 100,
+      "slice": 40
+     },
+     "position": {
+      "leverage": 1,
+      "liquidation": true,
+      "maintenanceMarginRate": 0.005,
+      "model": "isolated"
+     },
+     "primary": "net",
+     "rulesVersion": "lina-rules-v3"
+    },
+    "scope": {
+     "universe": "study-8-top-20"
+    },
+    "side": "long",
+    "version": 1
+   },
+   "discovery": {
+    "resultSha256": "119909f15d118555635f539da91f7fcf5e23d9df8ae6ff04607af89ac1848fb8",
+    "eventDays": 1411
+   },
+   "leg1": {
+    "width": 0.07490539717891893,
+    "rule": {
+     "version": "half-kelly-clipped-v1",
+     "seedMean": 0.01208971630908587,
+     "seedSecondMoment": 0.0006437357609968109,
+     "seedWeight": 20
+    }
+   }
+  },
+  {
+   "id": "h-d6311595c1ae",
+   "name": "6-hour RSI below 20, held 6 hours",
+   "spec": {
+    "candles": "1h",
+    "factors": [
+     [
+      {
+       "when": {
+        "cmp": ">",
+        "left": {
+         "const": 20
+        },
+        "right": {
+         "in": "rsi",
+         "n": 6
+        }
+       }
+      }
+     ]
+    ],
+    "horizon": 6,
+    "market": "USD_M_FUTURES",
+    "measurement": {
+     "baseline": "universe-same-side",
+     "costs": {
+      "name": "futures-double-v1",
+      "roundTrip": 0.004
+     },
+     "denominatorFloor": 0.05,
+     "id": "m-futures-net-v2",
+     "leg1": {
+      "betting": "half-kelly-clipped-v1",
+      "clipSpreads": 3,
+      "seedWeight": 20,
+      "test": "e-process-clipped-v1"
+     },
+     "leg2": {
+      "blockDays": 20,
+      "samples": 10000,
+      "seed": 20261211,
+      "test": "block-bootstrap-v1"
+     },
+     "minEventDays": {
+      "discovery": 100,
+      "slice": 40
+     },
+     "position": {
+      "leverage": 1,
+      "liquidation": true,
+      "maintenanceMarginRate": 0.005,
+      "model": "isolated"
+     },
+     "primary": "net",
+     "rulesVersion": "lina-rules-v3"
+    },
+    "scope": {
+     "universe": "study-8-top-20"
+    },
+    "side": "long",
+    "version": 1
+   },
+   "discovery": {
+    "resultSha256": "64570005b690e5c36489f24f40cb536b7d1cb09a7e28e44bf89aadbfae862d12",
+    "eventDays": 1551
+   },
+   "leg1": {
+    "width": 0.05933741944766996,
+    "rule": {
+     "version": "half-kelly-clipped-v1",
+     "seedMean": 0.008217792117646687,
+     "seedSecondMoment": 0.0003603118547869242,
+     "seedWeight": 20
+    }
+   }
+  },
+  {
+   "id": "h-8d8769ab50ab",
+   "name": "6-hour RSI above 80, held 6 hours",
+   "spec": {
+    "candles": "1h",
+    "factors": [
+     [
+      {
+       "when": {
+        "cmp": ">",
+        "left": {
+         "in": "rsi",
+         "n": 6
+        },
+        "right": {
+         "const": 80
+        }
+       }
+      }
+     ]
+    ],
+    "horizon": 6,
+    "market": "USD_M_FUTURES",
+    "measurement": {
+     "baseline": "universe-same-side",
+     "costs": {
+      "name": "futures-double-v1",
+      "roundTrip": 0.004
+     },
+     "denominatorFloor": 0.05,
+     "id": "m-futures-net-v2",
+     "leg1": {
+      "betting": "half-kelly-clipped-v1",
+      "clipSpreads": 3,
+      "seedWeight": 20,
+      "test": "e-process-clipped-v1"
+     },
+     "leg2": {
+      "blockDays": 20,
+      "samples": 10000,
+      "seed": 20261211,
+      "test": "block-bootstrap-v1"
+     },
+     "minEventDays": {
+      "discovery": 100,
+      "slice": 40
+     },
+     "position": {
+      "leverage": 1,
+      "liquidation": true,
+      "maintenanceMarginRate": 0.005,
+      "model": "isolated"
+     },
+     "primary": "net",
+     "rulesVersion": "lina-rules-v3"
+    },
+    "scope": {
+     "universe": "study-8-top-20"
+    },
+    "side": "short",
+    "version": 1
+   },
+   "discovery": {
+    "resultSha256": "2ffe7b7e541f18b08ebf1ff7154b162792a1c56855a37d490730037de9b6cf69",
+    "eventDays": 1705
+   },
+   "leg1": {
+    "width": 0.06279882496541339,
+    "rule": {
+     "version": "half-kelly-clipped-v1",
+     "seedMean": 0.007078486361449931,
+     "seedSecondMoment": 0.0003769737499000111,
+     "seedWeight": 20
+    }
+   }
+  },
+  {
+   "id": "h-1e459d366901",
+   "name": "close 5% below its 50-hour EMA",
+   "spec": {
+    "candles": "1h",
+    "factors": [
+     [
+      {
+       "when": {
+        "cmp": ">",
+        "left": {
+         "const": 0.95
+        },
+        "right": {
+         "left": {
+          "in": "close"
+         },
+         "op": "ratio",
+         "right": {
+          "in": "ema",
+          "n": 50
+         }
+        }
+       }
+      }
+     ]
+    ],
+    "horizon": 12,
+    "market": "USD_M_FUTURES",
+    "measurement": {
+     "baseline": "universe-same-side",
+     "costs": {
+      "name": "futures-double-v1",
+      "roundTrip": 0.004
+     },
+     "denominatorFloor": 0.05,
+     "id": "m-futures-net-v2",
+     "leg1": {
+      "betting": "half-kelly-clipped-v1",
+      "clipSpreads": 3,
+      "seedWeight": 20,
+      "test": "e-process-clipped-v1"
+     },
+     "leg2": {
+      "blockDays": 20,
+      "samples": 10000,
+      "seed": 20261211,
+      "test": "block-bootstrap-v1"
+     },
+     "minEventDays": {
+      "discovery": 100,
+      "slice": 40
+     },
+     "position": {
+      "leverage": 1,
+      "liquidation": true,
+      "maintenanceMarginRate": 0.005,
+      "model": "isolated"
+     },
+     "primary": "net",
+     "rulesVersion": "lina-rules-v3"
+    },
+    "scope": {
+     "universe": "study-8-top-20"
+    },
+    "side": "long",
+    "version": 1
+   },
+   "discovery": {
+    "resultSha256": "e59ec4ce012f164b4b9e8f44c25f22e59a7c12fc7e70f0c9a8ef954312b8e3f2",
+    "eventDays": 991
+   },
+   "leg1": {
+    "width": 0.10164983936949123,
+    "rule": {
+     "version": "half-kelly-clipped-v1",
+     "seedMean": 0.016091054312638155,
+     "seedSecondMoment": 0.001138052699376204,
+     "seedWeight": 20
+    }
+   }
+  }
+ ],
+ "approvedBy": "USER",
+ "approvedOn": "2026-12-12"
+}

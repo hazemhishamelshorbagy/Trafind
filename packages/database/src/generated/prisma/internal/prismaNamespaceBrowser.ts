@@ -67,7 +67,10 @@ export const ModelName = {
   PaperEquitySnapshot: 'PaperEquitySnapshot',
   Portfolio: 'Portfolio',
   FuturesContract: 'FuturesContract',
-  FuturesUniverse: 'FuturesUniverse'
+  FuturesUniverse: 'FuturesUniverse',
+  MiraSnapshot: 'MiraSnapshot',
+  SentMessage: 'SentMessage',
+  ApiReadLog: 'ApiReadLog'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -392,6 +395,47 @@ export const FuturesUniverseScalarFieldEnum = {
 } as const
 
 export type FuturesUniverseScalarFieldEnum = (typeof FuturesUniverseScalarFieldEnum)[keyof typeof FuturesUniverseScalarFieldEnum]
+
+
+export const MiraSnapshotScalarFieldEnum = {
+  id: 'id',
+  createdAt: 'createdAt',
+  symbol: 'symbol',
+  dataStart: 'dataStart',
+  dataEnd: 'dataEnd',
+  markets: 'markets',
+  generator: 'generator',
+  content: 'content',
+  contentHash: 'contentHash',
+  previousHash: 'previousHash'
+} as const
+
+export type MiraSnapshotScalarFieldEnum = (typeof MiraSnapshotScalarFieldEnum)[keyof typeof MiraSnapshotScalarFieldEnum]
+
+
+export const SentMessageScalarFieldEnum = {
+  id: 'id',
+  sentAt: 'sentAt',
+  key: 'key',
+  severity: 'severity',
+  channel: 'channel',
+  text: 'text',
+  symbols: 'symbols'
+} as const
+
+export type SentMessageScalarFieldEnum = (typeof SentMessageScalarFieldEnum)[keyof typeof SentMessageScalarFieldEnum]
+
+
+export const ApiReadLogScalarFieldEnum = {
+  id: 'id',
+  requestedAt: 'requestedAt',
+  path: 'path',
+  query: 'query',
+  symbol: 'symbol',
+  status: 'status'
+} as const
+
+export type ApiReadLogScalarFieldEnum = (typeof ApiReadLogScalarFieldEnum)[keyof typeof ApiReadLogScalarFieldEnum]
 
 
 export const SortOrder = {

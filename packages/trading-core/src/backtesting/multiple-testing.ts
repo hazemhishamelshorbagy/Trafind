@@ -111,6 +111,18 @@ export function deflatedSharpe(sample: SharpeSample, trials: number, sharpeStd: 
 }
 
 /**
+ * Upper bound on the expected best of `trials` standardised test statistics, sqrt(2 ln N).
+ * It holds whatever their correlations, negative ones included, so trials measured on
+ * different candles and periods can be counted together. Lina's DSR* filter uses it.
+ */
+export function maxStatisticBound(trials: number): number {
+  if (!Number.isInteger(trials) || trials < 1) {
+    throw new Error("Invalid trials");
+  }
+  return Math.sqrt(2 * Math.log(trials));
+}
+
+/**
  * The spread of Sharpe ratios that luck alone gives over `observations` returns: about
  * 1/sqrt(observations). A study with one candidate (or near-identical ones) has no spread of its
  * own, which would make the deflated Sharpe ratio no stricter than a plain test, so the spread

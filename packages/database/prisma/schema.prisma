@@ -461,3 +461,61 @@ model FuturesUniverse {
   @@unique([chosenAt, symbol])
   @@map("futures_universe")
 }
+
+/// What Mira described, as it was described, for the exposure audit (Lina, Revision 5).
+/// Insert-only: a trigger refuses update, delete and truncate. A new row is written only when
+/// the content changes, and each row holds the hash of the coin's previous row.
+model MiraSnapshot {
+  id           String       @id @default(uuid()) @db.Uuid
+  /// The database clock at insert; the snapshot's information date.
+  createdAt    DateTime     @default(now()) @db.Timestamptz(3)
+  symbol       String       @db.VarChar(20)
+  /// The first and last closed candle the description used.
+  dataStart    DateTime     @db.Timestamptz(3)
+  dataEnd      DateTime     @db.Timestamptz(3)
+  /// Markets whose values the description used.
+  markets      MarketType[]
+  /// Version of the code that wrote the description.
+  generator    String       @db.VarChar(40)
+  content      Json
+  /// SHA-256 of the content, hex.
+  contentHash  String       @db.VarChar(64)
+  /// contentHash of the coin's previous snapshot, null for the first.
+  previousHash String?      @db.VarChar(64)
+
+  @@index([symbol, createdAt(sort: Desc)])
+  @@map("mira_snapshots")
+}
+
+/// Every message the worker delivered to the user's chat: daily reports, check-ins and alerts.
+/// Insert-only, for the exposure audit: what was shown, and when.
+model SentMessage {
+  id       String   @id @default(uuid()) @db.Uuid
+  sentAt   DateTime @default(now()) @db.Timestamptz(3)
+  /// The alert key, for example "daily-report:2026-12-12".
+  key      String   @db.VarChar(200)
+  severity String   @db.VarChar(10)
+  /// telegram, discord, slack or generic.
+  channel  String   @db.VarChar(20)
+  text     String
+  /// Trading symbols the text mentions.
+  symbols  String[] @db.VarChar(20)
+
+  @@index([sentAt(sort: Desc)])
+  @@map("sent_messages")
+}
+
+/// Each market-data read the office made through the API, without addresses or personal data.
+/// Insert-only, for the exposure audit: which coins and periods were shown, and when.
+model ApiReadLog {
+  id          BigInt   @id @default(autoincrement())
+  requestedAt DateTime @default(now()) @db.Timestamptz(3)
+  path        String   @db.VarChar(200)
+  /// The query's symbol, market, interval and time range, when it named them.
+  query       Json
+  symbol      String?  @db.VarChar(20)
+  status      Int
+
+  @@index([requestedAt(sort: Desc)])
+  @@map("api_read_log")
+}

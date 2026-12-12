@@ -2,6 +2,8 @@
 
 How every study from study 12 on is registered, run, judged and audited. Studies 1 to 11 and the
 measurements kept their own scripts; their data use is recorded in the data ledger.
+Lina's behaviour discovery (Phase C) adds its own rules on top of these: see
+`docs/lina-behaviour-discovery.md`.
 
 ## Lifecycle
 

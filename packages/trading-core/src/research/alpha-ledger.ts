@@ -5,7 +5,7 @@
  * nothing is carried forward, and the campaigns of one market never spend more than 0.10 in
  * total. The union bound over rounds is the proof; this ledger is what makes it true.
  */
-import { LINA_RULES_V1, type LinaMarket } from "./lina-rules.js";
+import { LINA_RULES, type LinaMarket } from "./lina-rules.js";
 
 export interface AlphaSpend {
   market: LinaMarket;
@@ -30,7 +30,7 @@ const EPSILON = 1e-12;
  * The share a round may spend, or the reasons it may not run. A round runs only with its
  * share: once each, numbered 1 to R, inside the campaign's α and the market's lifetime cap.
  */
-export function roundShare(ledger: readonly AlphaSpend[], request: RoundRequest, rules = LINA_RULES_V1): { share: number } | { refused: string[] } {
+export function roundShare(ledger: readonly AlphaSpend[], request: RoundRequest, rules = LINA_RULES): { share: number } | { refused: string[] } {
   const refused: string[] = [];
   const { market, campaignId, round, campaignAlpha, rounds } = request;
   if (campaignAlpha !== rules.alpha.campaign || rounds !== rules.alpha.rounds) {
@@ -59,7 +59,7 @@ export function roundShare(ledger: readonly AlphaSpend[], request: RoundRequest,
 }
 
 /** Records the round's share; throws when the round may not run. */
-export function spendRound(ledger: readonly AlphaSpend[], request: RoundRequest, rules = LINA_RULES_V1): AlphaSpend[] {
+export function spendRound(ledger: readonly AlphaSpend[], request: RoundRequest, rules = LINA_RULES): AlphaSpend[] {
   const result = roundShare(ledger, request, rules);
   if ("refused" in result) throw new Error(`Alpha refused:\n- ${result.refused.join("\n- ")}`);
   return [...ledger, { market: request.market, campaignId: request.campaignId, round: request.round, share: result.share }];

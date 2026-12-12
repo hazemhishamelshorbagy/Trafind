@@ -6,6 +6,7 @@
  */
 import { readFile } from "node:fs/promises";
 import { LINA_RULES } from "@trafind/trading-core";
+import { loadLinaResearch, type LinaResearch } from "./lina-research.js";
 
 /** Written by `pnpm research:lina-c0`; the same path from src and from dist. */
 const RECONSTRUCTION = new URL("../../../worker/research-results/lina-c0/reconstruction.json", import.meta.url);
@@ -33,9 +34,16 @@ const countFromDatabase: ExposureCounter = async () => {
   return countExposureRecords();
 };
 
+/** OVERDRAWN as the database ledger holds it; null when the ledger tables are missing. */
+const overdrawnFromDatabase = async (campaign: string) => {
+  const { readLinaLedger } = await import("@trafind/database");
+  return (await readLinaLedger(campaign, `lina:${campaign}`)).ledger.overdrawn;
+};
+
 export async function loadLinaStatus(
   count: ExposureCounter = countFromDatabase,
   readReport: () => Promise<string> = () => readFile(RECONSTRUCTION, "utf8"),
+  loadResearch: () => Promise<LinaResearch> = () => loadLinaResearch(undefined, overdrawnFromDatabase),
 ) {
   const report = JSON.parse(await readReport()) as Reconstruction;
   // The tables arrive with a migration the user applies; until then the room says so.
@@ -47,6 +55,7 @@ export async function loadLinaStatus(
     () => null,
   );
   const rules = LINA_RULES;
+  const research = await loadResearch();
   return {
     rules: {
       version: rules.version,
@@ -62,8 +71,11 @@ export async function loadLinaStatus(
       closeAfterBatchesWithoutLead: rules.directions.closeAfterBatchesWithoutLead,
       holdouts: rules.holdouts.map(({ id, market, start, end, kind }) => ({ id, market, start, end, kind })),
     },
-    /** No campaign has been approved yet; campaign files arrive in a later stage. */
-    campaigns: [] as { id: string; market: string; alpha: number }[],
+    /** Committed campaign files, each with its budget, batches, directions and leads. */
+    campaigns: research.campaigns,
+    rounds: research.rounds,
+    holdoutAudits: research.holdoutAudits,
+    alpha: research.alpha,
     trials: report.trials,
     h1: { ...report.h1.holdout, clean: report.h1.clean },
     exposure,

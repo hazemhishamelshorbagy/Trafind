@@ -70,7 +70,11 @@ export const ModelName = {
   FuturesUniverse: 'FuturesUniverse',
   MiraSnapshot: 'MiraSnapshot',
   SentMessage: 'SentMessage',
-  ApiReadLog: 'ApiReadLog'
+  ApiReadLog: 'ApiReadLog',
+  LinaCampaignLedger: 'LinaCampaignLedger',
+  LinaLease: 'LinaLease',
+  LinaAttempt: 'LinaAttempt',
+  LinaReservation: 'LinaReservation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -436,6 +440,64 @@ export const ApiReadLogScalarFieldEnum = {
 } as const
 
 export type ApiReadLogScalarFieldEnum = (typeof ApiReadLogScalarFieldEnum)[keyof typeof ApiReadLogScalarFieldEnum]
+
+
+export const LinaCampaignLedgerScalarFieldEnum = {
+  campaign: 'campaign',
+  trialLimit: 'trialLimit',
+  executionLimit: 'executionLimit',
+  runtimeLimit: 'runtimeLimit',
+  overdrawn: 'overdrawn',
+  mirrorLastSeq: 'mirrorLastSeq',
+  mirrorLastHash: 'mirrorLastHash',
+  mirrorRegistered: 'mirrorRegistered',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinaCampaignLedgerScalarFieldEnum = (typeof LinaCampaignLedgerScalarFieldEnum)[keyof typeof LinaCampaignLedgerScalarFieldEnum]
+
+
+export const LinaLeaseScalarFieldEnum = {
+  name: 'name',
+  holder: 'holder',
+  fence: 'fence',
+  heartbeatAt: 'heartbeatAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LinaLeaseScalarFieldEnum = (typeof LinaLeaseScalarFieldEnum)[keyof typeof LinaLeaseScalarFieldEnum]
+
+
+export const LinaAttemptScalarFieldEnum = {
+  key: 'key',
+  campaign: 'campaign',
+  hypothesis: 'hypothesis',
+  n: 'n',
+  status: 'status',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinaAttemptScalarFieldEnum = (typeof LinaAttemptScalarFieldEnum)[keyof typeof LinaAttemptScalarFieldEnum]
+
+
+export const LinaReservationScalarFieldEnum = {
+  key: 'key',
+  campaign: 'campaign',
+  hypothesis: 'hypothesis',
+  attempt: 'attempt',
+  kind: 'kind',
+  amount: 'amount',
+  status: 'status',
+  settled: 'settled',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinaReservationScalarFieldEnum = (typeof LinaReservationScalarFieldEnum)[keyof typeof LinaReservationScalarFieldEnum]
 
 
 export const SortOrder = {

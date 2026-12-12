@@ -105,4 +105,18 @@ export {
   type CreatePortfolioAccountInput
 } from "./repositories/portfolio.repository.js";
 export { PaperAccountStatus, PortfolioIdea } from "./generated/prisma/enums.js";
-export { prisma } from "./client.js";
+export { prisma } from "./client.js";export {
+  createLinaLedger,
+  linaActiveIndexExists,
+  LinaFenceError,
+  linaLedgerChanges,
+  readLinaLedger,
+  runLinaLedgerTransaction,
+  takeLinaLease,
+  type LinaAttemptRow,
+  type LinaLeaseRow,
+  type LinaLedgerChanges,
+  type LinaLedgerRow,
+  type LinaLedgerSnapshot,
+  type LinaReservationRow
+} from "./repositories/lina-ledger.repository.js";

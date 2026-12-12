@@ -416,7 +416,11 @@ export const ModelName = {
   FuturesUniverse: 'FuturesUniverse',
   MiraSnapshot: 'MiraSnapshot',
   SentMessage: 'SentMessage',
-  ApiReadLog: 'ApiReadLog'
+  ApiReadLog: 'ApiReadLog',
+  LinaCampaignLedger: 'LinaCampaignLedger',
+  LinaLease: 'LinaLease',
+  LinaAttempt: 'LinaAttempt',
+  LinaReservation: 'LinaReservation'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -432,7 +436,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "researchBatch" | "researchTrial" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperSkippedOrder" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse" | "miraSnapshot" | "sentMessage" | "apiReadLog"
+    modelProps: "candle" | "fundingRate" | "futuresIndexCandle" | "openInterest" | "newsItem" | "researchNote" | "researchBatch" | "researchTrial" | "symbolRules" | "backtestRun" | "paperAccount" | "paperTrade" | "paperSkippedOrder" | "paperEquitySnapshot" | "portfolio" | "futuresContract" | "futuresUniverse" | "miraSnapshot" | "sentMessage" | "apiReadLog" | "linaCampaignLedger" | "linaLease" | "linaAttempt" | "linaReservation"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1916,6 +1920,302 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    LinaCampaignLedger: {
+      payload: Prisma.$LinaCampaignLedgerPayload<ExtArgs>
+      fields: Prisma.LinaCampaignLedgerFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LinaCampaignLedgerFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LinaCampaignLedgerFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>
+        }
+        findFirst: {
+          args: Prisma.LinaCampaignLedgerFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LinaCampaignLedgerFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>
+        }
+        findMany: {
+          args: Prisma.LinaCampaignLedgerFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>[]
+        }
+        create: {
+          args: Prisma.LinaCampaignLedgerCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>
+        }
+        createMany: {
+          args: Prisma.LinaCampaignLedgerCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LinaCampaignLedgerCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>[]
+        }
+        delete: {
+          args: Prisma.LinaCampaignLedgerDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>
+        }
+        update: {
+          args: Prisma.LinaCampaignLedgerUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>
+        }
+        deleteMany: {
+          args: Prisma.LinaCampaignLedgerDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LinaCampaignLedgerUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LinaCampaignLedgerUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>[]
+        }
+        upsert: {
+          args: Prisma.LinaCampaignLedgerUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaCampaignLedgerPayload>
+        }
+        aggregate: {
+          args: Prisma.LinaCampaignLedgerAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLinaCampaignLedger>
+        }
+        groupBy: {
+          args: Prisma.LinaCampaignLedgerGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaCampaignLedgerGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LinaCampaignLedgerCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaCampaignLedgerCountAggregateOutputType> | number
+        }
+      }
+    }
+    LinaLease: {
+      payload: Prisma.$LinaLeasePayload<ExtArgs>
+      fields: Prisma.LinaLeaseFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LinaLeaseFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LinaLeaseFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>
+        }
+        findFirst: {
+          args: Prisma.LinaLeaseFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LinaLeaseFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>
+        }
+        findMany: {
+          args: Prisma.LinaLeaseFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>[]
+        }
+        create: {
+          args: Prisma.LinaLeaseCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>
+        }
+        createMany: {
+          args: Prisma.LinaLeaseCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LinaLeaseCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>[]
+        }
+        delete: {
+          args: Prisma.LinaLeaseDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>
+        }
+        update: {
+          args: Prisma.LinaLeaseUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>
+        }
+        deleteMany: {
+          args: Prisma.LinaLeaseDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LinaLeaseUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LinaLeaseUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>[]
+        }
+        upsert: {
+          args: Prisma.LinaLeaseUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaLeasePayload>
+        }
+        aggregate: {
+          args: Prisma.LinaLeaseAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLinaLease>
+        }
+        groupBy: {
+          args: Prisma.LinaLeaseGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaLeaseGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LinaLeaseCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaLeaseCountAggregateOutputType> | number
+        }
+      }
+    }
+    LinaAttempt: {
+      payload: Prisma.$LinaAttemptPayload<ExtArgs>
+      fields: Prisma.LinaAttemptFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LinaAttemptFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LinaAttemptFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>
+        }
+        findFirst: {
+          args: Prisma.LinaAttemptFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LinaAttemptFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>
+        }
+        findMany: {
+          args: Prisma.LinaAttemptFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>[]
+        }
+        create: {
+          args: Prisma.LinaAttemptCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>
+        }
+        createMany: {
+          args: Prisma.LinaAttemptCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LinaAttemptCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>[]
+        }
+        delete: {
+          args: Prisma.LinaAttemptDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>
+        }
+        update: {
+          args: Prisma.LinaAttemptUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>
+        }
+        deleteMany: {
+          args: Prisma.LinaAttemptDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LinaAttemptUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LinaAttemptUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>[]
+        }
+        upsert: {
+          args: Prisma.LinaAttemptUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaAttemptPayload>
+        }
+        aggregate: {
+          args: Prisma.LinaAttemptAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLinaAttempt>
+        }
+        groupBy: {
+          args: Prisma.LinaAttemptGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaAttemptGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LinaAttemptCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaAttemptCountAggregateOutputType> | number
+        }
+      }
+    }
+    LinaReservation: {
+      payload: Prisma.$LinaReservationPayload<ExtArgs>
+      fields: Prisma.LinaReservationFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.LinaReservationFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.LinaReservationFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>
+        }
+        findFirst: {
+          args: Prisma.LinaReservationFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.LinaReservationFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>
+        }
+        findMany: {
+          args: Prisma.LinaReservationFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>[]
+        }
+        create: {
+          args: Prisma.LinaReservationCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>
+        }
+        createMany: {
+          args: Prisma.LinaReservationCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.LinaReservationCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>[]
+        }
+        delete: {
+          args: Prisma.LinaReservationDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>
+        }
+        update: {
+          args: Prisma.LinaReservationUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>
+        }
+        deleteMany: {
+          args: Prisma.LinaReservationDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.LinaReservationUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.LinaReservationUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>[]
+        }
+        upsert: {
+          args: Prisma.LinaReservationUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$LinaReservationPayload>
+        }
+        aggregate: {
+          args: Prisma.LinaReservationAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateLinaReservation>
+        }
+        groupBy: {
+          args: Prisma.LinaReservationGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaReservationGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.LinaReservationCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.LinaReservationCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2304,6 +2604,64 @@ export const ApiReadLogScalarFieldEnum = {
 export type ApiReadLogScalarFieldEnum = (typeof ApiReadLogScalarFieldEnum)[keyof typeof ApiReadLogScalarFieldEnum]
 
 
+export const LinaCampaignLedgerScalarFieldEnum = {
+  campaign: 'campaign',
+  trialLimit: 'trialLimit',
+  executionLimit: 'executionLimit',
+  runtimeLimit: 'runtimeLimit',
+  overdrawn: 'overdrawn',
+  mirrorLastSeq: 'mirrorLastSeq',
+  mirrorLastHash: 'mirrorLastHash',
+  mirrorRegistered: 'mirrorRegistered',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinaCampaignLedgerScalarFieldEnum = (typeof LinaCampaignLedgerScalarFieldEnum)[keyof typeof LinaCampaignLedgerScalarFieldEnum]
+
+
+export const LinaLeaseScalarFieldEnum = {
+  name: 'name',
+  holder: 'holder',
+  fence: 'fence',
+  heartbeatAt: 'heartbeatAt',
+  expiresAt: 'expiresAt'
+} as const
+
+export type LinaLeaseScalarFieldEnum = (typeof LinaLeaseScalarFieldEnum)[keyof typeof LinaLeaseScalarFieldEnum]
+
+
+export const LinaAttemptScalarFieldEnum = {
+  key: 'key',
+  campaign: 'campaign',
+  hypothesis: 'hypothesis',
+  n: 'n',
+  status: 'status',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinaAttemptScalarFieldEnum = (typeof LinaAttemptScalarFieldEnum)[keyof typeof LinaAttemptScalarFieldEnum]
+
+
+export const LinaReservationScalarFieldEnum = {
+  key: 'key',
+  campaign: 'campaign',
+  hypothesis: 'hypothesis',
+  attempt: 'attempt',
+  kind: 'kind',
+  amount: 'amount',
+  status: 'status',
+  settled: 'settled',
+  reason: 'reason',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type LinaReservationScalarFieldEnum = (typeof LinaReservationScalarFieldEnum)[keyof typeof LinaReservationScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
@@ -2636,6 +2994,48 @@ export type EnumPortfolioIdeaFieldRefInput<$PrismaModel> = FieldRefInputType<$Pr
 export type ListEnumPortfolioIdeaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'PortfolioIdea[]'>
     
 
+
+/**
+ * Reference to a field of type 'LinaAttemptStatus'
+ */
+export type EnumLinaAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinaAttemptStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LinaAttemptStatus[]'
+ */
+export type ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinaAttemptStatus[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LinaBudgetKind'
+ */
+export type EnumLinaBudgetKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinaBudgetKind'>
+    
+
+
+/**
+ * Reference to a field of type 'LinaBudgetKind[]'
+ */
+export type ListEnumLinaBudgetKindFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinaBudgetKind[]'>
+    
+
+
+/**
+ * Reference to a field of type 'LinaReservationStatus'
+ */
+export type EnumLinaReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinaReservationStatus'>
+    
+
+
+/**
+ * Reference to a field of type 'LinaReservationStatus[]'
+ */
+export type ListEnumLinaReservationStatusFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'LinaReservationStatus[]'>
+    
+
 /**
  * Batch Payload for updateMany & deleteMany & createMany
  */
@@ -2807,6 +3207,10 @@ export type GlobalOmitConfig = {
   miraSnapshot?: Prisma.MiraSnapshotOmit
   sentMessage?: Prisma.SentMessageOmit
   apiReadLog?: Prisma.ApiReadLogOmit
+  linaCampaignLedger?: Prisma.LinaCampaignLedgerOmit
+  linaLease?: Prisma.LinaLeaseOmit
+  linaAttempt?: Prisma.LinaAttemptOmit
+  linaReservation?: Prisma.LinaReservationOmit
 }
 
 /* Types for Logging */

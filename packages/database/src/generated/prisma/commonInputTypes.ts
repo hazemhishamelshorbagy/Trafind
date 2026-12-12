@@ -653,6 +653,57 @@ export type EnumPortfolioIdeaWithAggregatesFilter<$PrismaModel = never> = {
   _max?: Prisma.NestedEnumPortfolioIdeaFilter<$PrismaModel>
 }
 
+export type EnumLinaAttemptStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaAttemptStatus | Prisma.EnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaAttemptStatusFilter<$PrismaModel> | $Enums.LinaAttemptStatus
+}
+
+export type EnumLinaAttemptStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaAttemptStatus | Prisma.EnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaAttemptStatusWithAggregatesFilter<$PrismaModel> | $Enums.LinaAttemptStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinaAttemptStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinaAttemptStatusFilter<$PrismaModel>
+}
+
+export type EnumLinaBudgetKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaBudgetKind | Prisma.EnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaBudgetKindFilter<$PrismaModel> | $Enums.LinaBudgetKind
+}
+
+export type EnumLinaReservationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaReservationStatus | Prisma.EnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaReservationStatusFilter<$PrismaModel> | $Enums.LinaReservationStatus
+}
+
+export type EnumLinaBudgetKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaBudgetKind | Prisma.EnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaBudgetKindWithAggregatesFilter<$PrismaModel> | $Enums.LinaBudgetKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinaBudgetKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinaBudgetKindFilter<$PrismaModel>
+}
+
+export type EnumLinaReservationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaReservationStatus | Prisma.EnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaReservationStatusWithAggregatesFilter<$PrismaModel> | $Enums.LinaReservationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinaReservationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinaReservationStatusFilter<$PrismaModel>
+}
+
 export type NestedBigIntFilter<$PrismaModel = never> = {
   equals?: bigint | number | Prisma.BigIntFieldRefInput<$PrismaModel>
   in?: bigint[] | number[] | Prisma.ListBigIntFieldRefInput<$PrismaModel>
@@ -1261,6 +1312,57 @@ export type NestedEnumPortfolioIdeaWithAggregatesFilter<$PrismaModel = never> = 
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumPortfolioIdeaFilter<$PrismaModel>
   _max?: Prisma.NestedEnumPortfolioIdeaFilter<$PrismaModel>
+}
+
+export type NestedEnumLinaAttemptStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaAttemptStatus | Prisma.EnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaAttemptStatusFilter<$PrismaModel> | $Enums.LinaAttemptStatus
+}
+
+export type NestedEnumLinaAttemptStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaAttemptStatus | Prisma.EnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaAttemptStatus[] | Prisma.ListEnumLinaAttemptStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaAttemptStatusWithAggregatesFilter<$PrismaModel> | $Enums.LinaAttemptStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinaAttemptStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinaAttemptStatusFilter<$PrismaModel>
+}
+
+export type NestedEnumLinaBudgetKindFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaBudgetKind | Prisma.EnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaBudgetKindFilter<$PrismaModel> | $Enums.LinaBudgetKind
+}
+
+export type NestedEnumLinaReservationStatusFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaReservationStatus | Prisma.EnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaReservationStatusFilter<$PrismaModel> | $Enums.LinaReservationStatus
+}
+
+export type NestedEnumLinaBudgetKindWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaBudgetKind | Prisma.EnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaBudgetKind[] | Prisma.ListEnumLinaBudgetKindFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaBudgetKindWithAggregatesFilter<$PrismaModel> | $Enums.LinaBudgetKind
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinaBudgetKindFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinaBudgetKindFilter<$PrismaModel>
+}
+
+export type NestedEnumLinaReservationStatusWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.LinaReservationStatus | Prisma.EnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  in?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  notIn?: $Enums.LinaReservationStatus[] | Prisma.ListEnumLinaReservationStatusFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumLinaReservationStatusWithAggregatesFilter<$PrismaModel> | $Enums.LinaReservationStatus
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumLinaReservationStatusFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumLinaReservationStatusFilter<$PrismaModel>
 }
 
 

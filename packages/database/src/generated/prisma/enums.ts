@@ -122,3 +122,30 @@ export const PortfolioIdea = {
 } as const
 
 export type PortfolioIdea = (typeof PortfolioIdea)[keyof typeof PortfolioIdea]
+
+
+export const LinaAttemptStatus = {
+  PENDING: 'PENDING',
+  COMMITTED: 'COMMITTED',
+  RELEASED: 'RELEASED'
+} as const
+
+export type LinaAttemptStatus = (typeof LinaAttemptStatus)[keyof typeof LinaAttemptStatus]
+
+
+export const LinaReservationStatus = {
+  ACTIVE: 'ACTIVE',
+  SETTLED: 'SETTLED',
+  RELEASED: 'RELEASED'
+} as const
+
+export type LinaReservationStatus = (typeof LinaReservationStatus)[keyof typeof LinaReservationStatus]
+
+
+export const LinaBudgetKind = {
+  TRIALS: 'TRIALS',
+  EXECUTIONS: 'EXECUTIONS',
+  RUNTIME: 'RUNTIME'
+} as const
+
+export type LinaBudgetKind = (typeof LinaBudgetKind)[keyof typeof LinaBudgetKind]

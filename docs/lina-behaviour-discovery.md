@@ -211,6 +211,42 @@ from 31,000,000, used by no earlier run.
 The equal counts of factor and real Futures (161) are a coincidence: their campaigns' lead
 levels match in 7 of 1,000.
 
+## Journal, ledger and recovery (C3a)
+
+`packages/trading-core/src/research/lina-journal.ts`, `lina-ledger.ts`, `lina-recorder.ts`, and the
+files in `apps/worker/src/research/lina-journal-file.ts`:
+
+- **Journal** (`Journal`): insert-only JSON lines in `apps/worker/research-journal/lina.jsonl`. Each
+  line holds its sequence, key, type, the writer's fence, the previous line's hash and its own.
+  The writer appends under an exclusive lock, refuses a torn tail, a fence below the journal's
+  highest and a key already used, fsyncs, and reads the line back.
+- **Ledger** (`LedgerStore`): attempts (`att:<id>:<n>`, PENDING, COMMITTED or RELEASED),
+  reservations of trials, executions and runtime (ACTIVE, SETTLED or RELEASED; the last two
+  final; at most one ACTIVE per hypothesis and kind), the lease and the mirror. A transaction
+  checks the fence first and applies all or nothing. A reservation is inserted only if
+  `limit − ACTIVE − SETTLED` covers it; overruns are charged and make the campaign OVERDRAWN.
+- **Lease and fence:** taking the lease adds one to the fence; the new holder quarantines a torn
+  tail, writes `fence:<n>`, then reconciles. A stale worker is refused by the journal and by the
+  ledger.
+- **Normal path** (`LinaRecorder`): attempt and trial reservation in one transaction; `reg:<id>`
+  (the commit point); attempt COMMITTED, trial SETTLED, mirror. A run reserves an execution and
+  its runtime estimate, writes `run:<id>:<k>`, measures, writes the result file whole,
+  `fin:<id>:<k>` with its hash, then settles the measured runtime.
+- **Reconciler** (`reconcile`): applies section 11's crash-state table until a pass changes
+  nothing. Rows 9 and 14 stop Lina and alert; a trial or run the journal shows and the ledger does
+  not is charged again under `rec:` keys, past the limit (row 8).
+- **Invariants** (`checkInvariants`): one COMMITTED attempt and one settled trial charge per reg
+  line; ACTIVE trial reservations only for PENDING attempts; one ACTIVE per hypothesis and kind;
+  every RUN_STARTED ended; settled trials equal the journal's registrations; the chain holds and
+  the mirror equals the journal's last line.
+- **Tests:** every row of the table; 21 crash points, each repeated one to five times; 1,000 seeded
+  random crash sequences of one to four hypotheses (thousands of crashes): each hypothesis is
+  registered once and measured once, no unique-key error, totals equal the journal.
+
+Not yet built: the ledger in the database (a migration of attempts, reservations, lease and
+mirror, with the partial unique index and a row lock on the campaign) and the `research:audit`
+command; both keep exactly the semantics of `MemoryLedger`.
+
 ## Registration
 
 - Discovery is registered by the insert-only journal (research batches and trials).

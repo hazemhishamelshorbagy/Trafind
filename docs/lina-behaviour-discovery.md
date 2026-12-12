@@ -291,10 +291,13 @@ records and files.
   CONSUMED (a round used its slice), EXPOSED (a record, with its reason) or ELIGIBLE. Days before
   the exposure tables existed are flagged UNLOGGED and stay ELIGIBLE (decision 5). A holdout
   whose every audited unit is EXPOSED is invalid and no round may use it.
-- **Rounds.** `validateRoundTiming` refuses a prospective round (H2, H3) committed on or after
-  its slice's first day, a consumed slice and an invalid holdout. `roundWindow` starts the
-  usable days at the later of slice start + 20 and commit + 20; H1 rounds are labelled
-  RETROSPECTIVE. `eligibleEventDays` keeps an event only when every day of its outcome window is
+- **Rounds.** A prospective round (H2, H3) may begin inside a slice that has already started,
+  but uses only days from its commit + 20: on 2026-12-12 the user chose this over refusing such
+  rounds (blocking issue B2), so H2's first slice (2026-12-11 to 2027-06-10) stays usable.
+  `roundWindow` starts the usable days at the later of slice start + 20 and commit + 20, and
+  every prospective round is labelled PROSPECTIVE. `validateRoundTiming` refuses a round whose
+  commit + 20 is past its slice's end, a consumed slice and an invalid holdout. H1 rounds are
+  labelled RETROSPECTIVE. `eligibleEventDays` keeps an event only when every day of its outcome window is
   in that window, after the member's information date and ELIGIBLE, gives each refusal's reason,
   and reports the UNLOGGED share. `consumeSlice` marks the whole slice used afterwards.
 

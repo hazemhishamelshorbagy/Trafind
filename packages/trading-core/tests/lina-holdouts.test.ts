@@ -2,7 +2,8 @@
  * What: Tests Lina's holdouts: slices, the evidence file and its approval, the unit registry,
  * round timing and the event-days a member may be confirmed on (phase C3b).
  * Why: Revision 5 lists what C3b must prove: planted exposures marked; UNLOGGED flags; a round
- * committed on or after its slice start refused; days inside the embargo refused; a fully
+ * using days before its commit plus the embargo refused (a round may begin inside a started
+ * slice, decided 2026-12-12); days inside the embargo refused; a fully
  * exposed holdout reported invalid.
  */
 import { describe, expect, test } from "vitest";
@@ -111,9 +112,11 @@ describe("round timing", () => {
   const e = evidence("H2", [record({})]);
   const registry = new HoldoutRegistry(e, approve(e));
 
-  test("a prospective round committed on or after its slice start is refused", () => {
-    expect(validateRoundTiming({ id: "r-1", holdout: "H2", slice: 0, commitDate: "2026-12-12" }).join()).toContain("committed before its slice");
-    expect(validateRoundTiming({ id: "r-1", holdout: "H2", slice: 1, commitDate: "2027-06-11" }).join()).toContain("on or after");
+  test("a prospective round may begin inside a started slice, using only days from commit + embargo", () => {
+    expect(validateRoundTiming({ id: "r-1", holdout: "H2", slice: 0, commitDate: "2026-12-20" })).toEqual([]);
+    expect(roundWindow({ id: "r-1", holdout: "H2", slice: 0, commitDate: "2026-12-20" })).toMatchObject({ firstDay: "2027-01-09", lastDay: "2027-06-10", label: "PROSPECTIVE" });
+    expect(validateRoundTiming({ id: "r-1", holdout: "H2", slice: 0, commitDate: "2027-05-21" })).toEqual([]);
+    expect(validateRoundTiming({ id: "r-1", holdout: "H2", slice: 0, commitDate: "2027-05-22" }).join()).toContain("past its slice's end");
     expect(validateRoundTiming({ id: "r-1", holdout: "H2", slice: 1, commitDate: "2027-06-10" })).toEqual([]);
     expect(roundWindow({ id: "r-1", holdout: "H2", slice: 1, commitDate: "2027-01-05" })).toMatchObject({ firstDay: "2027-07-01", lastDay: "2027-12-10", label: "PROSPECTIVE" });
   });
@@ -160,6 +163,13 @@ describe("round timing", () => {
     expect(prospectiveEarly.firstDay).toBe(addDays("2027-06-15", 20));
   });
 
+  test("in a started slice, days before commit + embargo are refused even when outside the embargo", () => {
+    const result = eligibleEventDays({ registry, round: { id: "r", holdout: "H2", slice: 0, commitDate: "2027-01-10" }, symbol: "ETHUSDT", informationDate: "2026-12-01", horizonDays: 0, eventDays: ["2027-01-05", "2027-01-29", "2027-01-30"] });
+    expect(result.days).toEqual(["2027-01-30"]);
+    expect(result.refused.map((r) => r.reason)).toEqual(["2027-01-05 is before the round's commit plus the embargo", "2027-01-29 is before the round's commit plus the embargo"]);
+    expect(result.label).toBe("PROSPECTIVE");
+  });
+
   test("the share of UNLOGGED event-days is reported", () => {
     const h1 = evidence("H1", [], "2026-12-11", "2026-12-13");
     const reg = new HoldoutRegistry(h1, approve(h1));
@@ -168,6 +178,6 @@ describe("round timing", () => {
   });
 
   test("a round that may not run cannot list event-days", () => {
-    expect(() => eligibleEventDays({ registry, round: { id: "r", holdout: "H2", slice: 0, commitDate: "2026-12-12" }, symbol: "BTCUSDT", informationDate: "2026-01-01", horizonDays: 1, eventDays: [] })).toThrow("may not run");
+    expect(() => eligibleEventDays({ registry, round: { id: "r", holdout: "H2", slice: 0, commitDate: "2027-06-01" }, symbol: "BTCUSDT", informationDate: "2026-01-01", horizonDays: 1, eventDays: [] })).toThrow("may not run");
   });
 });

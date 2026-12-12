@@ -91,6 +91,13 @@ function Accessory({ id, color }: { id: TeamMemberId; color: string }) {
           <path d="M0 -27v9M-4.5 -25h9M-4.5 -25l-2 4h4zM4.5 -25l-2 4h4z" fill={dark} stroke={dark} strokeWidth="1.2" strokeLinejoin="round" />
         </g>
       );
+    case "behaviour": // magnifying glass: she looks for behaviours
+      return (
+        <g>
+          <circle cx="-1.5" cy="-23.5" r="5" fill="#fffdf4" stroke={dark} strokeWidth="1.6" />
+          <path d="M2 -20l5 5" stroke={dark} strokeWidth="2.4" strokeLinecap="round" />
+        </g>
+      );
     case "risk": // peaked cap
       return (
         <g>

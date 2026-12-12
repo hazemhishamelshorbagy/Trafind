@@ -7,7 +7,7 @@ import type { TeamMemberId } from "@/lib/team";
 
 export type Spot = readonly [x: number, y: number];
 
-/** Desk centers, three by three with Felix in the middle, and Cara beside Theo in a fourth column. */
+/** Desk centers, three by three with Felix in the middle; Lina and Cara in a fourth column. */
 export const DESKS: Record<TeamMemberId, { x: number; y: number; turned: boolean }> = {
   systems: { x: 2.7, y: 2.7, turned: false },
   markets: { x: 6.6, y: 2.3, turned: false },
@@ -19,6 +19,7 @@ export const DESKS: Record<TeamMemberId, { x: number; y: number; turned: boolean
   risk: { x: 6.6, y: 10.6, turned: true },
   news: { x: 10.6, y: 10.6, turned: false },
   arbitrage: { x: 14.6, y: 6.6, turned: false },
+  behaviour: { x: 14.6, y: 2.3, turned: false },
 };
 
 /** Aisles between the desk columns (x) and the desk rows (y). */
@@ -33,10 +34,11 @@ const COLLEAGUES: Record<TeamMemberId, readonly TeamMemberId[]> = {
   data: ["markets", "systems"],
   news: ["markets", "risk"],
   markets: ["news", "research"],
-  research: ["markets", "trading", "futures"],
+  research: ["markets", "trading", "futures", "behaviour"],
   trading: ["risk", "research", "futures", "arbitrage"],
   futures: ["trading", "risk", "research", "arbitrage"],
   arbitrage: ["trading", "futures", "markets"],
+  behaviour: ["research", "markets", "data"],
   risk: ["trading", "futures", "finance"],
   finance: ["risk", "data"],
   systems: ["data", "trading"],

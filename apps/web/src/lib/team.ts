@@ -9,6 +9,7 @@ import type {
   CandleSeriesStatus,
   DataStatus,
   Headline,
+  LinaStatus,
   MarketEvent,
   MarketReport,
   News,
@@ -25,6 +26,7 @@ export type TeamMemberId =
   | "trading"
   | "futures"
   | "arbitrage"
+  | "behaviour"
   | "risk"
   | "finance"
   | "systems";
@@ -92,6 +94,13 @@ export const TEAM: readonly TeamMember[] = [
     color: "#4a5bd4",
   },
   {
+    id: "behaviour",
+    name: "Lina",
+    role: "Behaviour researcher",
+    duty: "Looks for market behaviours under fixed rules and confirms them only on days nobody has seen. She never trades, and a behaviour she confirms still needs a forward test.",
+    color: "#2a9db0",
+  },
+  {
     id: "risk",
     name: "Rhea",
     role: "Risk officer",
@@ -137,6 +146,7 @@ export interface OfficeFacts {
   market: MarketReport | null | undefined;
   news: News | null | undefined;
   carry: CarryReport | null | undefined;
+  lina: LinaStatus | null | undefined;
   /** Current time in milliseconds, to notice reports that are too old. */
   now: number;
 }
@@ -484,6 +494,29 @@ function briefCarry(carry: CarryReport, now: number): Briefing {
   };
 }
 
+function briefLina(lina: LinaStatus): Briefing {
+  if (lina.exposure === null) {
+    return {
+      mood: "warning",
+      headline: "Records not set up",
+      detail: "The tables that record what you were shown are not in the database yet. Back it up, then apply the new migration.",
+    };
+  }
+  const h1 = lina.h1.clean ? `H1 runs ${lina.h1.start} to ${lina.h1.end}, and no study has read it` : "H1 is not clean";
+  if (lina.campaigns.length === 0) {
+    return {
+      mood: "good",
+      headline: "No campaign yet",
+      detail: `My rules are fixed and ${h1}. I count ${lina.trials.counted} trials so far. My first campaign starts only after you approve its file.`,
+    };
+  }
+  return {
+    mood: "busy",
+    headline: `${lina.campaigns.length} campaign${lina.campaigns.length === 1 ? "" : "s"}`,
+    detail: `I count ${lina.trials.counted} trials so far, and ${h1}.`,
+  };
+}
+
 /** How much of its tightest limit an account has used, from 0 to 1 and beyond. */
 export function riskUsage(account: PaperAccount): number {
   const { risk } = account;
@@ -599,6 +632,7 @@ export function briefTeam(facts: OfficeFacts): Record<TeamMemberId, Briefing> {
     trading: when(facts.accounts, (accounts) => briefTrading(accounts, "spot")),
     futures: when(facts.accounts, (accounts) => briefTrading(accounts, "usdm")),
     arbitrage: when(facts.carry, (carry) => briefCarry(carry, facts.now)),
+    behaviour: when(facts.lina, briefLina),
     risk: when(facts.accounts, briefRisk),
     finance: when(facts.accounts, briefFinance),
     systems: briefSystems(facts),

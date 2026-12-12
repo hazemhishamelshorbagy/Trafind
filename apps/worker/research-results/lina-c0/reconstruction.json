@@ -119,25 +119,10 @@
  "h1": {
   "holdout": {
    "start": "2018-01-01",
-   "end": "2020-12-31"
+   "end": "2020-09-14"
   },
-  "clean": false,
-  "overlaps": [
-   {
-    "study": "6",
-    "use": "WARM_UP",
-    "start": "2020-09-15",
-    "end": "2021-01-01",
-    "source": "apps/worker/src/backtesting/five-strategies-study.ts: RANGE starts 2020-09-15 (BTC, ETH, SOL, XRP, BNB; 15m, 1h, 4h)"
-   },
-   {
-    "study": "7",
-    "use": "WARM_UP",
-    "start": "2020-11-02",
-    "end": "2021-01-01",
-    "source": "apps/worker/src/backtesting/weekly-momentum-study.ts: HISTORY_DAYS = 60 before block 2021-01-01 (daily candles)"
-   }
-  ],
-  "untouchedUntil": "2020-09-15"
+  "clean": true,
+  "overlaps": [],
+  "untouchedUntil": null
  }
 }

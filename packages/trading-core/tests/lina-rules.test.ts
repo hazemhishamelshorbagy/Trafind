@@ -34,6 +34,7 @@ describe("rules v1", () => {
     expect(LINA_RULES_V1.directions.closeAfterBatchesWithoutLead).toBe(2);
     expect(LINA_RULES_V1.confirmation.embargoDays).toBe(20);
     expect(LINA_RULES_V1.holdouts.map((holdout) => holdout.start)).toEqual(["2018-01-01", "2026-12-11", "2027-06-15"]);
+    expect(LINA_RULES_V1.holdouts[0].end).toBe("2020-09-14");
   });
 
   test("cannot be changed at run time", () => {

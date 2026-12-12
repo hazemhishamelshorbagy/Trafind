@@ -16,7 +16,7 @@ and confirms market behaviours, and a confirmed behaviour still needs its own fo
 | Deflated Sharpe | DSR* = Φ(SR̂√(T−1)/√v − √(2 ln N)) ≥ 0.95, reported at N, 2N and 10N |
 | Directions | closed after 24 hypotheses and two batches in a row without a lead; only the user reopens |
 | Trials N | studies 1 to 12 and every later registered trial; an INCOMPLETE study counts 4× |
-| Holdouts | H1 Spot 2018-01-01 to 2020-12-31 (retrospective; see the C0 check below), H2 Spot from 2026-12-11, H3 Futures from 2027-06-15, in 6-month slices |
+| Holdouts | H1 Spot 2018-01-01 to 2020-09-14 (retrospective; see the C0 check below), H2 Spot from 2026-12-11, H3 Futures from 2027-06-15, in 6-month slices |
 
 A campaign file must pass `validateCampaign`: it uses these numbers unchanged and fits in what its
 market has left of the lifetime alpha. The user approves it before its first registration.
@@ -50,6 +50,6 @@ Recording never breaks or delays a response or an alert; failures are only logge
 - **N = 238.** Studies 1 to 11 were registered after their runs, so they are INCOMPLETE and count
   4×. Study 12, forward test 1 and batch b1 are complete. Seven office backtests found in
   `backtest_runs` are added.
-- **H1 is not clean.** Studies 6 and 7 read Spot candles from 2020-09-15 and 2020-11-02 to warm
-  their indicators up. No study read Spot data before 2020-09-15. Until the user decides, H1
-  cannot be used as 2018-01-01 to 2020-12-31.
+- **H1 was shortened.** Studies 6 and 7 read Spot candles from 2020-09-15 and 2020-11-02 to warm
+  their indicators up, so the design's 2018-01-01 to 2020-12-31 was not clean. On 2026-12-12 the
+  user decided that H1 ends 2020-09-14; no study read Spot data before 2020-09-15.

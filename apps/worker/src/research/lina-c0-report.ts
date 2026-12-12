@@ -114,10 +114,10 @@ function markdown(report: ReturnType<typeof buildLinaC0Report>): string {
     "",
     `Listed trials: **${trials.listed}**. Counted N for DSR*: **${trials.counted}**. DSR* is also reported at ${trials.sensitivity.join(", ")}.`,
     "",
-    "## H1 (Spot, 2018-01-01 to 2020-12-31)",
+    `## H1 (Spot, ${h1.holdout.start} to ${h1.holdout.end})`,
     "",
     h1.clean
-      ? "No study read Spot data inside H1."
+      ? "No study listed here read Spot data inside H1, warm-up candles included."
       : [
           "H1 is **not clean**. These reads fall inside it:",
           "",

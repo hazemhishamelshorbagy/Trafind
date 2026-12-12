@@ -106,6 +106,14 @@ describe("registry", () => {
     const partly = evidence("H1", [record({ symbol: "BTCUSDT", source: "research", start: "2018-01-01", end: "2020-09-14", reason: "x", ref: "y" })], "2026-12-11");
     expect(new HoldoutRegistry(partly, approve(partly)).validity(["BTCUSDT", "ETHUSDT"]).valid).toBe(true);
   });
+
+  test("a prospective holdout is never invalid: the office exposes every day after the commit", () => {
+    const e = evidence("H2", [record({ symbol: "*", start: "2026-12-11", end: "2027-12-31" })]);
+    const registry = new HoldoutRegistry(e, approve(e));
+    expect(registry.validity(["BTCUSDT"])).toMatchObject({ valid: true });
+    expect(registry.validity(["BTCUSDT"]).exposed).toBe(registry.validity(["BTCUSDT"]).units);
+    expect(validateRoundTiming({ id: "r-1", holdout: "H2", slice: 0, commitDate: "2026-12-20" }, registry, ["BTCUSDT"])).toEqual([]);
+  });
 });
 
 describe("round timing", () => {
@@ -143,14 +151,32 @@ describe("round timing", () => {
       horizonDays: 1,
       eventDays: ["2027-06-15", "2027-07-03", "2027-07-10", "2027-07-31", "2027-08-02", "2027-12-09", "2027-12-10"],
     });
-    expect(result.days).toEqual(["2027-07-10", "2027-12-09"]);
+    // Exposure of 2027-08-01..03 was recorded after the round's commit: allowed and reported.
+    expect(result.days).toEqual(["2027-07-10", "2027-07-31", "2027-08-02", "2027-12-09"]);
+    expect(result.exposedAfterCommitShare).toBe(0.5);
     const reason = (day: string) => result.refused.find((r) => r.day === day)!.reason;
     expect(reason("2027-06-15")).toContain("inside the embargo");
     expect(reason("2027-07-03")).toContain("information date");
-    expect(reason("2027-07-31")).toContain("EXPOSED");
-    expect(reason("2027-08-02")).toContain("EXPOSED");
     expect(reason("2027-12-10")).toContain("past the slice");
     expect(result.label).toBe("PROSPECTIVE");
+  });
+
+  test("a retrospective round (H1) refuses recorded exposure", () => {
+    const h1 = evidence("H1", [record({ start: "2018-03-01", end: "2018-03-02" })], "2026-12-11", "2026-12-13");
+    const reg = new HoldoutRegistry(h1, approve(h1));
+    const result = eligibleEventDays({ registry: reg, round: { id: "r", holdout: "H1", slice: 0, commitDate: "2027-01-05" }, symbol: "BTCUSDT", informationDate: "2017-12-31", horizonDays: 1, eventDays: ["2018-02-28", "2018-03-05"] });
+    expect(result.days).toEqual(["2018-03-05"]);
+    expect(result.refused[0]!.reason).toContain("EXPOSED");
+    expect(result.exposedAfterCommitShare).toBe(0);
+  });
+
+  test("days the evidence does not cover are UNAUDITED and refused", () => {
+    const early = evidence("H2", [], "2027-03-31", "2026-12-13");
+    const reg = new HoldoutRegistry(early, approve(early));
+    expect(reg.status("BTCUSDT", "2027-04-01")).toMatchObject({ state: "UNAUDITED" });
+    const result = eligibleEventDays({ registry: reg, round: { id: "r", holdout: "H2", slice: 0, commitDate: "2026-12-20" }, symbol: "BTCUSDT", informationDate: "2026-12-01", horizonDays: 1, eventDays: ["2027-03-30", "2027-03-31"] });
+    expect(result.days).toEqual(["2027-03-30"]);
+    expect(result.refused[0]!.reason).toContain("UNAUDITED");
   });
 
   test("a later commit moves the first day: days before commit plus embargo are refused", () => {

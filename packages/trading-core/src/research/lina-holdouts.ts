@@ -7,7 +7,10 @@
  * unit EXPOSED; the user approves the evidence before any unit is ELIGIBLE; a prospective round
  * uses only days from its commit plus the embargo, so nothing seen later can have shaped it. A
  * round may begin inside a slice that has started (the user decided this on 2026-12-12 for B2):
- * its days before commit + embargo are never used.
+ * its days before commit + embargo are never used. Recorded exposure of those days happens
+ * after the commit, so it cannot have shaped the round and does not refuse them (decided
+ * 2026-12-12: the office reads the live market every day); it still counts in full for H1. A
+ * day the evidence does not cover is UNAUDITED and never used.
  */
 import { createHash } from "node:crypto";
 import { LINA_RULES, type LinaMarket } from "./lina-rules.js";
@@ -180,7 +183,7 @@ export interface ReservedPeriod {
   reason: string;
 }
 
-export type UnitState = "ELIGIBLE" | "EXPOSED" | "CONSUMED" | "RESERVED";
+export type UnitState = "ELIGIBLE" | "EXPOSED" | "CONSUMED" | "RESERVED" | "UNAUDITED";
 
 export interface UnitStatus {
   state: UnitState;
@@ -216,6 +219,7 @@ export class HoldoutRegistry {
     if (reserved.length) return { state: "RESERVED", reasons: reserved.map((r) => r.reason), unlogged };
     const consumed = this.consumed.filter((c) => c.market === holdout.market && c.start <= day && day <= c.end);
     if (consumed.length) return { state: "CONSUMED", reasons: consumed.map((c) => `round ${c.roundId}`), unlogged };
+    if (day > evidence.through) return { state: "UNAUDITED", reasons: [`the evidence covers days through ${evidence.through}`], unlogged };
     const exposed = evidence.exposures.filter((e) => covers(e, symbol, day));
     if (exposed.length) return { state: "EXPOSED", reasons: exposed.map((e) => `${e.source}: ${e.reason} (${e.ref})`), unlogged };
     return { state: "ELIGIBLE", reasons: [], unlogged };
@@ -223,7 +227,8 @@ export class HoldoutRegistry {
 
   /**
    * Whether the holdout can still confirm anything: invalid when every audited unit of these
-   * symbols is EXPOSED.
+   * symbols is EXPOSED. Only a retrospective holdout can be invalid: a prospective round's days
+   * all come after its commit.
    */
   validity(symbols: readonly string[]): { valid: boolean; units: number; exposed: number } {
     const last = this.holdout.end ? minDay(this.holdout.end, this.evidence.through) : this.evidence.through;
@@ -235,7 +240,8 @@ export class HoldoutRegistry {
         if (this.status(symbol, day).state === "EXPOSED") exposed++;
       }
     }
-    return { valid: units > 0 && exposed < units, units, exposed };
+    const valid = this.holdout.kind === "PROSPECTIVE" || (units > 0 && exposed < units);
+    return { valid, units, exposed };
   }
 }
 
@@ -297,13 +303,19 @@ export interface EligibleEvents {
   refused: { day: string; reason: string }[];
   /** Share of the eligible event-days that are UNLOGGED; every confirmation report shows it. */
   unloggedShare: number;
+  /**
+   * Share of the eligible event-days of a prospective round with recorded exposure (all after
+   * its commit, so allowed); reported, never a refusal.
+   */
+  exposedAfterCommitShare: number;
   label: RoundWindow["label"];
 }
 
 /**
  * The event-days a member may be confirmed on: every day of the event's outcome window (the
- * event day and the `horizonDays` after it) is ELIGIBLE, after the member's information date,
- * on or after the round's first day, and inside its slice.
+ * event day and the `horizonDays` after it) is ELIGIBLE (or, in a prospective round, EXPOSED
+ * after its commit), after the member's information date, on or after the round's first day,
+ * and inside its slice.
  */
 export function eligibleEventDays(input: {
   registry: HoldoutRegistry;
@@ -321,9 +333,12 @@ export function eligibleEventDays(input: {
   const days: string[] = [];
   const refused: EligibleEvents["refused"] = [];
   let unlogged = 0;
+  let exposedAfterCommit = 0;
+  const prospective = window.label === "PROSPECTIVE";
   for (const day of [...new Set(input.eventDays)].sort()) {
     let reason: string | undefined;
     let dayUnlogged = false;
+    let dayExposed = false;
     for (let k = 0; k <= input.horizonDays && !reason; k++) {
       const d = addDays(day, k);
       if (d < window.firstDay) reason = d < addDays(window.slice.start, rules.confirmation.embargoDays) ? `${d} is inside the embargo` : `${d} is before the round's commit plus the embargo`;
@@ -331,7 +346,8 @@ export function eligibleEventDays(input: {
       else if (d <= input.informationDate) reason = `${d} is not after the member's information date ${input.informationDate}`;
       else {
         const status = input.registry.status(input.symbol, d);
-        if (status.state !== "ELIGIBLE") reason = `${d} is ${status.state}${status.reasons.length ? `: ${status.reasons[0]}` : ""}`;
+        if (status.state === "EXPOSED" && prospective) dayExposed = true;
+        else if (status.state !== "ELIGIBLE") reason = `${d} is ${status.state}${status.reasons.length ? `: ${status.reasons[0]}` : ""}`;
         dayUnlogged ||= status.unlogged;
       }
     }
@@ -339,9 +355,11 @@ export function eligibleEventDays(input: {
     else {
       days.push(day);
       if (dayUnlogged) unlogged++;
+      if (dayExposed) exposedAfterCommit++;
     }
   }
-  return { days, refused, unloggedShare: days.length ? unlogged / days.length : 0, label: window.label };
+  const share = (n: number) => (days.length ? n / days.length : 0);
+  return { days, refused, unloggedShare: share(unlogged), exposedAfterCommitShare: share(exposedAfterCommit), label: window.label };
 }
 
 /** After a round, its whole slice is CONSUMED for the market, used or not. */

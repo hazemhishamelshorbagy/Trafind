@@ -399,6 +399,58 @@ export interface LinaExposureCount {
   latest: string | null;
 }
 
+export interface LinaBudgetLine {
+  used: number;
+  limit: number;
+}
+
+export interface LinaDirection {
+  direction: string;
+  label: string;
+  trials: number;
+  leads: number;
+  inconclusive: number;
+  rejected: number;
+  failed: number;
+  closedOn: string | null;
+}
+
+/** A committed campaign and what its journal holds. */
+export interface LinaCampaign {
+  id: string;
+  market: "SPOT" | "FUTURES";
+  alpha: number;
+  rounds: number;
+  approvedOn: string;
+  budget: {
+    trials: LinaBudgetLine;
+    executions: LinaBudgetLine;
+    runtimeMinutes: LinaBudgetLine;
+    dataRequests: LinaBudgetLine;
+    /** Days the user raised the limits. */
+    raises: string[];
+    /** Null when the database ledger cannot be read. */
+    overdrawn: boolean | null;
+  };
+  batches: { used: number; of: number; list: { batch: string; trials: number; leads: number }[] };
+  directions: LinaDirection[];
+  /** Candidates, never evidence. */
+  leads: { id: string; name: string; direction: string; eventDays: number; meanExcess: number; p: number }[];
+}
+
+export interface LinaRound {
+  id: string;
+  campaign: string;
+  round: number;
+  holdout: string;
+  slice: number;
+  share: number | null;
+  label: "PROSPECTIVE" | "RETROSPECTIVE";
+  approvedOn: string;
+  members: { id: string; name: string; confirmed: boolean | null }[];
+  state: "WAITING_FOR_SLICE" | "RAN";
+}
+
 /** Lina's fixed rules, her committed C0 report and the stored exposure records. */
 export interface LinaStatus {
   rules: {
@@ -415,7 +467,10 @@ export interface LinaStatus {
     closeAfterBatchesWithoutLead: number;
     holdouts: LinaHoldout[];
   };
-  campaigns: { id: string; market: string; alpha: number }[];
+  campaigns: LinaCampaign[];
+  rounds: LinaRound[];
+  holdoutAudits: { holdout: string; auditedThrough: string | null; exposures: number | null; approvedOn: string | null }[];
+  alpha: Record<"SPOT" | "FUTURES", { campaigns: number; rounds: number }> & { lifetimePerMarket: number };
   trials: {
     rows: { study: string; state: "COMPLETE" | "INCOMPLETE"; listed: number; counted: number; reason: string }[];
     unregistered: { source: string; trials: number; note: string }[];

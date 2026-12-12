@@ -109,6 +109,9 @@ function lina(change: Partial<LinaStatus> = {}): LinaStatus {
       closeAfterBatchesWithoutLead: 2, holdouts: [],
     },
     campaigns: [],
+    rounds: [],
+    holdoutAudits: [],
+    alpha: { SPOT: { campaigns: 0, rounds: 0 }, FUTURES: { campaigns: 0, rounds: 0 }, lifetimePerMarket: 0.1 },
     trials: { rows: [], unregistered: [], listed: 76, counted: 238, sensitivity: [238, 476, 2380] },
     h1: { start: "2018-01-01", end: "2020-09-14", clean: true },
     exposure: {
@@ -126,6 +129,30 @@ describe("Lina", () => {
     expect(brief).toMatchObject({ mood: "good", headline: "No campaign yet" });
     expect(brief.detail).toContain("238 trials");
     expect(brief.detail).toContain("2018-01-01 to 2020-09-14");
+  });
+
+  const campaign = (overdrawn: boolean | null): LinaStatus["campaigns"][number] => ({
+    id: "c-futures-1", market: "FUTURES", alpha: 0.05, rounds: 4, approvedOn: "2026-12-13",
+    budget: {
+      trials: { used: 66, limit: 96 }, executions: { used: 66, limit: 96 }, runtimeMinutes: { used: 2.8, limit: 480 },
+      dataRequests: { used: 0, limit: 0 }, raises: ["2026-12-13"], overdrawn,
+    },
+    batches: { used: 7, of: 8, list: [] },
+    directions: [],
+    leads: [{ id: "h-1", name: "drop", direction: "Futures", eventDays: 900, meanExcess: 0.01, p: 0.0001 }],
+  });
+
+  test("calls leads candidates and names the round waiting for its days", () => {
+    const round = { id: "c-futures-1-r1", campaign: "c-futures-1", round: 1, holdout: "H3", slice: 0, share: 0.0125, label: "PROSPECTIVE" as const, approvedOn: "2026-12-13", members: [], state: "WAITING_FOR_SLICE" as const };
+    const brief = briefTeam({ ...facts, lina: lina({ campaigns: [campaign(false)], rounds: [round] }) }).behaviour;
+    expect(brief).toMatchObject({ mood: "busy", headline: "A round waits for its days" });
+    expect(brief.detail).toContain("1 passed the screen as leads, which are candidates, not evidence");
+    expect(brief.detail).toContain("Round c-futures-1-r1 waits for H3 slice 0");
+    expect(brief.detail).not.toMatch(/profit|proven|confirmed/i);
+  });
+
+  test("warns when a campaign is overdrawn", () => {
+    expect(briefTeam({ ...facts, lina: lina({ campaigns: [campaign(true)] }) }).behaviour).toMatchObject({ mood: "warning", headline: "Over budget" });
   });
 
   test("asks for the migration while the exposure tables are missing", () => {

@@ -45,6 +45,7 @@ export * from "./research/lina-prescreen.js";
 export * from "./research/lina-journal.js";
 export * from "./research/lina-ledger.js";
 export * from "./research/lina-recorder.js";
+export * from "./research/lina-holdouts.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/positioning.strategy.js";

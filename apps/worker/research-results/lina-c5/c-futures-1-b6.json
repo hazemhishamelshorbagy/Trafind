@@ -1,0 +1,164 @@
+{
+ "batch": "c-futures-1-b6",
+ "hypotheses": [
+  {
+   "id": "h-783a18609997",
+   "name": "full-bodied falling candle",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "REJECTED",
+   "eventDays": 2117,
+   "meanExcess": -0.0008699802541681153,
+   "p": 1,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 3 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-812269844040",
+   "name": "14-hour RSI below 20, held 24 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 299,
+   "meanExcess": 0.030008864403450346,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-064219cf7cd5",
+   "name": "14-hour RSI above 80",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 515,
+   "meanExcess": 0.007882413063240291,
+   "p": 0.00019998000199980003,
+   "guards": []
+  },
+  {
+   "id": "h-d1bd305c54ec",
+   "name": "50-hour return above 15%",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 664,
+   "meanExcess": 0.009569037520776431,
+   "p": 0.0007999200079992001,
+   "guards": []
+  },
+  {
+   "id": "h-3d4558d94bb2",
+   "name": "5-hour return in the bottom tenth of the coins",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "REJECTED",
+   "eventDays": 2169,
+   "meanExcess": -0.0008303423825615774,
+   "p": 0.9986001399860014,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 0 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-9389a3555057",
+   "name": "5-hour return in the top tenth of the coins",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "REJECTED",
+   "eventDays": 2169,
+   "meanExcess": -0.0010816252630228267,
+   "p": 1,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 1 blocks, fewer than 6"
+   ]
+  }
+ ],
+ "directions": {
+  "USD_M_FUTURES/1h/candle/universe": {
+   "registered": 1,
+   "leads": 0
+  },
+  "USD_M_FUTURES/1h/indicator/universe": {
+   "registered": 2,
+   "leads": 2
+  },
+  "USD_M_FUTURES/1h/price/universe": {
+   "registered": 3,
+   "leads": 1
+  }
+ },
+ "proposals": [
+  {
+   "id": "h-783a18609997",
+   "name": "full-bodied falling candle",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-812269844040",
+   "name": "14-hour RSI below 20, held 24 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-064219cf7cd5",
+   "name": "14-hour RSI above 80",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-d1bd305c54ec",
+   "name": "50-hour return above 15%",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-3d4558d94bb2",
+   "name": "5-hour return in the bottom tenth of the coins",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-9389a3555057",
+   "name": "5-hour return in the top tenth of the coins",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  }
+ ],
+ "closed": [],
+ "budget": {
+  "trials": 64,
+  "executions": 64,
+  "runtimeMinutes": 2.690952999999999,
+  "limits": {
+   "trials": 96,
+   "executions": 96,
+   "runtime": 480
+  }
+ }
+}

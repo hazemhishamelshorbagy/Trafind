@@ -1,0 +1,250 @@
+{
+ "batch": "c-futures-1-b5",
+ "hypotheses": [
+  {
+   "id": "h-0cba26e9ce2a",
+   "name": "bullish engulfing candle",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "REJECTED",
+   "eventDays": 2169,
+   "meanExcess": -0.0006329253382794944,
+   "p": 1,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 0 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-75507e957737",
+   "name": "bearish engulfing candle",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "REJECTED",
+   "eventDays": 2169,
+   "meanExcess": -0.0006464643233306648,
+   "p": 0.9998000199980002,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 1 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-0561e15601d4",
+   "name": "full-bodied rising candle",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "REJECTED",
+   "eventDays": 2136,
+   "meanExcess": -0.0004977904133162433,
+   "p": 0.9899010098990101,
+   "guards": [
+    "mean excess not above 0",
+    "not positive without the best five days",
+    "positive in 1 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-d56d26bf6400",
+   "name": "30-hour RSI below 30, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 314,
+   "meanExcess": 0.02281674697493181,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-90fd36f190e3",
+   "name": "30-hour RSI above 70",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "REJECTED",
+   "eventDays": 494,
+   "meanExcess": 0.005457605658845325,
+   "p": 0.12308769123087691,
+   "guards": [
+    "positive in 5 blocks, fewer than 6"
+   ]
+  },
+  {
+   "id": "h-88ede5523fb3",
+   "name": "14-hour RSI below 20",
+   "proposer": "grid-v1",
+   "kind": "root",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "LEAD",
+   "eventDays": 323,
+   "meanExcess": 0.020599809512461324,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-106acc035e6b",
+   "name": "close 10% above its 200-hour EMA, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "LEAD",
+   "eventDays": 983,
+   "meanExcess": 0.008555674089093227,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-6227b7e03fff",
+   "name": "5-hour return below -3%, held 6 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 1828,
+   "meanExcess": 0.005874118659139845,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-048c91fd0fed",
+   "name": "5-hour return above 3%, held 6 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 1870,
+   "meanExcess": 0.004072570675943891,
+   "p": 0.00009999000099990002,
+   "guards": []
+  },
+  {
+   "id": "h-93e0cf92eec6",
+   "name": "50-hour return below -10%, held 12 hours",
+   "proposer": "mutation-v1",
+   "kind": "descendant",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "LEAD",
+   "eventDays": 817,
+   "meanExcess": 0.013040105310332287,
+   "p": 0.00009999000099990002,
+   "guards": []
+  }
+ ],
+ "directions": {
+  "USD_M_FUTURES/1h/candle/universe": {
+   "registered": 3,
+   "leads": 0
+  },
+  "USD_M_FUTURES/1h/indicator/universe": {
+   "registered": 3,
+   "leads": 2
+  },
+  "USD_M_FUTURES/1h/indicator+price/universe": {
+   "registered": 1,
+   "leads": 1
+  },
+  "USD_M_FUTURES/1h/price/universe": {
+   "registered": 3,
+   "leads": 3
+  }
+ },
+ "proposals": [
+  {
+   "id": "h-0cba26e9ce2a",
+   "name": "bullish engulfing candle",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-75507e957737",
+   "name": "bearish engulfing candle",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-0561e15601d4",
+   "name": "full-bodied rising candle",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/candle/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-d56d26bf6400",
+   "name": "30-hour RSI below 30, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-90fd36f190e3",
+   "name": "30-hour RSI above 70",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-88ede5523fb3",
+   "name": "14-hour RSI below 20",
+   "proposer": "grid-v1",
+   "direction": "USD_M_FUTURES/1h/indicator/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-106acc035e6b",
+   "name": "close 10% above its 200-hour EMA, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/indicator+price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-6227b7e03fff",
+   "name": "5-hour return below -3%, held 6 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-048c91fd0fed",
+   "name": "5-hour return above 3%, held 6 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  },
+  {
+   "id": "h-93e0cf92eec6",
+   "name": "50-hour return below -10%, held 12 hours",
+   "proposer": "mutation-v1",
+   "direction": "USD_M_FUTURES/1h/price/universe",
+   "state": "READY",
+   "reasons": []
+  }
+ ],
+ "closed": [],
+ "budget": {
+  "trials": 58,
+  "executions": 58,
+  "runtimeMinutes": 2.4084019999999997,
+  "limits": {
+   "trials": 96,
+   "executions": 96,
+   "runtime": 480
+  }
+ }
+}

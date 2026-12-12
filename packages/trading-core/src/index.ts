@@ -39,6 +39,9 @@ export * from "./research/behaviour-compiler.js";
 export * from "./research/lina-statistics.js";
 export * from "./research/alpha-ledger.js";
 export * from "./research/lina-calibration.js";
+export * from "./research/lina-lineage.js";
+export * from "./research/lina-directions.js";
+export * from "./research/lina-prescreen.js";
 
 export * from "./strategies/ema-trend-pullback.strategy.js";
 export * from "./strategies/positioning.strategy.js";

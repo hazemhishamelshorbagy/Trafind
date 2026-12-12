@@ -26,6 +26,7 @@
     "research:compare": "tsx apps/worker/src/research/research-report.ts compare",
     "research:audit": "tsx apps/worker/src/research/research-report.ts audit",
     "research:lina-c0": "turbo run build --filter=@trafind/trading-core && tsx apps/worker/src/research/lina-c0-report.ts",
+    "research:lina-calibration": "turbo run build --filter=@trafind/trading-core && tsx apps/worker/src/research/lina-calibration.ts all",
     "build": "turbo run build",
     "test": "vitest run",
     "test:watch": "vitest",

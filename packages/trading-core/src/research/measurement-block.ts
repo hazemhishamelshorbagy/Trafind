@@ -111,6 +111,15 @@ function sortKeys(value: unknown): unknown {
   return value;
 }
 
+/**
+ * The loss bound b of the relative return: z_t >= -b. A day that loses its whole margin has
+ * 1 + x_t = -c, and dividing by the floor of 1 + y_t gives z_t = -1 - c / floor; the design's
+ * "-1 - c" holds only while 1 + x_t >= 0. Leg 1 bets at most 1 / (2b) with this b.
+ */
+export function relativeLossBound(measurement: Pick<MeasurementBlock, "costs" | "denominatorFloor">): number {
+  return 1 + measurement.costs.roundTrip / measurement.denominatorFloor;
+}
+
 /** Where a 1x isolated position is liquidated, as the paper engine estimates it. */
 export function isolatedLiquidationPrice(entry: number, side: 1 | -1, maintenanceMarginRate = MAINTENANCE_MARGIN_RATE): number {
   return side > 0

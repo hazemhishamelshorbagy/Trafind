@@ -84,13 +84,13 @@ type World = ReturnType<typeof world>;
 const measure = (id: string) => () => ({ content: `events of ${id}`, minutes: 2 });
 
 /** Sessions until every hypothesis is registered and measured; a Crash ends a session. */
-function drive(w: World, ids: readonly string[], maxSessions = 400) {
+async function drive(w: World, ids: readonly string[], maxSessions = 400) {
   for (let s = 0; s < maxSessions; s++) {
     const recorder = w.worker();
     try {
-      recorder.start(w.now());
-      for (const id of ids) recorder.register(id, { spec: id });
-      for (const id of recorder.pendingRuns()) recorder.run(id, measure(id));
+      await recorder.start(w.now());
+      for (const id of ids) await recorder.register(id, { spec: id });
+      for (const id of recorder.pendingRuns()) await recorder.run(id, measure(id));
       return s + 1;
     } catch (error) {
       if (!(error instanceof Crash)) throw error;
@@ -101,34 +101,34 @@ function drive(w: World, ids: readonly string[], maxSessions = 400) {
 
 function exactlyOnce(w: World, ids: readonly string[]) {
   const lines = w.journal.lines();
-  expect(checkInvariants(lines, w.ledger.read())).toEqual([]);
+  expect(checkInvariants(lines, w.ledger.state)).toEqual([]);
   for (const id of ids) {
     expect(lines.filter(({ key }) => key === `reg:${id}`)).toHaveLength(1);
     expect(lines.filter(({ key }) => key.startsWith(`fin:${id}:`))).toHaveLength(1);
   }
-  const trials = Object.values(w.ledger.read().reservations).filter((r) => r.kind === "trials" && r.status === "SETTLED");
+  const trials = Object.values(w.ledger.state.reservations).filter((r) => r.kind === "trials" && r.status === "SETTLED");
   expect(trials.reduce((sum, r) => sum + (r.settled ?? 0), 0)).toBe(ids.length);
 }
 
 describe("normal path", () => {
-  test("registers once, runs once, and keeps the invariants", () => {
+  test("registers once, runs once, and keeps the invariants", async () => {
     const w = world();
     const recorder = w.worker();
-    expect(recorder.start(w.now())).toBe(1);
-    expect(recorder.register("h-1", { spec: "a" })).toBe("REGISTERED");
-    expect(recorder.register("h-1", { spec: "a" })).toBe("ALREADY");
-    expect(recorder.run("h-1", measure("h-1"))).toBe("FINISHED");
-    expect(recorder.run("h-1", measure("h-1"))).toBe("ALREADY");
+    expect(await recorder.start(w.now())).toBe(1);
+    expect(await recorder.register("h-1", { spec: "a" })).toBe("REGISTERED");
+    expect(await recorder.register("h-1", { spec: "a" })).toBe("ALREADY");
+    expect(await recorder.run("h-1", measure("h-1"))).toBe("FINISHED");
+    expect(await recorder.run("h-1", measure("h-1"))).toBe("ALREADY");
     expect(w.journal.lines().map(({ key }) => key)).toEqual(["fence:1", "reg:h-1", "run:h-1:1", "fin:h-1:1"]);
     exactlyOnce(w, ["h-1"]);
     expect(recorder.pendingRuns()).toEqual([]);
   });
 
-  test("every line carries the writer's fence and the chain", () => {
+  test("every line carries the writer's fence and the chain", async () => {
     const w = world();
     const recorder = w.worker();
-    recorder.start(w.now());
-    recorder.register("h-1", {});
+    await recorder.start(w.now());
+    await recorder.register("h-1", {});
     const [fence, reg] = w.journal.lines();
     expect(reg.prev).toBe(fence.hash);
     expect(reg.fence).toBe(1);
@@ -137,223 +137,223 @@ describe("normal path", () => {
 });
 
 describe("crash-state table", () => {
-  const start = (w: World) => {
+  const start = async (w: World) => {
     const recorder = w.worker();
-    recorder.start(w.now());
+    await recorder.start(w.now());
     return recorder;
   };
-  const crashOnce = (point: string, action: (w: World) => void) => {
+  const crashOnce = async (point: string, action: (w: World) => Promise<void>) => {
     const w = world(new ScheduledFaults(new Map([[point, 1]])));
-    expect(() => action(w)).toThrow(Crash);
+    await expect(action(w)).rejects.toThrow(Crash);
     return w;
   };
-  const registerAndRun = (w: World) => {
-    const recorder = start(w);
-    recorder.register("h-1", {});
-    recorder.run("h-1", measure("h-1"));
+  const registerAndRun = async (w: World) => {
+    const recorder = await start(w);
+    await recorder.register("h-1", {});
+    await recorder.run("h-1", measure("h-1"));
   };
 
-  test("row 1: crash before step 2 leaves nothing; the hypothesis stays READY", () => {
-    const w = crashOnce("tx:reserve-trial", registerAndRun);
-    expect(w.ledger.read().attempts).toEqual({});
-    const recorder = start(w);
-    expect(recorder.register("h-1", {})).toBe("REGISTERED");
+  test("row 1: crash before step 2 leaves nothing; the hypothesis stays READY", async () => {
+    const w = await crashOnce("tx:reserve-trial", registerAndRun);
+    expect(w.ledger.state.attempts).toEqual({});
+    const recorder = await start(w);
+    expect(await recorder.register("h-1", {})).toBe("REGISTERED");
     expect(w.journal.lines().find(({ key }) => key === "reg:h-1")!.data.attempt).toBe("att:h-1:1");
   });
 
-  test("row 2 cannot happen: steps 2 and 3 are one transaction", () => {
-    const w = crashOnce("tx:reserve-trial", registerAndRun);
-    expect(Object.keys(w.ledger.read().attempts)).toHaveLength(0);
-    expect(Object.keys(w.ledger.read().reservations)).toHaveLength(0);
+  test("row 2 cannot happen: steps 2 and 3 are one transaction", async () => {
+    const w = await crashOnce("tx:reserve-trial", registerAndRun);
+    expect(Object.keys(w.ledger.state.attempts)).toHaveLength(0);
+    expect(Object.keys(w.ledger.state.reservations)).toHaveLength(0);
   });
 
-  test("rows 3 and 6: crash after the reservation releases it, writes rel, and the next attempt is n + 1", () => {
-    const w = crashOnce("after-reserve-trial", registerAndRun);
-    expect(w.ledger.read().reservations["res:att:h-1:1:trial"].status).toBe("ACTIVE");
+  test("rows 3 and 6: crash after the reservation releases it, writes rel, and the next attempt is n + 1", async () => {
+    const w = await crashOnce("after-reserve-trial", registerAndRun);
+    expect(w.ledger.state.reservations["res:att:h-1:1:trial"].status).toBe("ACTIVE");
     const recorder = w.worker();
-    recorder.start(w.now());
-    expect(w.ledger.read().attempts["att:h-1:1"].status).toBe("RELEASED");
-    expect(w.ledger.read().reservations["res:att:h-1:1:trial"].status).toBe("RELEASED");
+    await recorder.start(w.now());
+    expect(w.ledger.state.attempts["att:h-1:1"].status).toBe("RELEASED");
+    expect(w.ledger.state.reservations["res:att:h-1:1:trial"].status).toBe("RELEASED");
     expect(w.journal.lines().some(({ key }) => key === "rel:att:h-1:1")).toBe(true);
-    recorder.register("h-1", {});
+    await recorder.register("h-1", {});
     expect(w.journal.lines().find(({ key }) => key === "reg:h-1")!.data.attempt).toBe("att:h-1:2");
-    recorder.run("h-1", measure("h-1"));
+    await recorder.run("h-1", measure("h-1"));
     exactlyOnce(w, ["h-1"]);
   });
 
-  test("row 4: a torn reg line is quarantined with its hash, then row 3", () => {
-    const w = crashOnce("write:REG", registerAndRun);
+  test("row 4: a torn reg line is quarantined with its hash, then row 3", async () => {
+    const w = await crashOnce("write:REG", registerAndRun);
     expect(parseJournal(w.storage.text).tail).not.toBe("");
-    const recorder = start(w);
+    const recorder = await start(w);
     expect(w.storage.quarantined).toHaveLength(1);
     expect(w.alerts.join()).toContain("quarantined");
-    expect(w.ledger.read().attempts["att:h-1:1"].status).toBe("RELEASED");
-    recorder.register("h-1", {});
-    recorder.run("h-1", measure("h-1"));
+    expect(w.ledger.state.attempts["att:h-1:1"].status).toBe("RELEASED");
+    await recorder.register("h-1", {});
+    await recorder.run("h-1", measure("h-1"));
     exactlyOnce(w, ["h-1"]);
   });
 
-  test("row 5: crash after the reg line commits the attempt; registering again does nothing", () => {
+  test("row 5: crash after the reg line commits the attempt; registering again does nothing", async () => {
     for (const point of ["after-reg", "tx:commit-trial"]) {
-      const w = crashOnce(point, registerAndRun);
+      const w = await crashOnce(point, registerAndRun);
       const recorder = w.worker();
-      recorder.start(w.now());
-      expect(w.ledger.read().attempts["att:h-1:1"].status).toBe("COMMITTED");
-      expect(recorder.register("h-1", {})).toBe("ALREADY");
-      recorder.run("h-1", measure("h-1"));
+      await recorder.start(w.now());
+      expect(w.ledger.state.attempts["att:h-1:1"].status).toBe("COMMITTED");
+      expect(await recorder.register("h-1", {})).toBe("ALREADY");
+      await recorder.run("h-1", measure("h-1"));
       exactlyOnce(w, ["h-1"]);
     }
   });
 
-  test("row 6: a release whose rel line was torn gets its rel line", () => {
+  test("row 6: a release whose rel line was torn gets its rel line", async () => {
     const w = world(new ScheduledFaults(new Map([["after-reserve-trial", 1], ["write:REL", 1]])));
-    expect(() => registerAndRun(w)).toThrow(Crash);
-    expect(() => start(w)).toThrow(Crash);
-    expect(w.ledger.read().attempts["att:h-1:1"].status).toBe("RELEASED");
-    start(w);
+    await expect(registerAndRun(w)).rejects.toThrow(Crash);
+    await expect(start(w)).rejects.toThrow(Crash);
+    expect(w.ledger.state.attempts["att:h-1:1"].status).toBe("RELEASED");
+    await start(w);
     expect(w.journal.lines().filter(({ key }) => key === "rel:att:h-1:1")).toHaveLength(1);
   });
 
-  test("row 7: registered but never run is listed and runs normally", () => {
-    const w = crashOnce("tx:reserve-run", registerAndRun);
-    const recorder = start(w);
+  test("row 7: registered but never run is listed and runs normally", async () => {
+    const w = await crashOnce("tx:reserve-run", registerAndRun);
+    const recorder = await start(w);
     expect(recorder.pendingRuns()).toEqual(["h-1"]);
-    recorder.run("h-1", measure("h-1"));
+    await recorder.run("h-1", measure("h-1"));
     exactlyOnce(w, ["h-1"]);
   });
 
-  test("row 8: a database restored from an older backup gets a recovery charge, past the limit", () => {
+  test("row 8: a database restored from an older backup gets a recovery charge, past the limit", async () => {
     const w = world(new ScheduledFaults(), { ...LIMITS, trials: 1 });
-    const backup = w.ledger.read();
-    registerAndRun(w);
-    w.ledger.state = { ...backup, lease: w.ledger.read().lease };
-    start(w);
-    const state = w.ledger.read();
+    const backup = structuredClone(w.ledger.state);
+    await registerAndRun(w);
+    w.ledger.state = { ...backup, lease: w.ledger.state.lease };
+    await start(w);
+    const state = w.ledger.state;
     expect(state.reservations["rec:h-1:trial"]).toMatchObject({ status: "SETTLED", settled: 1 });
     expect(state.reservations["rec:run:h-1:1"]).toMatchObject({ status: "SETTLED", settled: 1 });
     expect(state.overdrawn).toBe(true);
     expect(w.alerts.join()).toContain("OVERDRAWN");
     expect(checkInvariants(w.journal.lines(), state)).toEqual([]);
-    expect(() => w.worker().register("h-2", {})).toThrow();
+    await expect(w.worker().register("h-2", {})).rejects.toThrow();
   });
 
-  test("row 9: a reg line naming a released attempt stops Lina", () => {
+  test("row 9: a reg line naming a released attempt stops Lina", async () => {
     const w = world();
-    registerAndRun(w);
+    await registerAndRun(w);
     w.ledger.state.attempts["att:h-1:1"].status = "RELEASED";
-    expect(() => start(w)).toThrow(LinaBlocked);
+    await expect(start(w)).rejects.toThrow(LinaBlocked);
     expect(w.alerts.join()).toContain("row 9");
   });
 
-  test("row 10: a run reservation without RUN_STARTED is released", () => {
-    const w = crashOnce("after-reserve-run", registerAndRun);
-    const recorder = start(w);
-    expect(w.ledger.read().reservations["res:run:h-1:1"].status).toBe("RELEASED");
-    recorder.run("h-1", measure("h-1"));
+  test("row 10: a run reservation without RUN_STARTED is released", async () => {
+    const w = await crashOnce("after-reserve-run", registerAndRun);
+    const recorder = await start(w);
+    expect(w.ledger.state.reservations["res:run:h-1:1"].status).toBe("RELEASED");
+    await recorder.run("h-1", measure("h-1"));
     expect(w.journal.lines().some(({ key }) => key === "fin:h-1:2")).toBe(true);
     exactlyOnce(w, ["h-1"]);
   });
 
-  test("row 11: a run that crashed before its result is interrupted, charged, and run again", () => {
-    const w = crashOnce("after-run-started", registerAndRun);
-    const recorder = start(w);
+  test("row 11: a run that crashed before its result is interrupted, charged, and run again", async () => {
+    const w = await crashOnce("after-run-started", registerAndRun);
+    const recorder = await start(w);
     expect(w.journal.lines().some(({ key }) => key === "int:h-1:1")).toBe(true);
-    expect(w.ledger.read().reservations["res:run:h-1:1"]).toMatchObject({ status: "SETTLED", settled: 1 });
+    expect(w.ledger.state.reservations["res:run:h-1:1"]).toMatchObject({ status: "SETTLED", settled: 1 });
     expect(recorder.pendingRuns()).toEqual(["h-1"]);
-    recorder.run("h-1", measure("h-1"));
+    await recorder.run("h-1", measure("h-1"));
     exactlyOnce(w, ["h-1"]);
   });
 
-  test("row 12: a verified result file without RUN_FINISHED is finished as recovered, once", () => {
-    const w = crashOnce("after-result", registerAndRun);
-    const recorder = start(w);
+  test("row 12: a verified result file without RUN_FINISHED is finished as recovered, once", async () => {
+    const w = await crashOnce("after-result", registerAndRun);
+    const recorder = await start(w);
     expect(w.journal.lines().find(({ key }) => key === "fin:h-1:1")!.data.recovered).toBe(true);
-    expect(recorder.run("h-1", measure("h-1"))).toBe("ALREADY");
+    expect(await recorder.run("h-1", measure("h-1"))).toBe("ALREADY");
     exactlyOnce(w, ["h-1"]);
   });
 
-  test("row 13: RUN_FINISHED without settling is settled once", () => {
+  test("row 13: RUN_FINISHED without settling is settled once", async () => {
     for (const point of ["after-run-finished", "tx:settle-run"]) {
-      const w = crashOnce(point, registerAndRun);
-      start(w);
-      expect(w.ledger.read().reservations["res:run:h-1:1:runtime"]).toMatchObject({ status: "SETTLED", settled: 2 });
+      const w = await crashOnce(point, registerAndRun);
+      await start(w);
+      expect(w.ledger.state.reservations["res:run:h-1:1:runtime"]).toMatchObject({ status: "SETTLED", settled: 2 });
       exactlyOnce(w, ["h-1"]);
     }
   });
 
-  test("row 14: a broken chain or a mirror ahead of the journal stops Lina", () => {
+  test("row 14: a broken chain or a mirror ahead of the journal stops Lina", async () => {
     const broken = world();
-    registerAndRun(broken);
+    await registerAndRun(broken);
     broken.storage.text = broken.storage.text.replace('"spec"', '"spek"').replace("h-1", "h-9");
-    expect(() => start(broken)).toThrow(LinaBlocked);
+    await expect(start(broken)).rejects.toThrow(LinaBlocked);
     const ahead = world();
-    registerAndRun(ahead);
+    await registerAndRun(ahead);
     ahead.ledger.state.mirror.lastSeq = 99;
-    expect(() => start(ahead)).toThrow(LinaBlocked);
+    await expect(start(ahead)).rejects.toThrow(LinaBlocked);
   });
 
-  test("row 15: a stale writer is refused by the journal and by the database", () => {
+  test("row 15: a stale writer is refused by the journal and by the database", async () => {
     const w = world();
     const old = w.worker();
-    old.start(w.now());
+    await old.start(w.now());
     const fresh = w.worker();
-    fresh.start(w.now());
-    expect(() => old.register("h-1", {})).toThrow(StaleFence);
+    await fresh.start(w.now());
+    await expect(old.register("h-1", {})).rejects.toThrow(StaleFence);
     expect(() => w.journal.append({ key: "reg:h-x", type: "REG", data: {} }, old.currentFence)).toThrow(JournalRefused);
     expect(w.journal.lines().map(({ key }) => key)).toEqual(["fence:1", "fence:2"]);
   });
 
-  test("a live lease cannot be taken by another worker", () => {
+  test("a live lease cannot be taken by another worker", async () => {
     const w = world();
     const first = w.worker();
-    first.start(w.now());
+    await first.start(w.now());
     const second = new LinaRecorder({ journal: w.journal, ledger: w.ledger, results: w.results }, "other");
-    expect(() => second.start(w.now() + 1_000)).toThrow("another worker holds the lease");
+    await expect(second.start(w.now() + 1_000)).rejects.toThrow("another worker holds the lease");
   });
 });
 
 describe("budget", () => {
-  test("a trial is refused when none is left, and never refunded", () => {
+  test("a trial is refused when none is left, and never refunded", async () => {
     const w = world(new ScheduledFaults(), { ...LIMITS, trials: 2 });
     const recorder = w.worker();
-    recorder.start(w.now());
-    recorder.register("h-1", {});
-    recorder.register("h-2", {});
-    expect(() => recorder.register("h-3", {})).toThrow(BudgetRefused);
+    await recorder.start(w.now());
+    await recorder.register("h-1", {});
+    await recorder.register("h-2", {});
+    await expect(recorder.register("h-3", {})).rejects.toThrow(BudgetRefused);
     expect(w.journal.lines().filter(({ type }) => type === "REG")).toHaveLength(2);
   });
 
-  test("a registered trial with no execution left becomes FAILED_BUDGET and the campaign OVERDRAWN", () => {
+  test("a registered trial with no execution left becomes FAILED_BUDGET and the campaign OVERDRAWN", async () => {
     const w = world(new ScheduledFaults(), { ...LIMITS, executions: 1 });
     const recorder = w.worker();
-    recorder.start(w.now());
-    recorder.register("h-1", {});
-    recorder.register("h-2", {});
-    expect(recorder.run("h-1", measure("h-1"))).toBe("FINISHED");
-    expect(recorder.run("h-2", measure("h-2"))).toBe("FAILED_BUDGET");
-    expect(w.ledger.read().overdrawn).toBe(true);
+    await recorder.start(w.now());
+    await recorder.register("h-1", {});
+    await recorder.register("h-2", {});
+    expect(await recorder.run("h-1", measure("h-1"))).toBe("FINISHED");
+    expect(await recorder.run("h-2", measure("h-2"))).toBe("FAILED_BUDGET");
+    expect(w.ledger.state.overdrawn).toBe(true);
     expect(recorder.pendingRuns()).toEqual([]);
-    expect(checkInvariants(w.journal.lines(), w.ledger.read())).toEqual([]);
+    expect(checkInvariants(w.journal.lines(), w.ledger.state)).toEqual([]);
   });
 
-  test("a runtime overrun is charged past the limit and overdraws the campaign", () => {
+  test("a runtime overrun is charged past the limit and overdraws the campaign", async () => {
     const w = world(new ScheduledFaults(), { ...LIMITS, runtime: 3 });
     const recorder = w.worker();
-    recorder.start(w.now());
-    recorder.register("h-1", {});
-    recorder.run("h-1", () => ({ content: "x", minutes: 9 }), 1);
-    expect(w.ledger.read().reservations["res:run:h-1:1:runtime"].settled).toBe(9);
-    expect(w.ledger.read().overdrawn).toBe(true);
+    await recorder.start(w.now());
+    await recorder.register("h-1", {});
+    await recorder.run("h-1", () => ({ content: "x", minutes: 9 }), 1);
+    expect(w.ledger.state.reservations["res:run:h-1:1:runtime"].settled).toBe(9);
+    expect(w.ledger.state.overdrawn).toBe(true);
   });
 
-  test("a measurement error is FAILED_ERROR, final, and charged", () => {
+  test("a measurement error is FAILED_ERROR, final, and charged", async () => {
     const w = world();
     const recorder = w.worker();
-    recorder.start(w.now());
-    recorder.register("h-1", {});
-    expect(recorder.run("h-1", () => { throw new Error("bad data"); })).toBe("FAILED_ERROR");
-    expect(recorder.run("h-1", measure("h-1"))).toBe("ALREADY");
-    expect(checkInvariants(w.journal.lines(), w.ledger.read())).toEqual([]);
+    await recorder.start(w.now());
+    await recorder.register("h-1", {});
+    expect(await recorder.run("h-1", () => { throw new Error("bad data"); })).toBe("FAILED_ERROR");
+    expect(await recorder.run("h-1", measure("h-1"))).toBe("ALREADY");
+    expect(checkInvariants(w.journal.lines(), w.ledger.state)).toEqual([]);
   });
 });
 
@@ -376,27 +376,27 @@ describe("crash points", () => {
     "tx:mirror": "after-reg",
   };
 
-  test.each(POINTS)("%s, repeated one to five times, still registers and measures exactly once", (point) => {
+  test.each(POINTS)("%s, repeated one to five times, still registers and measures exactly once", async (point) => {
     for (let times = 1; times <= 5; times++) {
       const plan = new Map([[point, times]]);
       if (TRIGGER[point]) plan.set(TRIGGER[point], 1);
       const faults = new ScheduledFaults(plan);
       const w = world(faults);
-      drive(w, ["h-1", "h-2"]);
+      await drive(w, ["h-1", "h-2"]);
       exactlyOnce(w, ["h-1", "h-2"]);
       // A point past the commit is reached once per hypothesis: the reconciler finishes the rest.
       expect(faults.fired.filter((fired) => fired === point).length).toBeGreaterThanOrEqual(Math.min(times, 2));
     }
   });
 
-  test("1,000 seeded random crash sequences: exactly once, no unique-key error, totals equal the journal", () => {
+  test("1,000 seeded random crash sequences: exactly once, no unique-key error, totals equal the journal", async () => {
     let crashes = 0;
     for (let seed = 1; seed <= 1000; seed++) {
       const random = seededRandom(seed);
       const faults = new RandomFaults(random, 0.03 + 0.07 * random());
       const w = world(faults);
       const ids = Array.from({ length: 1 + Math.floor(random() * 4) }, (_, i) => `h-${seed}-${i}`);
-      drive(w, ids);
+      await drive(w, ids);
       exactlyOnce(w, ids);
       crashes += faults.crashes;
     }

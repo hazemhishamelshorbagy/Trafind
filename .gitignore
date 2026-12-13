@@ -16,3 +16,7 @@ apps/web/.next/
 
 # When the worker last sent its daily report
 apps/worker/.state/
+
+# Local AI assistant folders (skills, worktrees, settings) stay out of the repository
+.claude/
+**/.claude/

@@ -197,6 +197,10 @@ CI (`.github/workflows/ci.yml`) runs build, typecheck, lint and tests on every p
 request. Scripts named `test-*.ts` need a real database or Binance access, so they run by hand:
 `pnpm exec tsx --env-file=packages/database/.env <path>`.
 
+## How this was built
+
+How this was built: I own the design, the trading rules and the review of every commit. AI coding agents wrote much of the code under that review, as the co-author tags in the history show.
+
 ## Licence
 
 © 2026 Hazem Hisham. All rights reserved. See [LICENSE](LICENSE).

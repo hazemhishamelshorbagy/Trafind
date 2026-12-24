@@ -98,6 +98,14 @@ flowchart LR
 `trading-core` has no database, network or environment access. Backtests, paper trading and any
 future live trading call the same functions.
 
+### Full code map
+
+![Trafind code map](docs/images/floorplan-trafind.png)
+
+An interactive map of the whole codebase, made with [Floorplan](https://github.com/haydenschmitty/floorplan): 429 code files, 32 server addresses, and the outside services (PostgreSQL, Binance, the Binance data archive, Telegram, GDELT news). Generated Prisma code is left out. Every part, file and address has a plain-language name and one-line description, with three walk-through flows (a Binance price to a simulated trade, opening a room in the office, running a study) and a short tour.
+
+To explore it, download [`docs/floorplan/trafind-map.html`](docs/floorplan/trafind-map.html) and open it in any browser. It is one file and needs no internet.
+
 ## The office
 
 Each employee has a room. The office and the rooms repeat stored facts only. No room can start
